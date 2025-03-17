@@ -1,5 +1,6 @@
 import Skill from "~/db/models/Skill";
 import type { Route } from "./+types/home";
+import { Badge } from "~/components/ui/badge";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -20,11 +21,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <div>
       <h1 className="font-bold text-lg">Skills</h1>
-      <ul>
-        {skills.map((skill) => (
-          <li key={String(skill._id)}>{skill.title}</li>
-        ))}
-      </ul>
+      {skills.map((skill) => (
+        <Badge variant="outline" key={String(skill._id)} className="mr-1 mt-1">
+          {skill.title}
+        </Badge>
+      ))}
     </div>
   );
 }
