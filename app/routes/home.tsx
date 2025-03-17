@@ -1,5 +1,5 @@
+import Skill from "~/db/models/Skill";
 import type { Route } from "./+types/home";
-import { Welcome } from "../welcome/welcome";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -8,6 +8,23 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export default function Home() {
-  return <Welcome />;
+export async function loader({}: Route.LoaderArgs) {
+  const skills = await Skill.find({});
+  return {
+    skills: skills.map((skill) => skill.toObject()),
+  };
+}
+
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const { skills } = loaderData;
+  return (
+    <div>
+      <h1 className="font-bold text-lg">Skills</h1>
+      <ul>
+        {skills.map((skill) => (
+          <li key={String(skill._id)}>{skill.title}</li>
+        ))}
+      </ul>
+    </div>
+  );
 }
