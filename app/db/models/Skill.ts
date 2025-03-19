@@ -10,9 +10,6 @@ const skillSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    toObject: {
-      flattenObjectIds: true,
-    },
   },
 );
 
