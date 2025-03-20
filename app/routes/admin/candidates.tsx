@@ -14,13 +14,23 @@ type User = {
 
 export default function Admin({ loaderData }: { loaderData: User[] }) {
   const users = loaderData;
+
   return (
-    <div>
-      <h1>CANDIDATEJdhskjdfhksdjfh</h1>
-      <ul>
+    <div className="p-6 w-full h-full">
+      <h1 className="text-2xl font-bold text-gray-800 mb-4">CANDIDATE</h1>
+      <ul className="space-y-2">
         {users.map((user: User) => (
-          <li key={user.email}>
-            {user.firstname} {user.lastname} - {user.education}
+          <li
+            key={user.email}
+            className="bg-white p-4 rounded shadow flex items-center justify-between"
+          >
+            <div>
+              <span className="font-semibold">
+                {user.firstname} {user.lastname}
+              </span>
+              <span className="text-gray-600 ml-2">- {user.education}</span>
+            </div>
+            <span className="text-sm text-gray-500">{user.email}</span>
           </li>
         ))}
       </ul>

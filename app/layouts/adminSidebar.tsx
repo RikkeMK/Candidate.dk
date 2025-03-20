@@ -146,7 +146,7 @@ export default function Admin() {
             </NavLink>
           </li>
         </ul>
-        <div className="grow">
+        <div className="flex grow place-content-center h-full overflow-y-scroll">
           <Outlet />
         </div>
       </div>
