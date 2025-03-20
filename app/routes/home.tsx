@@ -68,7 +68,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </RadioGroup>
       </div>
 
-      <Button className="mt-2">Click me</Button>
+      <Button>Copy Profile URL</Button>
       <Checkbox className="mt-2">Check me</Checkbox>
       <Input
         type="radio"
