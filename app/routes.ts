@@ -1,4 +1,4 @@
-import { type RouteConfig, index } from "@react-router/dev/routes";
+import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
 export default [
   index("routes/index.tsx"),
@@ -48,4 +48,3 @@ export default [
   route("recruiter/posts/:id", "routes/recruiter/job-post/[id].tsx"),
   route("notifications", "routes/notifications.tsx"),
 ] satisfies RouteConfig;
-
