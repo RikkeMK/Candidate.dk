@@ -12,7 +12,14 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Switch } from "~/components/ui/switch";
-import { Card } from "~/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
 import {
   Carousel,
   CarouselContent,
@@ -20,6 +27,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "~/components/ui/carousel";
+import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -41,13 +49,34 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <div>
       <h1 className="font-bold text-lg">Skills</h1>
       {skills.map((skill) => (
-        <Badge variant="outline" key={String(skill._id)} className="mr-1 mt-1">
+        <Badge variant="default" key={String(skill._id)} className="mr-1 mt-1">
           {skill.title}
         </Badge>
       ))}
+
+      <div className="mt-6 mb-4 max-w-md">
+        <RadioGroup defaultValue="interns" layout="segmented" className="h-10">
+          <RadioGroupItem value="interns" variant="activefilter">
+            Interns
+          </RadioGroupItem>
+          <RadioGroupItem value="part-time" variant="activefilter">
+            Part Time
+          </RadioGroupItem>
+          <RadioGroupItem value="full-time" variant="activefilter">
+            Full Time
+          </RadioGroupItem>
+        </RadioGroup>
+      </div>
+
       <Button className="mt-2">Click me</Button>
       <Checkbox className="mt-2">Check me</Checkbox>
-      <Input className="mt-2" placeholder="Type something" />
+      <Input
+        type="radio"
+        variant="radio"
+        className="mt-2"
+        placeholder="Type something"
+      />
+
       <Select>
         <SelectTrigger className="w-[180px]">
           <SelectValue placeholder="Theme" />
@@ -59,7 +88,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </SelectContent>
       </Select>
       <Switch className="mt-2" />
-      <Card className="mt-2">Hello world</Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Card Title</CardTitle>
+          <CardDescription>Card Description</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p>Card Content</p>
+        </CardContent>
+        <CardFooter>
+          <p>Card Footer</p>
+        </CardFooter>
+      </Card>
+
       <div className="w-10/12 mx-auto">
         <Carousel>
           <CarouselContent>
