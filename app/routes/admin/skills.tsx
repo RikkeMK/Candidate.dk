@@ -22,7 +22,7 @@ export default function Admin({ loaderData }: { loaderData: Array<any> }) {
         <h1 className="font-bold text-xl">Skills</h1>
         <Button>Add Skill</Button>
       </div>
-      <div className="flex flex-col gap-2 border-1 border-gray-300 rounded-md">
+      <div className="flex flex-col gap-2 border-1 border-gray-300 rounded-md shadow-md">
         {data.map((skill) => (
           <div
             key={skill}
