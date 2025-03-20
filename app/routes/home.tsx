@@ -20,6 +20,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "~/components/ui/carousel";
+import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -45,9 +46,30 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           {skill.title}
         </Badge>
       ))}
+
+      <div className="mt-6 mb-4 max-w-md">
+        <RadioGroup defaultValue="interns" layout="segmented" className="h-10">
+          <RadioGroupItem value="interns" variant="activefilter">
+            Interns
+          </RadioGroupItem>
+          <RadioGroupItem value="part-time" variant="activefilter">
+            Part Time
+          </RadioGroupItem>
+          <RadioGroupItem value="full-time" variant="activefilter">
+            Full Time
+          </RadioGroupItem>
+        </RadioGroup>
+      </div>
+
       <Button className="mt-2">Click me</Button>
       <Checkbox className="mt-2">Check me</Checkbox>
-      <Input className="mt-2" placeholder="Type something" />
+      <Input
+        type="radio"
+        variant="radio"
+        className="mt-2"
+        placeholder="Type something"
+      />
+
       <Select>
         <SelectTrigger className="w-[180px]">
           <SelectValue placeholder="Theme" />
