@@ -1,10 +1,15 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { SearchIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
 
+/*===============================================
+=  Input component currently 2 varriants: default and search   =
+===============================================*/
+
 const inputVariants = cva(
-  "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input flex min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input flex min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-all outline-none file:inline-flex file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm focus-visible:border-blue-400 focus-visible:ring-blue-200/30 focus-visible:ring-[2px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       size: {
@@ -13,14 +18,10 @@ const inputVariants = cva(
         lg: "h-10 w-full rounded-md text-base file:h-8",
       },
       variant: {
-        default: "",
-        outline: "border-2",
-        filled: "bg-input/20 dark:bg-input/40",
-        underlined: "border-0 border-b-2 rounded-none px-1",
-        radio:
-          "h-4 w-4 rounded-full border-2 checked:bg-primary checked:border-primary focus:ring-primary",
-        chat: "rounded-full pl-4 pr-12 shadow-md border-transparent bg-muted/80 dark:bg-input/60",
-        input: "bg-background border-2 shadow-sm hover:border-input/80",
+        default: "bg-white border-1 border-[##6b7280]",
+
+        search:
+          "block h-full w-full rounded-full bg-white dark:bg-slate-900 p-4 pl-10 text-sm text-black dark:text-secondary  focus:ring-primary md:h-[60px]",
       },
     },
     defaultVariants: {
@@ -37,13 +38,20 @@ function Input({
   variant,
   ...props
 }: React.ComponentProps<"input"> & VariantProps<typeof inputVariants>) {
+  const isSearch = variant === "search";
+
   return (
-    <input
-      type={type}
-      data-slot="input"
-      className={cn(inputVariants({ size, variant, className }))}
-      {...props}
-    />
+    <div className={isSearch ? "relative" : undefined}>
+      {isSearch && (
+        <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+      )}
+      <input
+        type={type}
+        data-slot="input"
+        className={cn(inputVariants({ size, variant, className }))}
+        {...props}
+      />
+    </div>
   );
 }
 
