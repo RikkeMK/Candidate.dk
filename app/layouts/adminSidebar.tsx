@@ -6,34 +6,144 @@ export default function Admin() {
       <h1>Sidebar</h1>
       <ul>
         <li>
-          <NavLink to="/admin/candidates">Candidates</NavLink>
+          <NavLink
+            to="/admin/candidates"
+            className={({ isActive, isPending }) =>
+              isActive
+                ? "text-blue-500 font-bold"
+                : isPending
+                  ? "text-blue-300"
+                  : "text-blue-700"
+            }
+          >
+            Candidates
+          </NavLink>
         </li>
         <li>
-          <NavLink to="/admin/recruiters">Recruiters</NavLink>
+          <NavLink
+            to="/admin/recruiters"
+            className={({ isActive, isPending }) =>
+              isActive
+                ? "text-blue-500 font-bold"
+                : isPending
+                  ? "text-blue-300"
+                  : "text-blue-700"
+            }
+          >
+            Recruiters
+          </NavLink>
         </li>
         <li>
-          <NavLink to="/admin/companies">Companies</NavLink>
+          <NavLink
+            to="/admin/companies"
+            className={({ isActive, isPending }) =>
+              isActive
+                ? "text-blue-500 font-bold"
+                : isPending
+                  ? "text-blue-300"
+                  : "text-blue-700"
+            }
+          >
+            Companies
+          </NavLink>
         </li>
         <li>
-          <NavLink to="/admin/admins">Admins</NavLink>
+          <NavLink
+            to="/admin/admins"
+            className={({ isActive, isPending }) =>
+              isActive
+                ? "text-blue-500 font-bold"
+                : isPending
+                  ? "text-blue-300"
+                  : "text-blue-700"
+            }
+          >
+            Admins
+          </NavLink>
         </li>
         <li>
-          <NavLink to="/admin/skills">Skills</NavLink>
+          <NavLink
+            to="/admin/skills"
+            className={({ isActive, isPending }) =>
+              isActive
+                ? "text-blue-500 font-bold"
+                : isPending
+                  ? "text-blue-300"
+                  : "text-blue-700"
+            }
+          >
+            Skills
+          </NavLink>
         </li>
         <li>
-          <NavLink to="/admin/programs">Programs</NavLink>
+          <NavLink
+            to="/admin/programs"
+            className={({ isActive, isPending }) =>
+              isActive
+                ? "text-blue-500 font-bold"
+                : isPending
+                  ? "text-blue-300"
+                  : "text-blue-700"
+            }
+          >
+            Programs
+          </NavLink>
         </li>
         <li>
-          <NavLink to="/admin/prompts">Prompts</NavLink>
+          <NavLink
+            to="/admin/prompts"
+            className={({ isActive, isPending }) =>
+              isActive
+                ? "text-blue-500 font-bold"
+                : isPending
+                  ? "text-blue-300"
+                  : "text-blue-700"
+            }
+          >
+            Prompts
+          </NavLink>
         </li>
         <li>
-          <NavLink to="/admin/competences">Personal Competences</NavLink>
+          <NavLink
+            to="/admin/competences"
+            className={({ isActive, isPending }) =>
+              isActive
+                ? "text-blue-500 font-bold"
+                : isPending
+                  ? "text-blue-300"
+                  : "text-blue-700"
+            }
+          >
+            Personal Competences
+          </NavLink>
         </li>
         <li>
-          <NavLink to="/admin/educations">Educations</NavLink>
+          <NavLink
+            to="/admin/educations"
+            className={({ isActive, isPending }) =>
+              isActive
+                ? "text-blue-500 font-bold"
+                : isPending
+                  ? "text-blue-300"
+                  : "text-blue-700"
+            }
+          >
+            Educations
+          </NavLink>
         </li>
         <li>
-          <NavLink to="/admin/posts">Posts</NavLink>
+          <NavLink
+            to="/admin/posts"
+            className={({ isActive, isPending }) =>
+              isActive
+                ? "text-blue-500 font-bold"
+                : isPending
+                  ? "text-blue-300"
+                  : "text-blue-700"
+            }
+          >
+            Posts
+          </NavLink>
         </li>
       </ul>
       <div>
