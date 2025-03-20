@@ -1,6 +1,25 @@
 import Skill from "~/db/models/Skill";
 import type { Route } from "./+types/home";
 import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
+import { Input } from "~/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { Switch } from "~/components/ui/switch";
+import { Card } from "~/components/ui/card";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "~/components/ui/carousel";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -26,6 +45,32 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           {skill.title}
         </Badge>
       ))}
+      <Button className="mt-2">Click me</Button>
+      <Checkbox className="mt-2">Check me</Checkbox>
+      <Input className="mt-2" placeholder="Type something" />
+      <Select>
+        <SelectTrigger className="w-[180px]">
+          <SelectValue placeholder="Theme" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="light">Light</SelectItem>
+          <SelectItem value="dark">Dark</SelectItem>
+          <SelectItem value="system">System</SelectItem>
+        </SelectContent>
+      </Select>
+      <Switch className="mt-2" />
+      <Card className="mt-2">Hello world</Card>
+      <div className="w-10/12 mx-auto">
+        <Carousel>
+          <CarouselContent>
+            <CarouselItem>...1</CarouselItem>
+            <CarouselItem>...2</CarouselItem>
+            <CarouselItem>...3</CarouselItem>
+          </CarouselContent>
+          <CarouselPrevious />
+          <CarouselNext />
+        </Carousel>
+      </div>
     </div>
   );
 }
