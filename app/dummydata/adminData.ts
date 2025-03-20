@@ -140,3 +140,16 @@ export const users = [
     type: "recruiter",
   },
 ];
+
+export const companies = [
+  { name: "TechCorp" },
+  { name: "Innovatech" },
+  { name: "GreenSolutions" },
+  { name: "MarketingPro" },
+  { name: "BizStart" },
+  { name: "Dataverse" },
+  { name: "GrowthEngine" },
+  { name: "CyberSecure" },
+  { name: "RoboLabs" },
+  { name: "SupplyChainX" },
+];

@@ -28,7 +28,7 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
 
   return (
     <div className="p-6 w-full h-full">
-      <h1 className="text-2xl font-bold text-gray-800 mb-4">CANDIDATE</h1>
+      <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
       <Button>Gather Checked Emails</Button>
       <Button>Gather All Emails</Button>
       <Input />
