@@ -98,6 +98,11 @@ body {
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-blue: var(--blue);
+  --color-gray: var(--gray);
+  --color-pink: var(--pink);
+  --color-green: var(--green);
+  --color-purple: var(--purple);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
