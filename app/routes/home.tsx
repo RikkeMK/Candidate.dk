@@ -47,29 +47,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </Badge>
       ))}
 
-      <div className="mt-6 mb-4 max-w-md">
-        <RadioGroup defaultValue="interns" layout="segmented" className="h-10">
-          <RadioGroupItem value="interns" variant="activefilter">
-            Interns
-          </RadioGroupItem>
-          <RadioGroupItem value="part-time" variant="activefilter">
-            Part Time
-          </RadioGroupItem>
-          <RadioGroupItem value="full-time" variant="activefilter">
-            Full Time
-          </RadioGroupItem>
-        </RadioGroup>
-      </div>
-
       <Button className="mt-2">Click me</Button>
       <Checkbox className="mt-2">Check me</Checkbox>
-      <Input
-        type="radio"
-        variant="radio"
-        className="mt-2"
-        placeholder="Type something"
-      />
-
+      <Input variant="default" className="mt-2" placeholder="Type something" />
+      <Input variant="search" placeholder="Search..." className="mb-4" />
       <Select>
         <SelectTrigger className="w-[180px]">
           <SelectValue placeholder="Theme" />
