@@ -12,7 +12,14 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Switch } from "~/components/ui/switch";
-import { Card } from "~/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
 import {
   Carousel,
   CarouselContent,
@@ -42,7 +49,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <div>
       <h1 className="font-bold text-lg">Skills</h1>
       {skills.map((skill) => (
-        <Badge variant="outline" key={String(skill._id)} className="mr-1 mt-1">
+        <Badge variant="default" key={String(skill._id)} className="mr-1 mt-1">
           {skill.title}
         </Badge>
       ))}
@@ -81,7 +88,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </SelectContent>
       </Select>
       <Switch className="mt-2" />
-      <Card className="mt-2">Hello world</Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Card Title</CardTitle>
+          <CardDescription>Card Description</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p>Card Content</p>
+        </CardContent>
+        <CardFooter>
+          <p>Card Footer</p>
+        </CardFooter>
+      </Card>
+
       <div className="w-10/12 mx-auto">
         <Carousel>
           <CarouselContent>
