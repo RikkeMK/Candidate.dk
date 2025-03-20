@@ -20,8 +20,13 @@ body {
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --background: #f8fafc;
+  --foreground: #1e293b;
+  --blue: #242887;
+  --gray: #f2f2f2;
+  --pink: #ee38bb;
+  --green: #24872e;
+  --purple: #a91fea;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
