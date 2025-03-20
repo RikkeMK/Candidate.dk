@@ -44,5 +44,7 @@ export default [
   route("companies/:id", "routes/companies/[id].tsx"),
   route("recruiter-profile", "routes/recruiter-profile.tsx"),
   route("recruiter/company", "routes/recruiter/company.tsx"),
+  route("recruiter/posts", "routes/recruiter/job-post.tsx"),
+  route("recruiter/posts/:id", "routes/recruiter/job-post/[id].tsx"),
   route("notifications", "routes/notifications.tsx"),
 ] satisfies RouteConfig;
