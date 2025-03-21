@@ -1,11 +1,10 @@
-
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from "../carousel";
+} from "../ui/carousel";
 import ProjectCard from "./ProjectCard";
 
 export default function FeaturedProjects() {

@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
   CardFooter,
-} from "../card";
+} from "../ui/card";
 
 export default function ProjectCard() {
   return (
