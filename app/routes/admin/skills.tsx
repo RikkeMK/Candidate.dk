@@ -11,11 +11,15 @@ type SkillType = {
 
 export async function loader() {
   const skills = await Skill.find();
-  return Response.json({ skills });
+  return Response.json(skills);
 }
 
-export default function Admin({ loaderData }: { skills: Array<SkillType> }) {
-  const { skills } = loaderData;
+export default function Admin({
+  loaderData,
+}: {
+  loaderData: Array<SkillType>;
+}) {
+  const skills = loaderData;
   console.log(loaderData);
   return (
     <div className="p-6 w-full h-full">
