@@ -48,6 +48,22 @@ function useCarousel() {
   return context;
 }
 
+/**
+ * Carousel component built with Embla Carousel
+ *
+ * @example
+ * ```tsx
+ * <Carousel>
+ *   <CarouselContent>
+ *     <CarouselItem>Slide 1</CarouselItem>
+ *     <CarouselItem>Slide 2</CarouselItem>
+ *     <CarouselItem>Slide 3</CarouselItem>
+ *   </CarouselContent>
+ *   <CarouselPrevious />
+ *   <CarouselNext />
+ * </Carousel>
+ * ```
+ */
 function Carousel({
   orientation = "horizontal",
   opts,
@@ -138,6 +154,9 @@ function Carousel({
   );
 }
 
+/**
+ * Container for carousel items
+ */
 function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   const { carouselRef, orientation } = useCarousel();
 
@@ -159,6 +178,9 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Individual carousel slide
+ */
 function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
   const { orientation } = useCarousel();
 
@@ -177,6 +199,9 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+/**
+ * Button to navigate to the previous slide
+ */
 function CarouselPrevious({
   className,
   variant = "outline",
@@ -207,6 +232,9 @@ function CarouselPrevious({
   );
 }
 
+/**
+ * Button to navigate to the next slide
+ */
 function CarouselNext({
   className,
   variant = "outline",

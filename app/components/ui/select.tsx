@@ -4,32 +4,50 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
 
-/*===============================================
-=          Select component, used for selects
-
-Default variant: white background, black text
-
-=
-===============================================*/
-
+/**
+ * Select component collection built on Radix UI Select
+ *
+ * @example
+ * ```tsx
+ * <Select>
+ *   <SelectTrigger className="w-[180px]">
+ *     <SelectValue placeholder="Theme" />
+ *   </SelectTrigger>
+ *   <SelectContent>
+ *     <SelectItem value="light">Light</SelectItem>
+ *     <SelectItem value="dark">Dark</SelectItem>
+ *     <SelectItem value="system">System</SelectItem>
+ *   </SelectContent>
+ * </Select>
+ * ```
+ */
 function Select({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
 }
 
+/**
+ * Group related select items
+ */
 function SelectGroup({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return <SelectPrimitive.Group data-slot="select-group" {...props} />;
 }
 
+/**
+ * Displays the selected value in the trigger
+ */
 function SelectValue({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />;
 }
 
+/**
+ * Button that opens the select dropdown
+ */
 function SelectTrigger({
   className,
   size = "default",
@@ -56,6 +74,9 @@ function SelectTrigger({
   );
 }
 
+/**
+ * Contains the select items
+ */
 function SelectContent({
   className,
   children,
@@ -91,6 +112,9 @@ function SelectContent({
   );
 }
 
+/**
+ * Label for a group of select items
+ */
 function SelectLabel({
   className,
   ...props
@@ -104,6 +128,9 @@ function SelectLabel({
   );
 }
 
+/**
+ * Individual select option
+ */
 function SelectItem({
   className,
   children,
@@ -128,6 +155,9 @@ function SelectItem({
   );
 }
 
+/**
+ * Visual separator between select items
+ */
 function SelectSeparator({
   className,
   ...props
@@ -141,6 +171,9 @@ function SelectSeparator({
   );
 }
 
+/**
+ * Button for scrolling up through options
+ */
 function SelectScrollUpButton({
   className,
   ...props
@@ -159,6 +192,9 @@ function SelectScrollUpButton({
   );
 }
 
+/**
+ * Button for scrolling down through options
+ */
 function SelectScrollDownButton({
   className,
   ...props

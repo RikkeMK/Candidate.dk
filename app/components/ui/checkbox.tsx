@@ -4,14 +4,27 @@ import { CheckIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
 
-/*===============================================
-=          Checkbox component, used for checkboxes
-
-Default variant: blue background, white text
-
-=
-===============================================*/
-
+/**
+ * Checkbox component built on Radix UI Checkbox
+ *
+ * @example
+ * ```tsx
+ * // Basic checkbox
+ * <Checkbox />
+ *
+ * // Checkbox with label
+ * <div className="flex items-center space-x-2">
+ *   <Checkbox id="terms" />
+ *   <label htmlFor="terms">Accept terms and conditions</label>
+ * </div>
+ *
+ * // Disabled checkbox
+ * <Checkbox disabled />
+ *
+ * // Checked by default
+ * <Checkbox defaultChecked />
+ * ```
+ */
 function Checkbox({
   className,
   ...props

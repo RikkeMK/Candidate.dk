@@ -33,6 +33,27 @@ const badgeVariants = cva(
   },
 );
 
+/**
+ * Badge component for displaying short status text or tags
+ *
+ * @example
+ * ```tsx
+ * // Default badge
+ * <Badge>New</Badge>
+ *
+ * // Badge variants
+ * <Badge variant="default">Default</Badge>
+ * <Badge variant="secondary">Secondary</Badge>
+ * <Badge variant="destructive">Error</Badge>
+ * <Badge variant="outline">Outline</Badge>
+ *
+ * // Badge with icon
+ * <Badge>
+ *   <CheckIcon />
+ *   Completed
+ * </Badge>
+ * ```
+ */
 function Badge({
   className,
   variant,
