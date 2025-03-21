@@ -31,7 +31,6 @@ import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 
 import { objectIdToString } from "~/lib/objectId";
 
-
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "New React Router App" },
@@ -50,17 +49,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <div>
       <h1 className="font-bold text-lg">Skills</h1>
       {skills.map((skill) => (
-
-        <Badge variant="default" key={String(skill._id)} className="mr-1 mt-1">
-          {skill.title}
-
         <Badge
-          variant="outline"
+          variant="default"
           key={objectIdToString(skill._id)}
           className="mr-1 mt-1"
         >
           {skill.title}: {objectIdToString(skill._id)}
-
         </Badge>
       ))}
 
