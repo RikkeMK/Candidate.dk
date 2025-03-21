@@ -28,7 +28,7 @@ import {
   CarouselPrevious,
 } from "~/components/ui/carousel";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
-import Abilities from "~/components/ui/Candidate components/Abilities";
+import Abilities from "~/components/candidate-profile/Abilities";
 
 export function meta({}: Route.MetaArgs) {
   return [
