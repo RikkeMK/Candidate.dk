@@ -29,6 +29,9 @@ import {
 } from "~/components/ui/carousel";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 
+import { objectIdToString } from "~/lib/objectId";
+
+
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "New React Router App" },
@@ -37,10 +40,8 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader({}: Route.LoaderArgs) {
-  const skills = await Skill.find({});
-  return {
-    skills: skills.map((skill) => skill.toObject()),
-  };
+  const skills = await Skill.find({}).lean();
+  return { skills };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
@@ -49,8 +50,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <div>
       <h1 className="font-bold text-lg">Skills</h1>
       {skills.map((skill) => (
+
         <Badge variant="default" key={String(skill._id)} className="mr-1 mt-1">
           {skill.title}
+
+        <Badge
+          variant="outline"
+          key={objectIdToString(skill._id)}
+          className="mr-1 mt-1"
+        >
+          {skill.title}: {objectIdToString(skill._id)}
+
         </Badge>
       ))}
 
