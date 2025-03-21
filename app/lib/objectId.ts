@@ -67,7 +67,6 @@ export function objectIdToString(objectId: any): string {
     return objectIdToString(objectId._id);
   }
 
-  // Fallback: return a placeholder or log an error
-  console.error("Unknown ObjectId format:", objectId);
-  return "unknown-id";
+  // Fallback: throw a descriptive error
+  throw new Error(`Unknown ObjectId format: ${JSON.stringify(objectId)}`);
 }
