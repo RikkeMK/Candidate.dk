@@ -4,6 +4,14 @@ import { CheckIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
 
+/*===============================================
+=          Checkbox component, used for checkboxes
+
+Default variant: blue background, white text
+
+=
+===============================================*/
+
 function Checkbox({
   className,
   ...props

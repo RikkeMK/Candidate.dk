@@ -3,6 +3,13 @@ import * as SwitchPrimitive from "@radix-ui/react-switch";
 
 import { cn } from "~/lib/utils";
 
+/*===============================================
+=          Switch component, used for switches
+
+Default variant: blue background, white text
+
+=
+===============================================*/
 function Switch({
   className,
   ...props

@@ -2,6 +2,14 @@ import * as React from "react";
 
 import { cn } from "~/lib/utils";
 
+/*===============================================
+=          Card component, used for cards - Might be updated later
+
+Default variant: gray background, white text
+
+=
+===============================================*/
+
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
