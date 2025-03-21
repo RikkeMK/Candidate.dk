@@ -8,6 +8,15 @@
   --font-sans:
     "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-outfit: 
+    "Outfit", sans-serif;
+}
+
+@font-face {
+  font-family: "Outfit";
+  src: url(/public/Outfit-VariableFont_wght.ttf) format("truetype");
+  font-weight: 1 999;
+  font-style: normal;
 }
 
 html,
@@ -17,7 +26,10 @@ body {
   @media (prefers-color-scheme: dark) {
     color-scheme: dark;
   }
+  font-family: var(--font-outfit);
 }
+
+
 
 :root {
   --background: #f8fafc;
