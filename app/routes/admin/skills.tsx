@@ -1,25 +1,15 @@
 import { Button } from "~/components/ui/button";
 import Skill from "~/db/models/Skill";
 import { Edit2, Trash } from "lucide-react";
-
-type SkillType = {
-  _id: any;
-  title: string;
-  createdAt: string;
-  updatedAt: string;
-  __v: number;
-};
+import type { Route } from "./+types/skills";
+import { objectIdToString } from "~/lib/objectId";
 
 export async function loader() {
-  const skills = await Skill.find();
-  return Response.json(skills);
+  const skills = await Skill.find().lean();
+  return skills;
 }
 
-export default function Admin({
-  loaderData,
-}: {
-  loaderData: Array<SkillType>;
-}) {
+export default function Admin({ loaderData }: Route.ComponentProps) {
   const skills = loaderData;
   console.log(loaderData);
   return (
@@ -29,9 +19,9 @@ export default function Admin({
         <Button>Add Skill</Button>
       </div>
       <div className="flex flex-col gap-2 border-1 border-gray-300 rounded-md shadow-md">
-        {skills.map((skill: SkillType) => (
+        {skills.map((skill) => (
           <div
-            key={skill._id}
+            key={objectIdToString(skill._id)}
             className="flex flex-row place-content-between border-b-1 border-gray-300 px-4 py-1 last:border-b-0 items-center"
           >
             <p className="capitalize">{skill.title}</p>
