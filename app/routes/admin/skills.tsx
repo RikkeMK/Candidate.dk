@@ -1,5 +1,6 @@
 import { Button } from "~/components/ui/button";
 import Skill from "~/db/models/Skill";
+import { Edit2, Trash } from "lucide-react";
 
 type SkillType = {
   _id: any;
@@ -35,8 +36,12 @@ export default function Admin({
           >
             <p className="capitalize">{skill.title}</p>
             <div className="flex flex-row gap-2">
-              <Button>Edit</Button>
-              <Button>Delete</Button>
+              <div>
+                <Edit2 className="fill-blue text-blue h-5" />
+              </div>
+              <div>
+                <Trash className="text-destructive h-5" />
+              </div>
             </div>
           </div>
         ))}
