@@ -186,6 +186,7 @@ recruiterSchema.index({
   "address.street": "text",
   description: "text",
   companyName: "text",
+  userId: 1,
 });
 
 export default mongoose.model("Recruiter", recruiterSchema);
