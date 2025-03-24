@@ -8,7 +8,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Check if the authentication was successful. If not, redirect to the login page.
   const user = await authenticator.authenticate("google", request);
   if (!user) {
-    return redirect("/login");
+    return redirect("/signin");
   }
 
   // Get the session from the request cookie
