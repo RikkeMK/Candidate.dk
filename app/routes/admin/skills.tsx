@@ -13,6 +13,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 
 export async function loader() {
   const skills = await Skill.find().lean();
@@ -44,14 +54,12 @@ export default function Admin({
             <DialogHeader>
               <DialogTitle>Submit a new skill for candidates</DialogTitle>
               <DialogDescription>
-                <Form
-                  className="flex flex-col gap-2 items-center w-full"
-                  method="post"
-                >
+                <Form className="flex flex-col gap-2 w-full" method="post">
                   <Input
                     type="text"
                     id="newskill"
                     name="newskill"
+                    placeholder="Skill name"
                     maxLength={50}
                     className="w-full"
                   ></Input>
@@ -66,25 +74,34 @@ export default function Admin({
           </DialogContent>
         </Dialog>
       </div>
-      <div className="flex flex-col gap-2 border-1 border-gray-300 rounded-md shadow-md">
-        {skills.map((skill) => (
-          <div
-            // needed for corrent ID handling
-            key={objectIdToString(skill._id)}
-            className="flex flex-row place-content-between border-b-1 border-gray-300 px-4 py-1 last:border-b-0 items-center"
-          >
-            <p className="capitalize">{skill.title}</p>
-            <div className="flex flex-row gap-2">
-              <div>
-                <Edit2 className="fill-blue text-blue h-5" />
-              </div>
-              <div>
-                <Trash className="text-destructive h-5" />
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Skill name</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {skills.map((skill) => (
+            <TableRow
+              // needed for corrent ID handling
+              key={objectIdToString(skill._id)}
+            >
+              <TableCell className="flex flex-row place-content-between">
+                <p className="capitalize">{skill.title}</p>
+                <div className="flex flex-row gap-2">
+                  <div>
+                    <Edit2 className="fill-blue text-blue h-5" />
+                  </div>
+                  <div>
+                    <Trash className="text-destructive h-5" />
+                  </div>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <div className="flex flex-col gap-2 border-1 border-gray-300 rounded-md shadow-md"></div>
     </div>
   );
 }
