@@ -3,7 +3,7 @@ export function transformImage({
   transformString,
 }: {
   imageUrl: string;
-  transformString: string;
+  transformString?: string;
 }) {
   const UPLOAD_PATH = "/upload/";
   // If the image is hosted on Cloudinary, add the transformation string, if defined
