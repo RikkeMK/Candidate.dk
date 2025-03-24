@@ -3,20 +3,39 @@ import Skill from "~/db/models/Skill";
 import { Edit2, Trash } from "lucide-react";
 import type { Route } from "./+types/skills";
 import { objectIdToString } from "~/lib/objectId";
+import { data, Form } from "react-router";
+import { Input } from "~/components/ui/input";
 
 export async function loader() {
   const skills = await Skill.find().lean();
   return skills;
 }
 
-export default function Admin({ loaderData }: Route.ComponentProps) {
+export default function Admin({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   const skills = loaderData;
   console.log(loaderData);
   return (
     <div className="p-6 w-full h-full">
-      <div className="flex flex-row place-content-between mb-4">
+      <div className="flex flex-row place-content-between mb-4 items-center">
         <h1 className="font-bold text-xl">Skills</h1>
-        <Button>Add Skill</Button>
+        <Form className="flex flex-row gap-2" method="post">
+          {actionData && actionData.error && (
+            <p className="text-destructive">{actionData.error}</p>
+          )}
+          {actionData && actionData.success && (
+            <p className="text-green-500">{actionData.success}</p>
+          )}
+          <Input
+            type="text"
+            id="newskill"
+            name="newskill"
+            maxLength={50}
+          ></Input>
+          <Button>Add Skill</Button>
+        </Form>
       </div>
       <div className="flex flex-col gap-2 border-1 border-gray-300 rounded-md shadow-md">
         {skills.map((skill) => (
@@ -38,4 +57,22 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       </div>
     </div>
   );
+}
+
+export async function action({ request, params }: Route.ActionArgs) {
+  try {
+    const formData = await request.formData();
+    const newSkill = formData.get("newskill") as string;
+    if (newSkill && newSkill.length > 50) {
+      return data({ error: "Skill name too long" });
+    }
+    const response = await Skill.create({ title: newSkill });
+    if (response) {
+      return data({ success: "Skill submitted" });
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      return data({ error: error.message });
+    }
+  }
 }
