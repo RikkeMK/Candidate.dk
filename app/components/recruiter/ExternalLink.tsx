@@ -1,9 +1,19 @@
 import clsx from "clsx";
-import { buttonStyle } from "../../Mixins/button";
+import { buttonStyle } from "./MixinButton";
 
 const iconClasses = "h-6 w-6";
 
-export const ExternalLink = ({
+interface ExternalLinkProps {
+  title?: string;
+  className?: string;
+  icon?: string;
+  position?: "right" | "left";
+  to?: string;
+  children?: React.ReactNode;
+  colorTheme?: React.CSSProperties;
+}
+
+export const ExternalLink: React.FC<ExternalLinkProps> = ({
   title,
   className,
   icon,

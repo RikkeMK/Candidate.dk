@@ -1,4 +1,4 @@
-import { ExternalLink } from "../../../Base";
+import { ExternalLink } from "./ExternalLink";
 import { LinkIcon } from "./LinkIcon";
 
 /**
@@ -9,10 +9,14 @@ import { LinkIcon } from "./LinkIcon";
  * @param {string[]} props.links - An array of external links to display.
  * @returns {JSX.Element} The ExternalLinks component for rendering external links.
  */
-export const ExternalLinks = ({ links }) => {
+interface ExternalLinksProps {
+  links: string[];
+}
+
+export const ExternalLinks = ({ links }: ExternalLinksProps) => {
   return (
     <div className="mt-5 flex flex-wrap gap-2">
-      {links.map((link) => (
+      {links.map((link: string) => (
         <ExternalLink key={link} to={link} className="">
           <LinkIcon link={link} />
         </ExternalLink>
