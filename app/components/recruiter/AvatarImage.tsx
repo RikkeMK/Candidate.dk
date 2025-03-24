@@ -1,15 +1,10 @@
-import { transformImage } from "../../../../utils/transformImage";
+import { transformImage } from "../../utils/transformImage";
 
-/**
- * AvatarImage component for rendering the user's avatar image.
- *
- * @component
- * @param {Object} props - The component's props.
- * @param {string} props.avatar - The URL of the user's avatar.
- * @returns {JSX.Element} The AvatarImage component for displaying the user's avatar image.
- */
+interface AvatarImageProps {
+  avatar: string;
+}
 
-export const AvatarImage = ({ avatar }) => {
+export const AvatarImage = ({ avatar }: AvatarImageProps) => {
   return (
     <img
       className="aspect-square h-full w-full rounded-full object-cover border-2 border-white shadow-md"
