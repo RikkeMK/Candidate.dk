@@ -16,9 +16,7 @@ import {
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
-  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -86,7 +84,7 @@ export default function Admin({
               // needed for corrent ID handling
               key={objectIdToString(skill._id)}
             >
-              <TableCell className="flex flex-row place-content-between p-4">
+              <TableCell className="flex flex-row place-content-between">
                 <p className="capitalize">{skill.title}</p>
                 <div className="flex flex-row gap-2">
                   <div>
@@ -114,18 +112,18 @@ export async function action({ request }: Route.ActionArgs) {
 
     // temporary: can be done on the database model instead
     if (newSkill && newSkill.length > 50) {
-      return data({ error: "Skill name too long" });
+      return { error: "Skill name too long" };
     }
 
     // submit to database and inform frontend of success
     const response = await Skill.create({ title: newSkill });
     if (response) {
-      return data({ success: "Skill submitted" });
+      return { success: "Skill submitted" };
     }
   } catch (error) {
     // this should also handle errors from the database model
     if (error instanceof Error) {
-      return data({ error: error.message });
+      return { error: error.message };
     }
   }
 }
