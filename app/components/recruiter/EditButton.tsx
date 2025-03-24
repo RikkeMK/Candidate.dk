@@ -1,22 +1,9 @@
 import { Link } from "react-router";
 import { Edit2 } from "lucide-react";
 
-/**
- * EditButton component for displaying an edit button with an optional link or background.
- *
- * @component
- * @param {Object} props - The component props.
- * @param {string} [props.to] - The link URL. If provided, the button will be a Link component.
- * @param {string} [props.title] - The title attribute for the link.
- * @param {boolean} [props.withBackground] - If true, the button will have a rounded background.
- * @returns {React.Element} The rendered EditButton component.
- * @example
- *
- */
-
 interface EditButtonProps {
   colorTheme?: string;
-  to?: string;
+  to: string;
   title?: string;
   withBackground?: boolean;
   [key: string]: any;
