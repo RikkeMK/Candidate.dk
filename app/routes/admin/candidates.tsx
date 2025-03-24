@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import type { Route } from "../../+types/root";
 import { users } from "../../dummydata/adminData";
 import { Button } from "~/components/ui/button";
@@ -20,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { Skeleton } from "~/components/ui/skeleton";
 
 export async function loader() {
   return Response.json(users);
@@ -33,7 +35,29 @@ type User = {
 };
 
 export default function Admin({ loaderData }: { loaderData: User[] }) {
-  const users = loaderData;
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setUsers(loaderData);
+      setLoading(false);
+    }, 500);
+  }, [loaderData]);
+
+  const SkeletonRow = () => (
+    <TableRow>
+      <TableCell>
+        <Skeleton className="h-4 w-[200px]" />
+      </TableCell>
+      <TableCell>
+        <Skeleton className="h-4 w-[150px]" />
+      </TableCell>
+      <TableCell>
+        <Skeleton className="h-4 w-[250px]" />
+      </TableCell>
+    </TableRow>
+  );
 
   return (
     <div className="p-6 w-full h-full">
@@ -42,9 +66,7 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
       <Button>Gather All Emails</Button>
       <Input />
 
-      <div className="flex justify-between gap-4 mb-4">
-        {/* Your Select components remain unchanged */}
-      </div>
+      <div className="flex justify-between gap-4 mb-4"></div>
 
       <Table>
         <TableHeader>
@@ -55,15 +77,19 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {users.map((user: User) => (
-            <TableRow key={user.email}>
-              <TableCell className="font-medium">
-                {user.firstname} {user.lastname}
-              </TableCell>
-              <TableCell>{user.education}</TableCell>
-              <TableCell>{user.email}</TableCell>
-            </TableRow>
-          ))}
+          {loading
+            ? Array(5)
+                .fill(0)
+                .map((_, index) => <SkeletonRow key={index} />)
+            : users.map((user: User) => (
+                <TableRow key={user.email}>
+                  <TableCell className="font-medium">
+                    {user.firstname} {user.lastname}
+                  </TableCell>
+                  <TableCell>{user.education}</TableCell>
+                  <TableCell>{user.email}</TableCell>
+                </TableRow>
+              ))}
         </TableBody>
       </Table>
     </div>

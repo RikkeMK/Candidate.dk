@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router";
+import { Skeleton } from "~/components/ui/skeleton";
 
 export default function Admin() {
   return (
