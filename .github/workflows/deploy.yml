@@ -8,6 +8,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: candidate-dk-staging
     steps:
       - name: Trigger Digital Ocean App Platform Deployment
         uses: digitalocean/app_action@main
