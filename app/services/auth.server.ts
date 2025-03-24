@@ -23,8 +23,12 @@ authenticator.use(
       const googleUser = await getGoogleUser(tokens.accessToken());
 
       // Find or create user in the database.
+      const { firstName, lastName } = splitName(googleUser.name);
       const userId = await findOrCreateUser(
-        googleUser.name,
+        firstName,
+        lastName,
+        googleUser.email,
+        "candidate",
         googleUser.email,
         googleUser.picture,
       );
@@ -35,6 +39,64 @@ authenticator.use(
   ),
   "google",
 );
+
+//______________________ LINKEDIN AUTHENTICATION ______________________
+authenticator.use(
+  new OAuth2Strategy(
+    {
+      clientId: process.env.LINKEDIN_CLIENT_TEST_ID!,
+      clientSecret: process.env.LINKEDIN_CLIENT_TEST_SECRET!,
+      authorizationEndpoint: "https://www.linkedin.com/oauth/v2/authorization",
+      tokenEndpoint: "https://www.linkedin.com/oauth/v2/accessToken",
+      redirectURI: process.env.LINKEDIN_CALLBACK_TEST_URL!,
+      scopes: ["openid", "profile", "email"],
+      codeChallengeMethod: CodeChallengeMethod.S256,
+    },
+    async ({ tokens, request }) => {
+      const linkedinUser = await getLinkedinUser(tokens.accessToken());
+
+      const userId = await findOrCreateUser(
+        linkedinUser.given_name,
+        linkedinUser.family_name,
+        linkedinUser.email,
+        "candidate",
+        linkedinUser.email,
+        linkedinUser.picture,
+      );
+
+      return { _id: userId };
+    },
+  ),
+  "linkedin",
+);
+
+// _______________________HELPER FUNCTIONS______________________
+
+// Helper function to split first and last name
+function splitName(name: string) {
+  const parts = name.split(" ");
+  return {
+    firstName: parts[0],
+    lastName: parts.slice(1).join(" "),
+  };
+}
+
+// Helper function to get user info from LinkedIn
+async function getLinkedinUser(accessToken: string) {
+  const response = await fetch("https://api.linkedin.com/v2/userinfo", {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `LinkedIn API Error: ${response.status} ${response.statusText}`,
+    );
+  }
+
+  return response.json();
+}
 
 // Helper function tp get user info from Google
 async function getGoogleUser(accessToken: string) {
@@ -57,12 +119,22 @@ async function getGoogleUser(accessToken: string) {
 // Helper function to find or create user in the database
 async function findOrCreateUser(
   firstName: string,
+  lastName: string,
+  email: string,
+  role: string,
   mail: string,
   image: string,
 ) {
   let dbUser = await User.findOne({ mail }).lean();
   if (!dbUser) {
-    dbUser = await User.create({ firstName, mail, image });
+    dbUser = await User.create({
+      firstName,
+      lastName,
+      email,
+      role,
+      mail,
+      image,
+    });
   }
   return dbUser._id.toString();
 }
