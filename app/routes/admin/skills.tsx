@@ -86,7 +86,7 @@ export default function Admin({
               // needed for corrent ID handling
               key={objectIdToString(skill._id)}
             >
-              <TableCell className="flex flex-row place-content-between">
+              <TableCell className="flex flex-row place-content-between p-4">
                 <p className="capitalize">{skill.title}</p>
                 <div className="flex flex-row gap-2">
                   <div>
