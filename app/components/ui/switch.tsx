@@ -3,6 +3,30 @@ import * as SwitchPrimitive from "@radix-ui/react-switch";
 
 import { cn } from "~/lib/utils";
 
+/**
+ * Switch component for toggling between states
+ *
+ * @example
+ * ```tsx
+ * // Basic usage
+ * <Switch />
+ *
+ * // With label
+ * <div className="flex items-center space-x-2">
+ *   <Switch id="airplane-mode" />
+ *   <label htmlFor="airplane-mode">Airplane Mode</label>
+ * </div>
+ *
+ * // Disabled state
+ * <Switch disabled />
+ *
+ * // Default checked
+ * <Switch defaultChecked />
+ *
+ * // Controlled component
+ * <Switch checked={isEnabled} onCheckedChange={setIsEnabled} />
+ * ```
+ */
 function Switch({
   className,
   ...props

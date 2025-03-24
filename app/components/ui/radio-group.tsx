@@ -3,24 +3,27 @@ import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "~/lib/utils";
 
-/*===============================================
-=  This is a radio group component, designed to have a filter layout for the  homepage the variant used for the filter can be seen in the example below. Default is the layout is not styled for now. 
-===============================================*/
-/*================================================       
-Be sure to replace hardcoded values with dynamic values from the database.
-        <RadioGroup defaultValue="interns" layout="filter" className="h-10">
-        <RadioGroupItem value="interns" variant="activefilter">
-          Interns
-        </RadioGroupItem>
-        <RadioGroupItem value="part-time" variant="activefilter">
-          Part Time
-        </RadioGroupItem>
-        <RadioGroupItem value="full-time" variant="activefilter">
-          Full Time
-        </RadioGroupItem>
-      </RadioGroup>
-       =
-===============================================*/
+/**
+ * Radio group component with customizable layouts and variants
+ * @description Designed to have a filter layout for the homepage.
+ * The default layout is not styled by default.
+ *
+ * @example
+ * ```tsx
+ * <RadioGroup defaultValue="interns" layout="filter" className="h-10">
+ *   <RadioGroupItem value="interns" variant="activefilter">
+ *     Interns
+ *   </RadioGroupItem>
+ *   <RadioGroupItem value="part-time" variant="activefilter">
+ *     Part Time
+ *   </RadioGroupItem>
+ *   <RadioGroupItem value="full-time" variant="activefilter">
+ *     Full Time
+ *   </RadioGroupItem>
+ * </RadioGroup>
+ * ```
+ * @note Be sure to replace hardcoded values with dynamic values from the database.
+ */
 
 const radioGroupVariants = cva("flex", {
   variants: {
@@ -58,6 +61,27 @@ const radioGroupItemVariants = cva(
   },
 );
 
+/**
+ * Radio group component with customizable layouts and variants.
+ * @description Designed to have a filter layout for the homepage.
+ * The default layout is not styled by default.
+ *
+ * @example
+ * ```tsx
+ * <RadioGroup defaultValue="interns" layout="filter" className="h-10">
+ *   <RadioGroupItem value="interns" variant="activefilter">
+ *     Interns
+ *   </RadioGroupItem>
+ *   <RadioGroupItem value="part-time" variant="activefilter">
+ *     Part Time
+ *   </RadioGroupItem>
+ *   <RadioGroupItem value="full-time" variant="activefilter">
+ *     Full Time
+ *   </RadioGroupItem>
+ * </RadioGroup>
+ * ```
+ * @note Be sure to replace hardcoded values with dynamic values from the database.
+ */
 const RadioGroup = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root> &
@@ -73,6 +97,16 @@ const RadioGroup = React.forwardRef<
 });
 RadioGroup.displayName = RadioGroupPrimitive.Root.displayName;
 
+/**
+ * Individual radio item within a RadioGroup.
+ *
+ * @example
+ * ```tsx
+ * <RadioGroupItem value="option" variant="activefilter">
+ *   Option Label
+ * </RadioGroupItem>
+ * ```
+ */
 const RadioGroupItem = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item> &
