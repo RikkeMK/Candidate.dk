@@ -7,6 +7,8 @@ import {
 
 export default [
   index("routes/home.tsx"),
+  route("/auth/google/callback", "routes/auth/google-callback.ts"),
+  route("/auth/google", "routes/auth/google.ts"),
   layout("layouts/adminSidebar.tsx", [
     route("/admin", "routes/admin/admin.tsx"),
     route("/admin/candidates", "routes/admin/candidates.tsx"),
