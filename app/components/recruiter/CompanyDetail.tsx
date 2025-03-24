@@ -1,13 +1,35 @@
-import { EditButton } from "../EditButton";
-import {
-  AvatarWrapper,
-  ExternalLinks,
-  AvatarImage,
-  CompanyImageWrapper,
-  CompanyImage,
-} from "../CompanyDetails/components";
+import { EditButton } from "./EditButton";
 
-export const CompanyDetails = ({
+import { ExternalLinks } from "./ExternalLinks";
+import { AvatarWrapper } from "./AvatarWrapper";
+import { AvatarImage } from "./AvatarImage";
+import { CompanyImageWrapper } from "./CompanyImageWrapper";
+import { CompanyImage } from "./CompanyImage";
+
+interface CompanyDetailsProps {
+  avatar: string; // Replace 'string' with the appropriate type if needed
+  firstName?: string;
+  lastName?: string;
+  jobTitle?: string;
+  phoneNumber?: string;
+  address?: {
+    city?: string;
+    postalCode?: string;
+    street?: string;
+  };
+  companyName?: string;
+  companyImage?: string;
+  companyWebsiteLink?: string;
+  email?: string;
+  status?: string[];
+  externalLinks?: string[];
+  edit?: boolean;
+  user?: any; // Replace 'any' with the appropriate type if available
+  profile?: any; // Replace 'any' with the appropriate type if available
+  showContactPerson?: boolean;
+}
+
+export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
   avatar,
   firstName,
   lastName,
