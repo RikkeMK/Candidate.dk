@@ -5,7 +5,12 @@ import { SearchIcon } from "lucide-react";
 import { cn } from "~/lib/utils";
 
 /*===============================================
-=  Input component currently 2 varriants: default and search   =
+=  Input component currently 2 varriants: default and search
+
+Default variant: white background, black text
+Search variant: white background, black text, blue border
+
+=
 ===============================================*/
 
 const inputVariants = cva(
@@ -31,6 +36,22 @@ const inputVariants = cva(
   },
 );
 
+/**
+ * Input component with multiple variants and sizes
+ *
+ * @example
+ * ```tsx
+ * // Default input
+ * <Input placeholder="Enter text" />
+ *
+ * // Search input with icon
+ * <Input variant="search" placeholder="Search..." />
+ *
+ * // Different sizes
+ * <Input size="sm" placeholder="Small input" />
+ * <Input size="lg" placeholder="Large input" />
+ * ```
+ */
 function Input({
   className,
   type,
