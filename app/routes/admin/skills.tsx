@@ -21,11 +21,11 @@ export default function Admin({
     <div className="p-6 w-full h-full">
       <div className="flex flex-row place-content-between mb-4 items-center">
         <h1 className="font-bold text-xl">Skills</h1>
-        <Form className="flex flex-row gap-2" method="post">
-          {actionData && actionData.error && (
+        <Form className="flex flex-row gap-2 items-center" method="post">
+          {actionData?.error && (
             <p className="text-destructive">{actionData.error}</p>
           )}
-          {actionData && actionData.success && (
+          {actionData?.success && (
             <p className="text-green-500">{actionData.success}</p>
           )}
           <Input
