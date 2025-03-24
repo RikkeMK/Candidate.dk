@@ -5,6 +5,14 @@ import type { Route } from "./+types/skills";
 import { objectIdToString } from "~/lib/objectId";
 import { data, Form } from "react-router";
 import { Input } from "~/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog";
 
 export async function loader() {
   const skills = await Skill.find().lean();
@@ -20,22 +28,43 @@ export default function Admin({
     <div className="p-6 w-full h-full">
       <div className="flex flex-row place-content-between mb-4 items-center">
         <h1 className="font-bold text-xl">Skills</h1>
-        <Form className="flex flex-row gap-2 items-center" method="post">
-          {/* display form submission result to user */}
-          {actionData?.error && (
-            <p className="text-destructive">{actionData.error}</p>
-          )}
-          {actionData?.success && (
-            <p className="text-green">{actionData.success}</p>
-          )}
-          <Input
-            type="text"
-            id="newskill"
-            name="newskill"
-            maxLength={50}
-          ></Input>
-          <Button>Add Skill</Button>
-        </Form>
+        {/* display form submission result to user */}
+        {actionData?.error && (
+          <p className="text-destructive">{actionData.error}</p>
+        )}
+        {actionData?.success && (
+          <p className="text-green">{actionData.success}</p>
+        )}
+
+        <Dialog>
+          <DialogTrigger>
+            <Button type="button">Add Skill</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Submit a new skill for candidates</DialogTitle>
+              <DialogDescription>
+                <Form
+                  className="flex flex-col gap-2 items-center w-full"
+                  method="post"
+                >
+                  <Input
+                    type="text"
+                    id="newskill"
+                    name="newskill"
+                    maxLength={50}
+                    className="w-full"
+                  ></Input>
+                  <DialogTrigger className="w-full">
+                    <Button type="submit" className="w-full">
+                      Submit
+                    </Button>
+                  </DialogTrigger>
+                </Form>
+              </DialogDescription>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>
       </div>
       <div className="flex flex-col gap-2 border-1 border-gray-300 rounded-md shadow-md">
         {skills.map((skill) => (
