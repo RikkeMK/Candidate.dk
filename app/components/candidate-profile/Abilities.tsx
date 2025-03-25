@@ -5,7 +5,9 @@ export default function Abilities() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Abilities</CardTitle>
+        <CardTitle>
+          <h2>Abilities</h2>
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <h3>Skills</h3>
