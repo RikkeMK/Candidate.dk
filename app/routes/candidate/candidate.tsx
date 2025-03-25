@@ -22,7 +22,7 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
     new Date(dateString).toLocaleDateString("en-GB");
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 ">
+    <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr_1fr] gap-6 p-6 mx-40">
       {/* Left column */}
       <div className="flex flex-col gap-6">
         <Card>
@@ -40,7 +40,7 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
           <h2 className="text-lg font-bold">
             Searching for an internship for fall 2025
           </h2>
-          <span className="text-sm text-muted-foreground">
+          <span className="text-sm">
             {formatDate(candidate.internship.start)} -{" "}
             {formatDate(candidate.internship.end)}
           </span>
