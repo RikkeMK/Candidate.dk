@@ -8,17 +8,17 @@ export default function Abilities() {
         <CardTitle>Abilities</CardTitle>
       </CardHeader>
       <CardContent>
-        <p>Skills</p>
+        <h3>Skills</h3>
         <ul className="flex flex-wrap gap-2">
           <Badge variant="secondary">Frontend development</Badge>
           <Badge variant="secondary">Backend development</Badge>
         </ul>
-        <p className="mt-2">Tools & programs</p>
+        <h3 className="mt-2">Tools & programs</h3>
         <ul className="flex flex-wrap gap-2">
           <Badge variant="secondary">Frontend development</Badge>
           <Badge variant="secondary">Backend development</Badge>
         </ul>
-        <p className="mt-2">Personal competences</p>
+        <h3 className="mt-2">Personal competences</h3>
         <ul className="flex flex-wrap gap-2">
           <Badge variant="secondary">Frontend development</Badge>
           <Badge variant="secondary">Backend development</Badge>
