@@ -23,9 +23,11 @@ interface CompanyDetailsProps {
   email?: string;
   status?: string[];
   externalLinks?: string[];
+  jobPostsLinks?: string[];
   edit?: boolean;
   user?: any; // Replace 'any' with the appropriate type if available
   profile?: any; // Replace 'any' with the appropriate type if available
+  benefits?: any; // Replace 'any' with the appropriate type if available
   showContactPerson?: boolean;
 }
 

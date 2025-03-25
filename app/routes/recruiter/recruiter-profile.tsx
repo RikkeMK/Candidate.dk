@@ -8,53 +8,107 @@ import { CompanyDetails } from "~/components/recruiter/CompanyDetail";
 import { AdditionalDetailsRecruiter } from "~/components/recruiter/AdditionalDetailsRecruiter"; // Add this line
 import { Cover } from "~/components/recruiter/Cover";
 import { ToggleButton } from "~/components/recruiter/ToggleButton";
+import {
+  isRouteErrorResponse,
+  Link,
+  redirect,
+  useFetcher,
+  useLoaderData,
+  useRouteError,
+} from "react-router";
+import { EyeOff } from "lucide-react";
+import { Button } from "@headlessui/react";
 
-// import BookmarkedCandidates from "~/components/features/BookmarkedCandidates/BookmarkedCandidates";
-// import Button from "~/components/Button";
-// import { RiEyeLine, RiEyeOffLine } from "react-icons/ri";
+// export async function loader({ request }) {
+//   const user = await getUser(request.headers.get("Cookie"));
 
-export async function loader({ request }) {
-  const user = await getUser(request.headers.get("Cookie"));
+// if (!user.loggedIn) {
+//   throw redirect("/login");
+// }
 
-  if (!user.loggedIn) {
-    throw redirect("/login");
-  }
+// if (!user.role === "recruiter") {
+//   throw redirect("/login"); // if logged in -> automatically redirects to candidates page
+// }
 
-  if (!user.role === "recruiter") {
-    throw redirect("/login"); // if logged in -> automatically redirects to candidates page
-  }
+export async function loader() {
+  const dummyRecruiter = {
+    firstName: "Alice",
+    lastName: "Johnson",
+    avatar: null,
+    jobTitle: "Senior Tech Recruiter",
+    phoneNumber: "+1 234 567 8901",
+    email: "alice.johnson@techhire.com",
+    companyName: "TechHire Solutions",
+    companyWebsiteLink: "https://techhire.com",
+    jobPostsLinks: ["https://techhire.com/jobs"],
+    companyImage: null,
+    address: "123 Main St, San Francisco, CA",
+    benefits: ["Health Insurance", "401(k) Matching", "Remote Work"],
+    description: "Connecting top talent with innovative companies.",
+    internDescription:
+      "We offer internship programs in tech and business fields.",
+    matchAgent: {
+      preferredSkills: ["JavaScript", "Python", "Leadership"],
+      experienceLevel: "Mid-Senior",
+    },
+    cover: "https://example.com/cover-image.jpg",
+    visible: true,
+  };
 
-  const profile = await mongoose.models.Recruiter.findById(user.id)
-    .populate({
-      path: "bookmarkedCandidates",
-      populate: {
-        path: "education",
-        model: "Education",
-      },
-    })
-    .populate({
-      path: "matchAgent",
-      model: "MatchAgent",
-      populate: {
-        path: "skills",
-        model: "Skill",
-      },
-    })
-    .populate("benefits");
+  const dummyCandidates = [
+    {
+      firstName: "Jane",
+      avatar: null,
+      education: [{ title: "Computer Science" }],
+      skills: [{ title: "JavaScript" }, { title: "React" }],
+    },
+    {
+      firstName: "John",
+      avatar: null,
+      education: [{ title: "Business Administration" }],
+      skills: [{ title: "Excel" }, { title: "Communication" }],
+    },
+    {
+      firstName: "Emily",
+      avatar: null,
+      education: [{ title: "Data Science" }],
+      skills: [{ title: "Python" }, { title: "Machine Learning" }],
+    },
+  ];
 
-  const candidates = await mongoose.models.Candidate.find({ visible: true })
-    .select("firstName avatar education skills")
-    .populate("skills", "title -_id")
-    .populate("education", "title -_id");
-
-  if (!profile) {
-    throw new Response(`Can't find profile id ${user.id}`, {
-      status: 404,
-    });
-  }
-
-  return json({ profile, candidates });
+  return { profile: dummyRecruiter, candidates: dummyCandidates };
 }
+
+// const profile = await mongoose.models.Recruiter.findById(user.id)
+//   .populate({
+//     path: "bookmarkedCandidates",
+//     populate: {
+//       path: "education",
+//       model: "Education",
+//     },
+//   })
+//   .populate({
+//     path: "matchAgent",
+//     model: "MatchAgent",
+//     populate: {
+//       path: "skills",
+//       model: "Skill",
+//     },
+//   })
+//   .populate("benefits");
+
+// const candidates = await mongoose.models.Candidate.find({ visible: true })
+//   .select("firstName avatar education skills")
+//   .populate("skills", "title -_id")
+//   .populate("education", "title -_id");
+
+// if (!profile) {
+//   throw new Response(`Can't find profile id ${user.id}`, {
+//     status: 404,
+//   });
+// }
+
+// return Response.json({ profile, candidates });
 
 export default function ProfilePage() {
   const visibilityFetcher = useFetcher();
@@ -76,7 +130,7 @@ export default function ProfilePage() {
               email={profile.email}
               companyName={profile.companyName}
               companyWebsiteLink={profile.companyWebsiteLink}
-              jobPostsLink={profile.jobPostsLink}
+              jobPostsLinks={profile.jobPostsLinks}
               edit={true}
               companyImage={profile.companyImage}
               showContactPerson={view === "profile"}
@@ -93,7 +147,7 @@ export default function ProfilePage() {
               </div>
               <div className="flex flex-row gap-2 items-center mb-2">
                 <button type="submit" name="intent" value="hide">
-                  <RiEyeOffLine
+                  <EyeOff
                     className={
                       profile.visible
                         ? "text-gray-400"
@@ -114,7 +168,7 @@ export default function ProfilePage() {
                   value={profile.visible}
                 />
                 <button type="submit" name="intent" value="show">
-                  <RiEyeLine
+                  <EyeOff
                     className={
                       profile.visible
                         ? "text-black dark:text-white"
@@ -169,7 +223,7 @@ export default function ProfilePage() {
                     </div>
                   </div>
 
-                  {view === "profile"
+                  {/* {view === "profile"
                     ? profile && (
                         <AdditionalDetailsRecruiter
                           description={profile.description}
@@ -187,33 +241,33 @@ export default function ProfilePage() {
                           profile={profile}
                           allCandidates={candidates}
                         />
-                      )}
+                      )} */}
                 </div>
               </div>
             </div>
           </section>
         </main>
       </MaxWidth>
-      <Outlet />
+      {/* <Outlet /> */}
     </>
   );
 }
 
-export async function action({ request }) {
-  const user = await getUser(request.headers.get("Cookie"));
+// export async function action({ request }) {
+//   const user = await getUser(request.headers.get("Cookie"));
 
-  if (!user.loggedIn) {
-    return redirect("/login");
-  }
+//   if (!user.loggedIn) {
+//     return redirect("/login");
+//   }
 
-  const form = await request.formData();
+//   const form = await request.formData();
 
-  const recruiter = await mongoose.models.Recruiter.findById(user.id);
-  const makeVisible = form.get("intent") === "show";
-  recruiter.visible = makeVisible;
-  await recruiter.save();
-  return null;
-}
+//   const recruiter = await mongoose.models.Recruiter.findById(user.id);
+//   const makeVisible = form.get("intent") === "show";
+//   recruiter.visible = makeVisible;
+//   await recruiter.save();
+//   return null;
+// }
 
 export function ErrorBoundary() {
   const error = useRouteError();
@@ -229,7 +283,9 @@ export function ErrorBoundary() {
   }
   return (
     <h1 className="font-bold text-red-500">
-      {error.name}: {error.message}
+      {error instanceof Error
+        ? `${error.name}: ${error.message}`
+        : "An unknown error occurred"}
     </h1>
   );
 }
