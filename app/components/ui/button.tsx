@@ -4,6 +4,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "~/lib/utils";
 
+/*===============================================
+=          Button component, used for buttons
+
+Default variant: blue background, white text
+Destructive variant: red background, white text
+Outline variant: white background, blue border
+
+=
+===============================================*/
+
 const buttonVariants = cva(
   "inline-flex items-center justify-center whitespace-nowrap rounded-md text-m font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
   {
@@ -35,6 +45,29 @@ const buttonVariants = cva(
   },
 );
 
+/**
+ * Button component with multiple variants and sizes
+ *
+ * @example
+ * ```tsx
+ * // Default button
+ * <Button>Click me</Button>
+ *
+ * // Button variants
+ * <Button variant="default">Default</Button>
+ * <Button variant="destructive">Delete</Button>
+ * <Button variant="outline">Outline</Button>
+ * <Button variant="secondary">Secondary</Button>
+ * <Button variant="ghost">Ghost</Button>
+ * <Button variant="link">Link</Button>
+ *
+ * // Button sizes
+ * <Button size="default">Default</Button>
+ * <Button size="sm">Small</Button>
+ * <Button size="lg">Large</Button>
+ * <Button size="icon"><Icon /></Button>
+ * ```
+ */
 function Button({
   className,
   variant,
