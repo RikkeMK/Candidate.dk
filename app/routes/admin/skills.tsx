@@ -46,38 +46,37 @@ export default function Admin({
         )}
 
         <Dialog>
-          <DialogTrigger>
+          <DialogTrigger asChild>
             <Button type="button">Add Skill</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Submit a new skill for candidates</DialogTitle>
-              <DialogDescription>
-                <p className="mb-4">Enter a title for the new skill</p>
-
-                <Form className="flex flex-col gap-2 w-full" method="post">
-                  <Input
-                    type="text"
-                    id="newskill"
-                    name="newskill"
-                    placeholder="Skill name"
-                    maxLength={50}
-                    className="w-full"
-                  ></Input>
-                  <div className="w-full flex flex-row gap-4">
-                    <DialogTrigger className="w-full">
-                      <Button type="reset" className="w-full" variant="outline">
-                        Cancel
-                      </Button>
-                    </DialogTrigger>
-                    <DialogTrigger className="w-full">
-                      <Button type="submit" className="w-full">
-                        Submit
-                      </Button>
-                    </DialogTrigger>
-                  </div>
-                </Form>
+              <DialogDescription className="mb-4">
+                Enter a title for the new skill
               </DialogDescription>
+              <Form className="flex flex-col gap-2 w-full" method="post">
+                <Input
+                  type="text"
+                  id="newskill"
+                  name="newskill"
+                  placeholder="Skill name"
+                  maxLength={50}
+                  className="w-full"
+                ></Input>
+                <div className="w-full flex flex-row gap-4">
+                  <DialogTrigger className="w-full" asChild>
+                    <Button type="reset" className="w-full" variant="outline">
+                      Cancel
+                    </Button>
+                  </DialogTrigger>
+                  <DialogTrigger className="w-full" asChild>
+                    <Button type="submit" className="w-full">
+                      Submit
+                    </Button>
+                  </DialogTrigger>
+                </div>
+              </Form>
             </DialogHeader>
           </DialogContent>
         </Dialog>

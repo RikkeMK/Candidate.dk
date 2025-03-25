@@ -24,7 +24,7 @@ export default function DeleteItemForm({
 
   return (
     <Dialog>
-      <DialogTrigger>
+      <DialogTrigger asChild>
         <Trash className="text-destructive h-5" />
       </DialogTrigger>
       <DialogContent>
@@ -34,31 +34,27 @@ export default function DeleteItemForm({
               ? `Are you sure you want to delete ${prev}?`
               : "Are you sure you want to delete this item?"}
           </DialogTitle>
-          <DialogDescription>
-            <p className="mb-4">This will permanently delete this entry</p>
-            <fetcher.Form
-              method="post"
-              action={`/admin/${location}/delete/${itemId}`}
-              className="flex flex-col gap-4"
-            >
-              <div className="w-full flex flex-row gap-4">
-                <DialogTrigger className="w-full">
-                  <Button type="reset" className="w-full" variant="outline">
-                    Cancel
-                  </Button>
-                </DialogTrigger>
-                <DialogTrigger className="w-full">
-                  <Button
-                    type="submit"
-                    className="w-full"
-                    variant="destructive"
-                  >
-                    Delete
-                  </Button>
-                </DialogTrigger>
-              </div>
-            </fetcher.Form>
+          <DialogDescription className="mb-4">
+            This will permanently delete this entry
           </DialogDescription>
+          <fetcher.Form
+            method="post"
+            action={`/admin/${location}/delete/${itemId}`}
+            className="flex flex-col gap-4"
+          >
+            <div className="w-full flex flex-row gap-4">
+              <DialogTrigger className="w-full" asChild>
+                <Button type="reset" className="w-full" variant="outline">
+                  Cancel
+                </Button>
+              </DialogTrigger>
+              <DialogTrigger className="w-full" asChild>
+                <Button type="submit" className="w-full" variant="destructive">
+                  Delete
+                </Button>
+              </DialogTrigger>
+            </div>
+          </fetcher.Form>
         </DialogHeader>
       </DialogContent>
     </Dialog>
