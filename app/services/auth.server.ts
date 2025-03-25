@@ -1,5 +1,6 @@
 import { Authenticator } from "remix-auth";
 import { CodeChallengeMethod, OAuth2Strategy } from "remix-auth-oauth2";
+import { LinkedInStrategy } from "remix-auth-linkedin-next";
 import User from "~/db/models/User";
 
 // Create instance of the authenticator
@@ -29,7 +30,6 @@ authenticator.use(
         lastName,
         googleUser.email,
         "candidate",
-        googleUser.email,
         googleUser.picture,
       );
 
@@ -41,24 +41,48 @@ authenticator.use(
 );
 
 //______________________ LINKEDIN AUTHENTICATION ______________________
+// authenticator.use(
+//   new OAuth2Strategy(
+//     {
+//       clientId: process.env.LINKEDIN_CLIENT_TEST_ID!,
+//       clientSecret: process.env.LINKEDIN_CLIENT_TEST_SECRET!,
+//       authorizationEndpoint: "https://www.linkedin.com/oauth/v2/authorization",
+//       tokenEndpoint: "https://www.linkedin.com/oauth/v2/accessToken",
+//       redirectURI: process.env.LINKEDIN_CALLBACK_TEST_URL!,
+//       scopes: ["openid", "profile", "email"],
+//       codeChallengeMethod: CodeChallengeMethod.S256,
+//     },
+//     async ({ tokens, request }) => {
+//       const linkedinUser = await getLinkedinUser(tokens.accessToken());
+
+//       const userId = await findOrCreateUser(
+//         linkedinUser.given_name,
+//         linkedinUser.family_name,
+//         linkedinUser.email,
+//         "candidate",
+//         linkedinUser.email,
+//         linkedinUser.picture,
+//       );
+
+//       return { _id: userId };
+//     },
+//   ),
+//   "linkedin",
+// );
+
 authenticator.use(
-  new OAuth2Strategy(
+  new LinkedInStrategy(
     {
       clientId: process.env.LINKEDIN_CLIENT_TEST_ID!,
       clientSecret: process.env.LINKEDIN_CLIENT_TEST_SECRET!,
-      authorizationEndpoint: "https://www.linkedin.com/oauth/v2/authorization",
-      tokenEndpoint: "https://www.linkedin.com/oauth/v2/accessToken",
       redirectURI: process.env.LINKEDIN_CALLBACK_TEST_URL!,
       scopes: ["openid", "profile", "email"],
-      codeChallengeMethod: CodeChallengeMethod.S256,
     },
-    async ({ tokens, request }) => {
+    async ({ tokens, profile }) => {
       const linkedinUser = await getLinkedinUser(tokens.accessToken());
-
       const userId = await findOrCreateUser(
         linkedinUser.given_name,
         linkedinUser.family_name,
-        linkedinUser.email,
         "candidate",
         linkedinUser.email,
         linkedinUser.picture,
@@ -122,17 +146,15 @@ async function findOrCreateUser(
   lastName: string,
   email: string,
   role: string,
-  mail: string,
   image: string,
 ) {
-  let dbUser = await User.findOne({ mail }).lean();
+  let dbUser = await User.findOne({ email }).lean();
   if (!dbUser) {
     dbUser = await User.create({
       firstName,
       lastName,
       email,
       role,
-      mail,
       image,
     });
   }
