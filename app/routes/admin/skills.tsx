@@ -21,6 +21,8 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import EditItemForm from "~/components/EditItemForm";
+import DeleteItemForm from "~/components/DeleteItemForm";
 
 export async function loader() {
   const skills = await Skill.find().lean();
@@ -87,12 +89,12 @@ export default function Admin({
               <TableCell className="flex flex-row place-content-between">
                 <p className="capitalize">{skill.title}</p>
                 <div className="flex flex-row gap-2">
-                  <div>
-                    <Edit2 className="fill-blue text-blue h-5" />
-                  </div>
-                  <div>
-                    <Trash className="text-destructive h-5" />
-                  </div>
+                  <EditItemForm
+                    skillId={objectIdToString(skill._id)}
+                  ></EditItemForm>
+                  <DeleteItemForm
+                    skillId={objectIdToString(skill._id)}
+                  ></DeleteItemForm>
                 </div>
               </TableCell>
             </TableRow>
