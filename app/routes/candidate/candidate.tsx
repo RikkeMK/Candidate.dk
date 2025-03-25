@@ -18,6 +18,9 @@ export async function loader({ params }: Route.LoaderArgs) {
 export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
   const { candidate } = loaderData;
 
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString("en-GB");
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 ">
       {/* Left column */}
@@ -33,7 +36,15 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
 
       {/* Middle column */}
       <div className="flex flex-col gap-6">
-  
+        <div className="flex flex-col">
+          <h2 className="text-lg font-bold">
+            Searching for an internship for fall 2025
+          </h2>
+          <span className="text-sm text-muted-foreground">
+            {formatDate(candidate.internship.start)} -{" "}
+            {formatDate(candidate.internship.end)}
+          </span>
+        </div>
         <IntroductionCard />
 
         <Card>
