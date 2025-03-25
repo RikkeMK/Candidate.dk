@@ -7,8 +7,10 @@ import { isbot } from "isbot";
 import type { RenderToPipeableStreamOptions } from "react-dom/server";
 import { renderToPipeableStream } from "react-dom/server";
 import connectDb from "./db/database.server";
+import seedDatabase from "./db/seedDatabase.server";
 
 connectDb();
+await seedDatabase();
 
 export const streamTimeout = 5_000;
 
