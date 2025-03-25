@@ -3,7 +3,7 @@ import { Badge } from "~/components/ui/badge";
 export default function Abilities() {
   return (
     <div className="p-8 bg-gray dark:bg-gray-800 rounded-2xl shadow-md">
-      <h2 className="text-2xl">Abilities</h2>
+      <h3 className="text-2xl">Abilities</h3>
       <p className="mt-2">Skills</p>
       <ul className="flex flex-wrap gap-2">
         <Badge variant="secondary">Frontend development</Badge>
