@@ -14,9 +14,9 @@ import {
 
 export default function Admin() {
   return (
-    <div className="flex flex-row h-svh mx-auto max-w-7xl p-4 gap-4 items-start">
-      <div className="w-64 border-2 rounded-lg border-gray-200 sticky top-[50px]">
-        <ul className="flex flex-col">
+    <div className="flex flex-row h-svh items-center justify-between mx-auto max-w-7xl p-4">
+      <div className="flex flex-row w-full h-full items-center justify-between gap-10 border-2 rounded-lg border-gray-200 mx-auto p-4">
+        <ul className="flex flex-col gap-4 h-full">
           <li>
             <NavLink
               to="/admin/candidates"
@@ -188,10 +188,10 @@ export default function Admin() {
             </NavLink>
           </li>
         </ul>
-      </div>
 
-      <div className="flex-grow rounded-lg border-gray-200 p-4 h-full">
-        <Outlet />
+        <div className="flex grow place-content-center h-full overflow-y-scroll">
+          <Outlet />
+        </div>
       </div>
     </div>
   );
