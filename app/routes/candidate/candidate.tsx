@@ -45,7 +45,7 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
             {formatDate(candidate.internship.end)}
           </span>
         </div>
-        <IntroductionCard />
+        <IntroductionCard seeking={candidate?.seeking} description={candidate?.description}/>
 
         <Card>
           <CardHeader>
