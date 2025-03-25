@@ -1,0 +1,135 @@
+import PerksAndBenefitsCard from "../PerksAndBenefitsCard";
+import { removeArrayDuplicatesById } from "./removeArrayDuplicatesById";
+import { RiLink } from "react-icons/ri";
+import { Link } from "@remix-run/react";
+import { RxPlus } from "react-icons/rx";
+import { SkillBadge } from "./SkillBadge";
+
+export const AdditionalDetailsRecruiter = ({
+  description,
+  internDescription,
+  jobPostsLink = "",
+  edit = false,
+  matchAgent,
+  benefits,
+  companyName,
+}) => {
+  // Get skills from matchAgent and remove duplicates
+  // Todo: limit to one responsive line -> limit + show hover tooltip for hidden skills
+  const uniqueSkills = removeArrayDuplicatesById(matchAgent);
+
+  return (
+    <section className="flex flex-col gap-16">
+      <div className="flex flex-col gap-8">
+        {/* ABOUT */}
+        <div className="flex flex-col gap-2">
+          <h3 className="text-2xl font-bold text-primary dark:text-slate-200">
+            About
+          </h3>
+          {description ? (
+            <p className="dark:text-slate-300 text-gray-600 text-lg">
+              {description}
+            </p>
+          ) : edit ? (
+            <div className="flex flex-wrap gap-1">
+              <p>You haven't added any description yet.</p>
+              <Link
+                className="text-primary"
+                to="/recruiter-profile/edit/general-details"
+              >
+                Edit description.
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-1">
+              <p>{companyName + " haven't added any description yet."}</p>
+            </div>
+          )}
+        </div>
+
+        {/* LOOKING FOR SKILLS */}
+        {matchAgent && matchAgent.length > 0 && (
+          <div className="flex flex-col">
+            <h3 className="text-md font-semibold text-primary dark:text-slate-100 mb-2">
+              Looking for
+            </h3>
+
+            {/* TAGS */}
+            <div className="w-fit flex gap-1 flex-wrap items-center">
+              {uniqueSkills.map((skill) => (
+                <SkillBadge key={skill._id} title={skill.title} />
+              ))}
+
+              {edit && (
+                <Link
+                  className="text-primary hover:opacity-60 transition-all duration-200 h-8 w-8 flex items-center justify-center"
+                  to="/recruiter-profile/edit/match-agent"
+                >
+                  <RxPlus size={20} className="fill-slate-700" />
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+      {/* IDEAL CANDIDATE */}
+      {internDescription && (
+        <div className="flex flex-col">
+          <h3 className="text-xl font-bold text-primary dark:text-slate-100 mb-4">
+            Our ideal candidate
+          </h3>
+          <p className="text-lg dark:text-slate-300 rounded-2xl bg-secondary dark:bg-slate-900 p-8 shadow-md">
+            {internDescription ? internDescription : "No description added."}
+          </p>
+        </div>
+      )}
+
+      {/* PERKS AND BENEFITS */}
+      {benefits && benefits.length > 0 && (
+        <div className="flex flex-col">
+          <h3 className="text-xl font-bold text-primary dark:text-slate-100 mb-2">
+            Perks & Benefits
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {benefits.map(({ _id, icon, title }) => (
+              <PerksAndBenefitsCard key={_id} icon={icon} title={title} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!benefits && edit && (
+        <div className="flex flex-wrap gap-1">
+          <p>You haven't added any company benefits and perks yet.</p>
+          <Link
+            className="text-primary"
+            to="/recruiter-profile/edit/general-details"
+          >
+            Edit
+          </Link>
+        </div>
+      )}
+
+      {jobPostsLink && (
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-1">
+            <h3 className="text-xl font-bold text-primary dark:text-slate-100 mb-2">
+              Apply with us
+            </h3>
+            <p>Follow the link below and check our most recent job postings.</p>
+          </div>
+
+          <a
+            href={jobPostsLink}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-center p-24 shadow-md rounded-2xl bg-gray-200 dark:bg-slate-900 dark:text-slate-100 text-center font-semibold transition-all duration-200 hover:bg-secondary-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 hover:opacity-70"
+          >
+            <RiLink size={40} className="fill-slate-700" />
+          </a>
+        </div>
+      )}
+    </section>
+  );
+};
