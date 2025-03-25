@@ -1,4 +1,4 @@
-import { Edit2, Trash } from "lucide-react";
+import { Trash } from "lucide-react";
 import { useFetcher } from "react-router";
 import {
   Dialog,
@@ -13,9 +13,11 @@ import { Button } from "./ui/button";
 export default function DeleteItemForm({
   itemId,
   location,
+  prev,
 }: {
   itemId: string;
   location: string;
+  prev?: string;
 }) {
   let fetcher = useFetcher();
   let busy = fetcher.state !== "idle";
@@ -27,8 +29,13 @@ export default function DeleteItemForm({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Are you sure you want to delete this item?</DialogTitle>
+          <DialogTitle>
+            {prev
+              ? `Are you sure you want to delete ${prev}?`
+              : "Are you sure you want to delete this item?"}
+          </DialogTitle>
           <DialogDescription>
+            <p className="mb-4">This will permanently delete this entry</p>
             <fetcher.Form
               method="post"
               action={`/admin/${location}/delete/${itemId}`}
@@ -36,17 +43,17 @@ export default function DeleteItemForm({
             >
               <div className="w-full flex flex-row gap-4">
                 <DialogTrigger className="w-full">
+                  <Button type="reset" className="w-full" variant="outline">
+                    Cancel
+                  </Button>
+                </DialogTrigger>
+                <DialogTrigger className="w-full">
                   <Button
                     type="submit"
                     className="w-full"
                     variant="destructive"
                   >
                     Delete
-                  </Button>
-                </DialogTrigger>
-                <DialogTrigger className="w-full">
-                  <Button type="reset" className="w-full" variant="outline">
-                    Cancel
                   </Button>
                 </DialogTrigger>
               </div>

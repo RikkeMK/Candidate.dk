@@ -54,6 +54,8 @@ export default function Admin({
             <DialogHeader>
               <DialogTitle>Submit a new skill for candidates</DialogTitle>
               <DialogDescription>
+                <p className="mb-4">Enter a title for the new skill</p>
+
                 <Form className="flex flex-col gap-2 w-full" method="post">
                   <Input
                     type="text"
@@ -63,11 +65,18 @@ export default function Admin({
                     maxLength={50}
                     className="w-full"
                   ></Input>
-                  <DialogTrigger className="w-full">
-                    <Button type="submit" className="w-full">
-                      Submit
-                    </Button>
-                  </DialogTrigger>
+                  <div className="w-full flex flex-row gap-4">
+                    <DialogTrigger className="w-full">
+                      <Button type="reset" className="w-full" variant="outline">
+                        Cancel
+                      </Button>
+                    </DialogTrigger>
+                    <DialogTrigger className="w-full">
+                      <Button type="submit" className="w-full">
+                        Submit
+                      </Button>
+                    </DialogTrigger>
+                  </div>
                 </Form>
               </DialogDescription>
             </DialogHeader>
@@ -92,10 +101,12 @@ export default function Admin({
                   <EditItemForm
                     itemId={objectIdToString(skill._id)}
                     location="skills"
+                    prev={skill.title}
                   ></EditItemForm>
                   <DeleteItemForm
                     itemId={objectIdToString(skill._id)}
                     location="skills"
+                    prev={skill.title}
                   ></DeleteItemForm>
                 </div>
               </TableCell>

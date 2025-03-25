@@ -14,9 +14,11 @@ import { Button } from "./ui/button";
 export default function EditItemForm({
   itemId,
   location,
+  prev,
 }: {
   itemId: string;
   location: string;
+  prev?: string;
 }) {
   let fetcher = useFetcher();
   let busy = fetcher.state !== "idle";
@@ -30,6 +32,8 @@ export default function EditItemForm({
         <DialogHeader>
           <DialogTitle>Edit skill</DialogTitle>
           <DialogDescription>
+            <p className="mb-4">Enter a new title for this item</p>
+
             <fetcher.Form
               method="post"
               action={`/admin/${location}/edit/${itemId}`}
@@ -39,20 +43,20 @@ export default function EditItemForm({
                 type="text"
                 id="newtitle"
                 name="newtitle"
-                placeholder="New Skill name"
+                placeholder={prev ? prev : "New title"}
                 maxLength={50}
                 className="w-full"
               ></Input>
 
               <div className="w-full flex flex-row gap-4">
                 <DialogTrigger className="w-full">
-                  <Button type="submit" className="w-full">
-                    Submit
+                  <Button type="reset" className="w-full" variant="outline">
+                    Cancel
                   </Button>
                 </DialogTrigger>
                 <DialogTrigger className="w-full">
-                  <Button type="reset" className="w-full" variant="outline">
-                    Cancel
+                  <Button type="submit" className="w-full">
+                    Submit
                   </Button>
                 </DialogTrigger>
               </div>
