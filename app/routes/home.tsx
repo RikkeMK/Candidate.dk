@@ -28,6 +28,7 @@ import {
   CarouselPrevious,
 } from "~/components/ui/carousel";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
+import Abilities from "~/components/candidate-profile/Abilities";
 
 import { objectIdToString } from "~/lib/objectId";
 
@@ -98,6 +99,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <CarouselPrevious />
           <CarouselNext />
         </Carousel>
+      </div>
+      <div>
+        <Abilities />
       </div>
     </div>
   );
