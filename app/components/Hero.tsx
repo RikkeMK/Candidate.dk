@@ -8,8 +8,8 @@ export default function Hero() {
       {/* Background Image with Overlay */}
       <div className="absolute inset-0 z-0">
         <img
-          src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=2070"
-          alt="People working together"
+          src="/company-day.png"
+          alt="People walking around at company day"
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/40" /> {/* Overlay */}
