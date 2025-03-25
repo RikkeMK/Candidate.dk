@@ -1,4 +1,16 @@
 import { NavLink, Outlet } from "react-router";
+import {
+  Users,
+  UserCheck,
+  Building,
+  Shield,
+  Wrench,
+  List as ListIcon,
+  Feather,
+  Star,
+  Book,
+  FileText,
+} from "lucide-react";
 
 export default function Admin() {
   return (
@@ -10,13 +22,16 @@ export default function Admin() {
               to="/admin/candidates"
               className={({ isActive, isPending }) =>
                 isActive
-                  ? "text-blue-500 font-bold"
+                  ? "block w-full py-2 px-4 bg-gray-200 text-blue-500 font-bold"
                   : isPending
-                    ? "text-blue-300"
-                    : "text-blue-700"
+                    ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
+                    : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
               }
             >
-              Candidates
+              <div className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                <span>Candidates</span>
+              </div>
             </NavLink>
           </li>
           <li>
@@ -24,13 +39,16 @@ export default function Admin() {
               to="/admin/recruiters"
               className={({ isActive, isPending }) =>
                 isActive
-                  ? "text-blue-500 font-bold"
+                  ? "block w-full py-2 px-4 bg-gray-200 text-blue-500 font-bold"
                   : isPending
-                    ? "text-blue-300"
-                    : "text-blue-700"
+                    ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
+                    : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
               }
             >
-              Recruiters
+              <div className="flex items-center gap-2">
+                <UserCheck className="w-4 h-4" />
+                <span>Recruiters</span>
+              </div>
             </NavLink>
           </li>
           <li>
@@ -38,13 +56,16 @@ export default function Admin() {
               to="/admin/companies"
               className={({ isActive, isPending }) =>
                 isActive
-                  ? "text-blue-500 font-bold"
+                  ? "block w-full py-2 px-4 bg-gray-200 text-blue-500 font-bold"
                   : isPending
-                    ? "text-blue-300"
-                    : "text-blue-700"
+                    ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
+                    : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
               }
             >
-              Companies
+              <div className="flex items-center gap-2">
+                <Building className="w-4 h-4" />
+                <span>Companies</span>
+              </div>
             </NavLink>
           </li>
           <li>
@@ -52,13 +73,16 @@ export default function Admin() {
               to="/admin/admins"
               className={({ isActive, isPending }) =>
                 isActive
-                  ? "text-blue-500 font-bold"
+                  ? "block w-full py-2 px-4 bg-gray-200 text-blue-500 font-bold"
                   : isPending
-                    ? "text-blue-300"
-                    : "text-blue-700"
+                    ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
+                    : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
               }
             >
-              Admins
+              <div className="flex items-center gap-2">
+                <Shield className="w-4 h-4" />
+                <span>Admins</span>
+              </div>
             </NavLink>
           </li>
           <li>
@@ -66,13 +90,16 @@ export default function Admin() {
               to="/admin/skills"
               className={({ isActive, isPending }) =>
                 isActive
-                  ? "text-blue-500 font-bold"
+                  ? "block w-full py-2 px-4 bg-gray-200 text-blue-500 font-bold"
                   : isPending
-                    ? "text-blue-300"
-                    : "text-blue-700"
+                    ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
+                    : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
               }
             >
-              Skills
+              <div className="flex items-center gap-2">
+                <Wrench className="w-4 h-4" />
+                <span>Skills</span>
+              </div>
             </NavLink>
           </li>
           <li>
@@ -80,13 +107,16 @@ export default function Admin() {
               to="/admin/programs"
               className={({ isActive, isPending }) =>
                 isActive
-                  ? "text-blue-500 font-bold"
+                  ? "block w-full py-2 px-4 bg-gray-200 text-blue-500 font-bold"
                   : isPending
-                    ? "text-blue-300"
-                    : "text-blue-700"
+                    ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
+                    : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
               }
             >
-              Programs
+              <div className="flex items-center gap-2">
+                <ListIcon className="w-4 h-4" />
+                <span>Programs</span>
+              </div>
             </NavLink>
           </li>
           <li>
@@ -94,13 +124,16 @@ export default function Admin() {
               to="/admin/prompts"
               className={({ isActive, isPending }) =>
                 isActive
-                  ? "text-blue-500 font-bold"
+                  ? "block w-full py-2 px-4 bg-gray-200 text-blue-500 font-bold"
                   : isPending
-                    ? "text-blue-300"
-                    : "text-blue-700"
+                    ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
+                    : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
               }
             >
-              Prompts
+              <div className="flex items-center gap-2">
+                <Feather className="w-4 h-4" />
+                <span>Prompts</span>
+              </div>
             </NavLink>
           </li>
           <li>
@@ -108,13 +141,16 @@ export default function Admin() {
               to="/admin/competences"
               className={({ isActive, isPending }) =>
                 isActive
-                  ? "text-blue-500 font-bold"
+                  ? "block w-full py-2 px-4 bg-gray-200 text-blue-500 font-bold"
                   : isPending
-                    ? "text-blue-300"
-                    : "text-blue-700"
+                    ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
+                    : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
               }
             >
-              Personal Competences
+              <div className="flex items-center gap-2">
+                <Star className="w-4 h-4" />
+                <span>Personal Competences</span>
+              </div>
             </NavLink>
           </li>
           <li>
@@ -122,13 +158,16 @@ export default function Admin() {
               to="/admin/educations"
               className={({ isActive, isPending }) =>
                 isActive
-                  ? "text-blue-500 font-bold"
+                  ? "block w-full py-2 px-4 bg-gray-200 text-blue-500 font-bold"
                   : isPending
-                    ? "text-blue-300"
-                    : "text-blue-700"
+                    ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
+                    : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
               }
             >
-              Educations
+              <div className="flex items-center gap-2">
+                <Book className="w-4 h-4" />
+                <span>Educations</span>
+              </div>
             </NavLink>
           </li>
           <li>
@@ -136,16 +175,20 @@ export default function Admin() {
               to="/admin/posts"
               className={({ isActive, isPending }) =>
                 isActive
-                  ? "text-blue-500 font-bold"
+                  ? "block w-full py-2 px-4 bg-gray-200 text-blue-500 font-bold"
                   : isPending
-                    ? "text-blue-300"
-                    : "text-blue-700"
+                    ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
+                    : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
               }
             >
-              Posts
+              <div className="flex items-center gap-2">
+                <FileText className="w-4 h-4" />
+                <span>Posts</span>
+              </div>
             </NavLink>
           </li>
         </ul>
+
         <div className="flex grow place-content-center h-full overflow-y-scroll">
           <Outlet />
         </div>

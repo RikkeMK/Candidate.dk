@@ -5,7 +5,7 @@ import { Card, CardContent, CardTitle} from "~/components/ui/card";
 
 export default function SimilarCandidates() {
   return (
-    <Card className="w-1/5">
+    <Card>
     <CardTitle className="ml-6">Similar candidates</CardTitle>
     <CardContent>
       <Link to={`#`}>
