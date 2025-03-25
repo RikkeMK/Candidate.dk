@@ -1,9 +1,8 @@
 import { Button } from "~/components/ui/button";
 import Skill from "~/db/models/Skill";
-import { Edit2, Trash } from "lucide-react";
 import type { Route } from "./+types/skills";
 import { objectIdToString } from "~/lib/objectId";
-import { data, Form } from "react-router";
+import { Form } from "react-router";
 import { Input } from "~/components/ui/input";
 import {
   Dialog,
@@ -37,7 +36,7 @@ export default function Admin({
   return (
     <div className="p-6 w-full h-full">
       <div className="flex flex-row place-content-between mb-4 items-center">
-        <h1 className="font-bold text-xl">Skills</h1>
+        <h1 className="text-2xl font-bold text-gray-800 mb-4">Skills</h1>
         {/* display form submission result to user */}
         {actionData?.error && (
           <p className="text-destructive">{actionData.error}</p>
