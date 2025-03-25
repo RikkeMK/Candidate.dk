@@ -11,7 +11,7 @@ export default function ToggleProfileVisibility() {
     <Card>
       <CardHeader>
         <CardTitle className="flex justify-center">
-          {!isPublic ? "Hidden profile" : "Visible profile"}
+          <h2>{!isPublic ? "Hidden profile" : "Visible profile"}</h2>
         </CardTitle>
       </CardHeader>
       <CardContent>
