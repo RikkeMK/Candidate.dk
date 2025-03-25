@@ -14,6 +14,7 @@ interface AdditionalDetailsRecruiterProps {
   matchAgent?: { _id: string; title: string; skills?: any[] }[];
   benefits?: { _id: string; icon: string; title: string }[];
   companyName?: string;
+  className?: string;
 }
 
 const dummySkills = [
