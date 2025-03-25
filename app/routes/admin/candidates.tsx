@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Skeleton } from "~/components/ui/skeleton";
+import { SkeletonRow } from "~/components/SkeletonRow";
 
 export async function loader() {
   return Response.json(users);
@@ -44,20 +45,6 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
       setLoading(false);
     }, 500);
   }, [loaderData]);
-
-  const SkeletonRow = () => (
-    <TableRow>
-      <TableCell>
-        <Skeleton className="h-4 w-[200px]" />
-      </TableCell>
-      <TableCell>
-        <Skeleton className="h-4 w-[150px]" />
-      </TableCell>
-      <TableCell>
-        <Skeleton className="h-4 w-[250px]" />
-      </TableCell>
-    </TableRow>
-  );
 
   return (
     <div className="p-6 w-full h-full">
@@ -83,7 +70,7 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
                 .map((_, index) => <SkeletonRow key={index} />)
             : users.map((user: User) => (
                 <TableRow key={user.email}>
-                  <TableCell className="font-medium">
+                  <TableCell className="font-medium p-4">
                     {user.firstname} {user.lastname}
                   </TableCell>
                   <TableCell>{user.education}</TableCell>
