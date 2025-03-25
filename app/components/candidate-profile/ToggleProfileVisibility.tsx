@@ -23,24 +23,25 @@ export default function ToggleProfileVisibility() {
           <Switch checked={isPublic} onCheckedChange={setIsPublic} />
           <Eye size={18} className={isPublic ? "opacity-100" : "opacity-40"} />
         </div>
-        <p className="mb-2">
-          {isPublic ? (
-            <>
-              <span>
-                Recruiters and other candidates can now access your
-                profile.{" "}
-              </span>
+
+        {isPublic ? (
+          <>
+            <p className="mb-2">
+              Recruiters and other candidates can now access your profile.{" "}
+            </p>
+            <p className="mb-2">
               Make sure to
               <span className="font-bold"> hide your profile </span>
               when you are done looking for an internship or a job.
-            </>
-          ) : (
-            <>
-              Make sure you have edited all your details to your pleasing before
-              publishing your profile.
-            </>
-          )}
-        </p>
+            </p>
+          </>
+        ) : (
+          <p className="mb-2">
+            Make sure you have edited all your details to your pleasing before
+            publishing your profile.
+          </p>
+        )}
+
         <p>
           To have your profile appear on the Candidates overview, your status
           for internship, part time or full time has to be checked in the{" "}
