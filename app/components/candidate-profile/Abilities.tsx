@@ -6,18 +6,18 @@ export default function Abilities() {
       <h2 className="text-2xl">Abilities</h2>
       <p className="mt-2">Skills</p>
       <ul className="flex flex-wrap gap-2">
-        <Badge variant="outline">Frontend development</Badge>
-        <Badge variant="outline">Backend development</Badge>
+        <Badge variant="secondary">Frontend development</Badge>
+        <Badge variant="secondary">Backend development</Badge>
       </ul>
       <p className="mt-2">Tools & programs</p>
       <ul className="flex flex-wrap gap-2">
-        <Badge variant="outline">Frontend development</Badge>
-        <Badge variant="outline">Backend development</Badge>
+        <Badge variant="secondary">Frontend development</Badge>
+        <Badge variant="secondary">Backend development</Badge>
       </ul>
       <p className="mt-2">Personal competences</p>
       <ul className="flex flex-wrap gap-2">
-        <Badge variant="outline">Frontend development</Badge>
-        <Badge variant="outline">Backend development</Badge>
+        <Badge variant="secondary">Frontend development</Badge>
+        <Badge variant="secondary">Backend development</Badge>
       </ul>
     </div>
   );
