@@ -1,11 +1,23 @@
-import PerksAndBenefitsCard from "../PerksAndBenefitsCard";
+import PerksAndBenefitsCard from "./PerksAndBenefitsCard";
 import { removeArrayDuplicatesById } from "./removeArrayDuplicatesById";
 import { Link } from "lucide-react";
 import { Pencil } from "lucide-react";
 import { Plus } from "lucide-react";
 import { SkillBadge } from "./SkillBadge";
 
-export const AdditionalDetailsRecruiter = ({
+interface AdditionalDetailsRecruiterProps {
+  description?: string;
+  internDescription?: string;
+  jobPostsLink?: string;
+  edit?: boolean;
+  matchAgent?: { _id: string; title: string }[];
+  benefits?: { _id: string; icon: string; title: string }[];
+  companyName?: string;
+}
+
+export const AdditionalDetailsRecruiter: React.FC<
+  AdditionalDetailsRecruiterProps
+> = ({
   description,
   internDescription,
   jobPostsLink = "",
@@ -57,7 +69,12 @@ export const AdditionalDetailsRecruiter = ({
             {/* TAGS */}
             <div className="w-fit flex gap-1 flex-wrap items-center">
               {uniqueSkills.map((skill) => (
-                <SkillBadge key={skill._id} title={skill.title} />
+                <SkillBadge
+                  key={skill._id}
+                  title={skill.title}
+                  colorTheme={{ color: "default" }}
+                  active={false}
+                />
               ))}
 
               {edit && (
