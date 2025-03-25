@@ -1,8 +1,8 @@
 import PerksAndBenefitsCard from "../PerksAndBenefitsCard";
 import { removeArrayDuplicatesById } from "./removeArrayDuplicatesById";
-import { RiLink } from "react-icons/ri";
-import { Link } from "@remix-run/react";
-import { RxPlus } from "react-icons/rx";
+import { Link } from "lucide-react";
+import { Pencil } from "lucide-react";
+import { Plus } from "lucide-react";
 import { SkillBadge } from "./SkillBadge";
 
 export const AdditionalDetailsRecruiter = ({
@@ -33,12 +33,12 @@ export const AdditionalDetailsRecruiter = ({
           ) : edit ? (
             <div className="flex flex-wrap gap-1">
               <p>You haven't added any description yet.</p>
-              <Link
+              <Pencil
                 className="text-primary"
                 to="/recruiter-profile/edit/general-details"
               >
                 Edit description.
-              </Link>
+              </Pencil>
             </div>
           ) : (
             <div className="flex flex-wrap gap-1">
@@ -61,12 +61,12 @@ export const AdditionalDetailsRecruiter = ({
               ))}
 
               {edit && (
-                <Link
+                <Pencil
                   className="text-primary hover:opacity-60 transition-all duration-200 h-8 w-8 flex items-center justify-center"
                   to="/recruiter-profile/edit/match-agent"
                 >
-                  <RxPlus size={20} className="fill-slate-700" />
-                </Link>
+                  <Plus size={20} className="fill-slate-700" />
+                </Pencil>
               )}
             </div>
           </div>
@@ -102,12 +102,12 @@ export const AdditionalDetailsRecruiter = ({
       {!benefits && edit && (
         <div className="flex flex-wrap gap-1">
           <p>You haven't added any company benefits and perks yet.</p>
-          <Link
+          <Pencil
             className="text-primary"
             to="/recruiter-profile/edit/general-details"
           >
             Edit
-          </Link>
+          </Pencil>
         </div>
       )}
 
@@ -126,7 +126,7 @@ export const AdditionalDetailsRecruiter = ({
             rel="noreferrer"
             className="flex items-center justify-center p-24 shadow-md rounded-2xl bg-gray-200 dark:bg-slate-900 dark:text-slate-100 text-center font-semibold transition-all duration-200 hover:bg-secondary-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 hover:opacity-70"
           >
-            <RiLink size={40} className="fill-slate-700" />
+            <Link size={40} className="fill-slate-700" />
           </a>
         </div>
       )}
