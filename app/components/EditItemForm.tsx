@@ -43,7 +43,8 @@ export default function EditItemForm({
               type="text"
               id="newtitle"
               name="newtitle"
-              placeholder={prev ? prev : "New title"}
+              placeholder="New title"
+              defaultValue={prev}
               maxLength={50}
               className="w-full"
             ></Input>
