@@ -10,7 +10,13 @@ import {
 } from "./ui/dialog";
 import { Button } from "./ui/button";
 
-export default function DeleteItemForm({ skillId }: { skillId: string }) {
+export default function DeleteItemForm({
+  itemId,
+  location,
+}: {
+  itemId: string;
+  location: string;
+}) {
   let fetcher = useFetcher();
   let busy = fetcher.state !== "idle";
 
@@ -25,7 +31,7 @@ export default function DeleteItemForm({ skillId }: { skillId: string }) {
           <DialogDescription>
             <fetcher.Form
               method="post"
-              action={`/admin/skills/delete/${skillId}`}
+              action={`/admin/${location}/delete/${itemId}`}
               className="flex flex-col gap-4"
             >
               <div className="w-full flex flex-row gap-4">

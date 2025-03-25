@@ -90,10 +90,12 @@ export default function Admin({
                 <p className="capitalize">{skill.title}</p>
                 <div className="flex flex-row gap-2">
                   <EditItemForm
-                    skillId={objectIdToString(skill._id)}
+                    itemId={objectIdToString(skill._id)}
+                    location="skills"
                   ></EditItemForm>
                   <DeleteItemForm
-                    skillId={objectIdToString(skill._id)}
+                    itemId={objectIdToString(skill._id)}
+                    location="skills"
                   ></DeleteItemForm>
                 </div>
               </TableCell>

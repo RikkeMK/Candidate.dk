@@ -11,7 +11,13 @@ import {
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 
-export default function EditItemForm({ skillId }: { skillId: string }) {
+export default function EditItemForm({
+  itemId,
+  location,
+}: {
+  itemId: string;
+  location: string;
+}) {
   let fetcher = useFetcher();
   let busy = fetcher.state !== "idle";
 
@@ -26,7 +32,7 @@ export default function EditItemForm({ skillId }: { skillId: string }) {
           <DialogDescription>
             <fetcher.Form
               method="post"
-              action={`/admin/skills/edit/${skillId}`}
+              action={`/admin/${location}/edit/${itemId}`}
               className="flex flex-col gap-4"
             >
               <Input
