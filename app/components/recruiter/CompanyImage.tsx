@@ -1,15 +1,26 @@
+import { Avatar, AvatarImage, AvatarFallback } from "~/components/ui/avatar";
 import { transformImage } from "../../utils/transformImage";
 
-export const CompanyImage = ({ companyImage }: { companyImage: string }) => {
+interface CompanyImageProps {
+  companyImage: string;
+}
+
+export const CompanyImage = ({ companyImage }: CompanyImageProps) => {
+  const transformedImageUrl =
+    transformImage({
+      imageUrl: companyImage,
+    }) ?? "/assets/images/placeholder-user.png";
+
+  const initials = "UI"; // User Image fallback
+
   return (
-    <img
-      className="h-full w-full object-cover rounded-full border-2 border-primary-500"
-      src={
-        transformImage({
-          imageUrl: companyImage,
-        }) ?? "/assets/images/placeholder-user.png"
-      }
-      alt="Candidate companyImage"
-    />
+    <Avatar className="h-full w-full border-2 border-primary-500">
+      <AvatarImage
+        src={transformedImageUrl}
+        alt="User avatar"
+        className="object-cover"
+      />
+      <AvatarFallback className="text-sm">{initials}</AvatarFallback>
+    </Avatar>
   );
 };

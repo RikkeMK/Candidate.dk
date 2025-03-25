@@ -1,39 +1,44 @@
-import { clsx } from "clsx";
+import { Badge } from "~/components/ui/badge";
 import { X } from "lucide-react";
+import { cn } from "~/lib/utils";
 
 interface SkillBadgeProps {
-  colorTheme: React.CSSProperties;
-  active: boolean;
+  colorTheme?: React.CSSProperties;
+  active?: boolean;
   title: string;
   onRemove?: () => void;
+  className?: string;
 }
 
 export const SkillBadge = ({
   colorTheme,
-  active,
+  active = false,
   title,
   onRemove,
+  className,
 }: SkillBadgeProps) => {
+  const variant = active ? "secondary" : "outline";
+
   return (
-    <li
-      style={colorTheme}
-      className={clsx(
-        "relative flex items-center justify-center rounded-3xl border-2 border-gray-600 px-[10px] py-[3px] text-xs text-gray-600  dark:bg-white dark:border-none font-medium",
-        {
-          "bg-gray-600 text-white": active,
-        },
+    <Badge
+      variant={variant}
+      className={cn(
+        "relative flex items-center justify-center rounded-3xl px-[10px] py-[3px] text-xs font-medium dark:bg-white dark:text-gray-600",
         onRemove ? "pr-9" : "",
+        className,
       )}
+      style={colorTheme}
     >
       {title}
       {onRemove && (
         <button
           className="ml-2 cursor-pointer transition hover:bg-gray-600 hover:text-white border-l border-gray-600 pl-1 pr-[7px] absolute -right-px top-0 h-full rounded-e-full"
           onClick={onRemove}
+          type="button"
         >
           <X size={16} />
         </button>
       )}
-    </li>
+    </Badge>
   );
 };

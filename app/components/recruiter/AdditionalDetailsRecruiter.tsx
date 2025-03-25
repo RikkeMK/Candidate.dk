@@ -1,16 +1,17 @@
 import PerksAndBenefitsCard from "./PerksAndBenefitsCard";
 import { removeArrayDuplicatesById } from "./removeArrayDuplicatesById";
-import { Link } from "lucide-react";
-import { Pencil } from "lucide-react";
-import { Plus } from "lucide-react";
+import { Link as LinkIcon, Pencil, Plus } from "lucide-react";
 import { SkillBadge } from "./SkillBadge";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Link } from "react-router";
+import { Button } from "~/components/ui/button";
 
 interface AdditionalDetailsRecruiterProps {
   description?: string;
   internDescription?: string;
   jobPostsLink?: string;
   edit?: boolean;
-  matchAgent?: { _id: string; title: string }[];
+  matchAgent?: { _id: string; title: string; skills?: any[] }[];
   benefits?: { _id: string; icon: string; title: string }[];
   companyName?: string;
 }
@@ -33,6 +34,7 @@ export const AdditionalDetailsRecruiter: React.FC<
   matchAgent,
   benefits,
   companyName,
+  className,
 }) => {
   // Get skills from matchAgent and remove duplicates
   // Todo: limit to one responsive line -> limit + show hover tooltip for hidden skills
@@ -41,7 +43,7 @@ export const AdditionalDetailsRecruiter: React.FC<
   );
 
   return (
-    <section className="flex flex-col gap-16">
+    <section className={`flex flex-col gap-16 ${className}`}>
       <div className="flex flex-col gap-8">
         {/* ABOUT */}
         <div className="flex flex-col gap-2">
@@ -55,12 +57,15 @@ export const AdditionalDetailsRecruiter: React.FC<
           ) : edit ? (
             <div className="flex flex-wrap gap-1">
               <p>You haven't added any description yet.</p>
-              <Pencil
-                className="text-primary"
+              <Link
                 to="/recruiter-profile/edit/general-details"
+                className="text-primary"
               >
-                Edit description.
-              </Pencil>
+                <div className="flex items-center gap-1">
+                  <Pencil size={16} />
+                  Edit description
+                </div>
+              </Link>
             </div>
           ) : (
             <div className="flex flex-wrap gap-1">
@@ -88,26 +93,33 @@ export const AdditionalDetailsRecruiter: React.FC<
               ))}
 
               {edit && (
-                <Pencil
-                  className="text-primary hover:opacity-60 transition-all duration-200 h-8 w-8 flex items-center justify-center"
+                <Link
                   to="/recruiter-profile/edit/match-agent"
+                  className="text-primary hover:opacity-60 transition-all duration-200 h-8 w-8 flex items-center justify-center"
                 >
                   <Plus size={20} className="fill-slate-700" />
-                </Pencil>
+                </Link>
               )}
             </div>
           </div>
         )}
       </div>
+
       {/* IDEAL CANDIDATE */}
       {internDescription && (
         <div className="flex flex-col">
           <h3 className="text-xl font-bold text-primary dark:text-slate-100 mb-4">
             Our ideal candidate
           </h3>
-          <p className="text-lg dark:text-slate-300 rounded-2xl bg-secondary dark:bg-slate-900 p-8 shadow-md">
-            {internDescription ? internDescription : "No description added."}
-          </p>
+          <Card>
+            <CardContent className="p-6">
+              <p className="text-lg dark:text-slate-300">
+                {internDescription
+                  ? internDescription
+                  : "No description added."}
+              </p>
+            </CardContent>
+          </Card>
         </div>
       )}
 
@@ -133,15 +145,19 @@ export const AdditionalDetailsRecruiter: React.FC<
       {!benefits && edit && (
         <div className="flex flex-wrap gap-1">
           <p>You haven't added any company benefits and perks yet.</p>
-          <Pencil
-            className="text-primary"
+          <Link
             to="/recruiter-profile/edit/general-details"
+            className="text-primary"
           >
-            Edit
-          </Pencil>
+            <div className="flex items-center gap-1">
+              <Pencil size={16} />
+              Edit
+            </div>
+          </Link>
         </div>
       )}
 
+      {/* APPLY WITH US */}
       {jobPostsLink && (
         <div className="flex flex-col gap-8">
           <div className="flex flex-col gap-1">
@@ -151,14 +167,18 @@ export const AdditionalDetailsRecruiter: React.FC<
             <p>Follow the link below and check our most recent job postings.</p>
           </div>
 
-          <a
-            href={jobPostsLink}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center justify-center p-24 shadow-md rounded-2xl bg-gray-200 dark:bg-slate-900 dark:text-slate-100 text-center font-semibold transition-all duration-200 hover:bg-secondary-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 hover:opacity-70"
-          >
-            <Link size={40} className="fill-slate-700" />
-          </a>
+          <Card className="shadow-md">
+            <CardContent className="p-0">
+              <a
+                href={jobPostsLink}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-center p-24 rounded-xl bg-gray-200 dark:bg-slate-900 dark:text-slate-100 text-center font-semibold transition-all duration-200 hover:bg-secondary-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 hover:opacity-70"
+              >
+                <LinkIcon size={40} className="fill-slate-700" />
+              </a>
+            </CardContent>
+          </Card>
         </div>
       )}
     </section>

@@ -1,4 +1,4 @@
-import { Switch } from "@headlessui/react";
+import { Switch } from "~/components/ui/switch";
 
 interface ToggleButtonProps {
   onChange: (enabled: boolean) => void;
@@ -6,6 +6,7 @@ interface ToggleButtonProps {
   value?: string;
   name?: string;
   disabled?: boolean;
+  className?: string;
 }
 
 export const ToggleButton = ({
@@ -14,24 +15,16 @@ export const ToggleButton = ({
   value,
   name,
   disabled,
+  className,
 }: ToggleButtonProps) => {
   return (
-    <div>
-      <Switch
-        disabled={disabled}
-        checked={enabled}
-        onChange={(enabled) => onChange(enabled)}
-        value={value}
-        name={name}
-        className={`${enabled ? "bg-slate-600" : "bg-slate-400 dark:bg-slate-400"}
-        relative inline-flex h-[28px] w-[56px] shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2  focus-visible:ring-white/75 `}
-      >
-        <span
-          aria-hidden="true"
-          className={`${enabled ? "translate-x-7" : "translate-x-0"}
-            pointer-events-none inline-block h-[24px] w-[24px] transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out`}
-        />
-      </Switch>
-    </div>
+    <Switch
+      checked={enabled}
+      onCheckedChange={onChange}
+      disabled={disabled}
+      name={name}
+      className={className}
+      value={value}
+    />
   );
 };
