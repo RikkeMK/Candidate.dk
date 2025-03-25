@@ -30,7 +30,6 @@ import {
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 
 import { objectIdToString } from "~/lib/objectId";
-import ToggleProfileVisibility from "~/components/candidate-profile/ToggleProfileVisibility";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -99,10 +98,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <CarouselPrevious />
           <CarouselNext />
         </Carousel>
-      </div>
-
-      <div>
-        <ToggleProfileVisibility />
       </div>
     </div>
   );
