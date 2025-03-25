@@ -1,10 +1,236 @@
-import React from "react";
+import { useState } from "react";
+// import { getUser } from "~/services";
+import { recruiterData } from "~/dummydata/recruiterData";
+import mongoose from "mongoose";
+import {
+  MaxWidth,
+  CompanyDetails,
+  AdditionalDetailsRecruiter,
+  Cover,
+  ToggleButton,
+} from "~/components";
 
-export async function loader() {
+// import BookmarkedCandidates from "~/components/features/BookmarkedCandidates/BookmarkedCandidates";
+// import Button from "~/components/Button";
+// import { RiEyeLine, RiEyeOffLine } from "react-icons/ri";
+
+export async function loader({ request }) {
+  const user = await getUser(request.headers.get("Cookie"));
+
+  if (!user.loggedIn) {
+    throw redirect("/login");
+  }
+
+  if (!user.role === "recruiter") {
+    throw redirect("/login"); // if logged in -> automatically redirects to candidates page
+  }
+
+  const profile = await mongoose.models.Recruiter.findById(user.id)
+    .populate({
+      path: "bookmarkedCandidates",
+      populate: {
+        path: "education",
+        model: "Education",
+      },
+    })
+    .populate({
+      path: "matchAgent",
+      model: "MatchAgent",
+      populate: {
+        path: "skills",
+        model: "Skill",
+      },
+    })
+    .populate("benefits");
+
+  const candidates = await mongoose.models.Candidate.find({ visible: true })
+    .select("firstName avatar education skills")
+    .populate("skills", "title -_id")
+    .populate("education", "title -_id");
+
+  if (!profile) {
+    throw new Response(`Can't find profile id ${user.id}`, {
+      status: 404,
+    });
+  }
+
+  return json({ profile, candidates });
+}
+
+export default function ProfilePage() {
+  const visibilityFetcher = useFetcher();
+  const [view, setView] = useState("profile");
+  const { profile, candidates } = useLoaderData();
+
   return (
-    <div>
-      <h1>Recruiter Profile</h1>
-      <p>Recruiter profile page</p>
-    </div>
+    <>
+      <Cover imageUrl={profile.cover} edit={true} />
+      <MaxWidth paddingY={true}>
+        <main className="relative grid gap-y-6 md:grid-cols-5 md:gap-x-12 lg:grid-cols-4">
+          <aside className="col-span-1 flex flex-col gap-6 md:col-span-2 lg:col-span-1 md:sticky md:top-24">
+            <CompanyDetails
+              firstName={profile.firstName}
+              lastName={profile.lastName}
+              avatar={profile.avatar}
+              jobTitle={profile.jobTitle}
+              phoneNumber={profile.phoneNumber}
+              email={profile.email}
+              companyName={profile.companyName}
+              companyWebsiteLink={profile.companyWebsiteLink}
+              jobPostsLink={profile.jobPostsLink}
+              edit={true}
+              companyImage={profile.companyImage}
+              showContactPerson={view === "profile"}
+              address={profile.address}
+              benefits={profile.benefits}
+            />
+            <visibilityFetcher.Form
+              method="post"
+              className="flex flex-col items-center bg-secondary dark:bg-slate-900 rounded-2xl p-6 shadow-md gap-4"
+            >
+              <div className="text-center dark:text-slate-200">
+                <h3 className="font-bold">Profile Visibility</h3>
+                <p>{profile.visible ? "Visible" : "Hidden"}</p>
+              </div>
+              <div className="flex flex-row gap-2 items-center mb-2">
+                <button type="submit" name="intent" value="hide">
+                  <RiEyeOffLine
+                    className={
+                      profile.visible
+                        ? "text-gray-400"
+                        : "text-black dark:text-white"
+                    }
+                  />
+                </button>
+                <ToggleButton
+                  enabled={profile.visible}
+                  onChange={(enabled) => {
+                    visibilityFetcher.submit(
+                      {
+                        intent: enabled ? "show" : "hide",
+                      },
+                      { method: "POST" },
+                    );
+                  }}
+                  value={profile.visible}
+                />
+                <button type="submit" name="intent" value="show">
+                  <RiEyeLine
+                    className={
+                      profile.visible
+                        ? "text-black dark:text-white"
+                        : "text-gray-400"
+                    }
+                  />
+                </button>
+              </div>
+            </visibilityFetcher.Form>
+          </aside>
+
+          <section className="relative grid grid-cols-6 gap-y-6 md:col-span-3 md:gap-x-6">
+            <div className="col-span-full relative">
+              <div className="md:flex justify-between w-full sticky top-24">
+                <div className="w-full">
+                  <div className="flex flex-wrap gap-4 justify-between mb-12">
+                    <div className="flex items-start gap-6 transition-all font-semibold">
+                      <button
+                        className={
+                          view === "profile"
+                            ? "border-b-2 border-b-primary pb-2 text-slate-800 dark:text-slate-200"
+                            : "pb-2 text-slate-400 hover:text-slate-800"
+                        }
+                        onClick={() => setView("profile")}
+                        aria-label="Show your profile"
+                      >
+                        Your profile
+                      </button>
+                      <button
+                        className={
+                          view === "bookmarks"
+                            ? "border-b-2 border-b-primary pb-2 text-slate-800 dark:text-slate-200"
+                            : "pb-2 text-slate-400 hover:text-slate-800"
+                        }
+                        onClick={() => setView("bookmarks")}
+                        aria-label="Show your bookmarked candidates"
+                      >
+                        Candidates for you
+                      </button>
+                    </div>
+
+                    <div className="flex gap-1">
+                      <Link to="/recruiter-profile/edit/match-agent">
+                        <Button
+                          title={"Match Agents"}
+                          className="bg-gray-200 hover:bg-gray-300"
+                        />
+                      </Link>
+                      <Link to="/recruiter-profile/edit/general-details">
+                        <Button title={"Edit"} />
+                      </Link>
+                    </div>
+                  </div>
+
+                  {view === "profile"
+                    ? profile && (
+                        <AdditionalDetailsRecruiter
+                          description={profile.description}
+                          edit={true}
+                          internDescription={profile.internDescription}
+                          jobPostsLink={profile.jobPostsLink}
+                          matchAgent={profile.matchAgent}
+                          benefits={profile.benefits}
+                          companyName={profile.companyName}
+                        />
+                      )
+                    : profile &&
+                      candidates && (
+                        <BookmarkedCandidates
+                          profile={profile}
+                          allCandidates={candidates}
+                        />
+                      )}
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </MaxWidth>
+      <Outlet />
+    </>
+  );
+}
+
+export async function action({ request }) {
+  const user = await getUser(request.headers.get("Cookie"));
+
+  if (!user.loggedIn) {
+    return redirect("/login");
+  }
+
+  const form = await request.formData();
+
+  const recruiter = await mongoose.models.Recruiter.findById(user.id);
+  const makeVisible = form.get("intent") === "show";
+  recruiter.visible = makeVisible;
+  await recruiter.save();
+  return null;
+}
+
+export function ErrorBoundary() {
+  const error = useRouteError();
+  if (isRouteErrorResponse(error)) {
+    return (
+      <div>
+        <h1>
+          {error.status} {error.statusText}
+        </h1>
+        <h2>{error.data}</h2>
+      </div>
+    );
+  }
+  return (
+    <h1 className="font-bold text-red-500">
+      {error.name}: {error.message}
+    </h1>
   );
 }
