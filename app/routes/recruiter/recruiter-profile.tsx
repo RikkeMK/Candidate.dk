@@ -34,14 +34,16 @@ export async function loader() {
   const dummyRecruiter = {
     firstName: "Alice",
     lastName: "Johnson",
-    avatar: null,
+    avatar:
+      "https://res.cloudinary.com/do9tuulrz/image/upload/w_318,h_318,c_thumb,g_face,z_0.75/v1741253042/companyImages/evygnynfwlt3pbycjjiv.png",
     jobTitle: "Senior Tech Recruiter",
     phoneNumber: "+1 234 567 8901",
     email: "alice.johnson@techhire.com",
     companyName: "TechHire Solutions",
     companyWebsiteLink: "https://techhire.com",
     jobPostsLinks: ["https://techhire.com/jobs"],
-    companyImage: null,
+    companyImage:
+      "https://res.cloudinary.com/do9tuulrz/image/upload/w_318,h_318,c_thumb,g_face,z_0.75/v1741253042/companyImages/evygnynfwlt3pbycjjiv.png",
     address: "123 Main St, San Francisco, CA",
     benefits: ["Health Insurance", "401(k) Matching", "Remote Work"],
     description: "Connecting top talent with innovative companies.",
@@ -51,7 +53,8 @@ export async function loader() {
       preferredSkills: ["JavaScript", "Python", "Leadership"],
       experienceLevel: "Mid-Senior",
     },
-    cover: "https://example.com/cover-image.jpg",
+    cover:
+      "https://res.cloudinary.com/do9tuulrz/image/upload/f_auto,q_auto,c_crop,w_iw,h_352/v1741254139/covers/l3dug2rzyk5yf4dkz0ff.jpg",
     visible: true,
   };
 
@@ -222,6 +225,18 @@ export default function ProfilePage() {
                       </Link>
                     </div>
                   </div>
+
+                  {view === "profile" && profile && (
+                    <AdditionalDetailsRecruiter
+                      description={profile.description}
+                      edit={true}
+                      internDescription={profile.internDescription}
+                      jobPostsLink={profile.jobPostsLink}
+                      matchAgent={profile.matchAgent}
+                      benefits={profile.benefits}
+                      companyName={profile.companyName}
+                    />
+                  )}
 
                   {/* {view === "profile"
                     ? profile && (
