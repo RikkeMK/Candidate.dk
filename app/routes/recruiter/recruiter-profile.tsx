@@ -2,13 +2,12 @@ import { useState } from "react";
 // import { getUser } from "~/services";
 import { recruiterData } from "~/dummydata/recruiterData";
 import mongoose from "mongoose";
-import {
-  MaxWidth,
-  CompanyDetails,
-  AdditionalDetailsRecruiter,
-  Cover,
-  ToggleButton,
-} from "~/components";
+
+import { MaxWidth } from "~/components/recruiter/MaxWidth";
+import { CompanyDetails } from "~/components/recruiter/CompanyDetail";
+import { AdditionalDetailsRecruiter } from "~/components/recruiter/AdditionalDetailsRecruiter"; // Add this line
+import { Cover } from "~/components/recruiter/Cover";
+import { ToggleButton } from "~/components/recruiter/ToggleButton";
 
 // import BookmarkedCandidates from "~/components/features/BookmarkedCandidates/BookmarkedCandidates";
 // import Button from "~/components/Button";
