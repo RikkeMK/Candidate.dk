@@ -19,6 +19,6 @@ export default [
     route("/admin/competences", "routes/admin/competences.tsx"),
     route("/admin/educations", "routes/admin/educations.tsx"),
     route("/admin/posts", "routes/admin/posts.tsx"),
-    route("/recruiter", "routes/recruiter/recruiter-profile.tsx"),
   ]),
+  route("/recruiter", "routes/recruiter/recruiter-profile.tsx"),
 ] satisfies RouteConfig;

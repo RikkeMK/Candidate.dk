@@ -13,8 +13,10 @@ import {
   Utensils,
   Tag,
 } from "lucide-react";
+import { Card, CardContent } from "~/components/ui/card";
+import { cn } from "~/lib/utils";
 
-function renderIcon(icon: string, size = 24) {
+function renderIcon(icon: string, size = 35) {
   switch (icon) {
     case "checkmark":
       return <CheckCircle size={size} />;
@@ -47,23 +49,32 @@ function renderIcon(icon: string, size = 24) {
   }
 }
 
+interface PerksAndBenefitsCardProps {
+  icon: string;
+  title?: string;
+  className?: string;
+}
+
 export default function PerksAndBenefitsCard({
   icon,
   title,
-}: {
-  icon: string;
-  title?: string;
-}) {
-  const displayIcon = renderIcon(icon, 35);
+  className,
+}: PerksAndBenefitsCardProps) {
+  const displayIcon = renderIcon(icon);
 
   return (
-    <article className="dark:text-slate-300 bg-secondary dark:bg-slate-900 rounded-2xl px-8 py-12 flex flex-col gap-2 items-center justify-center shadow-md">
-      <div className="flex flex-col items-center justify-center text-center">
+    <Card
+      className={cn(
+        "flex flex-col gap-2 items-center justify-center py-6",
+        className,
+      )}
+    >
+      <CardContent className="flex flex-col items-center justify-center text-center p-0">
         {displayIcon}
         {title && (
-          <h4 className="font-medium text-lg text-gray-600">{title}</h4>
+          <h4 className="font-medium text-lg text-gray-600 mt-2">{title}</h4>
         )}
-      </div>
-    </article>
+      </CardContent>
+    </Card>
   );
 }

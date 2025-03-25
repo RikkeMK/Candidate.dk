@@ -1,5 +1,6 @@
 import { ExternalLink } from "./ExternalLink";
 import { LinkIcon } from "./LinkIcon";
+import { cn } from "~/lib/utils";
 
 /**
  * ExternalLinks component for displaying a list of external links.
@@ -11,13 +12,18 @@ import { LinkIcon } from "./LinkIcon";
  */
 interface ExternalLinksProps {
   links: string[];
+  className?: string;
 }
 
-export const ExternalLinks = ({ links }: ExternalLinksProps) => {
+export const ExternalLinks = ({ links, className }: ExternalLinksProps) => {
+  if (!links || links.length === 0) {
+    return null;
+  }
+
   return (
-    <div className="mt-5 flex flex-wrap gap-2">
+    <div className={cn("mt-5 flex flex-wrap gap-2", className)}>
       {links.map((link: string) => (
-        <ExternalLink key={link} to={link} className="">
+        <ExternalLink key={link} to={link}>
           <LinkIcon link={link} />
         </ExternalLink>
       ))}
