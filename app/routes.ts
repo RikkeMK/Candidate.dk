@@ -19,6 +19,12 @@ export default [
     route("/admin/skills/edit/:id", "routes/endpoints/admin/editSkill.tsx"),
 
     route("/admin/programs", "routes/admin/programs.tsx"),
+    route(
+      "/admin/programs/delete/:id",
+      "routes/endpoints/admin/deleteProgram.tsx",
+    ),
+    route("/admin/programs/edit/:id", "routes/endpoints/admin/editProgram.tsx"),
+
     route("/admin/prompts", "routes/admin/prompts.tsx"),
     route("/admin/competences", "routes/admin/competences.tsx"),
     route("/admin/educations", "routes/admin/educations.tsx"),

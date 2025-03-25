@@ -1,0 +1,55 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
+import DeleteItemForm from "./DeleteItemForm";
+import EditItemForm from "./EditItemForm";
+import { objectIdToString } from "~/lib/objectId";
+
+export default function AdminItemList({
+  list,
+  location,
+  title,
+}: {
+  list: Array<any>;
+  location: string;
+  title: string;
+}) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{title}</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {list.map((item) => (
+          <TableRow
+            // needed for corrent ID handling
+            key={objectIdToString(item._id)}
+          >
+            <TableCell className="flex flex-row place-content-between">
+              <p className="capitalize">{item.title}</p>
+              <div className="flex flex-row gap-2">
+                <EditItemForm
+                  itemId={objectIdToString(item._id)}
+                  location={location}
+                  prev={item.title}
+                ></EditItemForm>
+                <DeleteItemForm
+                  itemId={objectIdToString(item._id)}
+                  location={location}
+                  prev={item.title}
+                ></DeleteItemForm>
+              </div>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}

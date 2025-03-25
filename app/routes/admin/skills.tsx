@@ -1,7 +1,6 @@
 import { Button } from "~/components/ui/button";
 import Skill from "~/db/models/Skill";
 import type { Route } from "./+types/skills";
-import { objectIdToString } from "~/lib/objectId";
 import { Form } from "react-router";
 import { Input } from "~/components/ui/input";
 import {
@@ -12,16 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
-import EditItemForm from "~/components/EditItemForm";
-import DeleteItemForm from "~/components/DeleteItemForm";
+import AdminItemList from "~/components/AdminItemList";
 
 export async function loader() {
   const skills = await Skill.find().lean();
@@ -81,37 +71,13 @@ export default function Admin({
           </DialogContent>
         </Dialog>
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Skill name</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {skills.map((skill) => (
-            <TableRow
-              // needed for corrent ID handling
-              key={objectIdToString(skill._id)}
-            >
-              <TableCell className="flex flex-row place-content-between">
-                <p className="capitalize">{skill.title}</p>
-                <div className="flex flex-row gap-2">
-                  <EditItemForm
-                    itemId={objectIdToString(skill._id)}
-                    location="skills"
-                    prev={skill.title}
-                  ></EditItemForm>
-                  <DeleteItemForm
-                    itemId={objectIdToString(skill._id)}
-                    location="skills"
-                    prev={skill.title}
-                  ></DeleteItemForm>
-                </div>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+
+      <AdminItemList
+        list={skills}
+        location="skills"
+        title="Skill Title"
+      ></AdminItemList>
+
       <div className="flex flex-col gap-2 border-1 border-gray-300 rounded-md shadow-md"></div>
     </div>
   );
