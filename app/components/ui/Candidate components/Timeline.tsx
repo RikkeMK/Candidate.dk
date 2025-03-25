@@ -1,4 +1,4 @@
-import { Card } from "~/components/ui/card";
+import { Card, CardTitle } from "~/components/ui/card";
 import {
   PencilLine,
   CirclePlus,
@@ -12,7 +12,7 @@ export default function Timeline() {
     <>
       <Card className="p-6">
         <div className="flex justify-between font-bold text-lg mb-2">
-          <h2>Experience timeline</h2>
+          <CardTitle>Experience timeline</CardTitle>
           <PencilLine className="p-1 text-gray-400 hover:text-black" />
         </div>
         <div className="flex gap-4">
