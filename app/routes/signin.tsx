@@ -2,46 +2,59 @@ import { data, Form, redirect } from "react-router";
 import type { Route } from "./+types/signin";
 import { authenticator } from "~/services/auth.server";
 import { sessionStorage } from "~/services/session.server";
+import { Input } from "~/components/ui/input";
+import { Button } from "~/components/ui/button";
 
 export default function Signin() {
   return (
-    <>
-      <Form method="post">
-        <div className="w-full">
-          <label className="block">Email</label>
-          <input
+    <div className="w-11/12 mx-auto pt-20 max-w-md">
+      <h1 className="text-2xl font-bold text-center">Sign In</h1>
+      <Form method="post" className="flex flex-col space-y-4">
+        <label className="block">
+          Email
+          <Input
             type="email"
             name="email"
             placeholder="Email"
             className="w-full"
           />
-        </div>
-        <div className="w-full mt-4">
-          <label className="block">Password</label>
-          <input
+        </label>
+        <label className="block">
+          Password
+          <Input
             type="password"
             name="password"
             placeholder="Password"
             className="w-full"
           />
-        </div>
+        </label>
+
         <div className="w-full mt-4">
-          <button type="submit" className="w-full">
+          <Button type="submit" className="w-full">
             Sign In
-          </button>
+          </Button>
         </div>
       </Form>
-      <Form method="post" action="/auth/linkedin" className="mt-4 w-full">
-        <div className="w-full">
-          <button className="">Sign In with Linkedin</button>
-        </div>
+      <div className="flex items-center justify-center mt-8">
+        <span className="font-semibold">Or sign in with</span>
+      </div>
+      <Form method="post" action="/auth/linkedin" className="mt-4">
+        <button
+          className="w-full p-3 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50"
+          type="submit"
+        >
+          <span>Sign up with LinkedIn</span>
+        </button>
       </Form>
-      <Form method="post" action="/auth/google" className="mt-4 w-full">
-        <div className="w-full">
-          <button className="">Sign In with Google</button>
-        </div>
+      <Form method="post" action="/auth/google" className="mt-4">
+        <button
+          className="w-full p-3 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50"
+          type="submit"
+        >
+          <span>Sign up with Google</span>
+        </button>
       </Form>
-    </>
+    </div>
   );
 }
 
