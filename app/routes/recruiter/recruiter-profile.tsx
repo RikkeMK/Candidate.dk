@@ -21,6 +21,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { MatchAgentButton } from "~/components/recruiter/matchagent/MatchAgentButton";
 import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentModal";
 
+interface MatchAgentData {
+  _id: string;
+  title: string;
+  skills?: Array<{ _id: string; title: string }>;
+  sendEmail?: boolean;
+}
+
 export async function loader() {
   const dummyRecruiter = {
     firstName: "Alice",
@@ -98,13 +105,14 @@ export default function ProfilePage() {
   const { profile, candidates } = useLoaderData();
   const [activeTab, setActiveTab] = useState("profile");
   const [matchAgents, setMatchAgents] = useState<MatchAgent[]>(
-    // Use the existing matchAgent data as initial state if available
-    profile.matchAgent?.map((agent) => ({
-      _id: agent._id,
-      title: agent.title,
-      skills: agent.skills || [],
-      sendEmail: Boolean(agent.sendEmail),
-    })) || [],
+    profile.matchAgent
+      ? profile.matchAgent.map((agent: MatchAgentData) => ({
+          _id: agent._id,
+          title: agent.title,
+          skills: agent.skills || [],
+          sendEmail: Boolean(agent.sendEmail),
+        }))
+      : [],
   );
 
   const handleVisibilityChange = (enabled: boolean) => {
