@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import type { Route } from "../+types/candidate"; //why is this not working?
 import Candidate from "~/db/models/Candidate";
 import { Button } from "~/components/ui/button";
+import ToggleProfileVisibility from "~/components/candidate-profile/ToggleProfileVisibility";
 
 // Test function to get current logged-in user's ID
 async function getCurrentUserId(request: Request): Promise<string | null> {
@@ -43,6 +44,7 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
           </CardHeader>
           <CardContent>placeholder content</CardContent>
         </Card>
+        <ToggleProfileVisibility/>
         <Abilities />
       </div>
 
