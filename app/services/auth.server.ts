@@ -1,7 +1,10 @@
 import { Authenticator } from "remix-auth";
+import { FormStrategy } from "remix-auth-form";
 import { CodeChallengeMethod, OAuth2Strategy } from "remix-auth-oauth2";
 import { LinkedInStrategy } from "remix-auth-linkedin-next";
+import bcrypt from "bcryptjs";
 import User from "~/db/models/User";
+import Candidate from "~/db/models/Candidate";
 
 // Create instance of the authenticator
 export const authenticator = new Authenticator<{ _id: string }>();
@@ -28,6 +31,7 @@ authenticator.use(
       const userId = await findOrCreateUser(
         firstName,
         lastName,
+        true,
         googleUser.email,
         "candidate",
         googleUser.picture,
@@ -40,35 +44,7 @@ authenticator.use(
   "google",
 );
 
-//______________________ LINKEDIN AUTHENTICATION ______________________
-// authenticator.use(
-//   new OAuth2Strategy(
-//     {
-//       clientId: process.env.LINKEDIN_CLIENT_TEST_ID!,
-//       clientSecret: process.env.LINKEDIN_CLIENT_TEST_SECRET!,
-//       authorizationEndpoint: "https://www.linkedin.com/oauth/v2/authorization",
-//       tokenEndpoint: "https://www.linkedin.com/oauth/v2/accessToken",
-//       redirectURI: process.env.LINKEDIN_CALLBACK_TEST_URL!,
-//       scopes: ["openid", "profile", "email"],
-//       codeChallengeMethod: CodeChallengeMethod.S256,
-//     },
-//     async ({ tokens, request }) => {
-//       const linkedinUser = await getLinkedinUser(tokens.accessToken());
-
-//       const userId = await findOrCreateUser(
-//         linkedinUser.given_name,
-//         linkedinUser.family_name,
-//         linkedinUser.email,
-//         "candidate",
-//         linkedinUser.email,
-//         linkedinUser.picture,
-//       );
-
-//       return { _id: userId };
-//     },
-//   ),
-//   "linkedin",
-// );
+//______________________ GOOGLE AUTHENTICATION ______________________
 
 authenticator.use(
   new LinkedInStrategy(
@@ -83,6 +59,7 @@ authenticator.use(
       const userId = await findOrCreateUser(
         linkedinUser.given_name,
         linkedinUser.family_name,
+        true,
         "candidate",
         linkedinUser.email,
         linkedinUser.picture,
@@ -92,6 +69,29 @@ authenticator.use(
     },
   ),
   "linkedin",
+);
+
+//______________________ FORM AUTHENTICATION ______________________
+
+authenticator.use(
+  new FormStrategy(async ({ form }) => {
+    const email = form.get("email");
+    const password = form.get("password");
+
+    // do some validation, errors are saved in the sessionErrorKey
+    if (!email || typeof email !== "string" || !email.trim()) {
+      throw new Error("Email is required and must be a string");
+    }
+
+    if (!password || typeof password !== "string" || !password.trim()) {
+      throw new Error("Password is required and must be a string");
+    }
+
+    // verify the user
+    const userId = await verifyUser(email, password);
+    return { _id: userId };
+  }),
+  "form",
 );
 
 // _______________________HELPER FUNCTIONS______________________
@@ -144,6 +144,7 @@ async function getGoogleUser(accessToken: string) {
 async function findOrCreateUser(
   firstName: string,
   lastName: string,
+  emailVerified: boolean,
   email: string,
   role: string,
   image: string,
@@ -153,10 +154,32 @@ async function findOrCreateUser(
     dbUser = await User.create({
       firstName,
       lastName,
+      emailVerified,
       email,
       role,
       image,
     });
   }
   return dbUser._id.toString();
+}
+
+async function verifyUser(email: string, password: string) {
+  const user = await User.findOne({ email }).select("+password");
+  if (!user) {
+    throw new Error("No user found with this email.");
+  }
+
+  if (!user.password) {
+    throw new Error(
+      "This email is associated with an OAuth account. Please sign in with GitHub or Google.",
+    );
+  }
+
+  const passwordMatch = await bcrypt.compare(password, user.password);
+  if (!passwordMatch) {
+    throw new Error("Invalid password.");
+  }
+
+  // return the user id to be stored in the session
+  return user._id.toString();
 }

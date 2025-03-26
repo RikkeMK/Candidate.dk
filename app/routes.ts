@@ -12,6 +12,7 @@ export default [
   route("/auth/linkedin/callback", "routes/auth/linkedin-callback.ts"),
   route("/auth/linkedin", "routes/auth/linkedin.ts"),
   route("/signin", "routes/signin.tsx"),
+  route("/signup", "routes/signup.tsx"),
   layout("layouts/adminSidebar.tsx", [
     route("/admin", "routes/admin/admin.tsx"),
     route("/admin/candidates", "routes/admin/candidates.tsx"),
