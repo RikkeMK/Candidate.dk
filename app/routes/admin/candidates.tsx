@@ -1,16 +1,23 @@
-import type { Route } from "../../+types/root";
+import { useState, useEffect } from "react";
 import { users } from "../../dummydata/adminData";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
+import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { SkeletonRow } from "~/components/SkeletonRow";
 
 export async function loader() {
   return Response.json(users);
@@ -24,16 +31,26 @@ type User = {
 };
 
 export default function Admin({ loaderData }: { loaderData: User[] }) {
-  const users = loaderData;
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setUsers(loaderData);
+      setLoading(false);
+    }, 500);
+  }, [loaderData]);
 
   return (
     <div className="p-6 w-full h-full">
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
-      <Button>Gather Checked Emails</Button>
-      <Button>Gather All Emails</Button>
-      <Input />
+      <div className="flex gap-2">
+        <Button>Gather Checked Emails</Button>
+        <Button>Gather All Emails</Button>
+      </div>
+      <Input className="my-4" />
 
-      <div className="flex justify-between gap-4">
+      <div className="flex justify-between gap-4 my-4">
         <Select>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="All Educations" />
@@ -70,22 +87,30 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
         </Select>
       </div>
 
-      <ul className="space-y-2">
-        {users.map((user: User) => (
-          <li
-            key={user.email}
-            className="bg-white p-4 rounded shadow flex items-center justify-between"
-          >
-            <div>
-              <span className="font-semibold">
-                {user.firstname} {user.lastname}
-              </span>
-              <span className="text-gray-600 ml-2">- {user.education}</span>
-            </div>
-            <span className="text-sm text-gray-500">{user.email}</span>
-          </li>
-        ))}
-      </ul>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Education</TableHead>
+            <TableHead>Email</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {loading
+            ? Array(5)
+                .fill(0)
+                .map((_, index) => <SkeletonRow key={index} />)
+            : users.map((user: User) => (
+                <TableRow key={user.email}>
+                  <TableCell className="font-medium p-4">
+                    {user.firstname} {user.lastname}
+                  </TableCell>
+                  <TableCell>{user.education}</TableCell>
+                  <TableCell>{user.email}</TableCell>
+                </TableRow>
+              ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }
