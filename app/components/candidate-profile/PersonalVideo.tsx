@@ -20,7 +20,7 @@ export default function PersonalVideo() {
         ) : (
           <div className="flex gap-1 p-1 hover:text-gray-400 text-black cursor-pointer">
             <CirclePlus />
-            <p>Answer more get to know me questions</p>
+            <p>Add your video</p>
           </div>
         )}
       </Card>
