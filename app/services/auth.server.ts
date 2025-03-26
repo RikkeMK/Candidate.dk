@@ -5,6 +5,7 @@ import { LinkedInStrategy } from "remix-auth-linkedin-next";
 import bcrypt from "bcryptjs";
 import User from "~/db/models/User";
 import Candidate from "~/db/models/Candidate";
+import { sessionStorage } from "./session.server";
 
 // Create instance of the authenticator
 export const authenticator = new Authenticator<{ _id: string }>();
@@ -60,8 +61,8 @@ authenticator.use(
         linkedinUser.given_name,
         linkedinUser.family_name,
         true,
-        "candidate",
         linkedinUser.email,
+        "candidate",
         linkedinUser.picture,
       );
 
@@ -182,4 +183,13 @@ async function verifyUser(email: string, password: string) {
 
   // return the user id to be stored in the session
   return user._id.toString();
+}
+
+// _____________________ AUTH UTIL FUNCTIONS ______________________
+
+export async function getUser(request: Request) {
+  const session = await sessionStorage.getSession(
+    request.headers.get("Cookie"),
+  );
+  return session.get("user");
 }

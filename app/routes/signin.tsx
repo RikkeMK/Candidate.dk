@@ -1,4 +1,4 @@
-import { data, Form, redirect } from "react-router";
+import { data, Form, Link, redirect } from "react-router";
 import type { Route } from "./+types/signin";
 import { authenticator } from "~/services/auth.server";
 import { sessionStorage } from "~/services/session.server";
@@ -35,6 +35,12 @@ export default function Signin() {
           </Button>
         </div>
       </Form>
+      <p className="text-center mt-4">
+        Don't have an account?{" "}
+        <Link to="/signup" className="text-blue-600">
+          Sign up
+        </Link>
+      </p>
       <div className="flex items-center justify-center mt-8">
         <span className="font-semibold">Or sign in with</span>
       </div>
