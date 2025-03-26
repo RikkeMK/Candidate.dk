@@ -4,19 +4,31 @@ import IntroductionCard from "../../components/candidate-profile/IntroductionCar
 import SimilarCandidates from "../../components/candidate-profile/SimilarCandidates";
 import AttachmentsCard from "../../components/candidate-profile/AttachmentsCard";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import type { Route } from "../+types/candidate";
+import type { Route } from "../+types/candidate"; //why is this not working?
 import Candidate from "~/db/models/Candidate";
 import { Button } from "~/components/ui/button";
 
-export async function loader({ params }: Route.LoaderArgs) {
+// Test function to get current logged-in user's ID
+async function getCurrentUserId(request: Request): Promise<string | null> {
+  //  will be replaced with actual auth logic when implemented
+  return "67e12e345b818ab4f68cd3d1"; // placeholder user ID for testing
+}
+
+export async function loader({ params, request }: Route.LoaderArgs) {
   const candidate = await Candidate.findById(params.id);
 
-  console.log("here is the candidate:", candidate);
-  return Response.json({ candidate });
+    console.log("Candidate details:", candidate);
+
+  const currentUserId = await getCurrentUserId(request);
+  console.log("currentUserId", currentUserId);
+  const isOwner = currentUserId === candidate?._id.toString();
+  console.log("isOwner:", isOwner);
+
+  return Response.json({ candidate, isOwner });
 }
 
 export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
-  const { candidate } = loaderData;
+  const { candidate, isOwner } = loaderData;
 
   const formatDate = (dateString: string) =>
     new Date(dateString).toLocaleDateString("en-GB");
@@ -45,7 +57,11 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
             {formatDate(candidate.internship.end)}
           </span>
         </div>
-        <IntroductionCard seeking={candidate?.seeking} description={candidate?.description}/>
+        <IntroductionCard
+          editable={isOwner}
+          seeking={candidate?.seeking}
+          description={candidate?.description}
+        />
 
         <Card>
           <CardHeader>

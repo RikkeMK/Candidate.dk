@@ -1,10 +1,16 @@
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import {Pencil} from 'lucide-react';
 
-export default function IntroductionCard({ seeking, description }: { seeking: string, description: string }) {
+export default function IntroductionCard({ seeking, description, editable }: { seeking: string, description: string, editable?: boolean }) {
   return (
     <Card className="gap-0">
-      <CardHeader>
+      <CardHeader className="flex justify-between mb-2">
         <CardTitle>Introduction</CardTitle>
+        {editable && (
+          <button>
+            <Pencil className="w-4 h-4" />
+          </button>
+        )}
       </CardHeader>
       <CardContent>
         <p className="text-sm">{description}</p>
