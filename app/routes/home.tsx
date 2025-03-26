@@ -48,7 +48,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const { skills } = loaderData;
   return (
     <div>
-
       <h1 className="font-bold text-lg">Skills</h1>
       {skills.map((skill) => (
         <Badge
