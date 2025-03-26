@@ -172,7 +172,7 @@ async function verifyUser(email: string, password: string) {
 
   if (!user.password) {
     throw new Error(
-      "This email is associated with an OAuth account. Please sign in with GitHub or Google.",
+      "This account was created using a social login provider. Please sign in with a provider instead.",
     );
   }
 

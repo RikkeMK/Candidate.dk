@@ -107,7 +107,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
                 </p>
               </div>
               {actionData?.error ? (
-                <div className="error-message">
+                <div className="text-red-600">
                   <p>{actionData?.error}</p>
                 </div>
               ) : null}
@@ -242,7 +242,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
                 </p>
               </div>
               {actionData?.error ? (
-                <div className="error-message">
+                <div className="text-red-600">
                   <p>{actionData?.error}</p>
                 </div>
               ) : null}

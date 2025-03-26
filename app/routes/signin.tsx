@@ -5,7 +5,7 @@ import { sessionStorage } from "~/services/session.server";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 
-export default function Signin() {
+export default function Signin({ actionData }: Route.ComponentProps) {
   return (
     <div className="w-11/12 mx-auto pt-20 max-w-md">
       <h1 className="text-2xl font-bold text-center">Sign In</h1>
@@ -28,7 +28,11 @@ export default function Signin() {
             className="w-full"
           />
         </label>
-
+        {actionData?.error ? (
+          <div className="text-red-600">
+            <p>{actionData?.error}</p>
+          </div>
+        ) : null}
         <div className="w-full mt-4">
           <Button type="submit" className="w-full">
             Sign In
