@@ -4,7 +4,6 @@ import { CodeChallengeMethod, OAuth2Strategy } from "remix-auth-oauth2";
 import { LinkedInStrategy } from "remix-auth-linkedin-next";
 import bcrypt from "bcryptjs";
 import User from "~/db/models/User";
-import Candidate from "~/db/models/Candidate";
 import { sessionStorage } from "./session.server";
 
 // Create instance of the authenticator
@@ -27,18 +26,19 @@ authenticator.use(
       // Get user info from Google
       const googleUser = await getGoogleUser(tokens.accessToken());
 
-      // Find or create user in the database.
+      // Split the name into first and last name
       const { firstName, lastName } = splitName(googleUser.name);
+
+      // Find or create the user in the database
       const userId = await findOrCreateUser(
-        firstName,
-        lastName,
-        true,
-        googleUser.email,
-        "candidate",
-        googleUser.picture,
+        firstName, // First name
+        lastName, // Last name
+        true, // Email verified
+        googleUser.email, // Email
+        "candidate", // Role
+        googleUser.picture, // Profile picture
       );
 
-      // Return the user id
       return { _id: userId };
     },
   ),
@@ -48,6 +48,7 @@ authenticator.use(
 //______________________ GOOGLE AUTHENTICATION ______________________
 
 authenticator.use(
+  // LinkedIn OAuth app credentials
   new LinkedInStrategy(
     {
       clientId: process.env.LINKEDIN_CLIENT_TEST_ID!,
@@ -56,14 +57,17 @@ authenticator.use(
       scopes: ["openid", "profile", "email"],
     },
     async ({ tokens, profile }) => {
+      // Get user info from LinkedIn
       const linkedinUser = await getLinkedinUser(tokens.accessToken());
+
+      // Find or create the user in the database
       const userId = await findOrCreateUser(
-        linkedinUser.given_name,
-        linkedinUser.family_name,
-        true,
-        linkedinUser.email,
-        "candidate",
-        linkedinUser.picture,
+        linkedinUser.given_name, // First name
+        linkedinUser.family_name, // Last name
+        true, // Email verified
+        linkedinUser.email, // Email
+        "candidate", // Role
+        linkedinUser.picture, // Profile picture
       );
 
       return { _id: userId };
@@ -76,14 +80,16 @@ authenticator.use(
 
 authenticator.use(
   new FormStrategy(async ({ form }) => {
+    // get the email and password from the form
     const email = form.get("email");
     const password = form.get("password");
 
-    // do some validation, errors are saved in the sessionErrorKey
+    // Validate if the email is provided, is a string and is not only white spaces
     if (!email || typeof email !== "string" || !email.trim()) {
       throw new Error("Email is required and must be a string");
     }
 
+    // Validate if the password is provided, is a string and is not only white spaces
     if (!password || typeof password !== "string" || !password.trim()) {
       throw new Error("Password is required and must be a string");
     }
@@ -164,6 +170,7 @@ async function findOrCreateUser(
   return dbUser._id.toString();
 }
 
+// Helper function to verify user
 async function verifyUser(email: string, password: string) {
   const user = await User.findOne({ email }).select("+password");
   if (!user) {
@@ -181,12 +188,12 @@ async function verifyUser(email: string, password: string) {
     throw new Error("Invalid password.");
   }
 
-  // return the user id to be stored in the session
   return user._id.toString();
 }
 
 // _____________________ AUTH UTIL FUNCTIONS ______________________
 
+// Get the user from the session
 export async function getUser(request: Request) {
   const session = await sessionStorage.getSession(
     request.headers.get("Cookie"),

@@ -14,6 +14,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
 
   return (
     <div className="flex flex-col items-center">
+      {/* Section to choose a user role */}
       <h1 className="text-2xl font-bold mb-6">Sign Up</h1>
       <h2 className="text-xl font-semibold mb-6">Choose a role</h2>
 
@@ -39,6 +40,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
         </div>
       </div>
 
+      {/* Candidate form */}
       {selectedRole === "candidate" && (
         <div className=" w-11/12 mx-auto max-w-md">
           <h2 className="text-lg font-semibold mb-2 text-center">
@@ -106,12 +108,15 @@ export default function Signup({ actionData }: Route.ComponentProps) {
                   </Link>
                 </p>
               </div>
+              {/* Show error message if there is one */}
               {actionData?.error ? (
                 <div className="text-red-600">
                   <p>{actionData?.error}</p>
                 </div>
               ) : null}
             </Form>
+
+            {/* Social provider forms */}
             <div className="flex items-center justify-center">
               <span className="font-semibold">Or sign up with</span>
             </div>
@@ -135,6 +140,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
         </div>
       )}
 
+      {/* Recruiter form */}
       {selectedRole === "recruiter" && (
         <div className=" w-11/12 mx-auto max-w-md">
           <h2 className="text-lg font-semibold mb-2 text-center">
@@ -241,6 +247,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
                   </Link>
                 </p>
               </div>
+              {/* Show error message if there is one */}
               {actionData?.error ? (
                 <div className="text-red-600">
                   <p>{actionData?.error}</p>
@@ -254,6 +261,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
   );
 }
 
+// Handle form submission
 export async function action({ request }: Route.ActionArgs) {
   try {
     const formData = await request.formData();

@@ -9,6 +9,7 @@ export default function Signin({ actionData }: Route.ComponentProps) {
   return (
     <div className="w-11/12 mx-auto pt-20 max-w-md">
       <h1 className="text-2xl font-bold text-center">Sign In</h1>
+      {/* Sign in form */}
       <Form method="post" className="flex flex-col space-y-4">
         <label className="block">
           Email
@@ -28,6 +29,8 @@ export default function Signin({ actionData }: Route.ComponentProps) {
             className="w-full"
           />
         </label>
+
+        {/* Show error message if there is one */}
         {actionData?.error ? (
           <div className="text-red-600">
             <p>{actionData?.error}</p>
@@ -45,6 +48,8 @@ export default function Signin({ actionData }: Route.ComponentProps) {
           Sign up
         </Link>
       </p>
+
+      {/* Social login buttons */}
       <div className="flex items-center justify-center mt-8">
         <span className="font-semibold">Or sign in with</span>
       </div>
