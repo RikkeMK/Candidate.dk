@@ -3,11 +3,33 @@ import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "~/lib/utils";
 
+/**
+ * Radio group component with customizable layouts and variants
+ * @description Designed to have a filter layout for the homepage.
+ * The default layout is not styled by default.
+ *
+ * @example
+ * ```tsx
+ * <RadioGroup defaultValue="interns" layout="filter" className="h-10">
+ *   <RadioGroupItem value="interns" variant="activefilter">
+ *     Interns
+ *   </RadioGroupItem>
+ *   <RadioGroupItem value="part-time" variant="activefilter">
+ *     Part Time
+ *   </RadioGroupItem>
+ *   <RadioGroupItem value="full-time" variant="activefilter">
+ *     Full Time
+ *   </RadioGroupItem>
+ * </RadioGroup>
+ * ```
+ * @note Be sure to replace hardcoded values with dynamic values from the database.
+ */
+
 const radioGroupVariants = cva("flex", {
   variants: {
     layout: {
       default: "gap-2 flex-wrap",
-      segmented: "w-full rounded-full overflow-hidden border divide-x",
+      filter: "w-full rounded-full overflow-hidden border ",
     },
   },
   defaultVariants: {
@@ -21,15 +43,10 @@ const radioGroupItemVariants = cva(
     variants: {
       variant: {
         default:
-          "rounded-md border bg-blue shadow-xs hover:bg-accent dark:bg-input/30 dark:hover:bg-input/50 data-[state=checked]:border-primary data-[state=checked]:ring-2 data-[state=checked]:ring-primary/20",
-        outline:
-          "rounded-md border-2 bg-background data-[state=checked]:border-primary data-[state=checked]:ring-2 data-[state=checked]:ring-primary/20",
-        ghost:
-          "rounded-md hover:bg-accent hover:text-accent-foreground data-[state=checked]:bg-primary/10 data-[state=checked]:text-primary",
-        solid:
-          "rounded-md data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
+          "rounded-md border bg-blue  hover:bg-accent dark:bg-input/30 dark:hover:bg-input/50 data-[state=checked]:border-primary data-[state=checked]:ring-2 data-[state=checked]:ring-primary/20",
+
         activefilter:
-          "rounded-none bg-blue border-0 shadow-none bg-transparent hover:bg-accent/30 data-[state=checked]:bg-blue data-[state=checked]:text-primary-foreground data-[state=checked]:ring-0 data-[state=checked]:hover:bg-blue",
+          "rounded-none bg-blue border-0 shadow-xs bg-transparent hover:bg-accent/30 data-[state=checked]:bg-blue border-none data-[state=checked]:text-primary-foreground data-[state=checked]:ring-0 data-[state=checked]:hover:bg-primary border-none",
       },
       size: {
         default: "h-9 px-4 py-2",
@@ -44,6 +61,27 @@ const radioGroupItemVariants = cva(
   },
 );
 
+/**
+ * Radio group component with customizable layouts and variants.
+ * @description Designed to have a filter layout for the homepage.
+ * The default layout is not styled by default.
+ *
+ * @example
+ * ```tsx
+ * <RadioGroup defaultValue="interns" layout="filter" className="h-10">
+ *   <RadioGroupItem value="interns" variant="activefilter">
+ *     Interns
+ *   </RadioGroupItem>
+ *   <RadioGroupItem value="part-time" variant="activefilter">
+ *     Part Time
+ *   </RadioGroupItem>
+ *   <RadioGroupItem value="full-time" variant="activefilter">
+ *     Full Time
+ *   </RadioGroupItem>
+ * </RadioGroup>
+ * ```
+ * @note Be sure to replace hardcoded values with dynamic values from the database.
+ */
 const RadioGroup = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root> &
@@ -59,6 +97,16 @@ const RadioGroup = React.forwardRef<
 });
 RadioGroup.displayName = RadioGroupPrimitive.Root.displayName;
 
+/**
+ * Individual radio item within a RadioGroup.
+ *
+ * @example
+ * ```tsx
+ * <RadioGroupItem value="option" variant="activefilter">
+ *   Option Label
+ * </RadioGroupItem>
+ * ```
+ */
 const RadioGroupItem = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item> &
@@ -69,7 +117,7 @@ const RadioGroupItem = React.forwardRef<
       ref={ref}
       className={cn(
         radioGroupItemVariants({ variant, size, className }),
-        "flex-1 text-center h-full",
+        "flex-1 text-center h-full border-l-1 ",
       )}
       {...props}
     >

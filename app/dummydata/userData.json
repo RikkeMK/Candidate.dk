@@ -1,0 +1,34 @@
+[
+  {
+    "email": "alice@example.com",
+    "password": "hashed_password_here",
+    "firstName": "Alice",
+    "lastName": "Smith",
+    "role": "candidate",
+    "emailVerified": true
+  },
+  {
+    "email": "bob@example.com",
+    "password": "hashed_password_here",
+    "firstName": "Bob",
+    "lastName": "Johnson",
+    "role": "candidate",
+    "emailVerified": true
+  },
+  {
+    "email": "carol@example.com",
+    "password": "hashed_password_here",
+    "firstName": "Carol",
+    "lastName": "Davis",
+    "role": "recruiter",
+    "emailVerified": true
+  },
+  {
+    "email": "david@example.com",
+    "password": "hashed_password_here",
+    "firstName": "David",
+    "lastName": "Wilson",
+    "role": "admin",
+    "emailVerified": true
+  }
+]
