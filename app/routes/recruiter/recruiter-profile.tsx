@@ -18,6 +18,9 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 
+import { MatchAgentButton } from "~/components/recruiter/matchagent/MatchAgentButton";
+import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentModal";
+
 export async function loader() {
   const dummyRecruiter = {
     firstName: "Alice",
@@ -94,6 +97,15 @@ export default function ProfilePage() {
   const visibilityFetcher = useFetcher();
   const { profile, candidates } = useLoaderData();
   const [activeTab, setActiveTab] = useState("profile");
+  const [matchAgents, setMatchAgents] = useState<MatchAgent[]>(
+    // Use the existing matchAgent data as initial state if available
+    profile.matchAgent?.map((agent) => ({
+      _id: agent._id,
+      title: agent.title,
+      skills: agent.skills || [],
+      sendEmail: Boolean(agent.sendEmail),
+    })) || [],
+  );
 
   const handleVisibilityChange = (enabled: boolean) => {
     visibilityFetcher.submit(
@@ -102,6 +114,21 @@ export default function ProfilePage() {
       },
       { method: "POST" },
     );
+  };
+
+  const handleAddMatchAgent = (newAgent: Omit<MatchAgent, "_id">) => {
+    // In a real app, you'd make an API call here
+    const agentWithId: MatchAgent = {
+      ...newAgent,
+      _id: `new-${Date.now()}`, // Temporary ID for demo, your API would provide a real one
+    };
+
+    setMatchAgents([...matchAgents, agentWithId]);
+  };
+
+  const handleDeleteMatchAgent = (id: string) => {
+    // In a real app, you'd make an API call here
+    setMatchAgents(matchAgents.filter((agent) => agent._id !== id));
   };
 
   return (
@@ -197,11 +224,14 @@ export default function ProfilePage() {
                   </TabsList>
 
                   <div className="flex gap-2">
-                    <Button variant="outline" asChild>
-                      <Link to="/recruiter-profile/edit/match-agent">
-                        Match Agents
-                      </Link>
-                    </Button>
+                    <MatchAgentButton
+                      variant="outline"
+                      matchAgents={matchAgents}
+                      onAddMatchAgent={handleAddMatchAgent}
+                      onDeleteMatchAgent={handleDeleteMatchAgent}
+                      maxAgents={4}
+                    />
+
                     <Button asChild>
                       <Link to="/recruiter-profile/edit/general-details">
                         Edit
