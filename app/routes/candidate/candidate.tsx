@@ -3,11 +3,15 @@ import FeaturedProjects from "../../components/candidate-profile/FeaturedProject
 import IntroductionCard from "../../components/candidate-profile/IntroductionCard";
 import SimilarCandidates from "../../components/candidate-profile/SimilarCandidates";
 import AttachmentsCard from "../../components/candidate-profile/AttachmentsCard";
+import PersonalVideo from "~/components/candidate-profile/PersonalVideo";
+import Prompts from "~/components/candidate-profile/Prompts";
+import Timeline from "~/components/candidate-profile/Timeline";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import type { Route } from "../+types/candidate"; //why is this not working?
 import Candidate from "~/db/models/Candidate";
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "~/components/candidate-profile/ToggleProfileVisibility";
+import CoverImage from "~/components/candidate-profile/CoverImage";
 
 // Test function to get current logged-in user's ID
 async function getCurrentUserId(request: Request): Promise<string | null> {
@@ -18,7 +22,7 @@ async function getCurrentUserId(request: Request): Promise<string | null> {
 export async function loader({ params, request }: Route.LoaderArgs) {
   const candidate = await Candidate.findById(params.id);
 
-    console.log("Candidate details:", candidate);
+  console.log("Candidate details:", candidate);
 
   const currentUserId = await getCurrentUserId(request);
   console.log("currentUserId", currentUserId);
@@ -35,57 +39,61 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
     new Date(dateString).toLocaleDateString("en-GB");
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr_1fr] gap-6 p-6 mx-40">
-      {/* Left column */}
-      <div className="flex flex-col gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>PersonalDetails</CardTitle>
-          </CardHeader>
-          <CardContent>placeholder content</CardContent>
-        </Card>
-        <ToggleProfileVisibility/>
-        <Abilities />
-      </div>
+    <>
+      <CoverImage src="https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg" />
 
-      {/* Middle column */}
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col">
-          <h2 className="text-lg font-bold">
-            Searching for an internship for fall 2025
-          </h2>
-          <span className="text-sm">
-            {formatDate(candidate.internship.start)} -{" "}
-            {formatDate(candidate.internship.end)}
-          </span>
-        </div>
-        <IntroductionCard
-          editable={isOwner}
-          seeking={candidate?.seeking}
-          description={candidate?.description}
-        />
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Experience timeline</CardTitle>
-          </CardHeader>
-          <CardContent>Timeline placeholder content</CardContent>
-        </Card>
-
-        <FeaturedProjects />
-      </div>
-
-      {/* Right column */}
-      <div className="flex flex-col gap-6">
-        <div className="flex gap-2">
-          <Button>Contact me</Button>
-          <Button>Edit profile</Button>
+      <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr_1fr] gap-6 p-6 mx-40">
+        {/* Left column */}
+        <div className="flex flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>PersonalDetails</CardTitle>
+            </CardHeader>
+            <CardContent>placeholder content</CardContent>
+          </Card>
+          <ToggleProfileVisibility />
+          <Abilities />
         </div>
 
-        <AttachmentsCard />
+        {/* Middle column */}
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col">
+            <h2 className="text-lg font-bold">
+              Searching for an internship for fall 2025
+            </h2>
+            <span className="text-sm">
+              {formatDate(candidate.internship.start)} -{" "}
+              {formatDate(candidate.internship.end)}
+            </span>
+          </div>
+          <IntroductionCard
+            editable={isOwner}
+            seeking={candidate?.seeking}
+            description={candidate?.description}
+          />
+          <Timeline />
 
-        <SimilarCandidates />
+          <FeaturedProjects />
+
+          <PersonalVideo />
+ 
+          <div className="w-full h-0.5 bg-gray-400"></div>
+
+          <Prompts />
+        </div>
+
+        {/* Right column */}
+        <div className="flex flex-col gap-6">
+          <div className="flex gap-2">
+            <Button>Contact me</Button>
+            <Button>Edit profile</Button>
+          </div>
+
+          <AttachmentsCard />
+
+          <SimilarCandidates />
+        </div>
       </div>
-    </div>
+    </>
   );
 }
