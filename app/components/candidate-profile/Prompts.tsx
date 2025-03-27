@@ -35,10 +35,10 @@ export default function Prompts() {
         </div>
 
         {/* Knappen til at tilføje flere spørgsmål */}
-        <div className="flex gap-1 p-1 text-gray-400 hover:text-black cursor-pointer">
+        <button className="flex gap-1 p-1 text-gray-400 hover:text-black cursor-pointer">
           <CirclePlus />
           <p>Answer more get to know me questions</p>
-        </div>
+        </button>
       </Card>
     </>
   );
