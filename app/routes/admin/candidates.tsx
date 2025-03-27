@@ -19,15 +19,11 @@ import User from "~/db/models/User";
 import type { Route } from "./+types/candidates";
 
 export async function loader() {
-  const candidates = await User.find({ role: "candidate" });
+  const candidates = await User.find({ role: "candidate" }).lean();
   return candidates;
 }
 
-export default function Admin({
-  loaderData,
-}: {
-  loaderData: Route.ComponentProps;
-}) {
+export default function Admin({ loaderData }: Route.ComponentProps) {
   const candidates = loaderData;
   return (
     <div className="p-6 w-full h-full">
@@ -89,7 +85,7 @@ export default function Admin({
               <TableCell className="font-medium p-4">
                 {candidate.firstName} {candidate.lastName}
               </TableCell>
-              <TableCell>{candidate.education}</TableCell>
+              <TableCell>{candidate.educationId}</TableCell>
               <TableCell>{candidate.email}</TableCell>
             </TableRow>
           ))}
