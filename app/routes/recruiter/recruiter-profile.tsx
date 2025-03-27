@@ -293,7 +293,7 @@ export default function ProfilePage() {
         <main className="relative grid gap-y-6 md:grid-cols-5 md:gap-x-12 lg:grid-cols-4">
           {/* Sidebar */}
           <aside className="col-span-1 flex flex-col gap-6 md:col-span-2 lg:col-span-1 md:sticky md:top-24">
-            {activeTab === "profile" && (
+            {(activeTab === "profile" || activeTab === "bookmarks") && (
               <>
                 <CompanyDetails
                   firstName={profile.firstName}
