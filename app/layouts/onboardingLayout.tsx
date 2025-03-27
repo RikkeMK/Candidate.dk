@@ -9,7 +9,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     return redirect("/signin");
   }
 
-  const user = await User.findOne({ _id: session.userId });
+  const user = await User.findById(session._id);
   if (!user) {
     return redirect("/signin");
   }
