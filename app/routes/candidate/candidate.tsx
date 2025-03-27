@@ -76,6 +76,8 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
           <FeaturedProjects />
 
           <PersonalVideo />
+ 
+          <div className="w-full h-0.5 bg-gray-400"></div>
 
           <Prompts />
         </div>
