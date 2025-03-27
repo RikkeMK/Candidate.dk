@@ -8,7 +8,6 @@ import {
   useRouteError,
 } from "react-router";
 import { EyeOff } from "lucide-react";
-
 import { MaxWidth } from "~/components/recruiter/MaxWidth";
 import { CompanyDetails } from "~/components/recruiter/CompanyDetail";
 import { AdditionalDetailsRecruiter } from "~/components/recruiter/AdditionalDetailsRecruiter";
@@ -17,6 +16,7 @@ import { ToggleButton } from "~/components/recruiter/ToggleButton";
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import ProfileEdit from "./profileEdit/profile-edit";
 
 export async function loader() {
   const dummyRecruiter = {
@@ -203,9 +203,7 @@ export default function ProfilePage() {
                       </Link>
                     </Button>
                     <Button asChild>
-                      <Link to="/recruiter-profile/edit/general-details">
-                        Edit
-                      </Link>
+                      <ProfileEdit />
                     </Button>
                   </div>
                 </div>
