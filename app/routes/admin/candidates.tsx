@@ -1,4 +1,3 @@
-import { users } from "../../dummydata/adminData";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {
@@ -16,20 +15,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import User from "~/db/models/User";
+import type { Route } from "./+types/candidates";
+import DeleteUserForm from "~/components/DeleteUserForm";
+import { objectIdToString } from "~/lib/objectId";
 
 export async function loader() {
-  return Response.json(users);
+  const candidates = await User.find({ role: "candidate" }).lean();
+  return candidates;
 }
 
-type User = {
-  email: string;
-  firstname: string;
-  lastname: string;
-  education: string;
-};
-
-export default function Admin({ loaderData }: { loaderData: User[] }) {
-  const users = loaderData;
+export default function Admin({ loaderData }: Route.ComponentProps) {
+  const candidates = loaderData;
   return (
     <div className="p-6 w-full h-full">
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
@@ -82,16 +79,21 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
             <TableHead>Name</TableHead>
             <TableHead>Education</TableHead>
             <TableHead>Email</TableHead>
+            <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {users.map((user: User) => (
-            <TableRow key={user.email}>
+          {candidates.map((candidate) => (
+            <TableRow key={candidate.email}>
               <TableCell className="font-medium p-4">
-                {user.firstname} {user.lastname}
+                {candidate.firstName} {candidate.lastName}
               </TableCell>
-              <TableCell>{user.education}</TableCell>
-              <TableCell>{user.email}</TableCell>
+              <TableCell>{candidate.educationId}</TableCell>
+              <TableCell>{candidate.email}</TableCell>
+              <DeleteUserForm
+                userId={objectIdToString(candidate._id)}
+                prev={candidate.firstName + " " + candidate.lastName}
+              ></DeleteUserForm>
             </TableRow>
           ))}
         </TableBody>

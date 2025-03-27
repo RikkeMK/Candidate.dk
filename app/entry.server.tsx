@@ -10,7 +10,9 @@ import connectDb from "./db/database.server";
 import seedDatabase from "./db/seedDatabase.server";
 
 connectDb();
-await seedDatabase();
+// Uncomment this line to seed the database, but beware of top-level await
+// errors when deploying:
+// await seedDatabase();
 
 export const streamTimeout = 5_000;
 

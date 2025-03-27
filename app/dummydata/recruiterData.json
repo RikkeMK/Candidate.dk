@@ -1,0 +1,99 @@
+[
+  {
+    "userId": "655c63a1b3b3b3b3b3b3b3b3",
+    "companyName": "Tech Innovations Inc.",
+    "address": {
+      "city": "San Francisco",
+      "postalCode": "9410",
+      "street": "123 Innovation Drive"
+    },
+    "adminVerified": false,
+    "visible": false,
+    "onboarded": false,
+    "phoneNumber": "+16504567890",
+    "fullTime": {
+      "searching": true
+    },
+    "partTime": {
+      "searching": false
+    },
+    "internship": {
+      "searching": false,
+      "start": null,
+      "end": null
+    },
+    "workLocation": "hybrid",
+    "description": "Tech Innovations Inc. is a software development company that specializes in creating innovative solutions for businesses.",
+    "bookmarkedCandidates": [],
+    "benefits": [],
+    "matchAgent": [],
+    "jobPostsLinks": [],
+    "userAgent": [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+    ]
+  },
+  {
+    "userId": "655c63a1b3b3b3b3b3b3b3b4",
+    "companyName": "Global Consulting Partners",
+    "address": {
+      "city": "London",
+      "postalCode": "1234",
+      "street": "456 Corporate Plaza"
+    },
+    "adminVerified": false,
+    "visible": false,
+    "onboarded": false,
+    "phoneNumber": "+441234567890",
+    "fullTime": {
+      "searching": false
+    },
+    "partTime": {
+      "searching": true
+    },
+    "internship": {
+      "searching": false,
+      "start": null,
+      "end": null
+    },
+    "workLocation": "remote",
+    "bookmarkedCandidates": [],
+    "benefits": [],
+    "matchAgent": [],
+    "jobPostsLinks": [],
+    "userAgent": [
+      "Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/92.0.4515.131 Safari/537.36"
+    ]
+  },
+  {
+    "userId": "655c63a1b3b3b3b3b3b3b3b5",
+    "companyName": "Innovation Design Studio",
+    "address": {
+      "city": "Tokyo",
+      "postalCode": "1000",
+      "street": "789 Creative Lane"
+    },
+    "adminVerified": false,
+    "visible": false,
+    "onboarded": false,
+    "phoneNumber": "+819012345678",
+    "fullTime": {
+      "searching": true
+    },
+    "partTime": {
+      "searching": true
+    },
+    "internship": {
+      "searching": false,
+      "start": null,
+      "end": null
+    },
+    "workLocation": "onsite",
+    "bookmarkedCandidates": [],
+    "benefits": [],
+    "matchAgent": [],
+    "jobPostsLinks": [],
+    "userAgent": [
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_16_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.62 Safari/537.36"
+    ]
+  }
+]

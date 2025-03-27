@@ -7,7 +7,7 @@ import {
 
 export default [
   index("routes/home.tsx"),
-  
+
   layout("layouts/authLayout.tsx", [
     route("/auth/google/callback", "routes/auth/google-callback.ts"),
     route("/auth/google", "routes/auth/google.ts"),
@@ -32,6 +32,7 @@ export default [
       "routes/endpoints/admin/deleteListItem.tsx",
     ),
     route("/admin/skills", "routes/admin/skills.tsx"),
+    route("/admin/deleteuser/:id", "routes/endpoints/admin/deleteUser.tsx"),
     route("/admin/programs", "routes/admin/programs.tsx"),
     route("/admin/prompts", "routes/admin/prompts.tsx"),
     route("/admin/competences", "routes/admin/competences.tsx"),
@@ -39,4 +40,6 @@ export default [
     route("/admin/posts", "routes/admin/posts.tsx"),
   ]),
   route("/candidate/:id", "routes/candidate/candidate.tsx"),
+  route("/recruiter", "routes/recruiter/recruiter-profile.tsx"),
+  route("companies", "routes/companies/index.tsx"),
 ] satisfies RouteConfig;
