@@ -24,8 +24,12 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["admin", "candidate", "recruiter"],
+      enum: ["admin", "candidate", "recruiter", "intro"],
       required: [true, "Role is required"],
+    },
+    onboarded: {
+      type: Boolean,
+      default: false,
     },
     emailVerified: {
       type: Boolean,

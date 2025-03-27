@@ -27,7 +27,6 @@ const recruiterSchema = new Schema(
       default: false,
     },
     visible: { type: Boolean, required: true, default: false },
-    onboarded: { type: Boolean, required: true, default: false },
     phoneNumber: {
       type: String,
       trim: true,
