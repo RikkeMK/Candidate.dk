@@ -415,6 +415,20 @@ export default function ProfilePage() {
                   </TabsList>
 
                   <div className="flex gap-2">
+                    <Button variant="outline" asChild>
+                      <Link to="/recruiter-profile/match-agent">
+                        Match Agents
+                      </Link>
+                    </Button>
+
+                    <Button asChild>
+                      <Link to="/recruiter-profile/edit/general-details">
+                        Edit
+                      </Link>
+                    </Button>
+                  </div>
+
+                  {/* <div className="flex gap-2">
                     <MatchAgentButton
                       variant="outline"
                       matchAgents={matchAgents}
@@ -428,7 +442,7 @@ export default function ProfilePage() {
                         Edit
                       </Link>
                     </Button>
-                  </div>
+                  </div> */}
                 </div>
 
                 <TabsContent value="profile">

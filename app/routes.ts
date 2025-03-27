@@ -33,4 +33,12 @@ export default [
     route("/admin/posts", "routes/admin/posts.tsx"),
   ]),
   route("/recruiter", "routes/recruiter/recruiter-profile.tsx"),
+  route(
+    "/recruiter-profile/match-agent",
+    "routes/recruiter/match-agent/index.tsx",
+  ),
+  route(
+    "/recruiter-profile/match-agent/create",
+    "routes/recruiter/match-agent/create.tsx",
+  ),
 ] satisfies RouteConfig;
