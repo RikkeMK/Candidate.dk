@@ -62,7 +62,7 @@ export const AdditionalDetailsRecruiter: React.FC<
             </div>
           ) : (
             <div className="flex flex-wrap gap-1">
-              <p>{companyName + " haven't added any description yet."}</p>
+              <p>{companyName + " hasn't added any description yet."}</p>
             </div>
           )}
         </div>
