@@ -6,6 +6,7 @@ import AttachmentsCard from "../../components/candidate-profile/AttachmentsCard"
 import PersonalVideo from "~/components/candidate-profile/PersonalVideo";
 import Prompts from "~/components/candidate-profile/Prompts";
 import Timeline from "~/components/candidate-profile/Timeline";
+import PersonalDetails from "~/components/candidate-profile/PersonalDetails/PersonalDetails";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import type { Route } from "../+types/candidate"; //why is this not working?
 import Candidate from "~/db/models/Candidate";
@@ -45,12 +46,8 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
       <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr_1fr] gap-6 p-6 mx-40">
         {/* Left column */}
         <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>PersonalDetails</CardTitle>
-            </CardHeader>
-            <CardContent>placeholder content</CardContent>
-          </Card>
+          <PersonalDetails />
+
           <ToggleProfileVisibility />
           <Abilities />
         </div>
@@ -76,7 +73,7 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
           <FeaturedProjects />
 
           <PersonalVideo />
- 
+
           <div className="w-full h-0.5 bg-gray-400"></div>
 
           <Prompts />
