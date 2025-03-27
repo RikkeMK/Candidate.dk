@@ -74,7 +74,7 @@ export default function Admin({
 
       <AdminItemList
         list={skills}
-        location="skills"
+        location="skill"
         title="Skill Title"
       ></AdminItemList>
 
@@ -84,20 +84,22 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  const label = "skill";
   try {
     // pull out submitted skill as a string to allow for length checking without type errors
     const formData = await request.formData();
-    const newSkill = formData.get("newskill") as string;
+    const newItem = formData.get(`new${label}`) as string;
 
     // temporary: can be done on the database model instead
-    if (newSkill && newSkill.length > 50) {
-      return { error: "Skill name too long" };
+    if (newItem && newItem.length > 50) {
+      return { error: `${label} name too long` };
     }
 
     // submit to database and inform frontend of success
-    const response = await Skill.create({ title: newSkill });
+    // EDIT MODEL HERE PER PAGE
+    const response = await Skill.create({ title: newItem });
     if (response) {
-      return { success: "Skill submitted" };
+      return { success: `${label} submitted` };
     }
   } catch (error) {
     // this should also handle errors from the database model

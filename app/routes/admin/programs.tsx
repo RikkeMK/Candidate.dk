@@ -34,7 +34,7 @@ export default function Admin({
 
       <AdminItemList
         list={programs}
-        location="programs"
+        location="program"
         title="Program Name"
       ></AdminItemList>
 
@@ -56,6 +56,7 @@ export async function action({ request }: Route.ActionArgs) {
     }
 
     // submit to database and inform frontend of success
+    // EDIT MODEL HERE PER PAGE
     const response = await Program.create({ title: newItem });
     if (response) {
       return { success: `${label} submitted` };
