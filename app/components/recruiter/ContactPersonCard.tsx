@@ -1,7 +1,3 @@
-"use client";
-
-import type React from "react";
-
 import { useState } from "react";
 import { PlusCircle, Trash2, Loader2 } from "lucide-react";
 import { Button } from "~/components/ui/button";
