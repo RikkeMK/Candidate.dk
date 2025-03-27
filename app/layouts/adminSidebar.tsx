@@ -61,6 +61,7 @@ export default function Admin() {
                       ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
                       : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
                 }
+                end
               >
                 {({ isPending }) => (
                   <div className="flex items-center gap-2">
