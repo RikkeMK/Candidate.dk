@@ -7,6 +7,8 @@ import { Card } from "~/components/ui/card";
 import CandidateCard from "~/components/CandidateCard";
 import type { CandidateData } from "~/components/CandidateCard";
 
+import PersonalVideo from "~/components/candidate-profile/PersonalVideo";
+
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Candidate - Find Your Next Intern" },
