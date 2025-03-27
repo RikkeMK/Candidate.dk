@@ -1,4 +1,12 @@
 import { companies } from "../../dummydata/adminData";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 
 export async function loader() {
   return Response.json(companies);
@@ -13,17 +21,24 @@ export default function Admin({ loaderData }: { loaderData: Company[] }) {
   return (
     <div className="p-6 w-full h-full">
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Companies</h1>
-      <p className="text-gray-600 mb-4">Total Companies: {companies.length}</p>
-      <ul className="space-y-2">
-        {companies.map((companies: Company) => (
-          <li
-            key={companies.name}
-            className="bg-white p-4 rounded shadow flex items-center justify-between"
-          >
-            {companies.name}
-          </li>
-        ))}
-      </ul>
+      <p className="flex text-gray-600 mb-4 gap-2">
+        Total Companies: {companies.length}
+      </p>
+
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Company Name</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {companies.map((company: Company) => (
+            <TableRow key={company.name}>
+              <TableCell>{company.name}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }
