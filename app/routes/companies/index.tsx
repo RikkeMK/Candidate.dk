@@ -64,7 +64,55 @@ export async function loader({ request }: LoaderFunctionArgs) {
   }
 
   const companies = await Recruiter.find(filter).sort(sortObj).exec();
-  return Response.json({ companies });
+
+  // Transform and enrich the company data
+  const enrichedCompanies = companies.map((company) => {
+    // Determine employment type availability
+    const employmentTypes = [];
+    if (company.fullTime?.searching) employmentTypes.push("Full-Time");
+    if (company.partTime?.searching) employmentTypes.push("Part-Time");
+
+    // Determine internship details
+    let internshipSeason = null;
+    let internshipAvailable = company.internship?.searching;
+
+    if (internshipAvailable && company.internship?.start) {
+      const internshipStart = new Date(company.internship.start);
+      const month = internshipStart.getMonth() + 1; // getMonth() is zero-indexed
+      const day = internshipStart.getDate();
+
+      // Check for Spring (January 1 to June 30)
+      if (
+        (month === 1 && day >= 1) ||
+        (month > 1 && month < 7) ||
+        (month === 6 && day <= 30)
+      ) {
+        internshipSeason = "Spring";
+      }
+      // Check for Fall (July 1 to December 31)
+      else if (
+        (month === 7 && day >= 1) ||
+        (month > 7 && month < 13) ||
+        (month === 12 && day <= 31)
+      ) {
+        internshipSeason = "Fall";
+      }
+    }
+
+    return {
+      _id: company._id,
+      companyName: company.companyName,
+      address: company.address,
+      employmentTypes,
+      internshipAvailable,
+      internshipSeason,
+      workLocation: company.workLocation,
+      description: company.description,
+      skills: company.matchAgent?.flatMap((agent) => agent.skills) || [],
+    };
+  });
+
+  return Response.json({ companies: enrichedCompanies });
 }
 
 export default function FindCompaniesPage() {
@@ -73,6 +121,12 @@ export default function FindCompaniesPage() {
       _id: string;
       companyName: string;
       address?: { city?: string; postalCode?: string; street?: string };
+      employmentTypes?: string[];
+      internshipAvailable?: boolean;
+      internshipSeason?: string | null;
+      workLocation?: string;
+      skills?: string[];
+      description?: string;
     }>;
   };
 
@@ -125,9 +179,33 @@ export default function FindCompaniesPage() {
         {companies.map((company) => (
           <div key={company._id} className="border p-4 rounded">
             <h2 className="font-bold text-lg">{company.companyName}</h2>
-            <p className="text-sm">
+            <p className="font-semibold text-sm">
               {company.address?.city} {company.address?.postalCode}
             </p>
+            <p className="text-sm">
+              {company.employmentTypes} - {company.workLocation}
+            </p>
+            <p className="text-sm">
+              {company.internshipAvailable
+                ? `Internship ${company.internshipSeason ? `(${company.internshipSeason} Season)` : "Available"}`
+                : ""}
+            </p>
+            <p>{company.description || "No description available."}</p>{" "}
+            {company.skills && company.skills.length > 0 && (
+              <div className="mt-2">
+                <p className="text-sm font-semibold">Skills:</p>
+                <div className="flex flex-wrap gap-2">
+                  {company.skills.map((skill, index) => (
+                    <span
+                      key={index}
+                      className="bg-gray-200 text-xs px-2 py-1 rounded"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         ))}
       </section>
