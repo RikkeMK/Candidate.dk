@@ -21,7 +21,11 @@ async function getCurrentUserId(request: Request): Promise<string | null> {
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const candidate = await Candidate.findById(params.id);
+  const candidate = await Candidate.findById(params.id)
+    .populate("educationId", "title")
+    .populate("userId", "firstName");
+  
+  console.log("candidate education:", candidate?.educationId?.title);
 
   console.log("Candidate details:", candidate);
 
@@ -46,7 +50,10 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
       <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr_1fr] gap-6 p-6 mx-40">
         {/* Left column */}
         <div className="flex flex-col gap-6">
-          <PersonalDetails />
+          <PersonalDetails
+          firstName={candidate.userId.firstName}
+          lastName={candidate.userId.lastName}
+          education={candidate.educationId.title}/>
 
           <ToggleProfileVisibility />
           <Abilities />
