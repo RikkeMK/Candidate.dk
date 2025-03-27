@@ -45,8 +45,7 @@ authenticator.use(
   "google",
 );
 
-//______________________ GOOGLE AUTHENTICATION ______________________
-
+//______________________ LINKEDIN AUTHENTICATION ______________________
 authenticator.use(
   // LinkedIn OAuth app credentials
   new LinkedInStrategy(
