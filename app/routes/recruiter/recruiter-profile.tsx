@@ -25,6 +25,12 @@ import {
   updateContactPerson,
   removeContactPerson,
 } from "../..//actions/recruiter-actions";
+import { getUser } from "~/services/auth.server";
+import { MatchAgentButton } from "~/components/recruiter/matchagent/MatchAgentButton";
+import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentModal";
+import type { Route } from "../+types/home";
+import User from "~/db/models/User";
+import Recruiter from "~/db/models/Recruiter";
 
 interface ContactPerson {
   id: string;
@@ -36,8 +42,14 @@ interface ContactPerson {
   isPrimary: boolean;
 }
 
-import { MatchAgentButton } from "~/components/recruiter/matchagent/MatchAgentButton";
-import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentModal";
+// Get bookmarked candidates (empty for now as we don't have that data)
+interface Candidate {
+  id: string;
+  name: string;
+  email: string;
+  skills: string[];
+  experience: number;
+}
 
 interface MatchAgentData {
   _id: string;
@@ -46,108 +58,80 @@ interface MatchAgentData {
   sendEmail?: boolean;
 }
 
-export async function loader() {
-  const dummyRecruiter = {
-    _id: "recruiter123", // Added _id for the recruiter
-    firstName: "Alice",
-    lastName: "Johnson",
-    avatar:
-      "https://res.cloudinary.com/do9tuulrz/image/upload/w_318,h_318,c_thumb,g_face,z_0.75/v1741253042/companyImages/evygnynfwlt3pbycjjiv.png",
-    jobTitle: "Senior Tech Recruiter",
-    phoneNumber: "+1 234 567 8901",
-    email: "alice.johnson@techhire.com",
-    companyName: "TechHire Solutions",
-    companyWebsiteLink: "https://techhire.com",
-    jobPostsLinks: ["https://techhire.com/jobs"],
+export async function loader({ request }: Route.LoaderArgs) {
+  const userId = await getUser(request);
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new Error("User not found");
+  }
+  const recruiter = await Recruiter.findOne({ userId: user._id });
+
+  // Transform the real data to match the expected format in the component
+  if (!recruiter) {
+    throw new Error("Recruiter not found");
+  }
+
+  const profile = {
+    _id: recruiter._id.toString(),
+    firstName: user.firstName,
+    lastName: user.lastName,
+    avatar: null, // No avatar in the provided data
+    jobTitle: "", // No job title in the provided data
+    phoneNumber: "", // No phone number in the provided data
+    email: user.email,
+    companyName: recruiter.companyName || "",
+    companyWebsiteLink: "", // No website link in the provided data
+    jobPostsLinks: recruiter.jobPostsLinks || [],
     companyImage: null,
-    address: {
-      street: "123 Main St",
-      city: "San Francisco",
-      postalCode: "94105",
+    address: recruiter.address || {
+      street: "",
+      city: "",
+      postalCode: "",
     },
-    benefits: [
-      { _id: "1", title: "Health Insurance", icon: "checkmark" },
-      { _id: "2", title: "401(k) Matching", icon: "pension" },
-      { _id: "3", title: "Remote Work", icon: "remote" },
-    ],
-    description: "Connecting top talent with innovative companies.",
-    internDescription:
-      "We offer internship programs in tech and business fields.",
-    matchAgent: [
-      {
-        _id: "1",
-        title: "Frontend Developer",
-        skills: [
-          { _id: "s1", title: "JavaScript" },
-          { _id: "s2", title: "React" },
-        ],
-      },
-      {
-        _id: "2",
-        title: "Backend Developer",
-        skills: [
-          { _id: "s3", title: "Python" },
-          { _id: "s4", title: "Node.js" },
-        ],
-      },
-    ],
-    contactPersons: [
-      {
-        id: "default",
-        firstName: "Alice",
-        lastName: "Johnson",
-        jobTitle: "Senior Tech Recruiter",
-        email: "alice.johnson@techhire.com",
-        avatar:
-          "https://res.cloudinary.com/do9tuulrz/image/upload/w_318,h_318,c_thumb,g_face,z_0.75/v1741253042/companyImages/evygnynfwlt3pbycjjiv.png",
-        isPrimary: true,
-      },
-    ],
+    benefits: recruiter.benefits || [],
+    description: "", // No description in the provided data
+    internDescription: "", // No intern description in the provided data
+    matchAgent: recruiter.matchAgent || [],
+    contactPersons:
+      recruiter.contactPersons?.map((person: any) => ({
+        id: person._id.toString(),
+        firstName: person.firstName || "",
+        lastName: person.lastName || "",
+        jobTitle: person.jobTitle || "",
+        email: person.email || "",
+        avatar: person.avatar || null,
+        isPrimary: person.isPrimary || false,
+      })) || [],
     cover: null,
-    visible: true,
+    visible: recruiter.visible || false,
   };
 
-  const dummyCandidates = [
-    {
-      firstName: "Jane",
-      avatar: null,
-      education: [{ title: "Computer Science" }],
-      skills: [{ title: "JavaScript" }, { title: "React" }],
-    },
-    {
-      firstName: "John",
-      avatar: null,
-      education: [{ title: "Business Administration" }],
-      skills: [{ title: "Excel" }, { title: "Communication" }],
-    },
-    {
-      firstName: "Emily",
-      avatar: null,
-      education: [{ title: "Data Science" }],
-      skills: [{ title: "Python" }, { title: "Machine Learning" }],
-    },
-  ];
+  // If no contact persons are defined, create a default one based on the user
+  if (!profile.contactPersons || profile.contactPersons.length === 0) {
+    profile.contactPersons = [
+      {
+        id: "default",
+        firstName: user.firstName,
+        lastName: user.lastName,
+        jobTitle: "",
+        email: user.email,
+        avatar: null,
+        isPrimary: true,
+      },
+    ];
+  }
 
-  return { profile: dummyRecruiter, candidates: dummyCandidates };
+  const bookmarkedCandidates: Candidate[] = [];
+
+  return { profile, candidates: bookmarkedCandidates };
 }
 
 export default function ProfilePage() {
   const visibilityFetcher = useFetcher();
   const { profile, candidates } = useLoaderData();
   const [activeTab, setActiveTab] = useState("profile");
-  const [contacts, setContacts] = useState(
-    profile.contactPersons || [
-      {
-        id: "default",
-        firstName: profile.firstName,
-        lastName: profile.lastName,
-        jobTitle: profile.jobTitle,
-        email: profile.email,
-        avatar: profile.avatar,
-        isPrimary: true,
-      },
-    ],
-  );
+  const [contacts, setContacts] = useState(profile.contactPersons || []);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [matchAgents, setMatchAgents] = useState<MatchAgent[]>(
