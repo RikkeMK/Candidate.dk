@@ -128,7 +128,7 @@ async function getLinkedinUser(accessToken: string) {
   return response.json();
 }
 
-// Helper function tp get user info from Google
+// Helper function to get user info from Google
 async function getGoogleUser(accessToken: string) {
   const response = await fetch(
     "https://www.googleapis.com/oauth2/v3/userinfo",
