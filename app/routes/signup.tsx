@@ -184,7 +184,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
                 Postal Code
                 <Input
                   type="text"
-                  name="PostalCode"
+                  name="postalCode"
                   placeholder="Type your postal code here..."
                   className="w-full"
                 />
@@ -290,7 +290,7 @@ export async function action({ request }: Route.ActionArgs) {
         !userData.companyName ||
         !userData.city ||
         !userData.street ||
-        !userData.PostalCode
+        !userData.postalCode
       ) {
         throw new Error("Please fill out all fields");
       }
@@ -333,7 +333,7 @@ export async function action({ request }: Route.ActionArgs) {
         address: {
           city: userData.city,
           street: userData.street,
-          postalCode: userData.PostalCode,
+          postalCode: userData.postalCode,
         },
       });
     }
