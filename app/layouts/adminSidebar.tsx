@@ -11,10 +11,17 @@ import {
   Book,
   FileText,
   LoaderCircle,
+  LayoutDashboard,
 } from "lucide-react";
 
 export default function Admin() {
   const navItems = [
+    {
+      icon: <LayoutDashboard size={20} />,
+      to: "/admin/",
+      label: "Admin Dashboard",
+    },
+
     { icon: <Users size={20} />, to: "/admin/candidates", label: "Candidates" },
     {
       icon: <UserCheck size={20} />,
