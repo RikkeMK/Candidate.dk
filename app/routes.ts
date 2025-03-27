@@ -7,25 +7,13 @@ import {
 
 export default [
   index("routes/home.tsx"),
-  layout("layouts/authLayout.tsx", [
-    route("/auth/google/callback", "routes/auth/google-callback.ts"),
-    route("/auth/google", "routes/auth/google.ts"),
-    route("/auth/linkedin/callback", "routes/auth/linkedin-callback.ts"),
-    route("/auth/linkedin", "routes/auth/linkedin.ts"),
-    route("/signin", "routes/signin.tsx"),
-    route("/signup", "routes/signup.tsx"),
-  ]),
   layout("layouts/adminSidebar.tsx", [
     route("/admin", "routes/admin/admin.tsx"),
     route("/admin/candidates", "routes/admin/candidates.tsx"),
     route("/admin/admins", "routes/admin/admins.tsx"),
     route("/admin/recruiters", "routes/admin/recruiters.tsx"),
     route("/admin/companies", "routes/admin/companies.tsx"),
-
     route("/admin/skills", "routes/admin/skills.tsx"),
-    route("/admin/skills/delete/:id", "routes/endpoints/admin/deleteSkill.tsx"),
-    route("/admin/skills/edit/:id", "routes/endpoints/admin/editSkill.tsx"),
-
     route("/admin/programs", "routes/admin/programs.tsx"),
     route("/admin/prompts", "routes/admin/prompts.tsx"),
     route("/admin/competences", "routes/admin/competences.tsx"),
@@ -33,7 +21,6 @@ export default [
     route("/admin/posts", "routes/admin/posts.tsx"),
   ]),
   route("/recruiter", "routes/recruiter/recruiter-profile.tsx"),
-  route("/recruiter-profile", "routes/recruiter/recruiter-profile.tsx"),
-  route("/recruiter-profile/edit", "routes/recruiter/profileEdit/recruiter-profile-edit.tsx"),
+  route("/recruiter-profile/edit", "routes/recruiter/profileEdit/profile-edit.tsx"),
 
 ] satisfies RouteConfig;
