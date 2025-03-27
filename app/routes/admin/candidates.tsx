@@ -29,6 +29,7 @@ type User = {
 };
 
 export default function Admin({ loaderData }: { loaderData: User[] }) {
+  const users = loaderData;
   return (
     <div className="p-6 w-full h-full">
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>

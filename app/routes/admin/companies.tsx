@@ -17,6 +17,7 @@ type Company = {
 };
 
 export default function Admin({ loaderData }: { loaderData: Company[] }) {
+  const companies = loaderData;
   return (
     <div className="p-6 w-full h-full">
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Companies</h1>
