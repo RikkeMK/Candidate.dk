@@ -33,7 +33,8 @@ export default function AdminItemList({
             key={objectIdToString(item._id)}
           >
             <TableCell className="flex flex-row place-content-between">
-              <p className="capitalize">{item.title}</p>
+              {/* item.question can be removed once db uses only the new format */}
+              <p className="capitalize">{item.title || item.question}</p>
               <div className="flex flex-row gap-2">
                 <EditItemForm
                   itemId={objectIdToString(item._id)}
