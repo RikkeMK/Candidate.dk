@@ -1,5 +1,4 @@
-import { Globe, GlobeLock } from "lucide-react";
-
+import { Globe } from "lucide-react";
 interface ExternalLinksProps {
   links: string[];
 }
