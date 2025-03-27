@@ -15,6 +15,42 @@ const recruiterSchema = new Schema(
       required: true,
       index: true,
     },
+    // Add embedded contact persons
+    contactPersons: [
+      {
+        id: {
+          type: String,
+          required: true,
+        },
+        firstName: {
+          type: String,
+          trim: true,
+          required: [true, "First name is required"],
+        },
+        lastName: {
+          type: String,
+          trim: true,
+          required: [true, "Last name is required"],
+        },
+        jobTitle: {
+          type: String,
+          trim: true,
+          minLength: [2, "Job title must be at least 2 characters long."],
+        },
+        email: {
+          type: String,
+          trim: true,
+          required: [true, "Email is required"],
+        },
+        avatar: {
+          type: String,
+        },
+        isPrimary: {
+          type: Boolean,
+          default: false,
+        },
+      },
+    ],
     bookmarkedCandidates: [
       {
         type: Schema.Types.ObjectId,
@@ -163,9 +199,8 @@ const recruiterSchema = new Schema(
     video: {
       type: String,
       validate: {
-        validator: function (v) {
-          return /^(https?:\/\/)?(www\.youtube\.com|youtu\.?be)\/.+$/i.test(v);
-        },
+        validator: (v) =>
+          /^(https?:\/\/)?(www\.youtube\.com|youtu\.?be)\/.+$/i.test(v),
         message: (props) => `${props.value} is not a valid YouTube link!`,
       },
       trim: true,

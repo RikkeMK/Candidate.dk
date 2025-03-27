@@ -1,6 +1,16 @@
-export function removeArrayDuplicatesById(data) {
-  const allSkills = [];
-  const skillIds = new Set();
+interface Skill {
+  title: string;
+  _id: string;
+  // add other properties if needed
+}
+
+interface DataItem {
+  skills: Skill[];
+}
+
+export function removeArrayDuplicatesById(data: DataItem[]): Skill[] {
+  const allSkills: Skill[] = [];
+  const skillIds = new Set<string>();
 
   data.forEach((item) => {
     item.skills.forEach((skill) => {

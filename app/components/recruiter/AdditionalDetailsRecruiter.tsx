@@ -17,6 +17,14 @@ interface AdditionalDetailsRecruiterProps {
   className?: string;
 }
 
+const dummySkills = [
+  { _id: "1", title: "JavaScript" },
+  { _id: "2", title: "React" },
+  { _id: "3", title: "TypeScript" },
+  { _id: "4", title: "Node.js" },
+  { _id: "5", title: "CSS" },
+];
+
 export const AdditionalDetailsRecruiter: React.FC<
   AdditionalDetailsRecruiterProps
 > = ({
@@ -30,10 +38,10 @@ export const AdditionalDetailsRecruiter: React.FC<
   className,
 }) => {
   // Get skills from matchAgent and remove duplicates
-  const uniqueSkills =
-    matchAgent && matchAgent.length > 0
-      ? removeArrayDuplicatesById(matchAgent)
-      : [];
+  // Todo: limit to one responsive line -> limit + show hover tooltip for hidden skills
+  const uniqueSkills = removeArrayDuplicatesById(
+    [{ skills: dummySkills }], // Wrap dummySkills in an array of DataItem objects
+  );
 
   return (
     <section className={`flex flex-col gap-16 ${className}`}>
@@ -68,7 +76,7 @@ export const AdditionalDetailsRecruiter: React.FC<
         </div>
 
         {/* LOOKING FOR SKILLS */}
-        {matchAgent && matchAgent.length > 0 && (
+        {matchAgent && matchAgent.length > 1 && (
           <div className="flex flex-col">
             <h3 className="text-md font-semibold text-primary dark:text-slate-100 mb-2">
               Looking for
@@ -124,8 +132,12 @@ export const AdditionalDetailsRecruiter: React.FC<
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {benefits.map(({ _id, icon, title }) => (
-              <PerksAndBenefitsCard key={_id} icon={icon} title={title} />
+            {benefits.map((benefit, index) => (
+              <PerksAndBenefitsCard
+                key={benefit._id || index}
+                icon={benefit.icon}
+                title={benefit.title}
+              />
             ))}
           </div>
         </div>
