@@ -17,6 +17,8 @@ import {
 } from "~/components/ui/select";
 import User from "~/db/models/User";
 import type { Route } from "./+types/candidates";
+import DeleteUserForm from "~/components/DeleteUserForm";
+import { objectIdToString } from "~/lib/objectId";
 
 export async function loader() {
   const candidates = await User.find({ role: "candidate" }).lean();
@@ -77,6 +79,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             <TableHead>Name</TableHead>
             <TableHead>Education</TableHead>
             <TableHead>Email</TableHead>
+            <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -87,6 +90,10 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
               </TableCell>
               <TableCell>{candidate.educationId}</TableCell>
               <TableCell>{candidate.email}</TableCell>
+              <DeleteUserForm
+                userId={objectIdToString(candidate._id)}
+                prev={candidate.firstName + " " + candidate.lastName}
+              ></DeleteUserForm>
             </TableRow>
           ))}
         </TableBody>
