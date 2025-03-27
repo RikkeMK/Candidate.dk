@@ -1,7 +1,6 @@
 import { Button } from "~/components/ui/button";
 import Skill from "~/db/models/Skill";
 import type { Route } from "./+types/skills";
-import { objectIdToString } from "~/lib/objectId";
 import { Form } from "react-router";
 import { Input } from "~/components/ui/input";
 import {
@@ -12,16 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
-import EditItemForm from "~/components/EditItemForm";
-import DeleteItemForm from "~/components/DeleteItemForm";
+import AdminItemList from "~/components/AdminItemList";
 
 export async function loader() {
   const skills = await Skill.find().lean();
@@ -81,57 +71,33 @@ export default function Admin({
           </DialogContent>
         </Dialog>
       </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Skill name</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {skills.map((skill) => (
-            <TableRow
-              // needed for corrent ID handling
-              key={objectIdToString(skill._id)}
-            >
-              <TableCell className="flex flex-row place-content-between">
-                <p className="capitalize">{skill.title}</p>
-                <div className="flex flex-row gap-2">
-                  <EditItemForm
-                    itemId={objectIdToString(skill._id)}
-                    location="skills"
-                    prev={skill.title}
-                  ></EditItemForm>
-                  <DeleteItemForm
-                    itemId={objectIdToString(skill._id)}
-                    location="skills"
-                    prev={skill.title}
-                  ></DeleteItemForm>
-                </div>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <div className="flex flex-col gap-2 border-1 border-gray-300 rounded-md shadow-md"></div>
+
+      <AdminItemList
+        list={skills}
+        location="skill"
+        title="Skill Title"
+      ></AdminItemList>
     </div>
   );
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  const label = "skill";
   try {
     // pull out submitted skill as a string to allow for length checking without type errors
     const formData = await request.formData();
-    const newSkill = formData.get("newskill") as string;
+    const newItem = formData.get(`new${label}`) as string;
 
     // temporary: can be done on the database model instead
-    if (newSkill && newSkill.length > 50) {
-      return { error: "Skill name too long" };
+    if (newItem && newItem.length > 50) {
+      return { error: `${label} name too long` };
     }
 
     // submit to database and inform frontend of success
-    const response = await Skill.create({ title: newSkill });
+    // EDIT MODEL HERE PER PAGE
+    const response = await Skill.create({ title: newItem });
     if (response) {
-      return { success: "Skill submitted" };
+      return { success: `${label} submitted` };
     }
   } catch (error) {
     // this should also handle errors from the database model

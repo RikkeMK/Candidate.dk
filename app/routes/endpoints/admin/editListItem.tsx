@@ -1,0 +1,44 @@
+import Skill from "~/db/models/Skill";
+import type { Route } from "../../admin/+types/skills";
+import Program from "~/db/models/Program";
+import Prompt from "~/db/models/Prompt";
+import Education from "~/db/models/Education";
+import PersonalCompetences from "~/db/models/PersonalCompetences";
+
+export async function action({ request, params }: Route.ActionArgs) {
+  // NEEDS AUTH CHECK
+  const listType = params.listType;
+  const itemId = params.id;
+  const formData = await request.formData();
+  const newTitle = formData.get("newtitle");
+  let response;
+
+  switch (listType) {
+    case "skill": {
+      response = await Skill.updateOne({ _id: itemId }, { title: newTitle });
+      break;
+    }
+    case "program": {
+      response = await Program.updateOne({ _id: itemId }, { title: newTitle });
+      break;
+    }
+    case "prompt": {
+      response = await Prompt.updateOne({ _id: itemId }, { title: newTitle });
+      break;
+    }
+    case "education": {
+      response = await Education.updateOne(
+        { _id: itemId },
+        { title: newTitle },
+      );
+      break;
+    }
+    case "competence": {
+      response = await PersonalCompetences.updateOne(
+        { _id: itemId },
+        { title: newTitle },
+      );
+      break;
+    }
+  }
+}

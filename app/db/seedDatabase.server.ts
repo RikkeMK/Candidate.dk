@@ -4,12 +4,15 @@ import Education from "./models/Education";
 import educations from "../dummydata/educationData.json";
 import Candidate from "./models/Candidate";
 import candidates from "../dummydata/candidateData.json";
+import Recruiter from "./models/Recruiter";
+import recruiters from "../dummydata/recruiterData.json";
 
 export default async function seedDatabase() {
   try {
     await seedUsers();
     await seedEducations();
     await seedCandidates();
+    await seedRecruiter();
     console.log("✅ Database seeding completed!");
   } catch (error) {
     console.error("❌ Error seeding database:", error);
@@ -49,5 +52,17 @@ async function seedCandidates() {
     console.log("Candidates seeded successfully!");
   } else {
     console.log("Candidates already exist. Skipping candidates seeding.");
+  }
+}
+
+// Seed Educations if empty
+async function seedRecruiter() {
+  const recruiterCount = await Recruiter.countDocuments();
+  if (recruiterCount === 0) {
+    console.log("🎓 Seeding Recruiters...");
+    await Recruiter.insertMany(recruiters);
+    console.log("Recruiter seeded successfully!");
+  } else {
+    console.log("Recruiters already exist. Skipping recruiters seeding.");
   }
 }

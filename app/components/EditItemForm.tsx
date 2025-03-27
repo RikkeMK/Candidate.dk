@@ -26,7 +26,7 @@ export default function EditItemForm({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Edit2 className="fill-blue text-blue h-5" />
+        <Edit2 className="fill-blue text-blue h-5 cursor-pointer" />
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

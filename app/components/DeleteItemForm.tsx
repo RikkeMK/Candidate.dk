@@ -25,7 +25,7 @@ export default function DeleteItemForm({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Trash className="text-destructive h-5" />
+        <Trash className="text-destructive h-5 cursor-pointer" />
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
