@@ -10,8 +10,14 @@ import User from "~/db/models/User";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserFromSession(request);
-  if (!user) {
+  const userId = await User.findById(user._id);
+  if (!userId) {
     return redirect("/signin");
+  }
+
+  // Redirect the user if they are not a recruiter
+  if (userId.role !== "recruiter") {
+    return redirect("/onboarding/role");
   }
 
   // Find the recruiter document for the user in the database (if there is one)

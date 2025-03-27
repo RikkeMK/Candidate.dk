@@ -19,8 +19,14 @@ import { Button } from "~/components/ui/button";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserFromSession(request);
-  if (!user) {
+  const userId = await User.findById(user._id);
+  if (!userId) {
     return redirect("/signin");
+  }
+
+  // Redirect the user if they are not a candidate
+  if (userId.role !== "candidate") {
+    return redirect("/onboarding/role");
   }
 
   // Find education, skills, and programs in the database
