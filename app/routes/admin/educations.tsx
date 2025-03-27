@@ -17,7 +17,7 @@ export default function Admin({
   return (
     <div className="p-6 w-full h-full">
       <div className="flex flex-row place-content-between mb-4 items-center">
-        <h1 className="text-2xl font-bold text-gray-800 mb-4">educations</h1>
+        <h1 className="text-2xl font-bold text-gray-800 mb-4">Educations</h1>
         {/* display form submission result to user */}
         {actionData?.error && (
           <p className="text-destructive">{actionData.error}</p>
@@ -36,7 +36,7 @@ export default function Admin({
       <AdminItemList
         list={educations}
         location="education"
-        title="education Name"
+        title="Education Name"
       ></AdminItemList>
 
       <div className="flex flex-col gap-2 border-1 border-gray-300 rounded-md shadow-md"></div>
