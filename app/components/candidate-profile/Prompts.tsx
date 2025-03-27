@@ -22,7 +22,7 @@ export default function Prompts() {
             "What’s your hidden talent?",
             "Are you working on any personal passion projects right now?",
           ].map((question, index) => (
-            <div key={index} className="flex-col gap-2 mb-6">
+            <div key={index} className="flex flex-col gap-2 mb-6">
               <div className="bg-[var(--background)] text-black px-4 py-2 rounded-2xl text-sm mb-4 w-fit">
                 <p>{question}</p>
               </div>
