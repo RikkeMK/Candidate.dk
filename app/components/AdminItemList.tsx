@@ -29,7 +29,7 @@ export default function AdminItemList({
       <TableBody>
         {list.map((item) => (
           <TableRow
-            // needed for corrent ID handling
+            // needed for correct ID handling
             key={objectIdToString(item._id)}
           >
             <TableCell className="flex flex-row place-content-between">
