@@ -62,7 +62,7 @@ function Input({
   const isSearch = variant === "search";
 
   return (
-    <div className={isSearch ? "relative" : undefined}>
+    <div className={isSearch ? "relative w-full" : undefined}>
       {isSearch && (
         <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
       )}

@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { users } from "../../dummydata/adminData";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -17,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { SkeletonRow } from "~/components/SkeletonRow";
 
 export async function loader() {
   return Response.json(users);
@@ -31,16 +29,7 @@ type User = {
 };
 
 export default function Admin({ loaderData }: { loaderData: User[] }) {
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setTimeout(() => {
-      setUsers(loaderData);
-      setLoading(false);
-    }, 500);
-  }, [loaderData]);
-
+  const users = loaderData;
   return (
     <div className="p-6 w-full h-full">
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
@@ -96,19 +85,15 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {loading
-            ? Array(5)
-                .fill(0)
-                .map((_, index) => <SkeletonRow key={index} />)
-            : users.map((user: User) => (
-                <TableRow key={user.email}>
-                  <TableCell className="font-medium p-4">
-                    {user.firstname} {user.lastname}
-                  </TableCell>
-                  <TableCell>{user.education}</TableCell>
-                  <TableCell>{user.email}</TableCell>
-                </TableRow>
-              ))}
+          {users.map((user: User) => (
+            <TableRow key={user.email}>
+              <TableCell className="font-medium p-4">
+                {user.firstname} {user.lastname}
+              </TableCell>
+              <TableCell>{user.education}</TableCell>
+              <TableCell>{user.email}</TableCell>
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
     </div>
