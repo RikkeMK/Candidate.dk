@@ -6,8 +6,6 @@ import { CardHeader, CardTitle } from "~/components/ui/card";
 import { Card } from "~/components/ui/card";
 import CandidateCard from "~/components/CandidateCard";
 import type { CandidateData } from "~/components/CandidateCard";
-import { useState } from "react";
-import { Button } from "~/components/ui/button";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -112,9 +110,6 @@ const candidates: CandidateData[] = [
 ];
 
 export default function Home() {
-  // Hardcoded authentication state (false by default)
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
   return (
     <main>
       <Hero />
@@ -123,50 +118,12 @@ export default function Home() {
         <div className="w-full">
           <SearchControls />
 
-          <div className="relative mt-6 pb-6">
+          <div className="mt-6 pb-6">
             <div className="flex flex-col gap-10">
-              {/* Show all cards regardless of auth state */}
+              {/* Show all cards */}
               {candidates.map((candidate, index) => (
                 <CandidateCard key={candidate.id} candidate={candidate} />
               ))}
-            </div>
-
-            {/* Auth overlay with gradient fade effect that appears after the second card */}
-            {!isAuthenticated && (
-              <div className="absolute inset-0 pointer-events-none">
-                {/* Gradient fade background - transparent at top, opaque at bottom */}
-                <div
-                  className="absolute inset-0 bg-gradient-to-b from-transparent via-white/50 to-white"
-                  style={{
-                    top: "650px", // Position after the second card (adjustable)
-                    background:
-                      "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 20%, rgba(255,255,255,0.95) 100%)",
-                  }}
-                />
-
-                {/* Sign in button - positioned in the middle of the fade area */}
-                <div
-                  className="absolute left-0 right-0 flex flex-col items-center justify-center pointer-events-auto"
-                  style={{ bottom: "200px" }}
-                >
-                  {" "}
-                  {/* Position for the button (adjustable) */}
-                  <h3 className="text-[#252887] font-semibold text-xl mb-3">
-                    See More Candidates
-                  </h3>
-                  <Button className="bg-[#252887] hover:bg-[#1a1c5e]">
-                    Sign in to continue
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {/* For testing purposes - toggle authentication */}
-            <div className="mt-8 text-center">
-              <Button
-                onClick={() => setIsAuthenticated(!isAuthenticated)}
-                className="bg-[#252887] hover:bg-[#1a1c5e]"
-              ></Button>
             </div>
           </div>
         </div>
