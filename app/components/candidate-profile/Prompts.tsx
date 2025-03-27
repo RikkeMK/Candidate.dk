@@ -4,7 +4,7 @@ import {
   CirclePlus,
 } from "lucide-react";
 
-export default function Promts() {
+export default function Prompts() {
   return (
     <>
       <Card className="p-6">
