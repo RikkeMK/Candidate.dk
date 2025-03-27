@@ -19,18 +19,16 @@ import User from "~/db/models/User";
 import type { Route } from "./+types/candidates";
 
 export async function loader() {
-  try {
-    const candidates = await User.find({ role: "candidate" });
-    return { candidates };
-  } catch (error) {
-    if (error instanceof Error) {
-      return { error: error.message };
-    }
-  }
+  const candidates = await User.find({ role: "candidate" });
+  return candidates;
 }
 
-export default function Admin({ loaderData }: { loaderData: Array<User> }) {
-  const { candidates } = loaderData;
+export default function Admin({
+  loaderData,
+}: {
+  loaderData: Route.ComponentProps;
+}) {
+  const candidates = loaderData;
   return (
     <div className="p-6 w-full h-full">
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
