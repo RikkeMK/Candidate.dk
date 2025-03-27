@@ -1,0 +1,59 @@
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog";
+import { Button } from "./ui/button";
+import { Form } from "react-router";
+import { Input } from "./ui/input";
+
+export default function AdminItemListAddButton({
+  label,
+  dialogTitle,
+  dialogDesc,
+}: {
+  label: string;
+  dialogTitle: string;
+  dialogDesc: string;
+}) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button type="button" className="capitalize">
+          add {label}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{dialogTitle}</DialogTitle>
+          <DialogDescription className="mb-4">{dialogDesc}</DialogDescription>
+          <Form className="flex flex-col gap-2 w-full" method="post">
+            <Input
+              type="text"
+              id={`new${label}`}
+              name={`new${label}`}
+              placeholder={`${label} name`}
+              maxLength={50}
+              className="w-full"
+            ></Input>
+            <div className="w-full flex flex-row gap-4">
+              <DialogTrigger className="w-full" asChild>
+                <Button type="reset" className="w-full" variant="outline">
+                  Cancel
+                </Button>
+              </DialogTrigger>
+              <DialogTrigger className="w-full" asChild>
+                <Button type="submit" className="w-full">
+                  Submit
+                </Button>
+              </DialogTrigger>
+            </div>
+          </Form>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>
+  );
+}
