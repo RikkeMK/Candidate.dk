@@ -73,7 +73,7 @@ export default function RecruiterInfo({
               type="text"
               name="phoneNumber"
               defaultValue={recruiter?.phoneNumber || ""}
-              placeholder="Type your company name here..."
+              placeholder="Type your phone number here..."
               className="w-full"
             />
           </label>
