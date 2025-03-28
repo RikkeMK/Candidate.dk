@@ -27,26 +27,19 @@ import {
   getPaginationRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { users } from "~/dummydata/adminData";
+import User from "~/db/models/User";
 
 // Loader function to fetch data
 export async function loader() {
-  return users;
+  const candidates = await User.find().lean();
+  return candidates;
 }
-
-// User type definition
-type User = {
-  email: string;
-  firstname: string;
-  lastname: string;
-  education: string;
-};
 
 // Main Admin Component
 export default function Admin() {
-  const loaderData = useLoaderData<User[]>(); // Use loader data directly
+  const loaderData = useLoaderData<(typeof User)[]>();
   const [nameFilter, setNameFilter] = useState("");
-  const [isLoading, setIsLoading] = useState(false); // Loading state
+  const [isLoading, setIsLoading] = useState(false);
 
   // Simulate loading for demonstration purposes
   useEffect(() => {
@@ -56,20 +49,20 @@ export default function Admin() {
   }, []);
 
   // Column definitions
-  const columns: ColumnDef<User>[] = [
+  const columns: ColumnDef<typeof User>[] = [
     {
-      accessorKey: "firstname",
+      accessorKey: "firstName",
       header: "First Name",
       cell: ({ row }) => (
-        <div className="text-left">{row.getValue("firstname")}</div>
+        <div className="text-left">{row.getValue("firstName")}</div>
       ),
       size: 150,
     },
     {
-      accessorKey: "lastname",
+      accessorKey: "lastName",
       header: "Last Name",
       cell: ({ row }) => (
-        <div className="text-left">{row.getValue("lastname")}</div>
+        <div className="text-left">{row.getValue("lastName")}</div>
       ),
       size: 150,
     },
@@ -158,6 +151,7 @@ export default function Admin() {
               <TableHead>Last name</TableHead>
               <TableHead>Education</TableHead>
               <TableHead>Email</TableHead>
+              <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
