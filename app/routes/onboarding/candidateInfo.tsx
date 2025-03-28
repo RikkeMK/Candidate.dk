@@ -106,7 +106,7 @@ export default function CandidateInfo({
             <span className="font-medium"> education.</span>
           </p>
           <p className="text-center font-light italic">
-            Otherwise you don't have to choose anything anything else yet.
+            Otherwise you don't have to choose anything else yet.
           </p>
         </div>
 
