@@ -68,7 +68,7 @@ export default function CandidateCard({
   className,
 }: CandidateCardProps) {
   return (
-    <Card className={`overflow-hidden h-[300px] ${className}`}>
+    <Card className={`overflow-hidden py-0 h-[300px] ${className}`}>
       {/* Desktop Layout - Side Image */}
       <div className="hidden sm:flex h-full">
         {/* Profile Image Column */}
