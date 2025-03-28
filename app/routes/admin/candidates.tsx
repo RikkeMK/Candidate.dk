@@ -104,6 +104,23 @@ export default function Admin() {
               >
                 Copy Email
               </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  navigator.clipboard.writeText(email);
+                  alert("Email copied to clipboard!");
+                }}
+              >
+                View user
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="text-red-500"
+                onClick={() => {
+                  navigator.clipboard.writeText(email);
+                  alert("Email copied to clipboard!");
+                }}
+              >
+                Delete
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         );
