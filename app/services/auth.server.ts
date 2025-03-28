@@ -5,6 +5,7 @@ import { LinkedInStrategy } from "remix-auth-linkedin-next";
 import bcrypt from "bcryptjs";
 import User from "~/db/models/User";
 import { sessionStorage } from "./session.server";
+import { redirect } from "react-router";
 
 // Create instance of the authenticator
 export const authenticator = new Authenticator<{ _id: string }>();
@@ -35,7 +36,7 @@ authenticator.use(
         lastName, // Last name
         true, // Email verified
         googleUser.email, // Email
-        "candidate", // Role
+        "intro", // Role
         googleUser.picture, // Profile picture
       );
 
@@ -65,7 +66,7 @@ authenticator.use(
         linkedinUser.family_name, // Last name
         true, // Email verified
         linkedinUser.email, // Email
-        "candidate", // Role
+        "intro", // Role
         linkedinUser.picture, // Profile picture
       );
 
@@ -198,4 +199,12 @@ export async function getUser(request: Request) {
     request.headers.get("Cookie"),
   );
   return session.get("user");
+}
+
+export async function getUserFromSession(request: Request) {
+  const user = await getUser(request);
+  if (!user) {
+    return redirect("/signin");
+  }
+  return user;
 }

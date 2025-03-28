@@ -16,7 +16,11 @@ export default [
     route("/signin", "routes/signin.tsx"),
     route("/signup", "routes/signup.tsx"),
   ]),
-
+  layout("layouts/onboardingLayout.tsx", [
+    route("onboarding/role", "routes/onboarding/role.tsx"),
+    route("onboarding/recruiter-info", "routes/onboarding/recruiterInfo.tsx"),
+    route("onboarding/candidate-info", "routes/onboarding/candidateInfo.tsx"),
+  ]),
   layout("layouts/adminSidebar.tsx", [
     route("/admin", "routes/admin/admin.tsx"),
     route("/admin/candidates", "routes/admin/candidates.tsx"),
