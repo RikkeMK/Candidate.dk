@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema(
   {
@@ -11,7 +12,7 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, "Password is required"],
+      // required: [true, "Password is required"],
     },
     firstName: {
       type: String,
@@ -23,8 +24,12 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["admin", "candidate", "recruiter"],
+      enum: ["admin", "candidate", "recruiter", "intro"],
       required: [true, "Role is required"],
+    },
+    onboarded: {
+      type: Boolean,
+      default: false,
     },
     emailVerified: {
       type: Boolean,
@@ -45,5 +50,22 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+// Hash the password before saving
+userSchema.pre("save", async function (next) {
+  const user = this;
+
+  if (!user.isModified("password")) {
+    return next();
+  }
+
+  if (!user.password) {
+    return next();
+  }
+
+  const salt = await bcrypt.genSalt(10);
+  user.password = await bcrypt.hash(user.password, salt);
+  next();
+});
 
 export default mongoose.model("User", userSchema);

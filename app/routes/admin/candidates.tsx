@@ -1,4 +1,3 @@
-import { useLoaderData } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { useState, useEffect } from "react";
@@ -17,7 +16,10 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { SkeletonRow } from "~/components/SkeletonRow";
+import User from "~/db/models/User";
+import type { Route } from "./+types/candidates";
+import DeleteUserForm from "~/components/DeleteUserForm";
+import { objectIdToString } from "~/lib/objectId";
 import { MoreHorizontal } from "lucide-react";
 import {
   type ColumnDef,
@@ -31,13 +33,13 @@ import User from "~/db/models/User";
 
 // Loader function to fetch data
 export async function loader() {
-  const candidates = await User.find().lean();
+  const candidates = await User.find({ role: "candidate" }).lean();
   return candidates;
 }
 
 // Main Admin Component
-export default function Admin() {
-  const loaderData = useLoaderData<(typeof User)[]>();
+export default function Admin({ loaderData }: Route.ComponentProps) {
+  const candidates = loaderData;
   const [nameFilter, setNameFilter] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -187,7 +189,7 @@ export default function Admin() {
                     <TableCell key={cell.id}>
                       {flexRender(
                         cell.column.columnDef.cell,
-                        cell.getContext(),
+                        cell.getContext()
                       )}
                     </TableCell>
                   ))}
