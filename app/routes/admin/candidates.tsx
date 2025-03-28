@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useLoaderData } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+import { useState, useEffect } from "react";
 
 import {
   DropdownMenu,
@@ -17,22 +18,20 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { SkeletonRow } from "~/components/SkeletonRow";
-import { ArrowUpDown, MoreHorizontal } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import {
   type ColumnDef,
-  type SortingState,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
-  getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
 import { users } from "~/dummydata/adminData";
 
 // Loader function to fetch data
 export async function loader() {
-  return Response.json(users);
+  return users;
 }
 
 // User type definition
@@ -44,25 +43,23 @@ type User = {
 };
 
 // Main Admin Component
-export default function Admin({ loaderData }: { loaderData: User[] }) {
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [sorting, setSorting] = useState<SortingState>([]);
+export default function Admin() {
+  const loaderData = useLoaderData<User[]>(); // Use loader data directly
   const [nameFilter, setNameFilter] = useState("");
+  const [isLoading, setIsLoading] = useState(false); // Loading state
+
+  // Simulate loading for demonstration purposes
+  useEffect(() => {
+    setIsLoading(true);
+    const timer = setTimeout(() => setIsLoading(false), 2000); // Simulate 2 seconds of loading
+    return () => clearTimeout(timer);
+  }, []);
 
   // Column definitions
   const columns: ColumnDef<User>[] = [
     {
       accessorKey: "firstname",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          First Name
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      header: "First Name",
       cell: ({ row }) => (
         <div className="text-left">{row.getValue("firstname")}</div>
       ),
@@ -70,15 +67,7 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
     },
     {
       accessorKey: "lastname",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Last Name
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
+      header: "Last Name",
       cell: ({ row }) => (
         <div className="text-left">{row.getValue("lastname")}</div>
       ),
@@ -131,15 +120,12 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
   ];
 
   const table = useReactTable({
-    data: users,
+    data: loaderData,
     columns,
-    onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     state: {
-      sorting,
       globalFilter: nameFilter,
     },
     onGlobalFilterChange: setNameFilter,
@@ -148,13 +134,6 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
       return value.toLowerCase().includes(filterValue.toLowerCase());
     },
   });
-
-  useEffect(() => {
-    setTimeout(() => {
-      setUsers(loaderData);
-      setLoading(false);
-    }, 500);
-  }, [loaderData]);
 
   return (
     <div className="w-full">
@@ -171,32 +150,22 @@ export default function Admin({ loaderData }: { loaderData: User[] }) {
       </div>
 
       {/* Table */}
-      <div className="rounded-md border overflow-x-auto">
+      <div className="overflow-x-auto">
         <Table>
           <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    style={{ width: header.getSize() }}
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
+            <TableRow>
+              <TableHead>First name</TableHead>
+              <TableHead>Last name</TableHead>
+              <TableHead>Education</TableHead>
+              <TableHead>Email</TableHead>
+            </TableRow>
           </TableHeader>
           <TableBody>
-            {loading ? (
-              Array(5)
-                .fill(null)
-                .map((_, i) => <SkeletonRow key={i} columns={columns.length} />)
+            {isLoading ? (
+              // Render skeleton rows when loading
+              Array.from({ length: 5 }).map((_, index) => (
+                <SkeletonRow key={index} columns={columns.length} />
+              ))
             ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow
