@@ -136,7 +136,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {candidates.map((candidate: any) => (
+          {candidates.map((candidate) => (
             <TableRow key={candidate.email}>
               <TableCell>
                 <Checkbox
