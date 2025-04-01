@@ -47,6 +47,7 @@ body {
   --gray: #f2f2f2;
   --pink: #ee38bb;
   --green: #24872e;
+  --green-background: #f1fff2;
   --purple: #a91fea;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
@@ -62,6 +63,7 @@ body {
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.577 0.245 27.325);
+  --destructive-background: oklch(0.93 0.0359 27.33);
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
   --ring: oklch(0.704 0.04 256.788);
@@ -123,6 +125,7 @@ body {
   --color-gray: var(--gray);
   --color-pink: var(--pink);
   --color-green: var(--green);
+  --color-green-background: var(--green-background);
   --color-purple: var(--purple);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -138,6 +141,7 @@ body {
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-background: var(--destructive-background);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

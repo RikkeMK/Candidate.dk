@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from "~/components/ui/dialog";
 import AdminItemList from "~/components/AdminItemList";
+import { useToast } from "~/components/toast/ToastContext";
 
 export async function loader() {
   const skills = await Skill.find().lean();
@@ -23,6 +24,28 @@ export default function Admin({
   actionData,
 }: Route.ComponentProps) {
   const skills = loaderData;
+  const toaster = useToast();
+
+  const testToast = () => {
+    if (toaster) {
+      toaster.send("HELLO!", "default");
+    }
+  };
+
+  const testToastBad = () => {
+    if (toaster) {
+      toaster.send("HELLO!", "negative");
+    }
+  };
+
+  const testToastGood = () => {
+    if (toaster) {
+      toaster.send(
+        "aslkd aslkdj aklsdj alkjfælskdfjlks jfkldsjg kjdfsgh kdsfhg lkashfkh lkasd lkasælk hsjkhskjdlhakjs dhslkjdfh shgsdf jsahf sahdflkj shf kjs",
+        "positive",
+      );
+    }
+  };
   return (
     <div className="p-6 w-full h-full">
       <div className="flex flex-row place-content-between mb-4 items-center">
@@ -77,6 +100,9 @@ export default function Admin({
         location="skill"
         title="Skill Title"
       ></AdminItemList>
+      <Button onClick={testToast}>TEST</Button>
+      <Button onClick={testToastGood}>TEST GOOD</Button>
+      <Button onClick={testToastBad}>TEST BAD</Button>
     </div>
   );
 }
