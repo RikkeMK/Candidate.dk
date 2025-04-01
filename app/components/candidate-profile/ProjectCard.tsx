@@ -5,10 +5,11 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card";
+import { CirclePlus } from "lucide-react";
 
 export default function ProjectCard() {
   return (
-    <Card className="h-auto overflow-hidden pt-0">
+    <Card className="h-60 overflow-hidden pt-0">
       <CardContent className="p-0">
         <img
           src="https://placehold.co/600x400"
@@ -20,6 +21,17 @@ export default function ProjectCard() {
         <CardTitle>Card Title</CardTitle>
         <CardDescription>Card Description</CardDescription>
       </CardHeader>
+    </Card>
+  );
+}
+
+export function AddProjectCard () {
+  return (
+    <Card className="h-60 overflow-hidden">
+      <CardContent className="flex flex-col h-full items-center justify-center cursor-pointer gap-1 p-1 text-black hover:gray">
+            <CirclePlus />
+            <p>Add new project</p>
+      </CardContent>
     </Card>
   );
 }
