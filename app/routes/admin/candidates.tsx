@@ -30,8 +30,10 @@ export async function loader() {
 export default function Admin({ loaderData }: Route.ComponentProps) {
   const candidates = loaderData;
   const [emailsCopied, setEmailsCopied] = useState<boolean>(false);
+  const [checkboxesCopied, setCheckboxesCopied] = useState<boolean>(false);
+  const [checkedEmails, setCheckedEmails] = useState<string[]>([]);
 
-  // Function to gather all emails and copy them to the clipboard
+  // Function to gather all candidate emails and copy them to the clipboard
   const gatherAllEmails = () => {
     const emails = candidates
       .map((candidate: any) => candidate.email)
@@ -45,13 +47,39 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       .catch((err) => console.error("Could not copy emails: ", err));
   };
 
+  // Function to gather checked candidate emails and copy them to the clipboard
+  const gatherCheckedBoxes = () => {
+    navigator.clipboard
+      .writeText(checkedEmails.join(", "))
+      .then(() => {
+        setCheckboxesCopied(true);
+        setTimeout(() => setCheckboxesCopied(false), 2500);
+      })
+      .catch((err) => console.error("Could not copy checked emails: ", err));
+  };
+
+  // Toggle a candidate email in the checkedEmails array based on whether it's checked or not
+  const handleCheck = (email: string, checked: boolean) => {
+    if (checked) {
+      if (!checkedEmails.includes(email)) {
+        setCheckedEmails([...checkedEmails, email]);
+      }
+    } else {
+      setCheckedEmails(checkedEmails.filter((e) => e !== email));
+    }
+  };
+
   return (
     <div className="p-6 w-full h-full">
       <title>Dashboard - Candidate</title>
       <meta name="description" content="Candidate Dashboard Page" />
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
       <div className="flex gap-2">
-        <Button>Gather Checked Emails</Button>
+        <Button onClick={gatherCheckedBoxes}>
+          {checkboxesCopied
+            ? "Checkbox emails Copied!"
+            : "Gather Checked Emails"}
+        </Button>
         <Button onClick={gatherAllEmails}>
           {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
         </Button>
@@ -104,8 +132,13 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         <TableBody>
           {candidates.map((candidate: any) => (
             <TableRow key={candidate.email}>
-              <TableCell className="">
-                <Checkbox className="" />
+              <TableCell>
+                <Checkbox
+                  checked={checkedEmails.includes(candidate.email)}
+                  onCheckedChange={(checked) =>
+                    handleCheck(candidate.email, Boolean(checked))
+                  }
+                />
               </TableCell>
               <TableCell className="font-medium p-4 pl-1">
                 {candidate.firstName} {candidate.lastName}
