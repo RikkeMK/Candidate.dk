@@ -6,7 +6,7 @@ import Timeline from "~/components/candidate-profile/Timeline";
 import ToggleProfileVisibility from "~/components/candidate-profile/ToggleProfileVisibility";
 import { Button } from "~/components/ui/button";
 import Candidate from "~/db/models/Candidate";
-import type { EducationType } from "~/db/models/Education";
+import type { EducationType, EducationType } from "~/db/models/Education";
 import type { UserType } from "~/db/models/User";
 import Abilities from "../../components/candidate-profile/Abilities";
 import AttachmentsCard from "../../components/candidate-profile/AttachmentsCard";
@@ -24,12 +24,14 @@ async function getCurrentUserId(request: Request): Promise<string | null> {
 export async function loader({ params, request }: Route.LoaderArgs) {
   const candidate = await Candidate.findById(params.id)
     .populate<{educationId: EducationType}>("educationId")
-    .populate<{userId: UserType}>("userId");
+    .populate<{userId: UserType}>("userId")
+    .lean();
 
+  if (!candidate) {
+    throw new Response("Candidate not found", { status: 404 });
+  }
   const currentUserId = await getCurrentUserId(request);
-  console.log("currentUserId", currentUserId);
   const isOwner = currentUserId === candidate?._id.toString();
-  console.log("isOwner:", isOwner);
 
   return { candidate, isOwner };
 }
