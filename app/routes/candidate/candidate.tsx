@@ -8,11 +8,11 @@ import { Button } from "~/components/ui/button";
 import Candidate from "~/db/models/Candidate";
 import type { EducationType } from "~/db/models/Education";
 import type { UserType } from "~/db/models/User";
-import Abilities from "../../components/candidate-profile/Abilities";
-import AttachmentsCard from "../../components/candidate-profile/AttachmentsCard";
-import FeaturedProjects from "../../components/candidate-profile/FeaturedProjects";
-import IntroductionCard from "../../components/candidate-profile/IntroductionCard";
-import SimilarCandidates from "../../components/candidate-profile/SimilarCandidates";
+import Abilities from "~/components/candidate-profile/Abilities";
+import AttachmentsCard from "~/components/candidate-profile/AttachmentsCard";
+import FeaturedProjects from "~/components/candidate-profile/FeaturedProjects";
+import IntroductionCard from "~/components/candidate-profile/IntroductionCard";
+import SimilarCandidates from "~/components/candidate-profile/SimilarCandidates";
 import type { Route } from "./+types/candidate";
 
 // Test function to get current logged-in user's ID
