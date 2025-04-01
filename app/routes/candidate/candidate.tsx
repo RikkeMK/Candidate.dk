@@ -6,7 +6,7 @@ import Timeline from "~/components/candidate-profile/Timeline";
 import ToggleProfileVisibility from "~/components/candidate-profile/ToggleProfileVisibility";
 import { Button } from "~/components/ui/button";
 import Candidate from "~/db/models/Candidate";
-import type { EducationType, EducationType } from "~/db/models/Education";
+import type { EducationType } from "~/db/models/Education";
 import type { UserType } from "~/db/models/User";
 import Abilities from "../../components/candidate-profile/Abilities";
 import AttachmentsCard from "../../components/candidate-profile/AttachmentsCard";
