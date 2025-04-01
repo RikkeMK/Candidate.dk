@@ -4,6 +4,7 @@ import { TOAST_DURATION } from "~/utils/constants";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "~/lib/utils";
 
+// set up variants for the toast messages
 const toastVariants = cva(
   "max-w-full toast-slide md:max-w-lg rounded-sm mx-auto flex flex-row gap-4 border-2 shadow-md py-1 px-2 md:w-lg place-content-between",
   {
@@ -28,6 +29,8 @@ function useTimemout(callback: VoidFunction) {
     savedCallback.current = callback;
   }, [callback]);
 
+  // set the timer for when the toast message disappears
+  // configured in the constants.ts file
   useEffect(() => {
     const functionId = setTimeout(
       () => savedCallback.current(),
@@ -44,10 +47,11 @@ export default function ToastMessage({
   close,
 }: {
   message: string;
-  variant: "positive" | "negative" | "default";
+  variant: "positive" | "negative" | "default"; // must match variants
   className?: string;
   close: VoidFunction;
 }) {
+  // send the close function to only the individual message once the timer has expired
   useTimemout(() => {
     close();
   });
@@ -64,7 +68,7 @@ export default function ToastMessage({
 type ToastType = {
   id: string;
   message: string;
-  variant: "positive" | "negative" | "default";
+  variant: "positive" | "negative" | "default"; // must match variants
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -75,7 +79,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     variant: "positive" | "negative" | "default",
   ) {
     const newToast = {
-      id: Date.now().toString(),
+      id: Date.now().toString(), // use date to make each message ID unique
       message: message,
       variant: variant,
     };
@@ -83,6 +87,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }
 
   function closeToast(id: string) {
+    // remove the message with that ID from the array
     setToasts((prev) => prev.filter((toast: ToastType) => toast.id !== id));
   }
 
