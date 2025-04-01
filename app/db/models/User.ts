@@ -1,7 +1,7 @@
-import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import { model, Schema, type InferSchemaType } from "mongoose";
 
-const userSchema = new mongoose.Schema(
+const userSchema = new Schema(
   {
     email: {
       type: String,
@@ -68,4 +68,8 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
-export default mongoose.model("User", userSchema);
+// Infer TypeScript type for the schema
+// `InferSchemaType<typeof postSchema>` extracts the type from the schema definition
+export type UserType = InferSchemaType<typeof userSchema>;
+
+export default model<UserType>("User", userSchema);
