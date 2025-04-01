@@ -15,10 +15,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { Checkbox } from "~/components/ui/checkbox";
 import User from "~/db/models/User";
 import type { Route } from "./+types/candidates";
 import DeleteUserForm from "~/components/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
+import { useState } from "react";
 
 export async function loader() {
   const candidates = await User.find({ role: "candidate" }).lean();
@@ -27,6 +29,22 @@ export async function loader() {
 
 export default function Admin({ loaderData }: Route.ComponentProps) {
   const candidates = loaderData;
+  const [emailsCopied, setEmailsCopied] = useState<boolean>(false);
+
+  // Function to gather all emails and copy them to the clipboard
+  const gatherAllEmails = () => {
+    const emails = candidates
+      .map((candidate: any) => candidate.email)
+      .filter((email: string | undefined) => email !== undefined);
+    navigator.clipboard
+      .writeText(emails.join(", "))
+      .then(() => {
+        setEmailsCopied(true);
+        setTimeout(() => setEmailsCopied(false), 2500);
+      })
+      .catch((err) => console.error("Could not copy emails: ", err));
+  };
+
   return (
     <div className="p-6 w-full h-full">
       <title>Dashboard - Candidate</title>
@@ -34,10 +52,11 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
       <div className="flex gap-2">
         <Button>Gather Checked Emails</Button>
-        <Button>Gather All Emails</Button>
+        <Button onClick={gatherAllEmails}>
+          {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+        </Button>
       </div>
       <Input className="my-4" />
-
       <div className="flex justify-between gap-4 my-4">
         <Select>
           <SelectTrigger className="w-[180px]">
@@ -50,7 +69,6 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             <SelectItem value="web">Web Development</SelectItem>
           </SelectContent>
         </Select>
-
         <Select>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="All Users" />
@@ -61,7 +79,6 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             <SelectItem value="private">Private</SelectItem>
           </SelectContent>
         </Select>
-
         <Select>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="All Jobtypes" />
@@ -74,28 +91,33 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           </SelectContent>
         </Select>
       </div>
-
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
+            <TableHead className="text-left">Select</TableHead>
+            <TableHead className="pl-1">Name</TableHead>
             <TableHead>Education</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {candidates.map((candidate) => (
+          {candidates.map((candidate: any) => (
             <TableRow key={candidate.email}>
-              <TableCell className="font-medium p-4">
+              <TableCell className="">
+                <Checkbox className="" />
+              </TableCell>
+              <TableCell className="font-medium p-4 pl-1">
                 {candidate.firstName} {candidate.lastName}
               </TableCell>
               <TableCell>{candidate.educationId}</TableCell>
               <TableCell>{candidate.email}</TableCell>
-              <DeleteUserForm
-                userId={objectIdToString(candidate._id)}
-                prev={candidate.firstName + " " + candidate.lastName}
-              ></DeleteUserForm>
+              <TableCell>
+                <DeleteUserForm
+                  userId={objectIdToString(candidate._id)}
+                  prev={`${candidate.firstName} ${candidate.lastName}`}
+                />
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
