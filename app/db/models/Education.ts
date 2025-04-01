@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { model, type InferSchemaType } from "mongoose";
 
 export const educationsSchema = new mongoose.Schema(
   {
@@ -10,4 +10,8 @@ export const educationsSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-export default mongoose.model("Education", educationsSchema);
+
+// InferSchemaType
+export type EducationType = InferSchemaType<typeof educationsSchema>;
+// Export the model
+export default model<EducationType>("Education", educationsSchema);
