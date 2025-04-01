@@ -13,26 +13,7 @@ import Candidate from "~/db/models/Candidate";
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "~/components/candidate-profile/ToggleProfileVisibility";
 import CoverImage from "~/components/candidate-profile/CoverImage";
-import { Types } from "mongoose";
-
-// Define types for our database models
-type CandidateType = {
-  _id: Types.ObjectId;
-  userId?: {
-    firstName: string;
-    lastName: string;
-  };
-  educationId?: {
-    title: string;
-  };
-  description?: string;
-  seeking?: string;
-  internship?: {
-    start?: Date;
-    end?: Date;
-    searching?: boolean;
-  };
-};
+import type { CandidateType } from "~/types/candidate";
 
 // Test function to get current logged-in user's ID
 async function getCurrentUserId(request: Request): Promise<string | null> {
@@ -42,10 +23,8 @@ async function getCurrentUserId(request: Request): Promise<string | null> {
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const candidate = (await Candidate.findById(params.id)
-    .populate<{ educationId: { title: string } }>("educationId", "title")
-    .populate<{
-      userId: { firstName: string; lastName: string };
-    }>("userId", "firstName lastName")
+    .populate("educationId")
+    .populate("userId")
     .lean()) as CandidateType | null;
 
   if (!candidate) {
