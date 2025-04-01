@@ -172,3 +172,26 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+.toast-slide {
+  animation: toastSlide 5000ms forwards ease-in-out;
+}
+
+@keyframes toastSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(-2rem);
+  }
+  6% {
+    opacity: 1;
+    transform: translateY(0rem);
+  }
+  94% {
+    opacity: 1;
+    transform: translateY(0rem);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}

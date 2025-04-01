@@ -5,11 +5,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "~/lib/utils";
 
 const toastVariants = cva(
-  "max-w-full md:max-w-lg rounded-sm mx-auto flex flex-row gap-4 border-2 shadow-md py-1 px-2 md:w-lg place-content-between",
+  "max-w-full toast-slide md:max-w-lg rounded-sm mx-auto flex flex-row gap-4 border-2 shadow-md py-1 px-2 md:w-lg place-content-between",
   {
     variants: {
       variant: {
-        default: "bg-card",
+        default: "border-blue/25 bg-card",
         positive: "border-green/25 text-green bg-green-background",
         negative:
           "border-destructive/25 text-destructive bg-destructive-background",
