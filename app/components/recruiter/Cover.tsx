@@ -27,11 +27,11 @@ export const Cover = ({ imageUrl, edit = false, className }: CoverProps) => {
           </div>
         ) : (
           <>
-            <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all hover:opacity-100 z-10">
+            <div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-all hover:opacity-100">
               <ChangeCover to="edit/cover" title="Edit Cover" withBackground />
             </div>
             <img
-              className="block h-full w-full object-cover absolute inset-0"
+              className="absolute inset-0 block h-full w-full object-cover"
               src={transformedImageUrl}
               alt="Cover"
             />

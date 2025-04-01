@@ -61,7 +61,7 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
         {edit ? (
           <AvatarWrapper edit={true}>
             <AvatarImage avatar={companyImage} />
-            <div className="absolute inset-0 flex justify-center items-center opacity-0 hover:opacity-100 bg-black bg-opacity-30 transition-all duration-500 rounded-full">
+            <div className="bg-opacity-30 absolute inset-0 flex items-center justify-center rounded-full bg-black opacity-0 transition-all duration-500 hover:opacity-100">
               <EditButton
                 to="edit/companyImage"
                 title="Edit company image"
@@ -75,13 +75,13 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
           </AvatarWrapper>
         )}
 
-        <CardContent className="flex items-center flex-col justify-center text-center">
+        <CardContent className="flex flex-col items-center justify-center text-center">
           {companyName && (
             <h2 className="mt-4 text-xl font-bold">{companyName}</h2>
           )}
 
           {address?.city && address?.postalCode && address?.street && (
-            <p className="text-sm mt-1 capitalize">
+            <p className="mt-1 text-sm capitalize">
               {address.street}
               <br />
               {address.postalCode}
@@ -96,11 +96,11 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
 
       {showContactPerson && (
         <Card className="relative my-4">
-          <CardContent className="py-4 flex flex-col items-center">
+          <CardContent className="flex flex-col items-center py-4">
             {edit === true ? (
               <CompanyImageWrapper edit={true}>
                 <CompanyImage companyImage={avatar} />
-                <div className="absolute inset-0 flex justify-center items-center opacity-0 hover:opacity-100 transition-all">
+                <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all hover:opacity-100">
                   <EditButton
                     to="edit/avatar"
                     title="Edit Profile image"
@@ -114,9 +114,9 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
               </CompanyImageWrapper>
             )}
 
-            <div className="flex flex-col items-center justify-center text-center text-sm mt-2 w-full">
+            <div className="mt-2 flex w-full flex-col items-center justify-center text-center text-sm">
               {(firstName || lastName) && (
-                <p className="text-md capitalize font-semibold px-8">
+                <p className="text-md px-8 font-semibold capitalize">
                   {`${firstName} ${lastName}`.trim()}
                 </p>
               )}

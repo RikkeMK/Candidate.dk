@@ -7,10 +7,10 @@ updated with skills and programs from the database.            =
 
 export default function FilterSidebar() {
   return (
-    <div className="w-full md:w-1/3 space-y-4">
+    <div className="w-full space-y-4 md:w-1/3">
       {/* Education Section */}
-      <div className="bg-gray-50 p-6 rounded-lg shadow-sm">
-        <h3 className="text-lg font-medium mb-4">Educations</h3>
+      <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
+        <h3 className="mb-4 text-lg font-medium">Educations</h3>
         <div className="space-y-3">
           <label className="flex items-center gap-2">
             <Checkbox id="multimedia" />
@@ -28,8 +28,8 @@ export default function FilterSidebar() {
       </div>
 
       {/* Skills Section */}
-      <div className="bg-gray-50 p-6 rounded-lg shadow-sm">
-        <h3 className="text-lg font-medium mb-4">Skills</h3>
+      <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
+        <h3 className="mb-4 text-lg font-medium">Skills</h3>
         <div className="space-y-3">
           <label className="flex items-center gap-2">
             <Checkbox id="backend" />
@@ -48,14 +48,14 @@ export default function FilterSidebar() {
             <span className="text-sm">Frontend development</span>
           </label>
         </div>
-        <button className="text-sm text-gray-700 mt-3 hover:underline">
+        <button className="mt-3 text-sm text-gray-700 hover:underline">
           Show more
         </button>
       </div>
 
       {/* Programs Section */}
-      <div className="bg-gray-50 p-6 rounded-lg shadow-sm">
-        <h3 className="text-lg font-medium mb-4">Programs</h3>
+      <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
+        <h3 className="mb-4 text-lg font-medium">Programs</h3>
         <div className="space-y-3">
           <label className="flex items-center gap-2">
             <Checkbox id="after-effects" />
@@ -74,7 +74,7 @@ export default function FilterSidebar() {
             <span className="text-sm">Adobe Photoshop</span>
           </label>
         </div>
-        <button className="text-sm text-gray-700 mt-3 hover:underline">
+        <button className="mt-3 text-sm text-gray-700 hover:underline">
           Show more
         </button>
       </div>

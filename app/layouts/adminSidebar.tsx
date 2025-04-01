@@ -47,19 +47,19 @@ export default function Admin() {
   ];
 
   return (
-    <div className="flex flex-row h-svh items-center justify-between mx-auto max-w-7xl p-4">
-      <div className="flex flex-row w-full h-full items-center justify-between gap-10 border-2 rounded-lg border-gray-200 mx-auto p-4">
-        <ul className="flex flex-col gap-4 h-full">
+    <div className="mx-auto flex h-svh max-w-7xl flex-row items-center justify-between p-4">
+      <div className="mx-auto flex h-full w-full flex-row items-center justify-between gap-10 rounded-lg border-2 border-gray-200 p-4">
+        <ul className="flex h-full flex-col gap-4">
           {navItems.map((item) => (
             <li key={item.to}>
               <NavLink
                 to={item.to}
                 className={({ isActive, isPending }) =>
                   isActive
-                    ? "block w-full py-2 px-4 bg-gray-200 text-blue-500 font-bold"
+                    ? "block w-full bg-gray-200 px-4 py-2 font-bold text-blue-500"
                     : isPending
-                      ? "block w-full py-2 px-4 hover:bg-gray-200 text-blue-300"
-                      : "block w-full py-2 px-4 hover:bg-gray-200 text-black"
+                      ? "block w-full px-4 py-2 text-blue-300 hover:bg-gray-200"
+                      : "block w-full px-4 py-2 text-black hover:bg-gray-200"
                 }
                 end
               >
@@ -78,7 +78,7 @@ export default function Admin() {
           ))}
         </ul>
 
-        <div className="flex grow place-content-center h-full overflow-y-scroll">
+        <div className="flex h-full grow place-content-center overflow-y-scroll">
           <Outlet />
         </div>
       </div>
