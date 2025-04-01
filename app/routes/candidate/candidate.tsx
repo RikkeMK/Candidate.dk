@@ -39,8 +39,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
   const { candidate, isOwner } = loaderData;
 
-  const formatDate = (dateString: Date) =>
-    new Date(dateString).toLocaleDateString("en-GB");
+  const formatDate = (date: Date) =>
+    dateString.toLocaleDateString("en-GB");
 
   return (
     <>
