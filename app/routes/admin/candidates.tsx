@@ -21,6 +21,14 @@ import type { Route } from "./+types/candidates";
 import DeleteUserForm from "~/components/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
 import { useState } from "react";
+import type { MetaArgs } from "react-router";
+
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Candidates" },
+    { name: "description", content: "Candidates Dashboard Page" },
+  ];
+}
 
 export async function loader() {
   const candidates = await User.find({ role: "candidate" }).lean();
@@ -71,8 +79,6 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="p-6 w-full h-full">
-      <title>Dashboard - Candidate</title>
-      <meta name="description" content="Candidate Dashboard Page" />
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
       <div className="flex gap-2">
         <Button onClick={gatherCheckedBoxes}>

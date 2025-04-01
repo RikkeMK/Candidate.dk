@@ -13,6 +13,13 @@ import {
 } from "~/components/ui/dialog";
 import AdminItemList from "~/components/AdminItemList";
 
+export function meta({}: Route.MetaArgs) {
+  return [
+    { title: "Dashboard | Skills" },
+    { name: "description", content: "Skills Dashboard Page" },
+  ];
+}
+
 export async function loader() {
   const skills = await Skill.find().lean();
   return skills;
@@ -25,8 +32,6 @@ export default function Admin({
   const skills = loaderData;
   return (
     <div className="p-6 w-full h-full">
-      <title>Dashboard - Skills</title>
-      <meta name="description" content="Skills Dashboard Page" />
       <div className="flex flex-row place-content-between mb-4 items-center">
         <h1 className="text-2xl font-bold text-gray-800 mb-4">Skills</h1>
         {/* display form submission result to user */}

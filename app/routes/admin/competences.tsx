@@ -3,6 +3,15 @@ import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
 
+import type { MetaArgs } from "react-router";
+
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Competences" },
+    { name: "description", content: "Competences Dashboard Page" },
+  ];
+}
+
 export async function loader() {
   const competences = await PersonalCompetences.find().lean();
   console.log(competences);
@@ -16,8 +25,6 @@ export default function Admin({
   const competences = loaderData;
   return (
     <div className="p-6 w-full h-full">
-      <title>Dashboard - Competences</title>
-      <meta name="description" content="Competences Dashboard Page" />
       <div className="flex flex-row place-content-between mb-4 items-center">
         <h1 className="text-2xl font-bold text-gray-800 mb-4">
           Personal Competences

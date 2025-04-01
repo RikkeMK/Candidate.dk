@@ -7,6 +7,14 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import type { MetaArgs } from "react-router";
+
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Companies" },
+    { name: "description", content: "Companies Dashboard Page" },
+  ];
+}
 
 export async function loader() {
   return Response.json(companies);
@@ -20,8 +28,6 @@ export default function Admin({ loaderData }: { loaderData: Company[] }) {
   const companies = loaderData;
   return (
     <div className="p-6 w-full h-full">
-      <title>Dashboard - Companies</title>
-      <meta name="description" content="Companies Dashboard Page" />
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Companies</h1>
       <p className="flex text-gray-600 mb-4 gap-2">
         Total Companies: {companies.length}

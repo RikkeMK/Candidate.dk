@@ -2,7 +2,14 @@ import type { Route } from "./+types/skills";
 import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import Prompt from "~/db/models/Prompt";
+import type { MetaArgs } from "react-router";
 
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Prompts" },
+    { name: "description", content: "Prompts Dashboard Page" },
+  ];
+}
 export async function loader() {
   const prompts = await Prompt.find().lean();
   return prompts;
@@ -15,8 +22,6 @@ export default function Admin({
   const prompts = loaderData;
   return (
     <div className="p-6 w-full h-full">
-      <title>Dashboard - Prompts</title>
-      <meta name="description" content="Prompts Dashboard Page" />
       <div className="flex flex-row place-content-between mb-4 items-center">
         <h1 className="text-2xl font-bold text-gray-800 mb-4">Prompts</h1>
         {/* display form submission result to user */}

@@ -3,6 +3,15 @@ import AdminItemList from "~/components/AdminItemList";
 import Program from "~/db/models/Program";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 
+import type { MetaArgs } from "react-router";
+
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Programs" },
+    { name: "description", content: "Programs Dashboard Page" },
+  ];
+}
+
 export async function loader() {
   const programs = await Program.find().lean();
   return programs;
@@ -15,8 +24,6 @@ export default function Admin({
   const programs = loaderData;
   return (
     <div className="p-6 w-full h-full">
-      <title>Dashboard - Programs</title>
-      <meta name="description" content="Programs Dashboard Page" />
       <div className="flex flex-row place-content-between mb-4 items-center">
         <h1 className="text-2xl font-bold text-gray-800 mb-4">Programs</h1>
         {/* display form submission result to user */}
