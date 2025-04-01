@@ -11,13 +11,13 @@ export default function Timeline() {
   return (
     <>
       <Card className="p-6">
-        <div className="flex justify-between font-bold text-lg mb-2">
+        <div className="mb-2 flex justify-between text-lg font-bold">
           <CardTitle>Experience timeline</CardTitle>
           <PencilLine className="p-1 text-gray-400 hover:text-black" />
         </div>
         <div className="flex gap-4">
-          <div className="flex item-center">
-            <HeartHandshake className="h-fit self-center"/>
+          <div className="item-center flex">
+            <HeartHandshake className="h-fit self-center" />
             {/*TODO: Add icons for henholdvis
             EDUCATION/WORK/VOLUNTARY, når vi har database op og kører*/}
           </div>
@@ -27,7 +27,7 @@ export default function Timeline() {
             <p>Started working on React Router</p>
           </div>
         </div>
-        <div className="flex gap-1 p-1 text-gray-400 hover:text-black" >
+        <div className="flex gap-1 p-1 text-gray-400 hover:text-black">
           <CirclePlus /> <p>Add timeline event</p>
         </div>
       </Card>

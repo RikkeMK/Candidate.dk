@@ -15,14 +15,14 @@ export default function Signup({ actionData }: Route.ComponentProps) {
   return (
     <div className="flex flex-col items-center">
       {/* Section to choose a user role */}
-      <h1 className="text-2xl font-bold mb-6">Sign Up</h1>
-      <h2 className="text-xl font-semibold mb-6">Choose a role</h2>
+      <h1 className="mb-6 text-2xl font-bold">Sign Up</h1>
+      <h2 className="mb-6 text-xl font-semibold">Choose a role</h2>
 
       <div className="mb-8">
         <div className="flex justify-center space-x-4">
           <button
             type="button"
-            className={`p-8 border flex flex-col items-center rounded-lg drop-shadow-md ${selectedRole === "candidate" ? "bg-blue text-white" : "bg-gray "}`}
+            className={`flex flex-col items-center rounded-lg border p-8 drop-shadow-md ${selectedRole === "candidate" ? "bg-blue text-white" : "bg-gray"}`}
             onClick={() => setSelectedRole("candidate")}
           >
             <UserPen size={24} className="" />
@@ -31,7 +31,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
 
           <button
             type="button"
-            className={`p-8 border flex flex-col items-center rounded-lg drop-shadow-md ${selectedRole === "recruiter" ? "bg-blue text-white" : "bg-gray "}`}
+            className={`flex flex-col items-center rounded-lg border p-8 drop-shadow-md ${selectedRole === "recruiter" ? "bg-blue text-white" : "bg-gray"}`}
             onClick={() => setSelectedRole("recruiter")}
           >
             <UserSearch size={24} className="" />
@@ -42,11 +42,11 @@ export default function Signup({ actionData }: Route.ComponentProps) {
 
       {/* Candidate form */}
       {selectedRole === "candidate" && (
-        <div className=" w-11/12 mx-auto max-w-md">
-          <h2 className="text-lg font-semibold mb-2 text-center">
+        <div className="mx-auto w-11/12 max-w-md">
+          <h2 className="mb-2 text-center text-lg font-semibold">
             Join as a Candidate
           </h2>
-          <p className="mb-4 font-light text-sm text-center ">
+          <p className="mb-4 text-center text-sm font-light">
             Show off your skills and experience to potential employers.
           </p>
           <div className="flex flex-col space-y-4">
@@ -122,7 +122,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
             </div>
             <Form method="post" action="/auth/linkedin">
               <button
-                className="w-full p-3 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="flex w-full items-center justify-center rounded-lg border border-gray-300 p-3 hover:bg-gray-50"
                 type="submit"
               >
                 <span>Sign up with LinkedIn</span>
@@ -130,7 +130,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
             </Form>
             <Form method="post" action="/auth/google">
               <button
-                className="w-full p-3 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="flex w-full items-center justify-center rounded-lg border border-gray-300 p-3 hover:bg-gray-50"
                 type="submit"
               >
                 <span>Sign up with Google</span>
@@ -142,11 +142,11 @@ export default function Signup({ actionData }: Route.ComponentProps) {
 
       {/* Recruiter form */}
       {selectedRole === "recruiter" && (
-        <div className=" w-11/12 mx-auto max-w-md">
-          <h2 className="text-lg font-semibold mb-2 text-center">
+        <div className="mx-auto w-11/12 max-w-md">
+          <h2 className="mb-2 text-center text-lg font-semibold">
             Join as a Recruiter
           </h2>
-          <p className="mb-4 font-light text-sm text-center ">
+          <p className="mb-4 text-center text-sm font-light">
             Find the best candidates for your job openings
           </p>
           <div className="flex flex-col space-y-4">

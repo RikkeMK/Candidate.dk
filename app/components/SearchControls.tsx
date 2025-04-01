@@ -9,7 +9,7 @@ updated with skills and programs from the database.            =
 
 export default function SearchControls() {
   return (
-    <div className="flex flex-col gap-4 w-full ">
+    <div className="flex w-full flex-col gap-4">
       <div>
         <RadioGroup defaultValue="interns" layout="filter" className="h-10">
           <RadioGroupItem value="interns" variant="activefilter">
@@ -23,8 +23,8 @@ export default function SearchControls() {
           </RadioGroupItem>
         </RadioGroup>
       </div>
-      <div className="flex flex-col md:flex-row items-start md:items-center gap-6 mt-6">
-        <div className="flex items-center gap-4 shrink-0">
+      <div className="mt-6 flex flex-col items-start gap-6 md:flex-row md:items-center">
+        <div className="flex shrink-0 items-center gap-4">
           <div className="flex flex-col items-center gap-2">
             <p className="text-sm">Anonymous</p>
             <Switch />

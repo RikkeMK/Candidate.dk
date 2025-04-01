@@ -33,10 +33,10 @@ export default function PersonalDetails({
 }: PersonalDetailsProps) {
   return (
     <div className="relative pt-20">
-      <Card className="pt-20 pb-6 px-6 text-center relative">
+      <Card className="relative px-6 pt-20 pb-6 text-center">
         {editable && (
           <button className="absolute top-4 right-4">
-            <PencilIcon className="h-4 w-4"/>
+            <PencilIcon className="h-4 w-4" />
           </button>
         )}
 
@@ -52,13 +52,13 @@ export default function PersonalDetails({
           {education ? (
             <div className="text-sm text-gray-500">{education}</div>
           ) : (
-            <div className="text-sm italic text-gray-400">
+            <div className="text-sm text-gray-400 italic">
               No education added
             </div>
           )}
         </CardHeader>
 
-        <CardContent className="flex flex-col gap-3 items-center text-sm">
+        <CardContent className="flex flex-col items-center gap-3 text-sm">
           {externalLinks.length > 0 && <ExternalLinks links={externalLinks} />}
           {portfolioLink && (
             <Button asChild className="mt-2">
@@ -68,12 +68,12 @@ export default function PersonalDetails({
             </Button>
           )}
 
-          <div className="w-full space-y-2 mt-3">
+          <div className="mt-3 w-full space-y-2">
             <div>
               <strong>Languages</strong>
               <div>
                 {languages?.join(", ") || (
-                  <span className="italic text-gray-400">
+                  <span className="text-gray-400 italic">
                     No languages added
                   </span>
                 )}
@@ -84,7 +84,7 @@ export default function PersonalDetails({
               <strong>Age</strong>
               <div>
                 {age || (
-                  <span className="italic text-gray-400">No age added</span>
+                  <span className="text-gray-400 italic">No age added</span>
                 )}
               </div>
             </div>
@@ -95,7 +95,7 @@ export default function PersonalDetails({
                 {city || postalCode ? (
                   `${city || ""}${city && postalCode ? ", " : ""}${postalCode || ""}`
                 ) : (
-                  <span className="italic text-gray-400">
+                  <span className="text-gray-400 italic">
                     No location added
                   </span>
                 )}

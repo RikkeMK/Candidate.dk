@@ -28,15 +28,15 @@ export async function loader() {
 export default function Admin({ loaderData }: Route.ComponentProps) {
   const candidates = loaderData;
   return (
-    <div className="p-6 w-full h-full">
-      <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
+    <div className="h-full w-full p-6">
+      <h1 className="mb-4 text-2xl font-bold text-gray-800">Candidate</h1>
       <div className="flex gap-2">
         <Button>Gather Checked Emails</Button>
         <Button>Gather All Emails</Button>
       </div>
       <Input className="my-4" />
 
-      <div className="flex justify-between gap-4 my-4">
+      <div className="my-4 flex justify-between gap-4">
         <Select>
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="All Educations" />
@@ -85,7 +85,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         <TableBody>
           {candidates.map((candidate) => (
             <TableRow key={candidate.email}>
-              <TableCell className="font-medium p-4">
+              <TableCell className="p-4 font-medium">
                 {candidate.firstName} {candidate.lastName}
               </TableCell>
               <TableCell>{candidate.educationId}</TableCell>

@@ -32,7 +32,7 @@ export const SkillBadge = ({
       {title}
       {onRemove && (
         <button
-          className="ml-2 cursor-pointer transition hover:bg-gray-600 hover:text-white border-l border-gray-600 pl-1 pr-[7px] absolute -right-px top-0 h-full rounded-e-full"
+          className="absolute top-0 -right-px ml-2 h-full cursor-pointer rounded-e-full border-l border-gray-600 pr-[7px] pl-1 transition hover:bg-gray-600 hover:text-white"
           onClick={onRemove}
           type="button"
         >

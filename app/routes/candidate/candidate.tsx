@@ -24,7 +24,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const candidate = await Candidate.findById(params.id)
     .populate("educationId", "title")
     .populate("userId", "firstName");
-  
+
   console.log("candidate education:", candidate?.educationId?.title);
 
   console.log("Candidate details:", candidate);
@@ -47,13 +47,14 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
     <>
       <CoverImage src="https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg" />
 
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr_1fr] gap-6 p-6 mx-40">
+      <div className="mx-40 grid grid-cols-1 gap-6 p-6 md:grid-cols-[1fr_2fr_1fr]">
         {/* Left column */}
         <div className="flex flex-col gap-6">
           <PersonalDetails
-          firstName={candidate.userId.firstName}
-          lastName={candidate.userId.lastName}
-          education={candidate.educationId.title}/>
+            firstName={candidate.userId.firstName}
+            lastName={candidate.userId.lastName}
+            education={candidate.educationId.title}
+          />
 
           <ToggleProfileVisibility />
           <Abilities />
@@ -81,7 +82,7 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
 
           <PersonalVideo />
 
-          <div className="w-full h-0.5 bg-gray-400"></div>
+          <div className="h-0.5 w-full bg-gray-400"></div>
 
           <Prompts />
         </div>

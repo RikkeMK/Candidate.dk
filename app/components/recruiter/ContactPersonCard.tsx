@@ -87,16 +87,16 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
     <div className="space-y-4">
       {errorMessage && (
         <div
-          className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative"
+          className="relative rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700"
           role="alert"
         >
           <span className="block sm:inline">{errorMessage}</span>
           <span
-            className="absolute top-0 bottom-0 right-0 px-4 py-3"
+            className="absolute top-0 right-0 bottom-0 px-4 py-3"
             onClick={() => setErrorMessage(null)}
           >
             <svg
-              className="fill-current h-6 w-6 text-red-500"
+              className="h-6 w-6 fill-current text-red-500"
               role="button"
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 20 20"
@@ -110,11 +110,11 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
 
       {contacts.map((contact) => (
         <Card key={contact.id} className="relative">
-          <CardContent className="py-4 flex flex-col items-center">
+          <CardContent className="flex flex-col items-center py-4">
             {edit ? (
               <CompanyImageWrapper edit={true}>
                 <CompanyImage companyImage={contact.avatar || ""} />
-                <div className="absolute inset-0 flex justify-center items-center opacity-0 hover:opacity-100 transition-all">
+                <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all hover:opacity-100">
                   <EditButton
                     to={`edit/avatar/${contact.id}`}
                     title="Edit Profile image"
@@ -128,9 +128,9 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
               </CompanyImageWrapper>
             )}
 
-            <div className="flex flex-col items-center justify-center text-center text-sm mt-2 w-full">
+            <div className="mt-2 flex w-full flex-col items-center justify-center text-center text-sm">
               {edit ? (
-                <div className="space-y-3 w-full px-4">
+                <div className="w-full space-y-3 px-4">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <Label
@@ -243,7 +243,7 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
                   <Button
                     variant="destructive"
                     size="sm"
-                    className="w-full mt-2"
+                    className="mt-2 w-full"
                     onClick={() => handleRemoveContact(contact.id)}
                     disabled={
                       contacts.length <= 1 ||
@@ -252,9 +252,9 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
                     }
                   >
                     {removingId === contact.id ? (
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
-                      <Trash2 className="h-4 w-4 mr-2" />
+                      <Trash2 className="mr-2 h-4 w-4" />
                     )}
                     Remove Contact
                   </Button>
@@ -262,7 +262,7 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
               ) : (
                 <>
                   {(contact.firstName || contact.lastName) && (
-                    <p className="text-md capitalize font-semibold px-8">
+                    <p className="text-md px-8 font-semibold capitalize">
                       {`${contact.firstName} ${contact.lastName}`.trim()}
                     </p>
                   )}
@@ -288,7 +288,7 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
       {edit && (
         <Button
           variant="outline"
-          className="w-full flex items-center justify-center gap-2"
+          className="flex w-full items-center justify-center gap-2"
           onClick={onAddContact}
           disabled={isLoading}
         >

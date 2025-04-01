@@ -42,7 +42,7 @@ export default function DeleteItemForm({
             action={`/admin/${location}/delete/${itemId}`}
             className="flex flex-col gap-4"
           >
-            <div className="w-full flex flex-row gap-4">
+            <div className="flex w-full flex-row gap-4">
               <DialogTrigger className="w-full" asChild>
                 <Button type="reset" className="w-full" variant="outline">
                   Cancel

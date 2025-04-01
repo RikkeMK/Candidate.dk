@@ -98,7 +98,7 @@ function BadgeContainer({ items, className }: BadgeContainerProps) {
         <Badge
           key={index}
           variant="outline"
-          className="text-xs py-1 px-2 rounded-full bg-gray-100 whitespace-nowrap mr-1.5"
+          className="mr-1.5 rounded-full bg-gray-100 px-2 py-1 text-xs whitespace-nowrap"
         >
           {item}
         </Badge>
@@ -106,7 +106,7 @@ function BadgeContainer({ items, className }: BadgeContainerProps) {
       {hiddenCount > 0 && (
         <Badge
           variant="outline"
-          className="text-xs py-1 px-2 rounded-full bg-gray-100 whitespace-nowrap flex-shrink-0"
+          className="flex-shrink-0 rounded-full bg-gray-100 px-2 py-1 text-xs whitespace-nowrap"
         >
           +{hiddenCount}
         </Badge>

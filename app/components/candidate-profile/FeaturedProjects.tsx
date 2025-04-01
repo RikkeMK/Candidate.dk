@@ -9,10 +9,10 @@ import ProjectCard from "./ProjectCard";
 
 export default function FeaturedProjects() {
   return (
-    <section className="flex flex-col justify-center items-center w-full mx-auto">
-      <h1 className="font-bold text-lg">Featured Projects</h1>
+    <section className="mx-auto flex w-full flex-col items-center justify-center">
+      <h1 className="text-lg font-bold">Featured Projects</h1>
       <Carousel
-        className="w-full max-w-lg "
+        className="w-full max-w-lg"
         opts={{
           align: "start",
         }}

@@ -64,7 +64,7 @@ function Input({
   return (
     <div className={isSearch ? "relative w-full" : undefined}>
       {isSearch && (
-        <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <SearchIcon className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400" />
       )}
       <input
         type={type}

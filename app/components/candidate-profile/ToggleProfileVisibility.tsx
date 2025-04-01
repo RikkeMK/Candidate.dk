@@ -15,7 +15,7 @@ export default function ToggleProfileVisibility() {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex items-center justify-center gap-2 mb-4">
+        <div className="mb-4 flex items-center justify-center gap-2">
           <EyeOff
             size={18}
             className={isPublic ? "opacity-40" : "opacity-100"}
