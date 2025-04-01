@@ -13,4 +13,5 @@ export const educationsSchema = new mongoose.Schema(
 
 // InferSchemaType
 export type EducationType = InferSchemaType<typeof educationsSchema>;
+// Export the model
 export default model<EducationType>("Education", educationsSchema);
