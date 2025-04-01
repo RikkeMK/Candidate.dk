@@ -28,7 +28,7 @@ export default function Admin({
 
   const testToast = () => {
     if (toaster) {
-      toaster.send("HELLO!", "default");
+      toaster.send("HELLO!");
     }
   };
 

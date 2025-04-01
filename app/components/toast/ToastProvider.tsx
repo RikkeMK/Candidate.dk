@@ -64,27 +64,26 @@ export default function ToastMessage({
 type ToastType = {
   id: string;
   message: string;
+  variant: "positive" | "negative" | "default";
 };
 
-type toastArray = Array<ToastType>;
-
 export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [toasts, setToasts] = useState([]);
+  const [toasts, setToasts] = useState<ToastType[]>([]);
 
   function sendToast(
     message: string,
-    type: "positive" | "negative" | "default",
+    variant: "positive" | "negative" | "default",
   ) {
     const newToast = {
       id: Date.now().toString(),
       message: message,
-      type: type,
+      variant: variant,
     };
-    setToasts((toasts: toastArray) => [...toasts, newToast]);
+    setToasts((toasts) => [...toasts, newToast]);
   }
 
   function closeToast(id: string) {
-    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    setToasts((prev) => prev.filter((toast: ToastType) => toast.id !== id));
   }
 
   const contextValue = useMemo(
@@ -105,7 +104,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <ToastMessage
                 key={toast.id}
                 message={toast.message}
-                variant={toast.type}
+                variant={toast.variant}
                 close={() => closeToast(toast.id)}
               ></ToastMessage>
             );
