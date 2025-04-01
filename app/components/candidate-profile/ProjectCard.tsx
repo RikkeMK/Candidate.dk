@@ -5,10 +5,20 @@ import {
   CardHeader,
   CardTitle,
 } from "../ui/card";
+import EditButton from "~/components/EditButton";
 
-export default function ProjectCard() {
+interface ProjectCardProps {
+  editable?: boolean;
+}
+
+export default function ProjectCard({ editable = false }: ProjectCardProps) {
   return (
-    <Card className="pt-0 overflow-hidden h-auto">
+    <Card className="pt-0 overflow-hidden h-auto relative">
+      {editable && (
+        <div className="absolute top-2 right-2 z-10">
+          <EditButton to="/edit/project/1" title="Edit project" />
+        </div>
+      )}
       <CardContent className="p-0">
         <img
           src="https://placehold.co/600x400"

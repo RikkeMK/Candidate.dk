@@ -5,13 +5,15 @@ import { Types } from "mongoose";
 ===============================================*/
 
 export type CandidateType = {
-  _id: Types.ObjectId;
+  _id: string | Types.ObjectId;
   userId?: {
     firstName: string;
     lastName: string;
+    _id?: string | Types.ObjectId;
   };
   educationId?: {
     title: string;
+    _id?: string | Types.ObjectId;
   };
   description?: string;
   seeking?: string;
@@ -30,13 +32,13 @@ export type CandidateType = {
   linkedinLink?: string;
   externalLinks?: string[];
   portfolioLink?: string;
-  languages?: Types.ObjectId[];
+  languages?: (string | Types.ObjectId)[];
   age?: number;
   city?: string;
   postalCode?: string;
-  skills?: Types.ObjectId[];
-  programs?: Types.ObjectId[];
-  personalCompetences?: Types.ObjectId[];
+  skills?: (string | Types.ObjectId)[];
+  programs?: (string | Types.ObjectId)[];
+  personalCompetences?: (string | Types.ObjectId)[];
   video?: string;
   theme?: string;
   projects?: {
@@ -59,7 +61,7 @@ export type CandidateType = {
     file?: string;
   }[];
   prompts?: {
-    question?: Types.ObjectId;
+    question?: string | Types.ObjectId;
     answer?: string;
   }[];
 };
