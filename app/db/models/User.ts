@@ -68,8 +68,6 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
-// Infer TypeScript type for the schema
-// `InferSchemaType<typeof postSchema>` extracts the type from the schema definition
 export type UserType = InferSchemaType<typeof userSchema>;
 // Export the model
 export default model<UserType>("User", userSchema);
