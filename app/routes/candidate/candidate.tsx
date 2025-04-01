@@ -39,7 +39,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
   const { candidate, isOwner } = loaderData;
 
-  const formatDate = (dateString: string) =>
+  const formatDate = (dateString: Date) =>
     new Date(dateString).toLocaleDateString("en-GB");
 
   return (
@@ -50,9 +50,9 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
         {/* Left column */}
         <div className="flex flex-col gap-6">
           <PersonalDetails
-            firstName={candidate?.userId?.firstName}
-            lastName={candidate?.userId?.lastName}
-            education={candidate?.educationId?.title}
+            firstName={candidate.userId.firstName}
+            lastName={candidate.userId.lastName}
+            education={candidate.educationId.title}
           />
 
           <ToggleProfileVisibility />
@@ -65,15 +65,16 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
             <h2 className="text-lg font-bold">
               Searching for an internship for fall 2025
             </h2>
+            {candidate?.internship?.start && candidate?.internship?.end && (
             <span className="text-sm">
-              {formatDate(candidate?.internship?.start)} -{" "}
-              {formatDate(candidate?.internship?.end)}
-            </span>
+              {formatDate(candidate.internship.start)} -{" "}
+              {formatDate(candidate.internship.end)}
+            </span>)}
           </div>
           <IntroductionCard
             editable={isOwner}
-            seeking={candidate?.seeking}
-            description={candidate?.description}
+            seeking={candidate.seeking || ""}
+            description={candidate.description || ""}
           />
           <Timeline />
 
