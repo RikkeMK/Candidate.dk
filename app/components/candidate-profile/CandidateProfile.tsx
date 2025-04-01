@@ -11,6 +11,7 @@ import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
 import type { CandidateType } from "~/types/candidate";
+import { Outlet } from "react-router";
 
 export type ViewMode = "public" | "owner";
 
@@ -45,7 +46,10 @@ export default function CandidateProfile({
           />
 
           {isOwner && <ToggleProfileVisibility />}
-          <Abilities />
+          <Abilities
+            candidateId={candidate._id.toString()}
+            editable={isOwner}
+          />
         </div>
 
         {/* Middle column */}
@@ -86,6 +90,7 @@ export default function CandidateProfile({
 
           <SimilarCandidates />
         </div>
+        <Outlet />
       </div>
     </>
   );
