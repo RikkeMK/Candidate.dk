@@ -15,6 +15,8 @@ export default function Admin({
   const prompts = loaderData;
   return (
     <div className="p-6 w-full h-full">
+      <title>Dashboard - Prompts</title>
+      <meta name="description" content="Prompts Dashboard Page" />
       <div className="flex flex-row place-content-between mb-4 items-center">
         <h1 className="text-2xl font-bold text-gray-800 mb-4">Prompts</h1>
         {/* display form submission result to user */}

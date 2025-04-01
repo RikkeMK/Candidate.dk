@@ -16,6 +16,8 @@ export default function Admin({
   const competences = loaderData;
   return (
     <div className="p-6 w-full h-full">
+      <title>Dashboard - Competences</title>
+      <meta name="description" content="Competences Dashboard Page" />
       <div className="flex flex-row place-content-between mb-4 items-center">
         <h1 className="text-2xl font-bold text-gray-800 mb-4">
           Personal Competences

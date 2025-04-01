@@ -29,6 +29,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   const candidates = loaderData;
   return (
     <div className="p-6 w-full h-full">
+      <title>Dashboard - Candidate</title>
+      <meta name="description" content="Candidate Dashboard Page" />
       <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
       <div className="flex gap-2">
         <Button>Gather Checked Emails</Button>
