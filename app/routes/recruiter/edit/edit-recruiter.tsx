@@ -5,6 +5,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { Switch } from "~/components/ui/switch";
+import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import type { Route } from "../../+types/home";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
@@ -161,6 +162,12 @@ export default function RecruiterForm({
   };
 
   return (
+    <Dialog
+    open
+    onOpenChange={(open) => {
+      if (!open) navigate("/recruiter");
+    }}
+  >
     <Form method="post" className="space-y-6">
       <Card className="p-6">
         <h2 className="mb-4 text-xl font-semibold">Company Information</h2>
@@ -360,6 +367,7 @@ export default function RecruiterForm({
         <Button type="submit">Save Profile</Button>
       </div>
     </Form>
+    </Dialog>
   );
 }
 
