@@ -24,7 +24,7 @@ export default function FilterSidebar({
   const maxVisibleItems = 4;
 
   return (
-    <div className="w-full space-y-4 md:w-1/3">
+    <div className="w-full space-y-4">
       {/* Education Section */}
       <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
         <h3 className="mb-4 text-lg font-medium">Educations</h3>
