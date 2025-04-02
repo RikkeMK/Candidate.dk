@@ -120,7 +120,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const programs = await Program.find().lean();
 
   if (!educations || educations.length === 0) {
-    throw new Response("No educations");
+    throw new Response("No educations", { status: 404 });
   }
 
   if (!skills || skills.length === 0) {
