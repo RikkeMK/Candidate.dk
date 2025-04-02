@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from "~/components/ui/dialog";
 import AdminItemList from "~/components/AdminItemList";
+import { toast } from "sonner"
 
 export async function loader() {
   const skills = await Skill.find().lean();
@@ -23,6 +24,17 @@ export default function Admin({
   actionData,
 }: Route.ComponentProps) {
   const skills = loaderData;
+  const toastmsg = () => {
+    toast("This is a test messaage");
+  }
+
+  const toastmsgGood = () => {
+    toast.success("This is a test messaage");
+  }
+
+  const toastmsgBad = () => {
+    toast.error("This is a test messaage");
+  }
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
@@ -77,6 +89,12 @@ export default function Admin({
         location="skill"
         title="Skill Title"
       ></AdminItemList>
+
+      <Button onClick={toastmsg}>TEST NOTIF</Button>
+      <Button onClick={toastmsgGood}>TEST GOOD</Button>
+
+      <Button onClick={toastmsgBad}>TEST BAD</Button>
+
     </div>
   );
 }
