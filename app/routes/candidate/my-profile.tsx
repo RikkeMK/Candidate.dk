@@ -1,11 +1,15 @@
 import type { Route } from "./+types/candidate";
 import Candidate from "~/db/models/Candidate";
-import type { CandidateType } from "~/types/candidate";
+import type { CandidateType } from "~/db/models/Candidate";
 import CandidateProfile, {
   type ViewMode,
 } from "~/components/candidate-profile/CandidateProfile";
 import { getUserFromSession } from "~/services/auth.server";
 import { redirect } from "react-router";
+
+/*===============================================
+=          Profile page for a candidate          =
+===============================================*/
 
 export async function loader({ request }: Route.LoaderArgs) {
   // Get the current user from the session
@@ -25,20 +29,12 @@ export async function loader({ request }: Route.LoaderArgs) {
     return redirect("/onboarding/candidate-info");
   }
 
-  // Always set view mode to owner since this is the user's own profile
-  const viewMode: ViewMode = "owner";
-
-  return { candidate, viewMode };
+  return { candidate };
 }
 
 export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
-  const { candidate, viewMode } = loaderData;
+  const { candidate } = loaderData;
 
   // Use a type assertion to fix the ObjectId type mismatch
-  return (
-    <CandidateProfile
-      candidate={candidate as unknown as CandidateType}
-      viewMode={viewMode}
-    />
-  );
+  return <CandidateProfile candidate={candidate} viewMode="owner" />;
 }
