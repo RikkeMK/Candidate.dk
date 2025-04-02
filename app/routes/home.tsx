@@ -128,7 +128,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   if (!programs || programs.length === 0) {
-    throw new Response("No programs");
+    throw new Response("No programs", { status: 404 });
   }
   return { educations, skills, programs };
 }
