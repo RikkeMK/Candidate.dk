@@ -163,201 +163,176 @@ export default function RecruiterForm({
 
   return (
     <Dialog
-    open
-    onOpenChange={(open) => {
-      if (!open) navigate("/recruiter");
-    }}
-  >
-    <DialogContent className="fixed left-1/2 top-1/2 z-50 w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900 max-h-[90vh] overflow-y-auto">
-      <DialogTitle>Company Details</DialogTitle>
-    <Form method="post" className="space-y-6">
-      <Card className="p-6">
-
-        <div className="space-y-4">
-          
-            <Label
-              htmlFor="companyName"
-              className={errors.companyName ? "text-red-500" : ""}
-            >
-              Company Name
-            </Label>
-            <Input
-              id="companyName"
-              name="companyName"
-              defaultValue={defaultValues.companyName}
-              className={errors.companyName ? "border-red-500" : ""}
-            />
-            {errors.companyName && (
-              <p className="mt-1 text-sm text-red-500">{errors.companyName}</p>
-            )}
-
-<Label htmlFor="street">Street</Label>
-            <Input
-              id="street"
-              name="street"
-              defaultValue={defaultValues.address?.street || ""}
-            />
-
-            
-
-<Label htmlFor="city">City</Label>
+      open
+      onOpenChange={(open) => {
+        if (!open) navigate("/recruiter");
+      }}
+    >
+      <DialogContent className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900">
+        <DialogTitle>Company Details</DialogTitle>
+        <Form method="post" className="space-y-6">
+          <Card className="p-6">
+            <div className="space-y-4">
+              <Label
+                htmlFor="companyName"
+                className={errors.companyName ? "text-red-500" : ""}
+              >
+                Company Name
+              </Label>
               <Input
-                id="city"
-                name="city"
-                defaultValue={defaultValues.address?.city || ""}
+                id="companyName"
+                name="companyName"
+                defaultValue={defaultValues.companyName}
+                className={errors.companyName ? "border-red-500" : ""}
+              />
+              {errors.companyName && (
+                <p className="mt-1 text-sm text-red-500">
+                  {errors.companyName}
+                </p>
+              )}
+
+              <Label htmlFor="street">Street</Label>
+              <Input
+                id="street"
+                name="street"
+                defaultValue={defaultValues.address?.street || ""}
               />
 
-              <Label htmlFor="postalCode">Postal Code</Label>
-              <Input
-                id="postalCode"
-                name="postalCode"
-                defaultValue={defaultValues.address?.postalCode || ""}
+              <div className="flex gap-4">
+                <div className="space-y-4">
+                  <Label htmlFor="city">City</Label>
+                  <Input
+                    id="city"
+                    name="city"
+                    defaultValue={defaultValues.address?.city || ""}
+                  />
+                </div>
+                <div className="space-y-4">
+                  <Label htmlFor="postalCode">Postal Code</Label>
+                  <Input
+                    id="postalCode"
+                    name="postalCode"
+                    defaultValue={defaultValues.address?.postalCode || ""}
+                  />
+                </div>
+              </div>
+
+              <Label htmlFor="description">Company Description</Label>
+              <Textarea
+                id="description"
+                name="description"
+                defaultValue={defaultValues.description}
+                rows={5}
+                className="bg-white"
               />
 
-<Label htmlFor="description">Company Description</Label>
-            <Textarea
-              id="description"
-              name="description"
-              defaultValue={defaultValues.description}
-              rows={5}
-            />
-
-<Label htmlFor="internDescription">Internship Description</Label>
-            <Textarea
-              id="internDescription"
-              name="internDescription"
-              defaultValue={defaultValues.internDescription}
-              rows={5}
-            />
-   
-           
-            <Label htmlFor="companyWebsiteLink">Company Website</Label>
-            <Input
-              id="companyWebsiteLink"
-              name="companyWebsiteLink"
-              defaultValue={defaultValues.companyWebsiteLink}
-              placeholder="https://example.com"
-              type="url"
-            />
-
+              <Label htmlFor="internDescription">Internship Description</Label>
+              <Textarea
+                id="internDescription"
+                name="internDescription"
+                defaultValue={defaultValues.internDescription}
+                rows={5}
+                className="bg-white"
+              />
             </div>
-            </Card>
+          </Card>
 
-       <Card className="p-6">
-          <div>
-            <Label htmlFor="jobPostsLinks">Job Posts Links</Label>
-            <Textarea
-              id="jobPostsLinks"
-              name="jobPostsLinks"
-              defaultValue={defaultValues.jobPostsLinks.join("\n")}
-              placeholder="One link per line"
-              rows={3}
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              Enter one link per line
-            </p>
-          </div>
-      </Card>
+          <h2 className="mb-4 text-xl font-semibold">Job Posts</h2>
+          <Card className="p-6">
+            <div className="space-y-4">
+              <Label htmlFor="jobPostsLinks">Company Job Posts</Label>
+              <p className="mt-1 text-xs text-gray-500">
+                Provide a link to your company's webpage where you host job
+                postings
+              </p>
+              <Input
+                id="jobPostsLinks"
+                name="jobPostsLinks"
+                defaultValue={defaultValues.jobPostsLinks.join("\n")}
+                placeholder="Job Posts URL"
+              />
+            </div>
+          </Card>
 
-  
-       
+          <h2 className="mb-4 text-xl font-semibold">Primary Contact Person</h2>
 
-    
-
-      <Card className="p-6">
-        <h2 className="mb-4 text-xl font-semibold">Primary Contact Person</h2>
-
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
+          <Card className="p-6">
+            <div className="space-y-4">
               <Label htmlFor="contactPersonFirstName">First Name</Label>
               <Input
                 id="contactPersonFirstName"
                 name="contactPersonFirstName"
                 defaultValue={primaryContact.firstName}
               />
-            </div>
 
-            <div>
               <Label htmlFor="contactPersonLastName">Last Name</Label>
               <Input
                 id="contactPersonLastName"
                 name="contactPersonLastName"
                 defaultValue={primaryContact.lastName}
               />
+
+              <Label htmlFor="contactPersonEmail">Email</Label>
+              <Input
+                id="contactPersonEmail"
+                name="contactPersonEmail"
+                type="email"
+                defaultValue={primaryContact.email}
+              />
+
+              <Label htmlFor="contactPersonJobTitle">Job Title</Label>
+              <Input
+                id="contactPersonJobTitle"
+                name="contactPersonJobTitle"
+                defaultValue={primaryContact.jobTitle}
+              />
             </div>
+          </Card>
+
+          <h2 className="mb-4 text-xl font-semibold">Company Details</h2>
+          <Card className="p-6">
+            <div className="space-y-4">
+              <Label htmlFor="benefits">Benefits</Label>
+              <Textarea
+                id="benefits"
+                name="benefits"
+                defaultValue={defaultValues.benefits.join("\n")}
+                placeholder="One benefit per line"
+                rows={4}
+                className="bg-white"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Enter one benefit per line
+              </p>
+            </div>
+          </Card>
+
+          <h2 className="mb-4 text-xl font-semibold">Links</h2>
+          <Card className="p-6">
+            <div className="space-y-4">
+              <Label htmlFor="companyWebsiteLink">Company Website</Label>
+              <Input
+                id="companyWebsiteLink"
+                name="companyWebsiteLink"
+                defaultValue={defaultValues.companyWebsiteLink}
+                placeholder="https://example.com"
+                type="url"
+              />
+            </div>
+          </Card>
+
+          <div className="flex gap-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => window.history.back()}
+            >
+              Cancel
+            </Button>
+            <Button type="submit">Save Profile</Button>
           </div>
-
-          <div>
-            <Label htmlFor="contactPersonEmail">Email</Label>
-            <Input
-              id="contactPersonEmail"
-              name="contactPersonEmail"
-              type="email"
-              defaultValue={primaryContact.email}
-            />
-          </div>
-
-          <div>
-            <Label htmlFor="contactPersonJobTitle">Job Title</Label>
-            <Input
-              id="contactPersonJobTitle"
-              name="contactPersonJobTitle"
-              defaultValue={primaryContact.jobTitle}
-            />
-          </div>
-        </div>
-      </Card>
-
-      <Card className="p-6">
-        <h2 className="mb-4 text-xl font-semibold">Company Details</h2>
-
-        <div className="space-y-4">
-
-            <Label htmlFor="benefits">Benefits</Label>
-            <Textarea
-              id="benefits"
-              name="benefits"
-              defaultValue={defaultValues.benefits.join("\n")}
-              placeholder="One benefit per line"
-              rows={4}
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              Enter one benefit per line
-            </p>
-          </div>
-      </Card>
-
-      <Card className="p-6">
-        <h2 className="mb-4 text-xl font-semibold">Visibility Settings</h2>
-
-        <div className="flex items-center space-x-2">
-          <Switch
-            id="visible"
-            name="visible"
-            defaultChecked={defaultValues.visible}
-            value="true"
-          />
-          <Label htmlFor="visible">Make profile visible to candidates</Label>
-        </div>
-        <p className="mt-2 text-sm text-gray-500">
-          When disabled, your profile will not be visible to candidates in
-          search results
-        </p>
-      </Card>
-
-      <div className="flex gap-4">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => window.history.back()}
-        >
-          Cancel
-        </Button>
-        <Button type="submit">Save Profile</Button>
-      </div>
-    </Form>
-    </DialogContent>
+        </Form>
+      </DialogContent>
     </Dialog>
   );
 }
@@ -376,26 +351,26 @@ export async function action({ request }: Route.ActionArgs) {
     const recruiterData = {
       companyName: formData.get("companyName"),
       companyWebsiteLink: formData.get("companyWebsiteLink"),
-      jobPostsLinks: (formData.get("jobPostsLinks") as string || "")
+      jobPostsLinks: ((formData.get("jobPostsLinks") as string) || "")
         .split("\n")
         .map((link) => link.trim())
         .filter(Boolean), // 💡 avoid empty strings
-    
+
       address: {
         street: formData.get("street"),
         city: formData.get("city"),
         postalCode: formData.get("postalCode"),
       },
-    
-      benefits: (formData.get("benefits") as string || "")
+
+      benefits: ((formData.get("benefits") as string) || "")
         .split("\n")
         .map((benefit) => benefit.trim())
         .filter(Boolean), // ✅ filters out empty entries like ""
-    
+
       description: formData.get("description"),
       internDescription: formData.get("internDescription"),
       visible: formData.get("visible") === "true",
-    
+
       contactPersons: [
         {
           firstName: formData.get("contactPersonFirstName"),
@@ -406,14 +381,18 @@ export async function action({ request }: Route.ActionArgs) {
         },
       ],
     };
-    
 
-    const existingRecruiter = await Recruiter.findOne({ userId: currentUser._id });
+    const existingRecruiter = await Recruiter.findOne({
+      userId: currentUser._id,
+    });
     if (!existingRecruiter) {
       throw new Error("Recruiter profile not found");
     }
 
-    const result = await Recruiter.findByIdAndUpdate(existingRecruiter._id, recruiterData);
+    const result = await Recruiter.findByIdAndUpdate(
+      existingRecruiter._id,
+      recruiterData,
+    );
     console.log("✅ Recruiter updated:", result);
 
     return redirect("/recruiter");
@@ -422,4 +401,3 @@ export async function action({ request }: Route.ActionArgs) {
     throw err;
   }
 }
-
