@@ -119,15 +119,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const skills = await Skill.find().lean();
   const programs = await Program.find().lean();
 
-  if (!educations) {
+  if (!educations || educations.length === 0) {
     throw new Response("No educations");
   }
 
-  if (!skills) {
+  if (!skills || skills.length === 0) {
     throw new Response("No skills");
   }
 
-  if (!programs) {
+  if (!programs || programs.length === 0) {
     throw new Response("No programs");
   }
   return { educations, skills, programs };
