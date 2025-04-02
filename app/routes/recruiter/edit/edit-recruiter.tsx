@@ -81,12 +81,12 @@ export async function loader({ request }: Route.LoaderArgs) {
     _id: recruiter._id.toString(),
     firstName: user.firstName,
     lastName: user.lastName,
-    avatar: null, // No avatar in the provided data
-    jobTitle: "", // No job title in the provided data
-    phoneNumber: "", // No phone number in the provided data
+    avatar: user.avatar || null,
+    jobTitle: recruiter.jobTitle || "",
+    phoneNumber: recruiter.phoneNumber || "",
     email: user.email,
     companyName: recruiter.companyName || "",
-    companyWebsiteLink: "", // No website link in the provided data
+    companyWebsiteLink: recruiter.companyWebsiteLink || "",
     jobPostsLinks: recruiter.jobPostsLinks || [],
     companyImage: null,
     address: recruiter.address || {
@@ -95,8 +95,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       postalCode: "",
     },
     benefits: recruiter.benefits || [],
-    description: "", // No description in the provided data
-    internDescription: "", // No intern description in the provided data
+    description: recruiter.description || "",
+    internDescription: recruiter.internDescription || "",
     matchAgent: recruiter.matchAgent || [],
     contactPersons:
       recruiter.contactPersons?.map((person: any) => ({
@@ -130,27 +130,14 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { profile };
 }
 
-export default function RecruiterForm({
-  defaultValues = {
-    companyName: "",
-    companyWebsiteLink: "",
-    jobPostsLinks: [],
-    address: {
-      street: "",
-      city: "",
-      postalCode: "",
-    },
-    benefits: [],
-    description: "",
-    internDescription: "",
-    visible: false,
-    contactPersons: [],
-  }, // Provide a fallback value
-  errors = {},
-}: RecruiterFormProps) {
-  // Find the primary contact person
+export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
+  const navigate = useNavigate();
+
+  const defaultValues = loaderData.profile; // ✅ use loader data directly
+  const errors: Record<string, string> = {};
+
   const primaryContact = defaultValues.contactPersons?.find(
-    (contact) => contact.isPrimary,
+    (contact) => contact.isPrimary, // it works but Typescript doesn't know the type of contact
   ) || {
     firstName: "",
     lastName: "",
@@ -158,8 +145,6 @@ export default function RecruiterForm({
     jobTitle: "",
     isPrimary: true,
   };
-
-  const navigate = useNavigate();
 
   return (
     <Dialog
@@ -342,59 +327,78 @@ export async function action({ request }: Route.ActionArgs) {
 
   try {
     const currentUser = await getUser(request);
-    if (!currentUser) {
-      return redirect("/signin");
-    }
+    if (!currentUser) return redirect("/signin");
 
     const formData = await request.formData();
 
-    const recruiterData = {
-      companyName: formData.get("companyName"),
-      companyWebsiteLink: formData.get("companyWebsiteLink"),
-      jobPostsLinks: ((formData.get("jobPostsLinks") as string) || "")
-        .split("\n")
-        .map((link) => link.trim())
-        .filter(Boolean), // 💡 avoid empty strings
+    const existingRecruiter = await Recruiter.findOne({
+      userId: currentUser._id,
+    });
+    if (!existingRecruiter) throw new Error("Recruiter profile not found");
 
+    // 🔁 Only override if new value is provided
+    const updatedRecruiterData = {
+      companyName: formData.get("companyName") || existingRecruiter.companyName,
+      companyWebsiteLink:
+        formData.get("companyWebsiteLink") ||
+        existingRecruiter.companyWebsiteLink,
+      jobPostsLinks:
+        ((formData.get("jobPostsLinks") as string) || "")
+          .split("\n")
+          .map((link) => link.trim())
+          .filter(Boolean).length > 0
+          ? ((formData.get("jobPostsLinks") as string) || "")
+              .split("\n")
+              .map((link) => link.trim())
+              .filter(Boolean)
+          : existingRecruiter.jobPostsLinks,
       address: {
-        street: formData.get("street"),
-        city: formData.get("city"),
-        postalCode: formData.get("postalCode"),
+        street: formData.get("street") || existingRecruiter.address?.street,
+        city: formData.get("city") || existingRecruiter.address?.city,
+        postalCode:
+          formData.get("postalCode") || existingRecruiter.address?.postalCode,
       },
-
-      benefits: ((formData.get("benefits") as string) || "")
-        .split("\n")
-        .map((benefit) => benefit.trim())
-        .filter(Boolean), // ✅ filters out empty entries like ""
-
-      description: formData.get("description"),
-      internDescription: formData.get("internDescription"),
-      visible: formData.get("visible") === "true",
-
+      benefits:
+        ((formData.get("benefits") as string) || "")
+          .split("\n")
+          .map((b) => b.trim())
+          .filter(Boolean).length > 0
+          ? ((formData.get("benefits") as string) || "")
+              .split("\n")
+              .map((b) => b.trim())
+              .filter(Boolean)
+          : existingRecruiter.benefits,
+      description: formData.get("description") || existingRecruiter.description,
+      internDescription:
+        formData.get("internDescription") ||
+        existingRecruiter.internDescription,
+      visible: formData.get("visible") === "true" || existingRecruiter.visible,
       contactPersons: [
         {
-          firstName: formData.get("contactPersonFirstName"),
-          lastName: formData.get("contactPersonLastName"),
-          email: formData.get("contactPersonEmail"),
-          jobTitle: formData.get("contactPersonJobTitle"),
+          firstName:
+            formData.get("contactPersonFirstName") ||
+            existingRecruiter.contactPersons?.[0]?.firstName,
+          lastName:
+            formData.get("contactPersonLastName") ||
+            existingRecruiter.contactPersons?.[0]?.lastName,
+          email:
+            formData.get("contactPersonEmail") ||
+            existingRecruiter.contactPersons?.[0]?.email,
+          jobTitle:
+            formData.get("contactPersonJobTitle") ||
+            existingRecruiter.contactPersons?.[0]?.jobTitle,
           isPrimary: true,
         },
       ],
     };
 
-    const existingRecruiter = await Recruiter.findOne({
-      userId: currentUser._id,
-    });
-    if (!existingRecruiter) {
-      throw new Error("Recruiter profile not found");
-    }
-
     const result = await Recruiter.findByIdAndUpdate(
       existingRecruiter._id,
-      recruiterData,
+      updatedRecruiterData,
+      { new: true }, // returns updated doc (optional)
     );
-    console.log("✅ Recruiter updated:", result);
 
+    console.log("✅ Recruiter updated:", result);
     return redirect("/recruiter");
   } catch (err) {
     console.error("❌ ACTION ERROR", err);

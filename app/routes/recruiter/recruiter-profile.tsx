@@ -69,11 +69,11 @@ export async function loader({ request }: Route.LoaderArgs) {
     firstName: user.firstName,
     lastName: user.lastName,
     avatar: null, // No avatar in the provided data
-    jobTitle: "", // No job title in the provided data
-    phoneNumber: "", // No phone number in the provided data
+    jobTitle: recruiter.jobTitle || "",
+    phoneNumber: recruiter.phoneNumber || "",
     email: user.email,
     companyName: recruiter.companyName || "",
-    companyWebsiteLink: "", // No website link in the provided data
+    companyWebsiteLink: recruiter.companyWebsiteLink || "",
     jobPostsLinks: recruiter.jobPostsLinks || [],
     companyImage: null,
     address: recruiter.address || {
@@ -82,8 +82,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       postalCode: "",
     },
     benefits: recruiter.benefits || [],
-    description: "", // No description in the provided data
-    internDescription: "", // No intern description in the provided data
+    description: recruiter.description || "",
+    internDescription: recruiter.internDescription || "",
     matchAgent: recruiter.matchAgent || [],
     contactPersons:
       recruiter.contactPersons?.map((person: any) => ({
