@@ -5,7 +5,6 @@ import Prompts from "~/components/candidate-profile/Prompts";
 import Timeline from "~/components/candidate-profile/Timeline";
 import ToggleProfileVisibility from "~/components/candidate-profile/ToggleProfileVisibility";
 import { Button } from "~/components/ui/button";
-import Candidate from "~/db/models/Candidate";
 import type { EducationType } from "~/db/models/Education";
 import type { UserType } from "~/db/models/User";
 import Abilities from "~/components/candidate-profile/Abilities";
@@ -14,36 +13,50 @@ import FeaturedProjects from "~/components/candidate-profile/FeaturedProjects";
 import IntroductionCard from "~/components/candidate-profile/IntroductionCard";
 import SimilarCandidates from "~/components/candidate-profile/SimilarCandidates";
 import type { Route } from "./+types/candidate";
-
-// Test function to get current logged-in user's ID
-async function getCurrentUserId(request: Request): Promise<string | null> {
-  //  will be replaced with actual auth logic when implemented
-  return "67e12e345b818ab4f68cd3d1"; // placeholder user ID for testing
-}
+import Candidate from "~/db/models/Candidate";
+import type { CandidateType } from "~/types/candidate";
+import CandidateProfile, {
+  type ViewMode,
+} from "~/components/candidate-profile/CandidateProfile";
+import { getUserFromSession } from "~/services/auth.server";
+import { redirect } from "react-router";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  const currentUser = await getUserFromSession(request);
+  if (!currentUser) {
+    return redirect("/signin");
+  }
   const candidate = await Candidate.findById(params.id)
-    .populate<{educationId: EducationType}>("educationId")
-    .populate<{userId: UserType}>("userId")
+    .populate<{ educationId: EducationType }>("educationId")
+    .populate<{ userId: UserType }>("userId")
     .lean();
 
   if (!candidate) {
     throw new Response("Candidate not found", { status: 404 });
   }
-  const currentUserId = await getCurrentUserId(request);
-  const isOwner = currentUserId === candidate?._id.toString();
 
-  return { candidate, isOwner };
+  // Check if the current user owns this profile
+  // Compare current user ID with the userId reference on the candidate profile
+  const isOwner =
+    currentUser._id === (candidate.userId as any)?._id?.toString();
+  const viewMode: ViewMode = isOwner ? "owner" : "public";
+
+  return { candidate, viewMode };
 }
 
 export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
-  const { candidate, isOwner } = loaderData;
+  const { candidate, viewMode } = loaderData;
 
-  const formatDate = (date: Date) =>
-    dateString.toLocaleDateString("en-GB");
+  const formatDate = (date: Date) => new Date(date).toLocaleDateString("en-GB");
 
+  // Use a type assertion to fix the ObjectId type mismatch
   return (
     <>
+      <CandidateProfile
+        candidate={candidate as unknown as CandidateType}
+        viewMode={viewMode}
+      />
+
       <CoverImage src="https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg" />
 
       <div className="mx-40 grid grid-cols-1 gap-6 p-6 md:grid-cols-[1fr_2fr_1fr]">
@@ -66,13 +79,14 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
               Searching for an internship for fall 2025
             </h2>
             {candidate?.internship?.start && candidate?.internship?.end && (
-            <span className="text-sm">
-              {formatDate(candidate.internship.start)} -{" "}
-              {formatDate(candidate.internship.end)}
-            </span>)}
+              <span className="text-sm">
+                {formatDate(candidate.internship.start)} -{" "}
+                {formatDate(candidate.internship.end)}
+              </span>
+            )}
           </div>
           <IntroductionCard
-            editable={isOwner}
+            editable={viewMode === "owner"}
             seeking={candidate.seeking || ""}
             description={candidate.description || ""}
           />
