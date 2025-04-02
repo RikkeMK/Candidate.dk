@@ -14,7 +14,7 @@ export const CompanyImage = ({ companyImage }: CompanyImageProps) => {
   const initials = "UI"; // User Image fallback
 
   return (
-    <Avatar className="h-full w-full border-2 border-primary-500">
+    <Avatar className="border-primary-500 h-full w-full border-2">
       <AvatarImage
         src={transformedImageUrl}
         alt="User avatar"

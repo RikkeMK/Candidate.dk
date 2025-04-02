@@ -117,7 +117,7 @@ const RadioGroupItem = React.forwardRef<
       ref={ref}
       className={cn(
         radioGroupItemVariants({ variant, size, className }),
-        "flex-1 text-center h-full border-l-1 ",
+        "h-full flex-1 border-l-1 text-center",
       )}
       {...props}
     >

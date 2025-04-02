@@ -132,9 +132,9 @@ export default function FindCompaniesPage() {
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">Find Companies</h1>
+      <h1 className="mb-6 text-2xl font-bold">Find Companies</h1>
 
-      <Form method="get" className="space-y-4 mb-6">
+      <Form method="get" className="mb-6 space-y-4">
         {/* 1) "search" field */}
         <div>
           <Label htmlFor="search">Search (Name, City, etc.)</Label>
@@ -177,9 +177,9 @@ export default function FindCompaniesPage() {
       {/* Show the found companies */}
       <section className="grid gap-4">
         {companies.map((company) => (
-          <div key={company._id} className="border p-4 rounded">
-            <h2 className="font-bold text-lg">{company.companyName}</h2>
-            <p className="font-semibold text-sm">
+          <div key={company._id} className="rounded border p-4">
+            <h2 className="text-lg font-bold">{company.companyName}</h2>
+            <p className="text-sm font-semibold">
               {company.address?.city} {company.address?.postalCode}
             </p>
             <p className="text-sm">
@@ -198,7 +198,7 @@ export default function FindCompaniesPage() {
                   {company.skills.map((skill, index) => (
                     <span
                       key={index}
-                      className="bg-gray-200 text-xs px-2 py-1 rounded"
+                      className="rounded bg-gray-200 px-2 py-1 text-xs"
                     >
                       {skill}
                     </span>

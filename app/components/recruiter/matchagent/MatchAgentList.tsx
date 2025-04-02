@@ -23,7 +23,7 @@ export function MatchAgentList({
       {/* Add new match agent button */}
       <Button
         variant="ghost"
-        className="flex w-full items-center justify-start gap-2 text-primary"
+        className="text-primary flex w-full items-center justify-start gap-2"
         onClick={onAddNewClick}
         disabled={!canAddMore}
       >

@@ -24,7 +24,7 @@ export default function FeaturedProjects({
         )}
       </div>
       <Carousel
-        className="w-full max-w-lg "
+        className="w-full max-w-lg"
         opts={{
           align: "start",
         }}

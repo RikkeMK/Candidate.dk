@@ -83,14 +83,14 @@ export const ContactPersonSelector: React.FC<ContactPersonSelectorProps> = ({
     <div className="space-y-4">
       {contacts.map((contact) => (
         <Card key={contact.userId} className="relative">
-          <CardContent className="py-4 flex flex-col items-center">
+          <CardContent className="flex flex-col items-center py-4">
             <CompanyImageWrapper edit={false}>
               <CompanyImage companyImage={contact.user.avatar || ""} />
             </CompanyImageWrapper>
 
-            <div className="flex flex-col items-center justify-center text-center text-sm mt-2 w-full">
+            <div className="mt-2 flex w-full flex-col items-center justify-center text-center text-sm">
               {edit ? (
-                <div className="space-y-3 w-full px-4">
+                <div className="w-full space-y-3 px-4">
                   <p className="font-semibold">{`${contact.user.firstName} ${contact.user.lastName}`}</p>
 
                   <div>
@@ -138,16 +138,16 @@ export const ContactPersonSelector: React.FC<ContactPersonSelectorProps> = ({
                   <Button
                     variant="destructive"
                     size="sm"
-                    className="w-full mt-2"
+                    className="mt-2 w-full"
                     onClick={() => onRemoveContact(contact.userId)}
                   >
-                    <Trash2 className="h-4 w-4 mr-2" />
+                    <Trash2 className="mr-2 h-4 w-4" />
                     Remove Contact
                   </Button>
                 </div>
               ) : (
                 <>
-                  <p className="text-md capitalize font-semibold px-8">
+                  <p className="text-md px-8 font-semibold capitalize">
                     {`${contact.user.firstName} ${contact.user.lastName}`}
                   </p>
 
@@ -172,7 +172,7 @@ export const ContactPersonSelector: React.FC<ContactPersonSelectorProps> = ({
           <DialogTrigger asChild>
             <Button
               variant="outline"
-              className="w-full flex items-center justify-center gap-2"
+              className="flex w-full items-center justify-center gap-2"
             >
               <PlusCircle className="h-4 w-4" />
               Add Contact Person
@@ -186,7 +186,7 @@ export const ContactPersonSelector: React.FC<ContactPersonSelectorProps> = ({
               <div>
                 <Label htmlFor="search-user">Search User</Label>
                 <div className="relative">
-                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Search className="text-muted-foreground absolute top-2.5 left-2 h-4 w-4" />
                   <Input
                     id="search-user"
                     placeholder="Search by name or email"

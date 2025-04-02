@@ -15,7 +15,7 @@ export default function Timeline({ editable = false }: TimelineProps) {
   return (
     <>
       <Card className="p-6">
-        <div className="flex justify-between font-bold text-lg mb-2">
+        <div className="mb-2 flex justify-between text-lg font-bold">
           <CardTitle>Experience timeline</CardTitle>
           {editable && <EditButton to="/edit/timeline" title="Edit timeline" />}
         </div>
@@ -25,7 +25,7 @@ export default function Timeline({ editable = false }: TimelineProps) {
             {/*TODO: Add icons for henholdvis
             EDUCATION/WORK/VOLUNTARY, når vi har database op og kører*/}
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex-col flex gap-2">
             <p>2021-now</p>
             <p className="font-bold">2021</p>
             <p>Started working on React Router</p>

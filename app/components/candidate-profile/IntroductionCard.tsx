@@ -12,7 +12,7 @@ export default function IntroductionCard({
 }) {
   return (
     <Card className="gap-0">
-      <CardHeader className="flex justify-between mb-2">
+      <CardHeader className="mb-2 flex justify-between">
         <CardTitle>Introduction</CardTitle>
         {editable && (
           <EditButton to="/edit/introduction" title="Edit introduction" />

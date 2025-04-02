@@ -115,7 +115,7 @@ export default function Home() {
   return (
     <main>
       <Hero />
-      <div className="flex flex-col md:flex-row px-4 md:px-10 mt-10 gap-6">
+      <div className="mt-10 flex flex-col gap-6 px-4 md:flex-row md:px-10">
         <FilterSidebar />
         <div className="w-full">
           <SearchControls />

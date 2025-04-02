@@ -9,6 +9,5 @@ export default function AvatarImage({
   avatar,
   alt = "Avatar",
 }: AvatarImageProps) {
-  return <ShadcnAvatarImage src={avatar} alt={alt} className="object-cover"/>;
-
+  return <ShadcnAvatarImage src={avatar} alt={alt} className="object-cover" />;
 }

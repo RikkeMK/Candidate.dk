@@ -8,8 +8,7 @@ interface Attachment {
 }
 
 export default function AttachmentCard() {
-
-    //dummydata to check the UI
+  //dummydata to check the UI
   const attachments: Attachment[] = [
     { title: "CV", file: "cv.pdf" },
     { title: "Cover Letter", file: "cover-letter.pdf" },

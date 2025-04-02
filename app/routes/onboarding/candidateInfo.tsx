@@ -96,12 +96,12 @@ export default function CandidateInfo({
 
   return (
     <>
-      <div className="w-11/12 mx-auto py-20">
+      <div className="mx-auto w-11/12 py-20">
         <div className="">
-          <h1 className="text-2xl font-bold text-center">
+          <h1 className="text-center text-2xl font-bold">
             Choose your profile info
           </h1>
-          <p className="text-center mt-4 font-light italic">
+          <p className="mt-4 text-center font-light italic">
             Choose what fits you best. The only required field is your
             <span className="font-medium"> education.</span>
           </p>
@@ -111,7 +111,7 @@ export default function CandidateInfo({
         </div>
 
         {/* Form to choose profile info */}
-        <Form method="post" className="max-w-xl mx-auto mt-8">
+        <Form method="post" className="mx-auto mt-8 max-w-xl">
           {/* Choose Education */}
           <label htmlFor="education" className="mb-1 block">
             Education
@@ -136,7 +136,7 @@ export default function CandidateInfo({
 
           {/* Choose Skills */}
           <div className="">
-            <label className="mb-1 block mt-4">Skills (up to 5)</label>
+            <label className="mt-4 mb-1 block">Skills (up to 5)</label>
             <div className="mb-2">
               <input
                 type="text"
@@ -146,11 +146,11 @@ export default function CandidateInfo({
                 className="border-brown w-full rounded-md border p-2 dark:border-white/50"
               />
             </div>
-            <div className="mb-8 grid h-44 auto-rows-min grid-cols-2 md:grid-cols-3 gap-3 overflow-y-scroll px-2 pb-2 no-scrollbar">
+            <div className="no-scrollbar mb-8 grid h-44 auto-rows-min grid-cols-2 gap-3 overflow-y-scroll px-2 pb-2 md:grid-cols-3">
               {filteredSkills.map((skill) => (
                 <label
                   key={skill.id}
-                  className={`cursor-pointer ${selectedSkills.length >= 5 && !selectedSkills.includes(skill.id) ? "opacity-50 pointer-events-none" : ""}`}
+                  className={`cursor-pointer ${selectedSkills.length >= 5 && !selectedSkills.includes(skill.id) ? "pointer-events-none opacity-50" : ""}`}
                 >
                   <input
                     type="checkbox"
@@ -164,7 +164,7 @@ export default function CandidateInfo({
                     }
                     className="peer hidden"
                   />
-                  <span className="peer-checked:bg-blue bg-gray rounded-md p-2 transition-colors peer-checked:text-white flex items-center flex-col gap-2 drop-shadow-md text-xs">
+                  <span className="peer-checked:bg-blue bg-gray flex flex-col items-center gap-2 rounded-md p-2 text-xs drop-shadow-md transition-colors peer-checked:text-white">
                     {skill.title}
                   </span>
                 </label>
@@ -174,7 +174,7 @@ export default function CandidateInfo({
 
           {/* Choose Programs */}
           <div className="">
-            <label className="mb-1 block mt-4">Tools & Programs</label>
+            <label className="mt-4 mb-1 block">Tools & Programs</label>
             <div className="mb-2">
               <input
                 type="text"
@@ -184,7 +184,7 @@ export default function CandidateInfo({
                 className="border-brown w-full rounded-md border p-2 dark:border-white/50"
               />
             </div>
-            <div className="mb-8 grid h-44 auto-rows-min grid-cols-2 md:grid-cols-3 gap-3 overflow-y-scroll px-2 pb-2 no-scrollbar">
+            <div className="no-scrollbar mb-8 grid h-44 auto-rows-min grid-cols-2 gap-3 overflow-y-scroll px-2 pb-2 md:grid-cols-3">
               {filteredPrograms.map((program) => (
                 <label key={program.id} className="cursor-pointer">
                   <input
@@ -195,7 +195,7 @@ export default function CandidateInfo({
                     onChange={() => toggleProgram(program.id)}
                     className="peer hidden"
                   />
-                  <span className="peer-checked:bg-blue bg-gray rounded-md p-2 transition-colors peer-checked:text-white flex items-center flex-col gap-2 drop-shadow-md text-xs">
+                  <span className="peer-checked:bg-blue bg-gray flex flex-col items-center gap-2 rounded-md p-2 text-xs drop-shadow-md transition-colors peer-checked:text-white">
                     {program.title}
                   </span>
                 </label>
@@ -204,7 +204,7 @@ export default function CandidateInfo({
           </div>
 
           {/* Submit button */}
-          <div className=" mt-4 flex items-center gap-4 ">
+          <div className="mt-4 flex items-center gap-4">
             <Button type="submit" className="">
               Continue
             </Button>

@@ -6,8 +6,12 @@ import {
 } from "@react-router/dev/routes";
 
 export default [
-  index("routes/home.tsx"),
-
+  layout("layouts/appLayout.tsx", [
+    index("routes/home.tsx"),
+    route("/candidates/:id", "routes/candidate/candidate.tsx"),
+    route("/recruiter", "routes/recruiter/recruiter-profile.tsx"),
+    route("companies", "routes/companies/index.tsx"),
+  ]),
   layout("layouts/authLayout.tsx", [
     route("/auth/google/callback", "routes/auth/google-callback.ts"),
     route("/auth/google", "routes/auth/google.ts"),

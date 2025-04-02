@@ -14,15 +14,15 @@ export default function PersonalVideo({
   return (
     <>
       {/* Header med redigeringsikon */}
-      <div className="flex justify-between items-center font-bold text-lg mb-6">
+      <div className="mb-6 flex items-center justify-between text-lg font-bold">
         <CardTitle>Personal video</CardTitle>
         {editable && (
           <EditButton to="/edit/personal-video" title="Edit personal video" />
         )}
       </div>
-      <Card className="flex justify-center items-center aspect-video overflow-hidden p-0">
+      <Card className="flex aspect-video items-center justify-center overflow-hidden p-0">
         {videoUrl ? (
-          <video controls className="w-full h-full object-cover">
+          <video controls className="h-full w-full object-cover">
             <source src={videoUrl} type="video/mp4" />
             Your browser does not support the video tag.
           </video>

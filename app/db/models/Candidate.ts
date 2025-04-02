@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { model, type InferSchemaType } from "mongoose";
 
 // Sub-schema for Projects
 const projectSchema = new mongoose.Schema(
@@ -136,4 +136,7 @@ const candidateSchema = new mongoose.Schema(
 // Create index on userId for faster lookup
 candidateSchema.index({ userId: 1 });
 
-export default mongoose.model("Candidate", candidateSchema);
+// Infer TypeScript type for the schema
+export type CandidateType = InferSchemaType<typeof candidateSchema>;
+// Export the model
+export default model<CandidateType>("Candidate", candidateSchema);

@@ -23,7 +23,7 @@ export default function ProjectCard({ editable = false }: ProjectCardProps) {
         <img
           src="https://placehold.co/600x400"
           alt="Project Image"
-          className="w-full h-full object-cover"
+          className="h-full w-full object-cover"
         />
       </CardContent>
       <CardHeader>

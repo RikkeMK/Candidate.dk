@@ -65,14 +65,14 @@ export default function PerksAndBenefitsCard({
   return (
     <Card
       className={cn(
-        "flex flex-col gap-2 items-center justify-center py-6",
+        "flex flex-col items-center justify-center gap-2 py-6",
         className,
       )}
     >
-      <CardContent className="flex flex-col items-center justify-center text-center p-0">
+      <CardContent className="flex flex-col items-center justify-center p-0 text-center">
         {displayIcon}
         {title && (
-          <h4 className="font-medium text-lg text-gray-600 mt-2">{title}</h4>
+          <h4 className="mt-2 text-lg font-medium text-gray-600">{title}</h4>
         )}
       </CardContent>
     </Card>

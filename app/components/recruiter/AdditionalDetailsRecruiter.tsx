@@ -48,11 +48,11 @@ export const AdditionalDetailsRecruiter: React.FC<
       <div className="flex flex-col gap-8">
         {/* ABOUT */}
         <div className="flex flex-col gap-2">
-          <h3 className="text-2xl font-bold text-primary dark:text-slate-200">
+          <h3 className="text-primary text-2xl font-bold dark:text-slate-200">
             About
           </h3>
           {description ? (
-            <p className="dark:text-slate-300 text-gray-600 text-lg">
+            <p className="text-lg text-gray-600 dark:text-slate-300">
               {description}
             </p>
           ) : edit ? (
@@ -78,12 +78,12 @@ export const AdditionalDetailsRecruiter: React.FC<
         {/* LOOKING FOR SKILLS */}
         {matchAgent && matchAgent.length > 1 && (
           <div className="flex flex-col">
-            <h3 className="text-md font-semibold text-primary dark:text-slate-100 mb-2">
+            <h3 className="text-md text-primary mb-2 font-semibold dark:text-slate-100">
               Looking for
             </h3>
 
             {/* TAGS */}
-            <div className="w-fit flex gap-1 flex-wrap items-center">
+            <div className="flex w-fit flex-wrap items-center gap-1">
               {uniqueSkills.map((skill) => (
                 <SkillBadge
                   key={skill._id}
@@ -96,7 +96,7 @@ export const AdditionalDetailsRecruiter: React.FC<
               {edit && (
                 <Link
                   to="/recruiter-profile/edit/match-agent"
-                  className="text-primary hover:opacity-60 transition-all duration-200 h-8 w-8 flex items-center justify-center"
+                  className="text-primary flex h-8 w-8 items-center justify-center transition-all duration-200 hover:opacity-60"
                 >
                   <Plus size={20} className="fill-slate-700" />
                 </Link>
@@ -109,7 +109,7 @@ export const AdditionalDetailsRecruiter: React.FC<
       {/* IDEAL CANDIDATE */}
       {internDescription && (
         <div className="flex flex-col">
-          <h3 className="text-xl font-bold text-primary dark:text-slate-100 mb-4">
+          <h3 className="text-primary mb-4 text-xl font-bold dark:text-slate-100">
             Our ideal candidate
           </h3>
           <Card>
@@ -127,11 +127,11 @@ export const AdditionalDetailsRecruiter: React.FC<
       {/* PERKS AND BENEFITS */}
       {benefits && benefits.length > 0 && (
         <div className="flex flex-col">
-          <h3 className="text-xl font-bold text-primary dark:text-slate-100 mb-2">
+          <h3 className="text-primary mb-2 text-xl font-bold dark:text-slate-100">
             Perks & Benefits
           </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {benefits.map((benefit, index) => (
               <PerksAndBenefitsCard
                 key={benefit._id || index}
@@ -162,7 +162,7 @@ export const AdditionalDetailsRecruiter: React.FC<
       {jobPostsLink && (
         <div className="flex flex-col gap-8">
           <div className="flex flex-col gap-1">
-            <h3 className="text-xl font-bold text-primary dark:text-slate-100 mb-2">
+            <h3 className="text-primary mb-2 text-xl font-bold dark:text-slate-100">
               Apply with us
             </h3>
             <p>Follow the link below and check our most recent job postings.</p>
@@ -174,7 +174,7 @@ export const AdditionalDetailsRecruiter: React.FC<
                 href={jobPostsLink}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-center p-24 rounded-xl bg-gray-200 dark:bg-slate-900 dark:text-slate-100 text-center font-semibold transition-all duration-200 hover:bg-secondary-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 hover:opacity-70"
+                className="hover:bg-secondary-100 flex items-center justify-center rounded-xl bg-gray-200 p-24 text-center font-semibold transition-all duration-200 hover:text-slate-900 hover:opacity-70 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100"
               >
                 <LinkIcon size={40} className="fill-slate-700" />
               </a>

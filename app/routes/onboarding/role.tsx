@@ -33,15 +33,15 @@ export default function Role({ loaderData, actionData }: Route.ComponentProps) {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   return (
     <>
-      <div className="w-11/12 mx-auto pt-20">
-        <div className=" flex flex-col space-y-4 items-center">
-          <h1 className="text-2xl font-bold text-center mb-8">
+      <div className="mx-auto w-11/12 pt-20">
+        <div className="flex flex-col items-center space-y-4">
+          <h1 className="mb-8 text-center text-2xl font-bold">
             Hello{" "}
             <span>
               {user.firstName} {user.lastName}
             </span>
           </h1>
-          <div className="flex items-center gap-2 justify-center mb-8">
+          <div className="mb-8 flex items-center justify-center gap-2">
             <p className="text-xl">Welcome to</p>
             <img
               src="/public/logos/logo-full.svg"
@@ -55,8 +55,8 @@ export default function Role({ loaderData, actionData }: Route.ComponentProps) {
           </p>
           <p className="font-light italic">Please select your role below:</p>
         </div>
-        <Form method="post" className=" flex flex-col gap-14 items-center mt-8">
-          <div className="flex gap-4 justify-center">
+        <Form method="post" className="mt-8 flex flex-col items-center gap-14">
+          <div className="flex justify-center gap-4">
             <label className="">
               <input
                 type="radio"
@@ -65,7 +65,7 @@ export default function Role({ loaderData, actionData }: Route.ComponentProps) {
                 className="peer hidden"
                 onChange={(e) => setSelectedRole(e.target.value)}
               />
-              <p className="peer-checked:bg-blue bg-gray rounded-md p-8 md:p-14 transition-colors peer-checked:text-white flex items-center flex-col gap-2 drop-shadow-md ">
+              <p className="peer-checked:bg-blue bg-gray flex flex-col items-center gap-2 rounded-md p-8 drop-shadow-md transition-colors peer-checked:text-white md:p-14">
                 <UserPen size={24} className="" />
                 <span>Candidate</span>
               </p>
@@ -78,7 +78,7 @@ export default function Role({ loaderData, actionData }: Route.ComponentProps) {
                 className="peer hidden"
                 onChange={(e) => setSelectedRole(e.target.value)}
               />
-              <p className="peer-checked:bg-blue bg-gray rounded-md p-8 md:p-14 transition-colors peer-checked:text-white flex items-center flex-col gap-2 drop-shadow-md ">
+              <p className="peer-checked:bg-blue bg-gray flex flex-col items-center gap-2 rounded-md p-8 drop-shadow-md transition-colors peer-checked:text-white md:p-14">
                 <UserSearch size={24} className="" />
                 <span>Recruiter</span>
               </p>
@@ -90,7 +90,7 @@ export default function Role({ loaderData, actionData }: Route.ComponentProps) {
         </Form>
 
         {selectedRole === "candidate" && (
-          <div className="max-w-2xl mx-auto mt-8">
+          <div className="mx-auto mt-8 max-w-2xl">
             <p className="font-light italic">
               With a candidate profile, you can set up your profile to show off
               your skills and projects to potential employers.
@@ -99,7 +99,7 @@ export default function Role({ loaderData, actionData }: Route.ComponentProps) {
         )}
 
         {selectedRole === "recruiter" && (
-          <div className="max-w-2xl mx-auto mt-8">
+          <div className="mx-auto mt-8 max-w-2xl">
             <p className="font-light italic">
               With a recruiter profile, you can create job postings and search
               for candidates to fill your open positions.
