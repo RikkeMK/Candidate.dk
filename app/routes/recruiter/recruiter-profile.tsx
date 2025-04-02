@@ -296,7 +296,7 @@ export default function ProfilePage() {
                     />
 
                     <Button asChild>
-                      <Link to="/recruiter/edit/">Edit</Link>
+                      <Link to="/recruiter/edit">Edit</Link>
                     </Button>
                   </div>
                 </div>

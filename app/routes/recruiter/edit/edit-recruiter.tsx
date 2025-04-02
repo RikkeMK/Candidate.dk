@@ -1,4 +1,4 @@
-import { Form } from "react-router";
+import { Form, redirect, useNavigate } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -10,8 +10,6 @@ import type { Route } from "../../+types/home";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { getUser } from "~/services/auth.server";
-import { redirect } from "react-router";
-import { sessionStorage } from "~/services/session.server";
 
 interface Address {
   street: string | null;
@@ -161,6 +159,8 @@ export default function RecruiterForm({
     isPrimary: true,
   };
 
+  const navigate = useNavigate();
+
   return (
     <Dialog
     open
@@ -168,12 +168,13 @@ export default function RecruiterForm({
       if (!open) navigate("/recruiter");
     }}
   >
+    <DialogContent className="fixed left-1/2 top-1/2 z-50 w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900 max-h-[90vh] overflow-y-auto">
+      <DialogTitle>Company Details</DialogTitle>
     <Form method="post" className="space-y-6">
       <Card className="p-6">
-        <h2 className="mb-4 text-xl font-semibold">Company Information</h2>
 
         <div className="space-y-4">
-          <div>
+          
             <Label
               htmlFor="companyName"
               className={errors.companyName ? "text-red-500" : ""}
@@ -189,9 +190,47 @@ export default function RecruiterForm({
             {errors.companyName && (
               <p className="mt-1 text-sm text-red-500">{errors.companyName}</p>
             )}
-          </div>
 
-          <div>
+<Label htmlFor="street">Street</Label>
+            <Input
+              id="street"
+              name="street"
+              defaultValue={defaultValues.address?.street || ""}
+            />
+
+            
+
+<Label htmlFor="city">City</Label>
+              <Input
+                id="city"
+                name="city"
+                defaultValue={defaultValues.address?.city || ""}
+              />
+
+              <Label htmlFor="postalCode">Postal Code</Label>
+              <Input
+                id="postalCode"
+                name="postalCode"
+                defaultValue={defaultValues.address?.postalCode || ""}
+              />
+
+<Label htmlFor="description">Company Description</Label>
+            <Textarea
+              id="description"
+              name="description"
+              defaultValue={defaultValues.description}
+              rows={5}
+            />
+
+<Label htmlFor="internDescription">Internship Description</Label>
+            <Textarea
+              id="internDescription"
+              name="internDescription"
+              defaultValue={defaultValues.internDescription}
+              rows={5}
+            />
+   
+           
             <Label htmlFor="companyWebsiteLink">Company Website</Label>
             <Input
               id="companyWebsiteLink"
@@ -200,8 +239,11 @@ export default function RecruiterForm({
               placeholder="https://example.com"
               type="url"
             />
-          </div>
 
+            </div>
+            </Card>
+
+       <Card className="p-6">
           <div>
             <Label htmlFor="jobPostsLinks">Job Posts Links</Label>
             <Textarea
@@ -215,43 +257,12 @@ export default function RecruiterForm({
               Enter one link per line
             </p>
           </div>
-        </div>
       </Card>
 
-      <Card className="p-6">
-        <h2 className="mb-4 text-xl font-semibold">Address</h2>
+  
+       
 
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="street">Street</Label>
-            <Input
-              id="street"
-              name="street"
-              defaultValue={defaultValues.address?.street || ""}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="city">City</Label>
-              <Input
-                id="city"
-                name="city"
-                defaultValue={defaultValues.address?.city || ""}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="postalCode">Postal Code</Label>
-              <Input
-                id="postalCode"
-                name="postalCode"
-                defaultValue={defaultValues.address?.postalCode || ""}
-              />
-            </div>
-          </div>
-        </div>
-      </Card>
+    
 
       <Card className="p-6">
         <h2 className="mb-4 text-xl font-semibold">Primary Contact Person</h2>
@@ -302,27 +313,7 @@ export default function RecruiterForm({
         <h2 className="mb-4 text-xl font-semibold">Company Details</h2>
 
         <div className="space-y-4">
-          <div>
-            <Label htmlFor="description">Company Description</Label>
-            <Textarea
-              id="description"
-              name="description"
-              defaultValue={defaultValues.description}
-              rows={5}
-            />
-          </div>
 
-          <div>
-            <Label htmlFor="internDescription">Internship Description</Label>
-            <Textarea
-              id="internDescription"
-              name="internDescription"
-              defaultValue={defaultValues.internDescription}
-              rows={5}
-            />
-          </div>
-
-          <div>
             <Label htmlFor="benefits">Benefits</Label>
             <Textarea
               id="benefits"
@@ -335,7 +326,6 @@ export default function RecruiterForm({
               Enter one benefit per line
             </p>
           </div>
-        </div>
       </Card>
 
       <Card className="p-6">
@@ -367,62 +357,69 @@ export default function RecruiterForm({
         <Button type="submit">Save Profile</Button>
       </div>
     </Form>
+    </DialogContent>
     </Dialog>
   );
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const session = await sessionStorage.getSession(
-    request.headers.get("cookie"),
-  );
-  const authUserId = session.get("authUserId");
+  console.log("ACTION HIT");
 
-  if (!authUserId) {
-    throw redirect("/signin");
-  }
+  try {
+    const currentUser = await getUser(request);
+    if (!currentUser) {
+      return redirect("/signin");
+    }
 
-  const formData = await request.formData();
+    const formData = await request.formData();
 
-  const recruiterData = {
-    companyName: formData.get("companyName"),
-    companyWebsiteLink: formData.get("companyWebsiteLink"),
-    jobPostsLinks: formData.get("jobPostsLinks")
-      ? (formData.get("jobPostsLinks") as string | null)
-          ?.split("\n")
-          .map((link) => link.trim()) || []
-      : [],
-    address: {
-      street: formData.get("street"),
-      city: formData.get("city"),
-      postalCode: formData.get("postalCode"),
-    },
-    benefits: formData.get("benefits")
-      ? (formData.get("benefits") as string | null)
-          ?.split("\n")
-          .map((benefit) => benefit.trim()) || []
-      : [],
-    description: formData.get("description"),
-    internDescription: formData.get("internDescription"),
-    visible: formData.get("visible") === "true",
-    contactPersons: [
-      {
-        firstName: formData.get("contactPersonFirstName"),
-        lastName: formData.get("contactPersonLastName"),
-        email: formData.get("contactPersonEmail"),
-        jobTitle: formData.get("contactPersonJobTitle"),
-        isPrimary: true,
+    const recruiterData = {
+      companyName: formData.get("companyName"),
+      companyWebsiteLink: formData.get("companyWebsiteLink"),
+      jobPostsLinks: (formData.get("jobPostsLinks") as string || "")
+        .split("\n")
+        .map((link) => link.trim())
+        .filter(Boolean), // 💡 avoid empty strings
+    
+      address: {
+        street: formData.get("street"),
+        city: formData.get("city"),
+        postalCode: formData.get("postalCode"),
       },
-    ],
-  };
+    
+      benefits: (formData.get("benefits") as string || "")
+        .split("\n")
+        .map((benefit) => benefit.trim())
+        .filter(Boolean), // ✅ filters out empty entries like ""
+    
+      description: formData.get("description"),
+      internDescription: formData.get("internDescription"),
+      visible: formData.get("visible") === "true",
+    
+      contactPersons: [
+        {
+          firstName: formData.get("contactPersonFirstName"),
+          lastName: formData.get("contactPersonLastName"),
+          email: formData.get("contactPersonEmail"),
+          jobTitle: formData.get("contactPersonJobTitle"),
+          isPrimary: true,
+        },
+      ],
+    };
+    
 
-  const userId = await getUser(request);
-  const existingRecruiter = await Recruiter.findOne({ userId });
+    const existingRecruiter = await Recruiter.findOne({ userId: currentUser._id });
+    if (!existingRecruiter) {
+      throw new Error("Recruiter profile not found");
+    }
 
-  if (!existingRecruiter) {
-    throw new Error("Recruiter profile not found");
+    const result = await Recruiter.findByIdAndUpdate(existingRecruiter._id, recruiterData);
+    console.log("✅ Recruiter updated:", result);
+
+    return redirect("/recruiter");
+  } catch (err) {
+    console.error("❌ ACTION ERROR", err);
+    throw err;
   }
-
-  await Recruiter.findByIdAndUpdate(existingRecruiter._id, recruiterData);
-
-  return redirect("/recruiter/profile");
 }
+
