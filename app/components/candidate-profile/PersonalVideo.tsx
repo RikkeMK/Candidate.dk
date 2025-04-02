@@ -28,7 +28,7 @@ export default function PersonalVideo({
           </video>
         ) : (
           editable && (
-            <div className="flex gap-1 p-1 hover:text-gray-400 text-black cursor-pointer">
+            <div className="flex cursor-pointer gap-1 p-1 text-black hover:text-gray-400">
               <CirclePlus />
               <p>Add your video</p>
             </div>
