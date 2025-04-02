@@ -33,7 +33,7 @@ export default function Admin({
   }
 
   const toastmsgBad = () => {
-    toast.error("This is a test messaage");
+    toast.error("This is a test message");
   }
   return (
     <div className="h-full w-full p-6">
