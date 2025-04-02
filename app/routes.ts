@@ -46,7 +46,7 @@ export default [
   route("/candidates/:id", "routes/candidate/candidate.tsx"),
 
   route("/my-profile/:id", "routes/candidate/my-profile.tsx", [
-    route("edit/edit-skills", "routes/candidate/edit/edit-skills.tsx"),
+    route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
   ]),
 
   route("/recruiter", "routes/recruiter/recruiter-profile.tsx"),
