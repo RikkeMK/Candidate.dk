@@ -1,8 +1,7 @@
-import { Form } from "react-router";
+import { data, Form, Link } from "react-router";
 import { Button } from "~/components/ui/button";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -11,23 +10,11 @@ import {
 import { Input } from "~/components/ui/input";
 import Skill from "~/db/models/Skill";
 import type { Route } from "./+types/create-matchagent";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "~/components/ui/popover";
-import { Check, ChevronsUpDown, X } from "lucide-react";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "~/components/ui/command";
-import { cn } from "~/lib/utils";
-import React from "react";
-import { Badge } from "~/components/ui/badge";
+import { redirect } from "react-router";
+import { getUserFromSession } from "~/services/auth.server";
+import Recruiter from "~/db/models/Recruiter";
+import { Checkbox } from "~/components/ui/checkbox";
+import SelectComboBox from "~/components/SelectComboBox";
 
 export async function loader() {
   // Get the skills from the database
@@ -41,34 +28,11 @@ export async function loader() {
   };
 }
 
-export default function CreateMatchAgent({ loaderData }: Route.ComponentProps) {
+export default function CreateMatchAgent({
+  loaderData,
+  actionData,
+}: Route.ComponentProps) {
   const { skills } = loaderData;
-  const [open, setOpen] = React.useState(false);
-  const [selectedSkills, setSelectedSkills] = React.useState<string[]>([]);
-
-  const handleSelectSkill = (skillId: string) => {
-    setSelectedSkills((currentSkills) => {
-      // If already selected, remove it
-      if (currentSkills.includes(skillId)) {
-        return currentSkills.filter((id) => id !== skillId);
-      }
-
-      // If we have 5 skills already, don't add more
-      if (currentSkills.length >= 5) {
-        return currentSkills;
-      }
-
-      // Add the new skill
-      return [...currentSkills, skillId];
-    });
-    // Don't close the popover after selection
-  };
-
-  const removeSkill = (skillId: string) => {
-    setSelectedSkills((currentSkills) =>
-      currentSkills.filter((id) => id !== skillId),
-    );
-  };
 
   return (
     <>
@@ -78,10 +42,7 @@ export default function CreateMatchAgent({ loaderData }: Route.ComponentProps) {
             <CardTitle>Create Match Agent</CardTitle>
             <CardDescription>Create a new Match Agent</CardDescription>
           </CardHeader>
-          <Form method="post" className="mx-auto w-11/12">
-            {/* <CardContent>
-              
-            </CardContent> */}
+          <Form method="post" className="mx-auto flex w-11/12 flex-col gap-2">
             <label htmlFor="title">
               Match Agent Title
               <Input
@@ -92,72 +53,39 @@ export default function CreateMatchAgent({ loaderData }: Route.ComponentProps) {
                 className="w-full"
               />
             </label>
-            <label htmlFor="skills" className="block">
-              Skills (select up to 5)
-            </label>
 
-            <Popover open={open} onOpenChange={setOpen}>
-              <PopoverTrigger asChild className="w-full">
-                <Button
-                  type="button"
-                  role="combobox"
-                  aria-expanded={open}
-                  className="text-foreground flex w-full justify-between rounded-md border-1 border-[#6b7280] bg-white px-2 py-2 text-sm font-normal hover:bg-white"
-                  disabled={selectedSkills.length >= 5}
-                >
-                  {selectedSkills.length >= 5
-                    ? "Maximum 5 skills selected"
-                    : "Select skills..."}
-                  <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-[var(--radix-popover-content-available-width)]">
-                <Command>
-                  <CommandInput placeholder="Search skills..." />
-                  <CommandList>
-                    <CommandEmpty>No skills found.</CommandEmpty>
-                    <CommandGroup>
-                      {skills.map((skill) => (
-                        <CommandItem
-                          className="ml-0"
-                          key={skill.id}
-                          value={skill.title}
-                          onSelect={() => {
-                            handleSelectSkill(skill.id);
-                          }}
-                        >
-                          <Check
-                            className={cn(
-                              "mr-2 h-4 w-4",
-                              selectedSkills.includes(skill.id)
-                                ? "opacity-100"
-                                : "opacity-0",
-                            )}
-                          />
-                          {skill.title}
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
-
-            <div className="my-2 flex flex-wrap gap-2">
-              {selectedSkills.map((skillId) => (
-                <Badge key={skillId} variant="outline">
-                  {skills.find((s) => s.id === skillId)?.title}
-                  <X
-                    className="ml-1 h-3 w-3 cursor-pointer"
-                    onClick={() => removeSkill(skillId)}
-                  />
-                  <input type="hidden" name="skills" value={skillId} />
-                </Badge>
-              ))}
+            {/* Custom ComboBox Component */}
+            <div className="">
+              <SelectComboBox
+                items={skills}
+                placeholder="Select skills..."
+                name="skills"
+                label="Skills"
+                emptyText="No skills found"
+              />
             </div>
 
-            <CardFooter className="mt-4">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                name="sendEmail"
+                defaultChecked={false}
+                className="size-5 bg-white"
+              />
+              <label htmlFor="sendEmail">Send Email?</label>
+            </div>
+
+            {/* Show error message if there is one */}
+            {actionData?.error ? (
+              <div className="text-red-600">
+                <p>{actionData?.error}</p>
+              </div>
+            ) : null}
+
+            <CardFooter className="mt-4 flex gap-4 p-0">
               <Button type="submit">Create</Button>
+              <Link to="/recruiter">
+                <Button variant="destructive">Cancel</Button>
+              </Link>
             </CardFooter>
           </Form>
         </Card>
@@ -166,4 +94,49 @@ export default function CreateMatchAgent({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export async function action() {}
+export async function action({ request }: Route.ActionArgs) {
+  const user = await getUserFromSession(request);
+  if (!user) {
+    return redirect("/signin");
+  }
+
+  try {
+    // Get the form data
+    const formData = await request.formData();
+    const formValues = Object.fromEntries(formData);
+    const { title, sendEmail } = formValues;
+    const skills = formData.getAll("skills");
+
+    // Validate required fields
+    if (!title || skills.length === 0) {
+      throw new Error("Please fill out all required fields");
+    }
+
+    const newMatchAgent = {
+      title,
+      skills: skills.map((skill) => skill.toString()),
+      sendEmail: sendEmail === "on", // Convert checkbox value to boolean
+    };
+
+    // Find the recruiter profile for the user
+    const recruiter = await Recruiter.findOne({ userId: user._id });
+
+    if (!recruiter) {
+      return redirect("/recruiter");
+    }
+
+    if (recruiter.matchAgent.length >= 4) {
+      throw new Error("You can only create up to 4 Match Agents");
+    }
+
+    await Recruiter.findByIdAndUpdate(recruiter._id, {
+      $push: { matchAgent: newMatchAgent },
+    });
+
+    return redirect("/recruiter");
+  } catch (error) {
+    if (error instanceof Error) {
+      return data({ error: error.message });
+    }
+  }
+}

@@ -9,18 +9,8 @@ import {
 } from "~/components/ui/card";
 import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "./+types/matchagents";
-import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { Link, redirect } from "react-router";
-
-type MatchAgent = {
-  title: string;
-  skills: Array<{
-    _id: string;
-    title: string;
-  }>;
-  sendEmail: boolean;
-};
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserFromSession(request);
@@ -38,6 +28,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   return {
     matchAgents: matchAgent.map((agent) => ({
+      id: agent._id.toString(),
       ...agent,
     })),
   };
@@ -60,10 +51,15 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
           </CardHeader>
           <CardContent>
             {matchAgents.length > 0 ? (
-              <ul>
-                {matchAgents.map((agent: MatchAgent) => (
-                  <li key={agent.title} className="flex items-center">
-                    <p className="mr-2">{agent.title}</p>
+              <ul className="space-y-2 rounded-md bg-white p-4">
+                {matchAgents.map((agent, index) => (
+                  <li
+                    key={agent.id}
+                    className="flex border-b border-gray-200 py-2"
+                  >
+                    <p className="text-sm font-light">
+                      #{index + 1} - <span>{agent.title}</span>
+                    </p>
                   </li>
                 ))}
               </ul>

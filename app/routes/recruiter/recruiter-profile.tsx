@@ -398,13 +398,16 @@ export default function ProfilePage() {
                   </TabsList>
 
                   <div className="flex gap-2">
-                    <MatchAgentButton
+                    {/* <MatchAgentButton
                       variant="outline"
                       matchAgents={matchAgents}
                       onAddMatchAgent={handleAddMatchAgent}
                       onDeleteMatchAgent={handleDeleteMatchAgent}
                       maxAgents={4}
-                    />
+                    /> */}
+                    <Button variant="outline" className="">
+                      <Link to="/recruiter/matchagents">Match Agents</Link>
+                    </Button>
 
                     <Button asChild>
                       <Link to="/recruiter-profile/edit/general-details">
