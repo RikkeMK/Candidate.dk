@@ -5,6 +5,9 @@ import SearchControls from "~/components/SearchControls";
 import { CardHeader, CardTitle } from "~/components/ui/card";
 import { Card } from "~/components/ui/card";
 import CandidateCard from "~/components/CandidateCard";
+import Education from "~/db/models/Education";
+import Skill from "~/db/models/Skill";
+import Program from "~/db/models/Program";
 import type { CandidateData } from "~/components/CandidateCard";
 
 import PersonalVideo from "~/components/candidate-profile/PersonalVideo";
@@ -111,13 +114,37 @@ const candidates: CandidateData[] = [
   },
 ];
 
-export default function Home() {
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const educations = await Education.find().lean();
+  const skills = await Skill.find().lean();
+  const programs = await Program.find().lean();
+
+  if (!educations || educations.length === 0) {
+    throw new Response("No educations", { status: 404 });
+  }
+
+  if (!skills || skills.length === 0) {
+    throw new Response("No skills");
+  }
+
+  if (!programs || programs.length === 0) {
+    throw new Response("No programs", { status: 404 });
+  }
+  return { educations, skills, programs };
+}
+
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const { educations, skills, programs } = loaderData;
   return (
     <main>
       <Hero />
       <div className="mt-10 flex flex-col gap-6 px-4 md:flex-row md:px-10">
         <div className="md:sticky md:top-10 md:h-screen md:w-1/3 md:overflow-y-auto">
-          <FilterSidebar />
+          <FilterSidebar
+            educations={educations}
+            skills={skills}
+            programs={programs}
+          />
         </div>
         <div className="w-full">
           <SearchControls />
