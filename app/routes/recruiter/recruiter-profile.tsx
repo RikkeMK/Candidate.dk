@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   isRouteErrorResponse,
   Link,
+  Outlet,
   useFetcher,
   useLoaderData,
   useRouteError,
@@ -443,6 +444,7 @@ export default function ProfilePage() {
           </section>
         </main>
       </MaxWidth>
+      <Outlet />
     </>
   );
 }
