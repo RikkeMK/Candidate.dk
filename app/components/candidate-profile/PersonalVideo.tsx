@@ -1,7 +1,14 @@
 import { Card, CardContent, CardTitle } from "~/components/ui/card";
-import { PencilLine, CirclePlus } from "lucide-react";
+import { CirclePlus } from "lucide-react";
+import EditButton from "~/components/EditButton";
 
-export default function PersonalVideo() {
+interface PersonalVideoProps {
+  editable?: boolean;
+}
+
+export default function PersonalVideo({
+  editable = false,
+}: PersonalVideoProps) {
   //const videoUrl = null;
   const videoUrl = "https://www.w3schools.com/html/mov_bbb.mp4";
   return (
@@ -9,7 +16,9 @@ export default function PersonalVideo() {
       {/* Header med redigeringsikon */}
       <div className="mb-6 flex items-center justify-between text-lg font-bold">
         <CardTitle>Personal video</CardTitle>
-        <PencilLine className="cursor-pointer fill-gray-400 p-1 text-gray-400 hover:fill-black hover:text-black" />
+        {editable && (
+          <EditButton to="/edit/personal-video" title="Edit personal video" />
+        )}
       </div>
       <Card className="flex aspect-video items-center justify-center overflow-hidden p-0">
         {videoUrl ? (
@@ -18,10 +27,12 @@ export default function PersonalVideo() {
             Your browser does not support the video tag.
           </video>
         ) : (
-          <div className="flex cursor-pointer gap-1 p-1 text-black hover:text-gray-400">
-            <CirclePlus />
-            <p>Add your video</p>
-          </div>
+          editable && (
+            <div className="flex gap-1 p-1 hover:text-gray-400 text-black cursor-pointer">
+              <CirclePlus />
+              <p>Add your video</p>
+            </div>
+          )
         )}
       </Card>
     </>

@@ -47,4 +47,10 @@ export default [
     route("/admin/educations", "routes/admin/educations.tsx"),
     route("/admin/posts", "routes/admin/posts.tsx"),
   ]),
+  route("/candidates/:id", "routes/candidate/candidate.tsx"),
+
+  route("/my-profile/:id", "routes/candidate/my-profile.tsx"),
+
+  route("/recruiter", "routes/recruiter/recruiter-profile.tsx"),
+  route("companies", "routes/companies/index.tsx"),
 ] satisfies RouteConfig;
