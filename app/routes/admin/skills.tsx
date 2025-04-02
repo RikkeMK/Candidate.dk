@@ -25,7 +25,7 @@ export default function Admin({
 }: Route.ComponentProps) {
   const skills = loaderData;
   const toastmsg = () => {
-    toast("This is a test messaage");
+    toast("This is a test message");
   }
 
   const toastmsgGood = () => {
