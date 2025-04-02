@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { model, type InferSchemaType } from "mongoose";
 
 export const datesSchema = new mongoose.Schema(
   {
@@ -11,4 +11,7 @@ export const datesSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-export default mongoose.model("Date", datesSchema);
+// Infer TypeScript type for the schema
+export type DateType = InferSchemaType<typeof datesSchema>;
+
+export default model<DateType>("Date", datesSchema);
