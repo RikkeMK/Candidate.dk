@@ -22,7 +22,7 @@ const toastVariants = cva(
   },
 );
 
-function useTimemout(callback: VoidFunction) {
+function useTimeout(callback: VoidFunction) {
   const savedCallback = useRef(callback);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export default function ToastMessage({
   close: VoidFunction;
 }) {
   // send the close function to only the individual message once the timer has expired
-  useTimemout(() => {
+  useTimeout(() => {
     close();
   });
   return (
