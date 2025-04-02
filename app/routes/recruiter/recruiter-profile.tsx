@@ -7,8 +7,6 @@ import {
   useRouteError,
 } from "react-router";
 import { EyeOff } from "lucide-react";
-import { v4 as uuidv4 } from "uuid";
-
 import { MaxWidth } from "~/components/recruiter/MaxWidth";
 import { CompanyDetails } from "~/components/recruiter/CompanyDetail";
 import { AdditionalDetailsRecruiter } from "~/components/recruiter/AdditionalDetailsRecruiter";
@@ -18,17 +16,13 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
-import {
-  addContactPerson,
-  updateContactPerson,
-  removeContactPerson,
-} from "../..//actions/recruiter-actions";
 import { getUser } from "~/services/auth.server";
 import { MatchAgentButton } from "~/components/recruiter/matchagent/MatchAgentButton";
 import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentModal";
 import type { Route } from "../+types/home";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
+import { Outlet } from "react-router";
 
 interface ContactPerson {
   id: string;
@@ -152,107 +146,6 @@ export default function ProfilePage() {
     );
   };
 
-  const handleAddContact = async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
-    try {
-      // Create a new contact with default values
-      const newContact = {
-        firstName: "",
-        lastName: "",
-        jobTitle: "",
-        email: "",
-        avatar: null,
-        isPrimary: false,
-      };
-
-      // In a real app, this would call the server action
-      const result = await addContactPerson(profile._id, newContact);
-
-      if (result.success) {
-        // Optimistically update the UI
-        setContacts([
-          ...contacts,
-          { ...newContact, id: result.contactId || uuidv4() },
-        ]);
-      } else {
-        setErrorMessage(result.error || "Failed to add contact person");
-      }
-    } catch (error) {
-      setErrorMessage(
-        (error as Error).message || "An unexpected error occurred",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleRemoveContact = async (id: string) => {
-    try {
-      // In a real app, this would call the server action
-      const result = await removeContactPerson(profile._id, id);
-
-      if (result.success) {
-        // If removing the primary contact, make the first remaining contact primary
-        const removingPrimary = contacts.find(
-          (c: ContactPerson) => c.id === id,
-        )?.isPrimary;
-        let updatedContacts = contacts.filter(
-          (contact: ContactPerson) => contact.id !== id,
-        );
-
-        if (removingPrimary && updatedContacts.length > 0) {
-          updatedContacts = updatedContacts.map(
-            (contact: ContactPerson, index: Number) =>
-              index === 0 ? { ...contact, isPrimary: true } : contact,
-          );
-        }
-
-        setContacts(updatedContacts);
-        return { success: true };
-      } else {
-        return { success: false, error: result.error };
-      }
-    } catch (error) {
-      return { success: false, error: (error as Error).message };
-    }
-  };
-
-  const handleUpdateContact = async (
-    id: string,
-    field: string,
-    value: string | boolean,
-  ) => {
-    try {
-      // In a real app, this would call the server action
-      const result = await updateContactPerson(profile._id, id, field, value);
-
-      if (result.success) {
-        // If setting a contact as primary, unset primary for all others
-        if (field === "isPrimary" && value === true) {
-          setContacts(
-            contacts.map((contact: ContactPerson) =>
-              contact.id === id
-                ? { ...contact, [field]: value }
-                : { ...contact, isPrimary: false },
-            ),
-          );
-        } else {
-          setContacts(
-            contacts.map((contact: ContactPerson) =>
-              contact.id === id ? { ...contact, [field]: value } : contact,
-            ),
-          );
-        }
-        return { success: true };
-      } else {
-        return { success: false, error: result.error };
-      }
-    } catch (error) {
-      return { success: false, error: (error as Error).message };
-    }
-  };
-
   const handleAddMatchAgent = (newAgent: Omit<MatchAgent, "_id">) => {
     // In a real app, you'd make an API call here
     const agentWithId: MatchAgent = {
@@ -319,9 +212,6 @@ export default function ProfilePage() {
 
                 <ContactPersonCard
                   contacts={contacts}
-                  onAddContact={handleAddContact}
-                  onRemoveContact={handleRemoveContact}
-                  onUpdateContact={handleUpdateContact}
                   edit={true}
                   isLoading={isLoading}
                 />
@@ -406,9 +296,7 @@ export default function ProfilePage() {
                     />
 
                     <Button asChild>
-                      <Link to="/recruiter-profile/edit/general-details">
-                        Edit
-                      </Link>
+                      <Link to="/recruiter/edit/">Edit</Link>
                     </Button>
                   </div>
                 </div>
@@ -443,6 +331,7 @@ export default function ProfilePage() {
           </section>
         </main>
       </MaxWidth>
+      <Outlet />
     </>
   );
 }

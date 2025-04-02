@@ -20,68 +20,16 @@ interface ContactPerson {
 
 interface ContactPersonCardProps {
   contacts: ContactPerson[];
-  onAddContact: () => void;
-  onRemoveContact: (
-    id: string,
-  ) => Promise<{ success: boolean; error?: string }>;
-  onUpdateContact: (
-    id: string,
-    field: string,
-    value: string | boolean,
-  ) => Promise<{ success: boolean; error?: string }>;
   edit?: boolean;
   isLoading?: boolean;
 }
 
 export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
   contacts,
-  onAddContact,
-  onRemoveContact,
-  onUpdateContact,
   edit = false,
   isLoading = false,
 }) => {
-  const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [removingId, setRemovingId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const handleUpdateContact = async (
-    id: string,
-    field: string,
-    value: string | boolean,
-  ) => {
-    setUpdatingId(id);
-    setErrorMessage(null);
-    try {
-      const result = await onUpdateContact(id, field, value);
-      if (!result.success) {
-        setErrorMessage(result.error || "Failed to update contact");
-      }
-    } catch (error) {
-      setErrorMessage(
-        (error as Error).message || "An unexpected error occurred",
-      );
-    } finally {
-      setUpdatingId(null);
-    }
-  };
-
-  const handleRemoveContact = async (id: string) => {
-    setRemovingId(id);
-    setErrorMessage(null);
-    try {
-      const result = await onRemoveContact(id);
-      if (!result.success) {
-        setErrorMessage(result.error || "Failed to remove contact");
-      }
-    } catch (error) {
-      setErrorMessage(
-        (error as Error).message || "An unexpected error occurred",
-      );
-    } finally {
-      setRemovingId(null);
-    }
-  };
 
   return (
     <div className="space-y-4">
@@ -141,16 +89,9 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
                       </Label>
                       <Input
                         id={`firstName-${contact.id}`}
-                        value={contact.firstName}
-                        onChange={(e) =>
-                          handleUpdateContact(
-                            contact.id,
-                            "firstName",
-                            e.target.value,
-                          )
-                        }
+                        defaultValue={contact.firstName}
                         className="h-8 text-sm"
-                        disabled={updatingId === contact.id || isLoading}
+                        disabled={isLoading}
                       />
                     </div>
                     <div>
@@ -162,16 +103,9 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
                       </Label>
                       <Input
                         id={`lastName-${contact.id}`}
-                        value={contact.lastName}
-                        onChange={(e) =>
-                          handleUpdateContact(
-                            contact.id,
-                            "lastName",
-                            e.target.value,
-                          )
-                        }
+                        defaultValue={contact.lastName}
                         className="h-8 text-sm"
-                        disabled={updatingId === contact.id || isLoading}
+                        disabled={isLoading}
                       />
                     </div>
                   </div>
@@ -185,16 +119,9 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
                     </Label>
                     <Input
                       id={`jobTitle-${contact.id}`}
-                      value={contact.jobTitle}
-                      onChange={(e) =>
-                        handleUpdateContact(
-                          contact.id,
-                          "jobTitle",
-                          e.target.value,
-                        )
-                      }
+                      defaultValue={contact.jobTitle}
                       className="h-8 text-sm"
-                      disabled={updatingId === contact.id || isLoading}
+                      disabled={isLoading}
                     />
                   </div>
 
@@ -204,13 +131,10 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
                     </Label>
                     <Input
                       id={`email-${contact.id}`}
-                      value={contact.email}
+                      defaultValue={contact.email}
                       type="email"
-                      onChange={(e) =>
-                        handleUpdateContact(contact.id, "email", e.target.value)
-                      }
                       className="h-8 text-sm"
-                      disabled={updatingId === contact.id || isLoading}
+                      disabled={isLoading}
                     />
                   </div>
 
@@ -219,18 +143,7 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
                       type="checkbox"
                       id={`primary-${contact.id}`}
                       checked={contact.isPrimary}
-                      onChange={(e) =>
-                        handleUpdateContact(
-                          contact.id,
-                          "isPrimary",
-                          e.target.checked,
-                        )
-                      }
-                      disabled={
-                        updatingId === contact.id ||
-                        isLoading ||
-                        contact.isPrimary
-                      }
+                      disabled={isLoading || contact.isPrimary}
                     />
                     <Label
                       htmlFor={`primary-${contact.id}`}
@@ -239,25 +152,6 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
                       Primary Contact
                     </Label>
                   </div>
-
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    className="mt-2 w-full"
-                    onClick={() => handleRemoveContact(contact.id)}
-                    disabled={
-                      contacts.length <= 1 ||
-                      removingId === contact.id ||
-                      isLoading
-                    }
-                  >
-                    {removingId === contact.id ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <Trash2 className="mr-2 h-4 w-4" />
-                    )}
-                    Remove Contact
-                  </Button>
                 </div>
               ) : (
                 <>
@@ -284,22 +178,6 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
           </CardContent>
         </Card>
       ))}
-
-      {edit && (
-        <Button
-          variant="outline"
-          className="flex w-full items-center justify-center gap-2"
-          onClick={onAddContact}
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <PlusCircle className="h-4 w-4" />
-          )}
-          Add Contact Person
-        </Button>
-      )}
     </div>
   );
 };

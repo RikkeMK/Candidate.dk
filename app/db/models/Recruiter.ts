@@ -18,10 +18,6 @@ const recruiterSchema = new Schema(
     // Add embedded contact persons
     contactPersons: [
       {
-        id: {
-          type: String,
-          required: true,
-        },
         firstName: {
           type: String,
           trim: true,

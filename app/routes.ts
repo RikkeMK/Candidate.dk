@@ -9,7 +9,9 @@ export default [
   layout("layouts/appLayout.tsx", [
     index("routes/home.tsx"),
     route("/candidates/:id", "routes/candidate/candidate.tsx"),
-    route("/recruiter", "routes/recruiter/recruiter-profile.tsx"),
+    route("/recruiter", "routes/recruiter/recruiter-profile.tsx", [
+      route("edit", "routes/recruiter/edit/edit-recruiter.tsx"),
+    ]),
     route("companies", "routes/companies/index.tsx"),
   ]),
   layout("layouts/authLayout.tsx", [
