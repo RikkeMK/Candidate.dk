@@ -50,6 +50,6 @@ export default [
 
   route("/my-profile/:id", "routes/candidate/my-profile.tsx", [
     route("edit/edit-skills", "routes/candidate/edit/edit-skills.tsx"),
+    route("edit/general", "routes/candidate/edit/general-info.tsx"),
   ]),
-
 ] satisfies RouteConfig;

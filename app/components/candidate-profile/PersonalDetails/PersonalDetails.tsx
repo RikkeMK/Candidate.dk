@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import AvatarComponent from "./AvatarComponent";
 import ExternalLinks from "./ExternalLinks";
-import { PencilIcon } from "lucide-react";
+import EditButton from "~/components/EditButton";
 
 interface PersonalDetailsProps {
   avatar?: string;
@@ -34,16 +34,15 @@ export default function PersonalDetails({
   return (
     <div className="relative pt-20">
       <Card className="relative px-6 pt-20 pb-6 text-center">
-        {editable && (
-          <button className="absolute top-4 right-4">
-            <PencilIcon className="h-4 w-4" />
-          </button>
-        )}
-
         <AvatarComponent
           avatar={avatar}
           alt={`${firstName || ""} ${lastName || ""}`}
         />
+        <div className="absolute top-5 right-6 ml-2 flex justify-end">
+          {editable && (
+            <EditButton to="edit/general" title="Edit general info" />
+          )}
+        </div>
 
         <CardHeader className="mt-8">
           <CardTitle>

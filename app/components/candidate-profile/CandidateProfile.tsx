@@ -43,6 +43,7 @@ export default function CandidateProfile({
             firstName={candidate?.userId?.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
+            editable={isOwner}
           />
 
           {isOwner && <ToggleProfileVisibility />}
