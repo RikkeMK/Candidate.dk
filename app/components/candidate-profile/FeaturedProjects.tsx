@@ -38,11 +38,11 @@ export default function FeaturedProjects({
           )}
           {projects.map((project, index) => (
             <CarouselItem
-              key={project._id || index}
+              key={project.slug || index}
               className="md:basis-1 lg:basis-1/2"
             >
               <div className="p-1">
-                <ProjectCard project={project} />
+                <ProjectCard project={project} editable={editable}/>
               </div>
             </CarouselItem>
           ))}
