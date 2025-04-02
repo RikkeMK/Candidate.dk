@@ -9,7 +9,6 @@ import {
 import { CirclePlus, Pen } from "lucide-react";
 import { useParams } from "react-router";
 
-
 interface Project {
   slug?: string;
   image?: string;
@@ -22,12 +21,13 @@ interface ProjectCardProps {
   editable?: boolean;
 }
 
-export default function ProjectCard({ project, editable = false }: ProjectCardProps) {
-
+export default function ProjectCard({
+  project,
+  editable = false,
+}: ProjectCardProps) {
   return (
     <Link
-    to={`edit-project/${project.slug}`}
-
+      to={`edit-project/${project.slug}`}
       className="group relative block overflow-hidden rounded-lg shadow hover:cursor-pointer"
     >
       <Card className="relative h-80 overflow-hidden pt-0">
@@ -46,8 +46,8 @@ export default function ProjectCard({ project, editable = false }: ProjectCardPr
         </CardHeader>
         {/* Show edit icon on hover only if editable is true */}
         {editable && (
-          <div className="absolute top-2 right-2 z-10 rounded-full bg-white p-2 opacity-0 transition-opacity group-hover:opacity-100">
-            <Pen className="h-4 w-4 text-gray-800" />
+          <div className="bg-gray absolute top-2 right-2 z-10 rounded-full p-2 opacity-0 transition-opacity group-hover:opacity-100">
+            <Pen className="fill-blue h-4 w-4" />
           </div>
         )}
       </Card>
@@ -55,13 +55,16 @@ export default function ProjectCard({ project, editable = false }: ProjectCardPr
   );
 }
 
-export function AddProjectCard () {
+export function AddProjectCard() {
   return (
     <Card className="h-80 overflow-hidden">
-      <CardContent className="flex flex-col h-full items-center justify-center cursor-pointer gap-1 p-1 text-black hover:gray">
-        <Link to="add-project" className="flex flex-col items-center justify-center gap-1">
-            <CirclePlus />
-            <p>Add new project</p>
+      <CardContent className="hover:gray flex h-full cursor-pointer flex-col items-center justify-center gap-1 p-1 text-black">
+        <Link
+          to="add-project"
+          className="flex flex-col items-center justify-center gap-1"
+        >
+          <CirclePlus />
+          <p>Add new project</p>
         </Link>
       </CardContent>
     </Card>
