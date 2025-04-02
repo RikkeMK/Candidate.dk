@@ -15,6 +15,10 @@ export default [
         "/recruiter/create-matchagent",
         "routes/recruiter/create-matchagent.tsx",
       ),
+      route(
+        "/recruiter/edit-matchagent/:id",
+        "routes/recruiter/edit-matchagent.tsx",
+      ),
     ]),
     route("companies", "routes/companies/index.tsx"),
   ]),

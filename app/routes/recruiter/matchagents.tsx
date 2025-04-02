@@ -35,7 +35,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function MatchAgents({ loaderData }: Route.ComponentProps) {
-  const { matchAgents } = loaderData || { matchAgents: [] };
+  const { matchAgents } = loaderData;
 
   return (
     <>
@@ -57,9 +57,14 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
                     key={agent.id}
                     className="flex border-b border-gray-200 py-2"
                   >
-                    <p className="text-sm font-light">
-                      #{index + 1} - <span>{agent.title}</span>
-                    </p>
+                    <Link
+                      to={`/recruiter/edit-matchagent/${agent.id}`}
+                      className="w-full text-left"
+                    >
+                      <p className="text-sm font-light">
+                        #{index + 1} - <span>{agent.title}</span>
+                      </p>
+                    </Link>
                   </li>
                 ))}
               </ul>
