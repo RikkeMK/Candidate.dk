@@ -11,6 +11,7 @@ import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "./+types/matchagents";
 import Recruiter from "~/db/models/Recruiter";
 import { Link, redirect } from "react-router";
+import { ChevronRight } from "lucide-react";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserFromSession(request);
@@ -59,11 +60,12 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
                   >
                     <Link
                       to={`/recruiter/edit-matchagent/${agent.id}`}
-                      className="w-full text-left"
+                      className="flex w-full items-center justify-between"
                     >
                       <p className="text-sm font-light">
                         #{index + 1} - <span>{agent.title}</span>
                       </p>
+                      <ChevronRight className="h-4 w-4" />
                     </Link>
                   </li>
                 ))}
