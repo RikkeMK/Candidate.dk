@@ -38,13 +38,13 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
         <Form method="post">
           {/* --- Skills --- */}
           <section className="mb-6">
-            <h3 className="font-semibold mb-1">
+            <h3 className="mb-1 font-semibold">
               Skills <span className="text-xs text-gray-500">(Max 5)</span>
             </h3>
             <Input
               name="skills"
               placeholder="Search"
-              className="w-full border rounded p-2 mb-2"
+              className="mb-2 w-full rounded border p-2"
             />
             <div className="flex flex-wrap gap-2">
               {skills.map((skill) => (
@@ -57,11 +57,11 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
 
           {/* --- Tools & Programs --- */}
           <section className="mb-6">
-            <h3 className="font-semibold mb-1">Tools & programs</h3>
+            <h3 className="mb-1 font-semibold">Tools & programs</h3>
             <Input
               name="tools"
               placeholder="Search"
-              className="w-full border rounded p-2 mb-2"
+              className="mb-2 w-full rounded border p-2"
             />
             <div className="flex flex-wrap gap-2">
               <Badge variant="secondary">MongoDB</Badge>
@@ -74,11 +74,11 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
 
           {/* --- Personal Competences --- */}
           <section className="mb-6">
-            <h3 className="font-semibold mb-1">Personal competences</h3>
+            <h3 className="mb-1 font-semibold">Personal competences</h3>
             <Input
               name="competences"
               placeholder="Search"
-              className="w-full border rounded p-2 mb-2"
+              className="mb-2 w-full rounded border p-2"
             />
             <div className="flex flex-wrap gap-2">
               <Badge variant="secondary">Communication</Badge>

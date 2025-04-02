@@ -6,10 +6,10 @@ interface EditButtonProps {
   title?: string;
 }
 
-export default function EditButton ({ to, title }: EditButtonProps) {
+export default function EditButton({ to, title }: EditButtonProps) {
   return (
     <Link to={to} title={title}>
-      <Pen className="w-4 h-4 fill-blue hover:fill-black hover:text-black" />
+      <Pen className="fill-blue h-4 w-4 hover:fill-black hover:text-black" />
     </Link>
   );
-};
+}

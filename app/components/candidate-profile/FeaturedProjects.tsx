@@ -16,9 +16,9 @@ export default function FeaturedProjects({
   editable = false,
 }: FeaturedProjectsProps) {
   return (
-    <section className="flex flex-col justify-center items-center w-full mx-auto">
-      <div className="flex justify-between items-center w-full mb-2">
-        <h1 className="font-bold text-lg">Featured Projects</h1>
+    <section className="mx-auto flex w-full flex-col items-center justify-center">
+      <div className="mb-2 flex w-full items-center justify-between">
+        <h1 className="text-lg font-bold">Featured Projects</h1>
         {editable && (
           <EditButton to="/edit/projects" title="Edit featured projects" />
         )}

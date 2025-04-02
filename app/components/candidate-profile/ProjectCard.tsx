@@ -13,7 +13,7 @@ interface ProjectCardProps {
 
 export default function ProjectCard({ editable = false }: ProjectCardProps) {
   return (
-    <Card className="pt-0 overflow-hidden h-auto relative">
+    <Card className="relative h-auto overflow-hidden pt-0">
       {editable && (
         <div className="absolute top-2 right-2 z-10">
           <EditButton to="/edit/project/1" title="Edit project" />

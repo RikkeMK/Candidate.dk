@@ -25,4 +25,7 @@ export type PushSubscriptionType = InferSchemaType<
   typeof pushSubscriptionSchema
 >;
 // Export the model
-export default model<PushSubscriptionType>("PushSubscription", pushSubscriptionSchema);
+export default model<PushSubscriptionType>(
+  "PushSubscription",
+  pushSubscriptionSchema,
+);

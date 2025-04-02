@@ -38,7 +38,7 @@ export default function Prompts({ editable = false }: PromptsProps) {
 
         {/* Knappen til at tilføje flere spørgsmål */}
         {editable && (
-          <button className="flex gap-1 p-1 text-gray-400 hover:text-black cursor-pointer">
+          <button className="flex cursor-pointer gap-1 p-1 text-gray-400 hover:text-black">
             <CirclePlus />
             <p>Answer more get to know me questions</p>
           </button>

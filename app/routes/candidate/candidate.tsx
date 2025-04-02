@@ -22,14 +22,13 @@ import { getUserFromSession } from "~/services/auth.server";
 import { redirect } from "react-router";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-
-    const currentUser = await getUserFromSession(request);
+  const currentUser = await getUserFromSession(request);
   if (!currentUser) {
     return redirect("/signin");
   }
   const candidate = await Candidate.findById(params.id)
-    .populate<{educationId: EducationType}>("educationId")
-    .populate<{userId: UserType}>("userId")
+    .populate<{ educationId: EducationType }>("educationId")
+    .populate<{ userId: UserType }>("userId")
     .lean();
 
   if (!candidate) {
@@ -46,20 +45,18 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 }
 
 export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
-    const { candidate, viewMode } = loaderData;
+  const { candidate, viewMode } = loaderData;
 
-
-  const formatDate = (date: Date) =>
-    date.toLocaleDateString("en-GB");
+  const formatDate = (date: Date) => new Date(date).toLocaleDateString("en-GB");
 
   // Use a type assertion to fix the ObjectId type mismatch
   return (
-    <>   
+    <>
       <CandidateProfile
-      candidate={candidate as unknown as CandidateType}
-      viewMode={viewMode}
-    />
-    
+        candidate={candidate as unknown as CandidateType}
+        viewMode={viewMode}
+      />
+
       <CoverImage src="https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg" />
 
       <div className="mx-40 grid grid-cols-1 gap-6 p-6 md:grid-cols-[1fr_2fr_1fr]">
@@ -82,10 +79,11 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
               Searching for an internship for fall 2025
             </h2>
             {candidate?.internship?.start && candidate?.internship?.end && (
-            <span className="text-sm">
-              {formatDate(candidate.internship.start)} -{" "}
-              {formatDate(candidate.internship.end)}
-            </span>)}
+              <span className="text-sm">
+                {formatDate(candidate.internship.start)} -{" "}
+                {formatDate(candidate.internship.end)}
+              </span>
+            )}
           </div>
           <IntroductionCard
             editable={viewMode === "owner"}
