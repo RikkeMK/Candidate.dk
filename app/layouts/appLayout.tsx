@@ -2,6 +2,7 @@ import { Outlet, redirect } from "react-router";
 import type { Route } from "./+types/appLayout";
 import { getUser } from "~/services/auth.server";
 import User from "~/db/models/User";
+import Footer from "~/components/Footer";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await getUser(request);
@@ -23,6 +24,7 @@ export default function AppLayout() {
   return (
     <>
       <Outlet />
+      <Footer></Footer>
     </>
   );
 }
