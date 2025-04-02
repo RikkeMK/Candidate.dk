@@ -38,12 +38,12 @@ export default function RecruiterInfo({
   const { recruiter } = loaderData;
   return (
     <>
-      <div className="w-11/12 mx-auto py-20">
+      <div className="mx-auto w-11/12 py-20">
         <div className="">
-          <h1 className="text-2xl font-bold text-center">
+          <h1 className="text-center text-2xl font-bold">
             Update your company information
           </h1>
-          <p className="text-center mt-4 font-light italic">
+          <p className="mt-4 text-center font-light italic">
             Please update your company information below.
           </p>
           <p className="text-center font-light italic">
@@ -54,7 +54,7 @@ export default function RecruiterInfo({
         {/* Recruiter information form */}
         <Form
           method="post"
-          className="max-w-xl flex flex-col mx-auto mt-8 space-y-4"
+          className="mx-auto mt-8 flex max-w-xl flex-col space-y-4"
         >
           <label htmlFor="companyName">
             Company Name*
@@ -129,7 +129,7 @@ export default function RecruiterInfo({
           </div>
 
           {/* Submit button */}
-          <div className=" mt-4 flex items-center gap-4 ">
+          <div className="mt-4 flex items-center gap-4">
             <Button type="submit" className="">
               Continue
             </Button>

@@ -19,7 +19,7 @@ export const AvatarWrapper = ({
         className,
       )}
     >
-      <div className="relative flex h-40 w-40 items-center justify-center rounded-full bg-secondary">
+      <div className="bg-secondary relative flex h-40 w-40 items-center justify-center rounded-full">
         {children}
       </div>
     </div>

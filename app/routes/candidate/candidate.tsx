@@ -1,18 +1,19 @@
-import Abilities from "../../components/candidate-profile/Abilities";
-import FeaturedProjects from "../../components/candidate-profile/FeaturedProjects";
-import IntroductionCard from "../../components/candidate-profile/IntroductionCard";
-import SimilarCandidates from "../../components/candidate-profile/SimilarCandidates";
-import AttachmentsCard from "../../components/candidate-profile/AttachmentsCard";
+import CoverImage from "~/components/candidate-profile/CoverImage";
+import PersonalDetails from "~/components/candidate-profile/PersonalDetails/PersonalDetails";
 import PersonalVideo from "~/components/candidate-profile/PersonalVideo";
 import Prompts from "~/components/candidate-profile/Prompts";
 import Timeline from "~/components/candidate-profile/Timeline";
-import PersonalDetails from "~/components/candidate-profile/PersonalDetails/PersonalDetails";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
-import type { Route } from "../+types/candidate"; //why is this not working?
-import Candidate from "~/db/models/Candidate";
-import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "~/components/candidate-profile/ToggleProfileVisibility";
-import CoverImage from "~/components/candidate-profile/CoverImage";
+import { Button } from "~/components/ui/button";
+import Candidate from "~/db/models/Candidate";
+import type { EducationType } from "~/db/models/Education";
+import type { UserType } from "~/db/models/User";
+import Abilities from "~/components/candidate-profile/Abilities";
+import AttachmentsCard from "~/components/candidate-profile/AttachmentsCard";
+import FeaturedProjects from "~/components/candidate-profile/FeaturedProjects";
+import IntroductionCard from "~/components/candidate-profile/IntroductionCard";
+import SimilarCandidates from "~/components/candidate-profile/SimilarCandidates";
+import type { Route } from "./+types/candidate";
 
 // Test function to get current logged-in user's ID
 async function getCurrentUserId(request: Request): Promise<string | null> {
@@ -22,38 +23,37 @@ async function getCurrentUserId(request: Request): Promise<string | null> {
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const candidate = await Candidate.findById(params.id)
-    .populate("educationId", "title")
-    .populate("userId", "firstName");
-  
-  console.log("candidate education:", candidate?.educationId?.title);
+    .populate<{educationId: EducationType}>("educationId")
+    .populate<{userId: UserType}>("userId")
+    .lean();
 
-  console.log("Candidate details:", candidate);
-
+  if (!candidate) {
+    throw new Response("Candidate not found", { status: 404 });
+  }
   const currentUserId = await getCurrentUserId(request);
-  console.log("currentUserId", currentUserId);
   const isOwner = currentUserId === candidate?._id.toString();
-  console.log("isOwner:", isOwner);
 
-  return Response.json({ candidate, isOwner });
+  return { candidate, isOwner };
 }
 
 export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
   const { candidate, isOwner } = loaderData;
 
-  const formatDate = (dateString: string) =>
-    new Date(dateString).toLocaleDateString("en-GB");
+  const formatDate = (date: Date) =>
+    dateString.toLocaleDateString("en-GB");
 
   return (
     <>
       <CoverImage src="https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg" />
 
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr_1fr] gap-6 p-6 mx-40">
+      <div className="mx-40 grid grid-cols-1 gap-6 p-6 md:grid-cols-[1fr_2fr_1fr]">
         {/* Left column */}
         <div className="flex flex-col gap-6">
           <PersonalDetails
-          firstName={candidate.userId.firstName}
-          lastName={candidate.userId.lastName}
-          education={candidate.educationId.title}/>
+            firstName={candidate.userId.firstName}
+            lastName={candidate.userId.lastName}
+            education={candidate.educationId.title}
+          />
 
           <ToggleProfileVisibility />
           <Abilities />
@@ -65,15 +65,16 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
             <h2 className="text-lg font-bold">
               Searching for an internship for fall 2025
             </h2>
+            {candidate?.internship?.start && candidate?.internship?.end && (
             <span className="text-sm">
               {formatDate(candidate.internship.start)} -{" "}
               {formatDate(candidate.internship.end)}
-            </span>
+            </span>)}
           </div>
           <IntroductionCard
             editable={isOwner}
-            seeking={candidate?.seeking}
-            description={candidate?.description}
+            seeking={candidate.seeking || ""}
+            description={candidate.description || ""}
           />
           <Timeline />
 
@@ -81,7 +82,7 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
 
           <PersonalVideo />
 
-          <div className="w-full h-0.5 bg-gray-400"></div>
+          <div className="h-0.5 w-full bg-gray-400"></div>
 
           <Prompts />
         </div>

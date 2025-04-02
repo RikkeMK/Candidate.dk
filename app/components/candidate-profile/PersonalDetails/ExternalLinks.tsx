@@ -5,7 +5,7 @@ interface ExternalLinksProps {
 
 export default function ExternalLinks({ links }: ExternalLinksProps) {
   return (
-    <div className="flex gap-2 justify-center mt-2">
+    <div className="mt-2 flex justify-center gap-2">
       {links.includes("linkedin") && (
         <a
           href="https://linkedin.com"
@@ -17,7 +17,7 @@ export default function ExternalLinks({ links }: ExternalLinksProps) {
       )}
       {links.includes("github") && (
         <a href="https://github.com" target="_blank" rel="noopener noreferrer">
-          <Globe/>
+          <Globe />
         </a>
       )}
     </div>

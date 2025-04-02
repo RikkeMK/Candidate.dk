@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { model, type InferSchemaType } from "mongoose";
 
 export const programsSchema = new mongoose.Schema(
   {
@@ -11,4 +11,7 @@ export const programsSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-export default mongoose.model("Program", programsSchema);
+// Infer TypeScript type for the schema
+export type ProgramType = InferSchemaType<typeof programsSchema>;
+// Export the model
+export default model<ProgramType>("Program", programsSchema);

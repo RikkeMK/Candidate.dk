@@ -49,7 +49,7 @@ export default function EditItemForm({
               className="w-full"
             ></Input>
 
-            <div className="w-full flex flex-row gap-4">
+            <div className="flex w-full flex-row gap-4">
               <DialogTrigger className="w-full" asChild>
                 <Button type="reset" className="w-full" variant="outline">
                   Cancel

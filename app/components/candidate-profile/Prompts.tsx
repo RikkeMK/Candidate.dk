@@ -1,33 +1,30 @@
 import { Card, CardContent, CardTitle } from "~/components/ui/card";
-import {
-  PencilLine,
-  CirclePlus,
-} from "lucide-react";
+import { PencilLine, CirclePlus } from "lucide-react";
 
 export default function Prompts() {
   return (
     <>
       <Card className="p-6">
         {/* Header med redigeringsikon */}
-        <div className="flex justify-between items-center font-bold text-lg mb-2">
+        <div className="mb-2 flex items-center justify-between text-lg font-bold">
           <CardTitle>Get to know me even better!</CardTitle>
-          <PencilLine className="p-1 text-gray-400 hover:text-black cursor-pointer" />
+          <PencilLine className="cursor-pointer p-1 text-gray-400 hover:text-black" />
         </div>
 
         {/* Liste af spørgsmål (Eksempel) */}
-        <div className="space-y-4 flex-col gap-4">
+        <div className="flex-col gap-4 space-y-4">
           {[
             "What role do you typically play in a group project and why?",
             "What do you do to relax?",
             "What’s your hidden talent?",
             "Are you working on any personal passion projects right now?",
           ].map((question, index) => (
-            <div key={index} className="flex flex-col gap-2 mb-6">
-              <div className="bg-[var(--background)] text-black px-4 py-2 rounded-2xl text-sm mb-4 w-fit">
+            <div key={index} className="mb-6 flex flex-col gap-2">
+              <div className="mb-4 w-fit rounded-2xl bg-[var(--background)] px-4 py-2 text-sm text-black">
                 <p>{question}</p>
               </div>
 
-              <div className="bg-[var(--blue)] text-white px-4 py-2 rounded-2xl text-sm mb-4 w-fit ml-auto">
+              <div className="mb-4 ml-auto w-fit rounded-2xl bg-[var(--blue)] px-4 py-2 text-sm text-white">
                 <p>User Answer</p>
               </div>
             </div>
@@ -35,7 +32,7 @@ export default function Prompts() {
         </div>
 
         {/* Knappen til at tilføje flere spørgsmål */}
-        <button className="flex gap-1 p-1 text-gray-400 hover:text-black cursor-pointer">
+        <button className="flex cursor-pointer gap-1 p-1 text-gray-400 hover:text-black">
           <CirclePlus />
           <p>Answer more get to know me questions</p>
         </button>

@@ -45,7 +45,7 @@ export const EditButton = ({
       to={to}
       title={title}
       className={cn(
-        "inline-block transition-all hover:text-black dark:hover:text-white opacity-60 hover:opacity-100",
+        "inline-block opacity-60 transition-all hover:text-black hover:opacity-100 dark:hover:text-white",
         className,
       )}
       {...props}

@@ -68,26 +68,26 @@ export default function CandidateCard({
   className,
 }: CandidateCardProps) {
   return (
-    <Card className={`overflow-hidden py-0 h-[300px] ${className}`}>
+    <Card className={`h-[300px] overflow-hidden py-0 ${className}`}>
       {/* Desktop Layout - Side Image */}
-      <div className="hidden sm:flex h-full">
+      <div className="hidden h-full sm:flex">
         {/* Profile Image Column */}
-        <div className="w-[180px] relative flex-shrink-0">
+        <div className="relative w-[180px] flex-shrink-0">
           <img
             src={candidate.profileImage}
             alt={`Profile of ${candidate.name}`}
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
           />
-          <div className="absolute bottom-0 left-0 right-0 bg-[#252887] text-white text-xs py-1 px-2 text-center">
+          <div className="absolute right-0 bottom-0 left-0 bg-[#252887] px-2 py-1 text-center text-xs text-white">
             {candidate.category}
           </div>
         </div>
 
         {/* Content Column */}
-        <CardContent className="flex-1 p-4 relative flex flex-col overflow-hidden">
+        <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
           {/* Bookmark Icon */}
           <button
-            className="absolute right-4 top-4 text-gray-400 hover:text-blue-600"
+            className="absolute top-4 right-4 text-gray-400 hover:text-blue-600"
             aria-label={
               candidate.bookmarked ? "Remove bookmark" : "Add bookmark"
             }
@@ -97,10 +97,10 @@ export default function CandidateCard({
 
           {/* Header Information */}
           <div className="mb-3">
-            <h3 className="text-lg font-semibold truncate">{candidate.name}</h3>
-            <div className="text-sm text-gray-600 truncate">
+            <h3 className="truncate text-lg font-semibold">{candidate.name}</h3>
+            <div className="truncate text-sm text-gray-600">
               {candidate.position}
-              <span className="text-xs ml-2 text-gray-500">
+              <span className="ml-2 text-xs text-gray-500">
                 {candidate.dateRange.start} - {candidate.dateRange.end}
               </span>
             </div>
@@ -108,56 +108,56 @@ export default function CandidateCard({
 
           {/* Skills Section */}
           <div className="mb-3">
-            <h4 className="text-sm font-medium mb-1.5">Skills</h4>
+            <h4 className="mb-1.5 text-sm font-medium">Skills</h4>
             <BadgeContainer items={candidate.skills} />
           </div>
 
           {/* Tools & Programs Section */}
           <div className="mb-3">
-            <h4 className="text-sm font-medium mb-1.5">Tools & Programs</h4>
+            <h4 className="mb-1.5 text-sm font-medium">Tools & Programs</h4>
             <BadgeContainer items={candidate.toolsAndPrograms} />
           </div>
 
           {/* Description */}
-          <p className="text-sm text-gray-700 line-clamp-3 overflow-hidden mt-auto">
+          <p className="mt-auto line-clamp-3 overflow-hidden text-sm text-gray-700">
             {candidate.description}
           </p>
         </CardContent>
       </div>
 
       {/* Mobile Layout - Avatar */}
-      <CardContent className="sm:hidden p-4 relative h-full flex flex-col">
+      <CardContent className="relative flex h-full flex-col p-4 sm:hidden">
         {/* Bookmark Icon */}
         <button
-          className="absolute right-4 top-4 text-gray-400 hover:text-blue-600"
+          className="absolute top-4 right-4 text-gray-400 hover:text-blue-600"
           aria-label={candidate.bookmarked ? "Remove bookmark" : "Add bookmark"}
         >
           <Bookmark fill={candidate.bookmarked ? "currentColor" : "none"} />
         </button>
 
         {/* Header with Avatar */}
-        <div className="flex items-start gap-3 mb-3">
+        <div className="mb-3 flex items-start gap-3">
           {/* Avatar */}
-          <div className="w-20 h-20 rounded-full overflow-hidden flex-shrink-0 border-2 border-[#252887]">
+          <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-full border-2 border-[#252887]">
             <img
               src={candidate.profileImage}
               alt={`Profile of ${candidate.name}`}
-              className="w-full h-full object-cover"
+              className="h-full w-full object-cover"
             />
           </div>
 
           {/* Name and Position */}
           <div className="overflow-hidden">
-            <h3 className="text-lg font-semibold truncate">{candidate.name}</h3>
-            <div className="text-sm text-gray-600 mb-1 truncate">
+            <h3 className="truncate text-lg font-semibold">{candidate.name}</h3>
+            <div className="mb-1 truncate text-sm text-gray-600">
               {candidate.position}
-              <span className="text-xs ml-2 text-gray-500">
+              <span className="ml-2 text-xs text-gray-500">
                 {candidate.dateRange.start} - {candidate.dateRange.end}
               </span>
             </div>
             <Badge
               variant="default"
-              className="text-xs py-1 px-2 bg-[#252887] text-white"
+              className="bg-[#252887] px-2 py-1 text-xs text-white"
             >
               {candidate.category}
             </Badge>
@@ -166,18 +166,18 @@ export default function CandidateCard({
 
         {/* Skills Section */}
         <div className="mb-3">
-          <h4 className="text-sm font-medium mb-1.5">Skills</h4>
+          <h4 className="mb-1.5 text-sm font-medium">Skills</h4>
           <BadgeContainer items={candidate.skills} />
         </div>
 
         {/* Tools & Programs Section */}
         <div className="mb-3">
-          <h4 className="text-sm font-medium mb-1.5">Tools & Programs</h4>
+          <h4 className="mb-1.5 text-sm font-medium">Tools & Programs</h4>
           <BadgeContainer items={candidate.toolsAndPrograms} />
         </div>
 
         {/* Description */}
-        <p className="text-sm text-gray-700 line-clamp-2 overflow-hidden mt-auto">
+        <p className="mt-auto line-clamp-2 overflow-hidden text-sm text-gray-700">
           {candidate.description}
         </p>
       </CardContent>

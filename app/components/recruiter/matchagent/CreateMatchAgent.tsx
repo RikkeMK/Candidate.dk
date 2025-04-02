@@ -114,7 +114,7 @@ export function CreateMatchAgent({
           checked={sendEmail}
           onCheckedChange={setSendEmail}
         />
-        <label htmlFor="sendEmail" className="text-sm cursor-pointer">
+        <label htmlFor="sendEmail" className="cursor-pointer text-sm">
           Sign up for email notifications when a candidate match is found
         </label>
       </div>
