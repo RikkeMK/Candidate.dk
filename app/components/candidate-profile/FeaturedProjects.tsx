@@ -5,23 +5,22 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "../ui/carousel";
-import ProjectCard from "./ProjectCard";
-import EditButton from "~/components/EditButton";
+import ProjectCard, { AddProjectCard } from "./ProjectCard";
 
 interface FeaturedProjectsProps {
   editable?: boolean;
+  projects: Array<any>;
 }
 
 export default function FeaturedProjects({
   editable = false,
+  projects = [],
 }: FeaturedProjectsProps) {
+
   return (
     <section className="mx-auto flex w-full flex-col items-center justify-center">
       <div className="mb-2 flex w-full items-center justify-between">
-        <h1 className="text-lg font-bold">Featured Projects</h1>
-        {editable && (
-          <EditButton to="/edit/projects" title="Edit featured projects" />
-        )}
+        <h1 className="text-lg font-bold">Featured projects</h1>
       </div>
       <Carousel
         className="w-full max-w-lg"
@@ -30,14 +29,25 @@ export default function FeaturedProjects({
         }}
       >
         <CarouselContent>
-          {Array.from({ length: 5 }).map((_, index) => (
-            <CarouselItem key={index} className="md:basis-1 lg:basis-1/2">
+          {editable && (
+            <CarouselItem key="add-project" className="md:basis-1 lg:basis-1/2">
               <div className="p-1">
-                <ProjectCard editable={editable} />
+                <AddProjectCard />
+              </div>
+            </CarouselItem>
+          )}
+          {projects.map((project, index) => (
+            <CarouselItem
+              key={project._id || index}
+              className="md:basis-1 lg:basis-1/2"
+            >
+              <div className="p-1">
+                <ProjectCard project={project} />
               </div>
             </CarouselItem>
           ))}
         </CarouselContent>
+
         <CarouselPrevious />
         <CarouselNext />
       </Carousel>
