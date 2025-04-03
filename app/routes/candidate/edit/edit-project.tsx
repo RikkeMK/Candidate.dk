@@ -55,7 +55,7 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
       <DialogContent>
         <DialogTitle>Edit project</DialogTitle>
         <Form className="flex w-full flex-col gap-2" method="post">
-          <input type="hidden" name="slug" value={project.slug ?? ""} />
+          <input type="hidden" name="oldSlug" value={project.slug ?? ""} />
           <Label>Title</Label>
           <Input
             type="text"
@@ -114,7 +114,7 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
   );
 }
 
-// I'm not sure if this is the best way to handle the update, but it seems to be working for now without upsetting the typescript overlords.
+// I'm not sure if this is the best way to handle the update, but it seems to be working for now without angering the typescript overlords.
 export async function action({ request }: { request: Request }) {
   const currentUser = await getUserFromSession(request);
   if (!currentUser) {
@@ -123,18 +123,22 @@ export async function action({ request }: { request: Request }) {
 
   const formData = await request.formData();
 
-  const slug = formData.get("slug")
-  const title = formData.get("title")
-  const image = formData.get("image")
-  const description = formData.get("description")
-  const link = formData.get("link")
+  const oldSlug = formData.get("oldSlug");
+  const title = formData.get("title");
+  const image = formData.get("image");
+  const description = formData.get("description");
+  const link = formData.get("link");
+
+  // Create a new slug from the title
+  const newSlug =
+    typeof title === "string" ? title.toLowerCase().replace(/\s+/g, "-") : "";
 
   const updatedCandidate = await Candidate.findOneAndUpdate(
-    { userId: currentUser._id, "projects.slug": slug },
+    { userId: currentUser._id, "projects.slug": oldSlug },
     {
       $set: {
         "projects.$.title": title,
-        "projects.$.slug": slug,
+        "projects.$.slug": newSlug,
         "projects.$.image": image,
         "projects.$.description": description,
         "projects.$.link": link,
