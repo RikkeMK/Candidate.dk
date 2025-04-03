@@ -9,7 +9,17 @@ export default [
   layout("layouts/appLayout.tsx", [
     index("routes/home.tsx"),
     route("/candidates/:id", "routes/candidate/candidate.tsx"),
-    route("/recruiter", "routes/recruiter/recruiter-profile.tsx"),
+    route("/recruiter", "routes/recruiter/recruiter-profile.tsx", [
+      route("/recruiter/matchagents", "routes/recruiter/matchagents.tsx"),
+      route(
+        "/recruiter/create-matchagent",
+        "routes/recruiter/create-matchagent.tsx",
+      ),
+      route(
+        "/recruiter/edit-matchagent/:id",
+        "routes/recruiter/edit-matchagent.tsx",
+      ),
+    ]),
     route("companies", "routes/companies/index.tsx"),
   ]),
   layout("layouts/authLayout.tsx", [
@@ -48,8 +58,9 @@ export default [
     route("/admin/posts", "routes/admin/posts.tsx"),
   ]),
 
-  route("/my-profile/:id", "routes/candidate/my-profile.tsx", [
+  route("/my-profile/", "routes/candidate/my-profile.tsx", [
     route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
+    route("add-project", "routes/candidate/edit/add-project.tsx"),
+    route("edit-project/:slug", "routes/candidate/edit/edit-project.tsx"),
   ]),
-
 ] satisfies RouteConfig;
