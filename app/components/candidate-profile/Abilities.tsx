@@ -14,7 +14,7 @@ export default function Abilities({
       <CardHeader>
         <CardTitle className="flex justify-between">
           <h2>Abilities</h2>
-          {editable && <EditButton to="edit/edit-skills" title="Edit skills" />}
+          {editable && <EditButton to="edit-skills" title="Edit skills" />}
         </CardTitle>
       </CardHeader>
       <CardContent>
