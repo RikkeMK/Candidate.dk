@@ -134,7 +134,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   if (!skills || skills.length === 0) {
-    throw new Response("No skills");
+    throw new Response("No skills", { status: 404 });
   }
 
   if (!programs || programs.length === 0) {
