@@ -12,6 +12,7 @@ import { Badge } from "~/components/ui/badge";
 import { Input } from "~/components/ui/input";
 import Skill from "~/db/models/Skill";
 import type { Route } from "./+types/edit-skills";
+import { objectIdToString } from "~/lib/objectId";
 
 export async function loader() {
   const skills = await Skill.find().lean();
@@ -48,7 +49,7 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
             />
             <div className="flex flex-wrap gap-2">
               {skills.map((skill) => (
-                <Badge key={skill._id} variant="secondary">
+                <Badge key={objectIdToString(skill._id)} variant="secondary">
                   {skill.title}
                 </Badge>
               ))}
