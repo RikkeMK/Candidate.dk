@@ -54,7 +54,6 @@ const Footer: React.FC = () => {
               About
             </Link>
           </li>
-          <li>-</li>
           <li>
             <Link to="/signup" className="text-black no-underline">
               Sign up
