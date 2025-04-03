@@ -1,4 +1,4 @@
-import { Form, redirect, useNavigate } from "react-router";
+import { Form, redirect, useNavigate, data } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -9,6 +9,7 @@ import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { getUser } from "~/services/auth.server";
 import { toast } from "sonner";
+import { useEffect, useState } from "react";
 
 interface ContactPerson {
   firstName: string | null;
@@ -55,18 +56,20 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function EditContactPerson({
   loaderData,
+  actionData,
 }: Route.ComponentProps) {
   const navigate = useNavigate();
-  const actionData = useActionData<typeof action>();
 
-  if (actionData?.success && navigation.state === "idle") {
-    toast.success("Kontaktperson opdateret");
-    setTimeout(() => navigate("/recruiter"), 200); // eller navigate med det samme
-  }
+  useEffect(() => {
+    if (actionData?.success && navigation.state === "idle") {
+      toast.success("Kontaktperson opdateret");
+      setTimeout(() => navigate("/recruiter"), 200); // eller navigate med det samme
+    }
 
-  if (actionData?.success === false && navigation.state === "idle") {
-    toast.error(actionData.message || "Noget gik galt – prøv igen");
-  }
+    if (actionData?.success === false && navigation.state === "idle") {
+      toast.error(actionData.message || "Noget gik galt – prøv igen");
+    }
+  }, [actionData]);
 
   const contactPersons = loaderData.contactPersons;
   const errors: Record<string, string> = {};
@@ -172,10 +175,10 @@ export async function action({ request }: Route.ActionArgs) {
       { $set: { contactPersons: [updatedContactPerson] } },
       { new: true }, // returns the updated doc (optional)
     );
-    toast.success("This is a test messaage");
+    return { succes: "Contact person updated successfully" };
     return redirect("/recruiter");
-  } catch (err) {
-    console.error("❌ ACTION ERROR", err);
-    throw err;
+  } catch (error) {
+    console.error("❌ ACTION ERROR");
+    return { error: error.message };
   }
 }
