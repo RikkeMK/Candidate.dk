@@ -12,6 +12,8 @@ import Candidate from "~/db/models/Candidate";
 import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "./+types/add-timeline-event";
 import { RadioGroup, RadioGroupItem } from "../../../components/ui/radio-group";
+import { useState } from "react";
+import { Checkbox } from "../../../components/ui/checkbox";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await getUserFromSession(request);
@@ -42,6 +44,9 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
     description?: string;
   }>;
 
+    const [isCurrent, setIsCurrent] = useState(false);
+
+
   return (
     <Dialog
       open
@@ -54,7 +59,7 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
 
         <div className="grid grid-cols-[1fr_1fr] gap-6">
           {/* Left Column */}
-          <aside className="text-muted-foreground mb-2 flex flex-col items-start gap-4 text-sm">
+          <aside className="text-foreground mb-2 flex flex-col items-start gap-4 text-sm">
             {timeline.length === 0 ? (
               <>
                 <p>You can add, edit and remove events from your timeline.</p>
@@ -68,8 +73,7 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
                     key={index}
                     className="w-full rounded border bg-gray-50 p-2"
                   >
-                    {/* Convert dates to nice strings if needed */}
-                    <p className="text-xs text-gray-600">
+                    <p className="text-xs text-foreground">
                       {event.start
                         ? new Date(event.start).toLocaleDateString("en-GB", {
                             month: "short",
@@ -103,15 +107,28 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
                 <Input type="date" id="start" name="start" className="w-full" />
               </div>
 
-              {/* End date */}
-              <div>
-                <Label htmlFor="end">End date</Label>
-                <Input type="date" id="end" name="end" className="w-full" />
+              {/* Checkbox: current position */}
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="current"
+                  // By default, if checked, Radix sets "checked" to true/false
+                  checked={isCurrent}
+                  onCheckedChange={(val) => setIsCurrent(!!val)}
+                  name="current" // so the server receives "on" or "off"
+                />
+                <Label htmlFor="current">Current position</Label>
               </div>
 
+              {/* End date: only show if NOT current */}
+              {!isCurrent && (
+                <div>
+                  <Label htmlFor="end">End date</Label>
+                  <Input type="date" id="end" name="end" className="w-full" />
+                </div>
+              )}
               {/* Event type */}
               <div className="flex flex-col gap-4 py-4">
-                <Label>Event type</Label>
+                <Label>Choose the type of timeline event:</Label>
                 <RadioGroup
                   defaultValue="work"
                   className="flex w-full flex-row gap-2"
@@ -133,12 +150,12 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
 
               {/* Title */}
               <div>
-                <Label htmlFor="title">Title</Label>
+                <Label htmlFor="title">Title:</Label>
                 <Input
                   type="text"
                   id="title"
                   name="title"
-                  placeholder="Ex: Software Developer"
+                  placeholder="Job title, degree, position"
                   maxLength={50}
                   className="w-full"
                 />
@@ -146,28 +163,28 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
 
               {/* Place */}
               <div>
-              <Label htmlFor="place">Place</Label>
-              <Input
-                type="text"
-                id="place"
-                name="place"
-                placeholder="Ex: TechCorp Inc."
-                maxLength={50}
-                className="w-full"
-              />
+                <Label htmlFor="place">Place</Label>
+                <Input
+                  type="text"
+                  id="place"
+                  name="place"
+                  placeholder="Company name, school, organisation"
+                  maxLength={50}
+                  className="w-full"
+                />
               </div>
 
               {/* Description */}
               <div>
-              <Label htmlFor="description">Description</Label>
-              <textarea
-                id="description"
-                name="description"
-                placeholder="Brief overview, responsibilities, etc."
-                maxLength={200}
-                className="w-full rounded border p-1"
-              />
-              <p className="text-muted-foreground text-sm">0 / 200</p>
+                <Label htmlFor="description">Description</Label>
+                <textarea
+                  id="description"
+                  name="description"
+                  placeholder="Brief overview, responsibilities, etc."
+                  maxLength={200}
+                  className="w-full rounded border p-1 text-sm"
+                />
+                <p className="text-muted-foreground text-sm">0 / 200</p>
               </div>
 
               {/* Buttons */}
