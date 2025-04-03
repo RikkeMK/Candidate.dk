@@ -8,6 +8,7 @@ import type { Route } from "../../+types/home";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { getUser } from "~/services/auth.server";
+import { toast } from "sonner";
 
 interface ContactPerson {
   firstName: string | null;
@@ -56,6 +57,16 @@ export default function EditContactPerson({
   loaderData,
 }: Route.ComponentProps) {
   const navigate = useNavigate();
+  const actionData = useActionData<typeof action>();
+
+  if (actionData?.success && navigation.state === "idle") {
+    toast.success("Kontaktperson opdateret");
+    setTimeout(() => navigate("/recruiter"), 200); // eller navigate med det samme
+  }
+
+  if (actionData?.success === false && navigation.state === "idle") {
+    toast.error(actionData.message || "Noget gik galt – prøv igen");
+  }
 
   const contactPersons = loaderData.contactPersons;
   const errors: Record<string, string> = {};
@@ -161,7 +172,7 @@ export async function action({ request }: Route.ActionArgs) {
       { $set: { contactPersons: [updatedContactPerson] } },
       { new: true }, // returns the updated doc (optional)
     );
-
+    toast.success("This is a test messaage");
     return redirect("/recruiter");
   } catch (err) {
     console.error("❌ ACTION ERROR", err);
