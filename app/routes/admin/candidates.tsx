@@ -49,7 +49,7 @@ export function meta({}: MetaArgs) {
 
 export async function loader() {
   const candidates = await Candidate.find()
-    .populate<{ educationId: any }>("educationId")
+    .populate<{ educationId: EducationType }>("educationId")
     .populate<{ userId: any }>("userId")
     .lean();
   return candidates;
