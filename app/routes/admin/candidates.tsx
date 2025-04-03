@@ -16,7 +16,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Checkbox } from "~/components/ui/checkbox";
-import User from "~/db/models/User";
+import Candidate from "~/db/models/Candidate";
 import type { Route } from "./+types/candidates";
 import DeleteUserForm from "~/components/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
@@ -31,7 +31,10 @@ export function meta({}: MetaArgs) {
 }
 
 export async function loader() {
-  const candidates = await User.find({ role: "candidate" }).lean();
+  const candidates = await Candidate.find()
+    .populate<{ educationId: any }>("educationId")
+    .populate<{ userId: any }>("userId")
+    .lean();
   return candidates;
 }
 
@@ -44,7 +47,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   // Function to gather all candidate emails and copy them to the clipboard
   const gatherAllEmails = () => {
     const emails = candidates
-      .map((candidate) => candidate.email)
+      .map((candidate: any) => candidate.userId?.email)
       .filter((email: string | undefined) => email !== undefined);
     navigator.clipboard
       .writeText(emails.join(", "))
@@ -137,24 +140,29 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         </TableHeader>
         <TableBody>
           {candidates.map((candidate: any) => (
-            <TableRow key={candidate.email}>
+            <TableRow key={candidate.userId?.email}>
               <TableCell>
                 <Checkbox
-                  checked={checkedEmails.includes(candidate.email)}
+                  checked={checkedEmails.includes(candidate.userId?.email)}
                   onCheckedChange={(checked) =>
-                    handleCheck(candidate.email, Boolean(checked))
+                    handleCheck(candidate.userId?.email, Boolean(checked))
                   }
                 />
               </TableCell>
               <TableCell className="font-medium p-4 pl-1">
-                {candidate.firstName} {candidate.lastName}
+                {candidate.userId?.firstName} {candidate.userId?.lastName}
               </TableCell>
-              <TableCell>{candidate.educationId}</TableCell>
-              <TableCell>{candidate.email}</TableCell>
+              <TableCell>
+                {candidate.educationId
+                  ? candidate.educationId.title ||
+                    candidate.educationId.toString()
+                  : "N/A"}
+              </TableCell>
+              <TableCell>{candidate.userId?.email}</TableCell>
               <TableCell>
                 <DeleteUserForm
-                  userId={objectIdToString(candidate._id)}
-                  prev={`${candidate.firstName} ${candidate.lastName}`}
+                  userId={objectIdToString(candidate.userId?._id)}
+                  prev={`${candidate.userId?.firstName} ${candidate.userId?.lastName}`}
                 />
               </TableCell>
             </TableRow>
