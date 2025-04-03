@@ -84,7 +84,7 @@ export default function CreateMatchAgent({
             <CardFooter className="mt-4 flex gap-4 p-0">
               <Button type="submit">Create</Button>
               <Link to="/recruiter">
-                <Button variant="destructive">Cancel</Button>
+                <Button variant="outline">Cancel</Button>
               </Link>
             </CardFooter>
           </Form>
