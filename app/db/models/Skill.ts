@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { model, type InferSchemaType } from "mongoose";
 
 const skillSchema = new mongoose.Schema(
   {
@@ -13,4 +13,7 @@ const skillSchema = new mongoose.Schema(
   },
 );
 
-export default mongoose.model("Skill", skillSchema);
+// Infer TypeScript type for the schema
+export type SkillType = InferSchemaType<typeof skillSchema>;
+// Export the model
+export default model<SkillType>("Skill", skillSchema);

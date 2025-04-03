@@ -30,7 +30,7 @@ export default function AdminItemListAddButton({
         <DialogHeader>
           <DialogTitle>{dialogTitle}</DialogTitle>
           <DialogDescription className="mb-4">{dialogDesc}</DialogDescription>
-          <Form className="flex flex-col gap-2 w-full" method="post">
+          <Form className="flex w-full flex-col gap-2" method="post">
             <Input
               type="text"
               id={`new${label}`}
@@ -39,7 +39,7 @@ export default function AdminItemListAddButton({
               maxLength={50}
               className="w-full"
             ></Input>
-            <div className="w-full flex flex-row gap-4">
+            <div className="flex w-full flex-row gap-4">
               <DialogTrigger className="w-full" asChild>
                 <Button type="reset" className="w-full" variant="outline">
                   Cancel

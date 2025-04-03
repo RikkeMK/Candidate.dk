@@ -7,8 +7,8 @@ import { Button } from "~/components/ui/button";
 
 export default function Signin({ actionData }: Route.ComponentProps) {
   return (
-    <div className="w-11/12 mx-auto pt-20 max-w-md">
-      <h1 className="text-2xl font-bold text-center">Sign In</h1>
+    <div className="mx-auto w-11/12 max-w-md pt-20">
+      <h1 className="text-center text-2xl font-bold">Sign In</h1>
       {/* Sign in form */}
       <Form method="post" className="flex flex-col space-y-4">
         <label className="block">
@@ -36,13 +36,13 @@ export default function Signin({ actionData }: Route.ComponentProps) {
             <p>{actionData?.error}</p>
           </div>
         ) : null}
-        <div className="w-full mt-4">
+        <div className="mt-4 w-full">
           <Button type="submit" className="w-full">
             Sign In
           </Button>
         </div>
       </Form>
-      <p className="text-center mt-4">
+      <p className="mt-4 text-center">
         Don't have an account?{" "}
         <Link to="/signup" className="text-blue-600">
           Sign up
@@ -50,12 +50,12 @@ export default function Signin({ actionData }: Route.ComponentProps) {
       </p>
 
       {/* Social login buttons */}
-      <div className="flex items-center justify-center mt-8">
+      <div className="mt-8 flex items-center justify-center">
         <span className="font-semibold">Or sign in with</span>
       </div>
       <Form method="post" action="/auth/linkedin" className="mt-4">
         <button
-          className="w-full p-3 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50"
+          className="flex w-full items-center justify-center rounded-lg border border-gray-300 p-3 hover:bg-gray-50"
           type="submit"
         >
           <span>Sign up with LinkedIn</span>
@@ -63,7 +63,7 @@ export default function Signin({ actionData }: Route.ComponentProps) {
       </Form>
       <Form method="post" action="/auth/google" className="mt-4">
         <button
-          className="w-full p-3 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50"
+          className="flex w-full items-center justify-center rounded-lg border border-gray-300 p-3 hover:bg-gray-50"
           type="submit"
         >
           <span>Sign up with Google</span>

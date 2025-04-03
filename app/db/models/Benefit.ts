@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { type InferSchemaType, model } from "mongoose";
 
 export const benefitsSchema = new mongoose.Schema(
   {
@@ -30,4 +30,7 @@ export const benefitsSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-export default mongoose.model("Benefit", benefitsSchema);
+
+// Infer TypeScript type for the schema
+export type BenefitType = InferSchemaType<typeof benefitsSchema>;
+export default model<BenefitType>("Benefit", benefitsSchema);

@@ -15,7 +15,7 @@ export const CompanyImageWrapper = ({
   return (
     <div
       className={cn(
-        "h-14 w-14 flex justify-center items-center object-contain",
+        "flex h-14 w-14 items-center justify-center object-contain",
         className,
       )}
     >

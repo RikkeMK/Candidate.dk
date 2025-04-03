@@ -6,8 +6,22 @@ import {
 } from "@react-router/dev/routes";
 
 export default [
-  index("routes/home.tsx"),
-
+  layout("layouts/appLayout.tsx", [
+    index("routes/home.tsx"),
+    route("/candidates/:id", "routes/candidate/candidate.tsx"),
+    route("/recruiter", "routes/recruiter/recruiter-profile.tsx", [
+      route("/recruiter/matchagents", "routes/recruiter/matchagents.tsx"),
+      route(
+        "/recruiter/create-matchagent",
+        "routes/recruiter/create-matchagent.tsx",
+      ),
+      route(
+        "/recruiter/edit-matchagent/:id",
+        "routes/recruiter/edit-matchagent.tsx",
+      ),
+    ]),
+    route("companies", "routes/companies/index.tsx"),
+  ]),
   layout("layouts/authLayout.tsx", [
     route("/auth/google/callback", "routes/auth/google-callback.ts"),
     route("/auth/google", "routes/auth/google.ts"),
@@ -43,7 +57,10 @@ export default [
     route("/admin/educations", "routes/admin/educations.tsx"),
     route("/admin/posts", "routes/admin/posts.tsx"),
   ]),
-  route("/candidates/:id", "routes/candidate/candidate.tsx"),
-  route("/recruiter", "routes/recruiter/recruiter-profile.tsx"),
-  route("companies", "routes/companies/index.tsx"),
+
+  route("/my-profile/", "routes/candidate/my-profile.tsx", [
+    route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
+    route("add-project", "routes/candidate/edit/add-project.tsx"),
+    route("edit-project/:slug", "routes/candidate/edit/edit-project.tsx"),
+  ]),
 ] satisfies RouteConfig;

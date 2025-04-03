@@ -27,9 +27,9 @@ type Company = {
 export default function Admin({ loaderData }: { loaderData: Company[] }) {
   const companies = loaderData;
   return (
-    <div className="p-6 w-full h-full">
-      <h1 className="text-2xl font-bold text-gray-800 mb-4">Companies</h1>
-      <p className="flex text-gray-600 mb-4 gap-2">
+    <div className="h-full w-full p-6">
+      <h1 className="mb-4 text-2xl font-bold text-gray-800">Companies</h1>
+      <p className="mb-4 flex gap-2 text-gray-600">
         Total Companies: {companies.length}
       </p>
 

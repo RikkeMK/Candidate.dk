@@ -89,7 +89,7 @@ export function SkillSelector({
           disabled={disabled}
           className="pr-12"
         />
-        <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+        <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1">
           <span className="text-xs text-gray-500">
             {selectedCount}/{maxSkills}
           </span>
@@ -119,7 +119,7 @@ export function SkillSelector({
                       className={cn(
                         "flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-sm",
                         isSelected
-                          ? "opacity-50 cursor-not-allowed"
+                          ? "cursor-not-allowed opacity-50"
                           : "hover:bg-gray-100 dark:hover:bg-gray-700",
                       )}
                       onClick={() => {

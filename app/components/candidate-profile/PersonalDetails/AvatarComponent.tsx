@@ -1,7 +1,4 @@
-import {
-  Avatar,
-  AvatarFallback,
-} from "~/components/ui/avatar";
+import { Avatar, AvatarFallback } from "~/components/ui/avatar";
 import { UserIcon } from "lucide-react";
 import { cn } from "~/lib/utils";
 import AvatarImage from "./AvatarImage";
@@ -20,13 +17,13 @@ export default function AvatarComponent({
   return (
     <Avatar
       className={cn(
-        "w-32 h-32 border-4 absolute -top-16 left-1/2 transform -translate-x-1/2",
+        "absolute -top-16 left-1/2 h-32 w-32 -translate-x-1/2 transform border-4",
         className,
       )}
     >
       {avatar ? <AvatarImage avatar={avatar} alt={alt} /> : null}
       <AvatarFallback className="bg-gray-200">
-        <UserIcon className="text-gray-400 w-12 h-12" />
+        <UserIcon className="h-12 w-12 text-gray-400" />
       </AvatarFallback>
     </Avatar>
   );

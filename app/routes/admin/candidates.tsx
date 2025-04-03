@@ -1,5 +1,22 @@
+import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+
+import {
+  type ColumnDef,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
+import { MoreHorizontal } from "lucide-react";
+import DeleteUserForm from "~/components/DeleteUserForm";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -8,6 +25,9 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import Candidate from "~/db/models/Candidate";
+import type { EducationType } from "~/db/models/Education";
+import User, { type UserType } from "~/db/models/User";
 import {
   Select,
   SelectContent,
@@ -20,6 +40,7 @@ import Candidate from "~/db/models/Candidate";
 import type { Route } from "./+types/candidates";
 import DeleteUserForm from "~/components/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
+import type { Route } from "./+types/candidates";
 import { useState } from "react";
 import type { MetaArgs } from "react-router";
 
@@ -38,8 +59,116 @@ export async function loader() {
   return candidates;
 }
 
+// Main Admin Component
 export default function Admin({ loaderData }: Route.ComponentProps) {
   const candidates = loaderData;
+  const [nameFilter, setNameFilter] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Simulate loading for demonstration purposes
+  useEffect(() => {
+    setIsLoading(true);
+    const timer = setTimeout(() => setIsLoading(false), 2000); // Simulate 2 seconds of loading
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Column definitions
+  const columns: ColumnDef<typeof User>[] = [
+    {
+      accessorKey: "firstName",
+      header: "First Name",
+      cell: ({ row }) => (
+        <div className="text-left">{row.getValue("firstName")}</div>
+      ),
+      size: 150,
+    },
+    {
+      accessorKey: "lastName",
+      header: "Last Name",
+      cell: ({ row }) => (
+        <div className="text-left">{row.getValue("lastName")}</div>
+      ),
+      size: 150,
+    },
+    {
+      accessorKey: "education",
+      header: "Education",
+      cell: ({ row }) => (
+        <div className="text-left">{row.getValue("education")}</div>
+      ),
+      size: 200,
+    },
+    {
+      accessorKey: "email",
+      header: "Email",
+      cell: ({ row }) => (
+        <div className="text-left">{row.getValue("email")}</div>
+      ),
+      size: 250,
+    },
+    {
+      accessorKey: "actions",
+      header: "Actions",
+      cell: ({ row }) => {
+        const email = row.getValue("email") as string;
+
+        return (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem
+                onClick={() => {
+                  navigator.clipboard.writeText(email);
+                  alert("Email copied to clipboard!");
+                }}
+              >
+                Copy Email
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  navigator.clipboard.writeText(email);
+                  alert("Email copied to clipboard!");
+                }}
+              >
+                View user
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="text-red-500"
+                onClick={() => {
+                  navigator.clipboard.writeText(email);
+                  alert("Email copied to clipboard!");
+                }}
+              >
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        );
+      },
+      size: 150,
+    },
+  ];
+
+  const table = useReactTable({
+    data: loaderData,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    state: {
+      globalFilter: nameFilter,
+    },
+    onGlobalFilterChange: setNameFilter,
+    globalFilterFn: (row, columnId, filterValue) => {
+      const value = row.getValue(columnId) as string;
+      return value.toLowerCase().includes(filterValue.toLowerCase());
+    },
+  });
+
   const [emailsCopied, setEmailsCopied] = useState<boolean>(false);
   const [checkboxesCopied, setCheckboxesCopied] = useState<boolean>(false);
   const [checkedEmails, setCheckedEmails] = useState<string[]>([]);
@@ -127,6 +256,17 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             <SelectItem value="intern">Internship</SelectItem>
           </SelectContent>
         </Select>
+    <div className="w-full">
+      <h1 className="mb-4 text-3xl font-bold">Candidates</h1>
+
+      {/* Add filter input */}
+      <div className="mb-4">
+        <Input
+          placeholder="Filter by first name or last name..."
+          value={nameFilter}
+          onChange={(e) => setNameFilter(e.target.value)}
+          className="max-w-sm"
+        />
       </div>
       <Table>
         <TableHeader>

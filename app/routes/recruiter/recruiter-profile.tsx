@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   isRouteErrorResponse,
   Link,
+  Outlet,
   useFetcher,
   useLoaderData,
   useRouteError,
@@ -274,7 +275,7 @@ export default function ProfilePage() {
       <MaxWidth paddingY={true}>
         <main className="relative grid gap-y-6 md:grid-cols-5 md:gap-x-12 lg:grid-cols-4">
           {/* Sidebar */}
-          <aside className="col-span-1 flex flex-col gap-6 md:col-span-2 lg:col-span-1 md:sticky md:top-24">
+          <aside className="col-span-1 flex flex-col gap-6 md:sticky md:top-24 md:col-span-2 lg:col-span-1">
             {(activeTab === "profile" || activeTab === "bookmarks") && (
               <>
                 <CompanyDetails
@@ -296,16 +297,16 @@ export default function ProfilePage() {
 
                 {errorMessage && (
                   <div
-                    className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative"
+                    className="relative rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700"
                     role="alert"
                   >
                     <span className="block sm:inline">{errorMessage}</span>
                     <span
-                      className="absolute top-0 bottom-0 right-0 px-4 py-3"
+                      className="absolute top-0 right-0 bottom-0 px-4 py-3"
                       onClick={() => setErrorMessage(null)}
                     >
                       <svg
-                        className="fill-current h-6 w-6 text-red-500"
+                        className="h-6 w-6 fill-current text-red-500"
                         role="button"
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 20 20"
@@ -329,7 +330,7 @@ export default function ProfilePage() {
             )}
 
             <Card>
-              <CardContent className="flex flex-col items-center p-6 gap-4">
+              <CardContent className="flex flex-col items-center gap-4 p-6">
                 <div className="text-center dark:text-slate-200">
                   <h3 className="font-bold">Profile Visibility</h3>
                   <p>{profile.visible ? "Visible" : "Hidden"}</p>
@@ -337,7 +338,7 @@ export default function ProfilePage() {
 
                 <visibilityFetcher.Form
                   method="post"
-                  className="flex flex-row gap-2 items-center mb-2"
+                  className="mb-2 flex flex-row items-center gap-2"
                 >
                   <Button
                     type="submit"
@@ -380,15 +381,15 @@ export default function ProfilePage() {
           </aside>
 
           {/* Main Content */}
-          <section className="relative md:col-span-3 col-span-full">
-            <div className="sticky top-24 z-10 bg-white dark:bg-gray-900 pb-4">
+          <section className="relative col-span-full md:col-span-3">
+            <div className="sticky top-24 z-10 bg-white pb-4 dark:bg-gray-900">
               <Tabs
                 defaultValue="profile"
                 value={activeTab}
                 onValueChange={setActiveTab}
-                className="w-full mb-8"
+                className="mb-8 w-full"
               >
-                <div className="flex justify-between items-center mb-4">
+                <div className="mb-4 flex items-center justify-between">
                   <TabsList>
                     <TabsTrigger value="profile">Your profile</TabsTrigger>
                     <TabsTrigger value="bookmarks">
@@ -397,13 +398,16 @@ export default function ProfilePage() {
                   </TabsList>
 
                   <div className="flex gap-2">
-                    <MatchAgentButton
+                    {/* <MatchAgentButton
                       variant="outline"
                       matchAgents={matchAgents}
                       onAddMatchAgent={handleAddMatchAgent}
                       onDeleteMatchAgent={handleDeleteMatchAgent}
                       maxAgents={4}
-                    />
+                    /> */}
+                    <Button variant="outline" className="">
+                      <Link to="/recruiter/matchagents">Match Agents</Link>
+                    </Button>
 
                     <Button asChild>
                       <Link to="/recruiter-profile/edit/general-details">
@@ -443,6 +447,7 @@ export default function ProfilePage() {
           </section>
         </main>
       </MaxWidth>
+      <Outlet />
     </>
   );
 }
@@ -453,7 +458,7 @@ export function ErrorBoundary() {
     return (
       <MaxWidth>
         <div className="py-8">
-          <h1 className="text-2xl font-bold mb-4">
+          <h1 className="mb-4 text-2xl font-bold">
             {error.status} {error.statusText}
           </h1>
           <p>{error.data}</p>
@@ -463,7 +468,7 @@ export function ErrorBoundary() {
   }
   return (
     <MaxWidth>
-      <h1 className="font-bold text-red-500 py-8">
+      <h1 className="py-8 font-bold text-red-500">
         {error instanceof Error
           ? `${error.name}: ${error.message}`
           : "An unknown error occurred"}

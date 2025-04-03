@@ -12,6 +12,8 @@ import {
   DialogTrigger,
 } from "~/components/ui/dialog";
 import AdminItemList from "~/components/AdminItemList";
+import { toast } from "sonner";
+import { useEffect } from "react";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -30,17 +32,22 @@ export default function Admin({
   actionData,
 }: Route.ComponentProps) {
   const skills = loaderData;
+
+  useEffect(() => {
+    if (actionData?.success) {
+      toast.success(actionData.success);
+    }
+    if (actionData?.error) {
+      toast.error(actionData.error, {
+        duration: Infinity,
+      });
+    }
+  }, [actionData]);
+
   return (
-    <div className="p-6 w-full h-full">
-      <div className="flex flex-row place-content-between mb-4 items-center">
-        <h1 className="text-2xl font-bold text-gray-800 mb-4">Skills</h1>
-        {/* display form submission result to user */}
-        {actionData?.error && (
-          <p className="text-destructive">{actionData.error}</p>
-        )}
-        {actionData?.success && (
-          <p className="text-green">{actionData.success}</p>
-        )}
+    <div className="h-full w-full p-6">
+      <div className="mb-4 flex flex-row place-content-between items-center">
+        <h1 className="mb-4 text-2xl font-bold text-gray-800">Skills</h1>
 
         <Dialog>
           <DialogTrigger asChild>
@@ -52,7 +59,7 @@ export default function Admin({
               <DialogDescription className="mb-4">
                 Enter a title for the new skill
               </DialogDescription>
-              <Form className="flex flex-col gap-2 w-full" method="post">
+              <Form className="flex w-full flex-col gap-2" method="post">
                 <Input
                   type="text"
                   id="newskill"
@@ -61,7 +68,7 @@ export default function Admin({
                   maxLength={50}
                   className="w-full"
                 ></Input>
-                <div className="w-full flex flex-row gap-4">
+                <div className="flex w-full flex-row gap-4">
                   <DialogTrigger className="w-full" asChild>
                     <Button type="reset" className="w-full" variant="outline">
                       Cancel

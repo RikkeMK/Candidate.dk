@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { model, type InferSchemaType } from "mongoose";
 
 export const tagsSchema = new mongoose.Schema(
   {
@@ -11,4 +11,7 @@ export const tagsSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-export default mongoose.model("Tag", tagsSchema);
+// Infer TypeScript type for the schema
+export type TagType = InferSchemaType<typeof tagsSchema>;
+// Export the model
+export default model<TagType>("Tag", tagsSchema);
