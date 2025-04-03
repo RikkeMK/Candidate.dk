@@ -274,7 +274,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         </TableHeader>
         <TableBody>
           {candidates.map((candidate: any) => (
-            <TableRow key={candidate.userId?.email}>
+            <TableRow key={candidate._id}>
               <TableCell>
                 <Checkbox
                   checked={checkedEmails.includes(candidate.userId?.email)}
