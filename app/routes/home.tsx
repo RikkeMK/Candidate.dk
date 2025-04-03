@@ -9,6 +9,7 @@ import Education from "~/db/models/Education";
 import Skill from "~/db/models/Skill";
 import Program from "~/db/models/Program";
 import type { CandidateData } from "~/components/CandidateCard";
+import { objectIdToString } from "~/lib/objectId";
 
 import PersonalVideo from "~/components/candidate-profile/PersonalVideo";
 
@@ -115,9 +116,18 @@ const candidates: CandidateData[] = [
 ];
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const educations = await Education.find().lean();
-  const skills = await Skill.find().lean();
-  const programs = await Program.find().lean();
+  const educations = (await Education.find().lean()).map((education) => ({
+    id: objectIdToString(education._id),
+    title: education.title,
+  }));
+  const skills = (await Skill.find().lean()).map((skill) => ({
+    id: objectIdToString(skill._id),
+    title: skill.title,
+  }));
+  const programs = (await Program.find().lean()).map((program) => ({
+    id: objectIdToString(program._id),
+    title: program.title,
+  }));
 
   if (!educations || educations.length === 0) {
     throw new Response("No educations", { status: 404 });
