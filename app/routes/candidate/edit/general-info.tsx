@@ -1,6 +1,5 @@
-import mongoose from "mongoose";
 import { redirect } from "react-router";
-import { useLoaderData, useNavigate, Form } from "react-router";
+import { useNavigate, Form } from "react-router";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +14,6 @@ import { Checkbox } from "~/components/ui/checkbox";
 import { Textarea } from "~/components/ui/textarea";
 import { Label } from "~/components/ui/label";
 import { useState, useEffect } from "react";
-import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import {
   Select,
   SelectContent,
@@ -24,120 +22,66 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { format } from "date-fns";
-import User from "~/db/models/User";
+import User, { type UserType } from "~/db/models/User";
 import Candidate from "~/db/models/Candidate";
-import Education from "~/db/models/Education";
-import Language from "~/db/models/Language";
+import Education, { type EducationType } from "~/db/models/Education";
+import Language, { type LanguageType } from "~/db/models/Language";
 import { getUserFromSession } from "~/services/auth.server";
-import type { LoaderFunctionArgs } from "react-router";
+import type { Route } from "./+types/general-info";
 
-// Define interface for the loader data
-interface LoaderData {
-  candidateData?: {
-    _id: string;
-    userId: string;
-    firstName: string;
-    lastName: string;
-    age?: number;
-    city?: string;
-    postalCode?: string;
-    educationId?: string;
-    education?: {
-      _id: string;
-      title: string;
-    };
-    description?: string;
-    seeking?: string;
-    portfolioLink?: string;
-    externalLinks?: string[];
-    theme?: string;
-    fullTime?: {
-      searching: boolean;
-    };
-    partTime?: {
-      searching: boolean;
-    };
-    internship?: {
-      start?: string;
-      end?: string;
-      searching: boolean;
-    };
-    languages?: Array<{
-      _id: string;
-      title: string;
-    }>;
-  };
-  educations?: Array<{
-    _id: string;
-    title: string;
-  }>;
-  languages?: Array<{
-    _id: string;
-    title: string;
-  }>;
-  error?: string;
-}
-
-export async function loader({
-  request,
-}: LoaderFunctionArgs): Promise<LoaderData> {
+export async function loader({ request }: Route.LoaderArgs) {
   try {
     // Get the authenticated user from the session
     const sessionUser = await getUserFromSession(request);
 
-    if (!sessionUser || !sessionUser._id) {
-      // If no authenticated user, redirect to login
-      throw redirect("/signin");
-    }
-
-    console.log("Authenticated user ID:", sessionUser._id);
-
-    // Find the candidate associated with the authenticated user
+    // Find the candidate associated with the authenticated user with proper population
     const candidate = await Candidate.findOne({ userId: sessionUser._id })
-      .select(
-        "userId fullTime partTime internship languages age city postalCode description seeking externalLinks portfolioLink educationId theme",
-      )
-      .populate("languages")
+      .populate<{ userId: UserType }>("userId")
+      .populate<{ educationId: EducationType }>("educationId")
+      .populate<{ languages: LanguageType[] }>("languages")
       .lean();
-
-    console.log("Raw candidate data:", JSON.stringify(candidate, null, 2));
 
     if (!candidate) {
-      console.log("No candidate found for user:", sessionUser._id);
       return { error: "Candidate profile not found" };
-    }
-
-    // Get user details (first and last name)
-    const userData = await User.findById(sessionUser._id)
-      .select("firstName lastName")
-      .lean();
-
-    console.log("User data:", JSON.stringify(userData, null, 2));
-
-    // Get education details if educationId exists
-    let education = null;
-    if (candidate.educationId) {
-      console.log("Fetching education with ID:", candidate.educationId);
-      education = await Education.findById(candidate.educationId).lean();
-      console.log("Education data:", JSON.stringify(education, null, 2));
     }
 
     // Fetch all available educations for selection
     const educations = await Education.find().lean();
-    console.log("Available educations:", educations.length);
 
     // Fetch all available languages for selection
     const languages = await Language.find().lean();
-    console.log("Available languages:", languages.length);
 
-    // Format dates properly if they exist
+    // Format and normalize the candidate data
     const formattedCandidate = {
       ...candidate,
-      firstName: userData?.firstName || "",
-      lastName: userData?.lastName || "",
-      education: education,
+      _id: candidate._id.toString(),
+      userId: {
+        ...candidate.userId,
+        _id: (candidate.userId as any)._id.toString(),
+      },
+      educationId: candidate.educationId
+        ? (candidate.educationId as any)._id.toString()
+        : "",
+      age: candidate.age ?? null,
+      city: candidate.city || "",
+      postalCode: candidate.postalCode || "",
+      description: candidate.description || "",
+      seeking: candidate.seeking || "",
+      portfolioLink: candidate.portfolioLink || "",
+      externalLinks: candidate.externalLinks || [],
+      languages:
+        candidate.languages?.map((lang) => ({
+          ...lang,
+          _id: lang._id.toString(),
+        })) || [],
+      fullTime: {
+        searching: candidate.fullTime?.searching || false,
+      },
+      partTime: {
+        searching: candidate.partTime?.searching || false,
+      },
       internship: {
-        ...candidate.internship,
+        searching: candidate.internship?.searching || false,
         start: candidate.internship?.start
           ? format(new Date(candidate.internship.start), "yyyy-MM-dd")
           : "",
@@ -145,14 +89,24 @@ export async function loader({
           ? format(new Date(candidate.internship.end), "yyyy-MM-dd")
           : "",
       },
+      theme: candidate.theme || "",
     };
 
-    console.log("Data fetched successfully");
+    // Format educations and languages to have string IDs
+    const formattedEducations = educations.map((edu) => ({
+      ...edu,
+      _id: edu._id.toString(),
+    }));
+
+    const formattedLanguages = languages.map((lang) => ({
+      ...lang,
+      _id: lang._id.toString(),
+    }));
 
     return {
       candidateData: formattedCandidate,
-      educations,
-      languages,
+      educations: formattedEducations,
+      languages: formattedLanguages,
     };
   } catch (error: any) {
     console.error("Error in loader:", error);
@@ -168,12 +122,11 @@ export async function loader({
   }
 }
 
-export default function GeneralInfoModal() {
-  const data = useLoaderData<typeof loader>();
+export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
 
   // If there's an error, just display it
-  if (data.error) {
+  if (loaderData.error) {
     return (
       <Dialog
         open
@@ -188,7 +141,7 @@ export default function GeneralInfoModal() {
             </DialogTitle>
           </DialogHeader>
 
-          <div className="p-4 text-red-600">{data.error}</div>
+          <div className="p-4 text-red-600">{loaderData.error}</div>
 
           <DialogFooter>
             <Button onClick={() => navigate(-1)}>Go Back</Button>
@@ -198,7 +151,7 @@ export default function GeneralInfoModal() {
     );
   }
 
-  const { candidateData, educations, languages } = data;
+  const { candidateData, educations, languages } = loaderData;
 
   const [internshipChecked, setInternshipChecked] = useState(
     candidateData?.internship?.searching || false,
@@ -248,7 +201,7 @@ export default function GeneralInfoModal() {
                   id="firstName"
                   name="firstName"
                   placeholder="First name"
-                  defaultValue={candidateData?.firstName}
+                  defaultValue={candidateData?.userId?.firstName}
                 />
               </div>
               <div>
@@ -259,7 +212,7 @@ export default function GeneralInfoModal() {
                   id="lastName"
                   name="lastName"
                   placeholder="Last name"
-                  defaultValue={candidateData?.lastName}
+                  defaultValue={candidateData?.userId?.lastName}
                 />
               </div>
             </div>
@@ -273,7 +226,7 @@ export default function GeneralInfoModal() {
               name="age"
               type="number"
               placeholder="Age"
-              defaultValue={candidateData?.age}
+              defaultValue={(candidateData as any)?.age}
             />
           </fieldset>
 
@@ -501,4 +454,70 @@ export default function GeneralInfoModal() {
       </DialogContent>
     </Dialog>
   );
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  // try {
+  //   const sessionUser = await getUserFromSession(request);
+  //   if (!sessionUser || !sessionUser._id) {
+  //     throw redirect("/signin");
+  //   }
+  //   const formData = await request.formData();
+  //   // Process form data
+  //   const firstName = formData.get("firstName") as string;
+  //   const lastName = formData.get("lastName") as string;
+  //   const age = formData.get("age") ? Number(formData.get("age")) : undefined;
+  //   const city = formData.get("city") as string;
+  //   const postalCode = formData.get("postalCode") as string;
+  //   const educationId = formData.get("educationId") as string;
+  //   const portfolioLink = formData.get("portfolioLink") as string;
+  //   const externalLinksText = formData.get("externalLinks") as string;
+  //   const externalLinks = externalLinksText
+  //     ? externalLinksText.split("\n").filter((link) => link.trim() !== "")
+  //     : [];
+  //   // Handle language selection
+  //   const languageIds = formData.getAll("languages") as string[];
+  //   // Handle job preferences
+  //   const internshipChecked = formData.get("internship") === "on";
+  //   const partTimeChecked = formData.get("partTime") === "on";
+  //   const fullTimeChecked = formData.get("fullTime") === "on";
+  //   // Get internship dates if applicable
+  //   const internshipStart = internshipChecked
+  //     ? (formData.get("start") as string)
+  //     : undefined;
+  //   const internshipEnd = internshipChecked
+  //     ? (formData.get("end") as string)
+  //     : undefined;
+  //   // Update user information
+  //   await User.findByIdAndUpdate(sessionUser._id, {
+  //     firstName,
+  //     lastName,
+  //   });
+  //   // Update candidate information
+  //   await Candidate.findOneAndUpdate(
+  //     { userId: sessionUser._id },
+  //     {
+  //       age,
+  //       city,
+  //       postalCode,
+  //       educationId,
+  //       portfolioLink,
+  //       externalLinks,
+  //       languages: languageIds,
+  //       "fullTime.searching": fullTimeChecked,
+  //       "partTime.searching": partTimeChecked,
+  //       "internship.searching": internshipChecked,
+  //       "internship.start": internshipStart,
+  //       "internship.end": internshipEnd,
+  //     },
+  //   );
+  //   return redirect("/my-profile");
+  // } catch (error: any) {
+  //   console.error("Error in action:", error);
+  //   // If the error is a redirect, throw it
+  //   if (error instanceof Response && error.status === 302) {
+  //     throw error;
+  //   }
+  //   return { error: error.message || "Error updating candidate data" };
+  // }
 }
