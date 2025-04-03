@@ -114,7 +114,6 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
   );
 }
 
-// I'm not sure if this is the best way to handle the update, but it seems to be working for now without angering the typescript overlords.
 export async function action({ request }: { request: Request }) {
   const currentUser = await getUserFromSession(request);
   if (!currentUser) {
