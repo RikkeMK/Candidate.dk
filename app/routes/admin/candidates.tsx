@@ -15,13 +15,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import User from "~/db/models/User";
+import User, { type UserType } from "~/db/models/User";
 import type { Route } from "./+types/candidates";
 import DeleteUserForm from "~/components/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
+import Candidate from "~/db/models/Candidate";
+import type { EducationType } from "~/db/models/Education";
 
 export async function loader() {
-  const candidates = await User.find({ role: "candidate" }).lean();
+  const candidates = await Candidate.find()
+    .populate<{ educationId: EducationType }>("educationId")
+    .populate<{ userId: UserType }>("userId")
+    .lean();
+
   return candidates;
 }
 
@@ -84,15 +90,17 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         </TableHeader>
         <TableBody>
           {candidates.map((candidate) => (
-            <TableRow key={candidate.email}>
+            <TableRow key={objectIdToString(candidate._id)}>
               <TableCell className="p-4 font-medium">
-                {candidate.firstName} {candidate.lastName}
+                {candidate.userId?.firstName} {candidate.userId?.lastName}
               </TableCell>
-              <TableCell>{candidate.educationId}</TableCell>
-              <TableCell>{candidate.email}</TableCell>
+              <TableCell>{candidate.educationId?.title}</TableCell>
+              <TableCell>{candidate.userId?.email}</TableCell>
               <DeleteUserForm
                 userId={objectIdToString(candidate._id)}
-                prev={candidate.firstName + " " + candidate.lastName}
+                prev={
+                  candidate.userId?.firstName + " " + candidate.userId?.lastName
+                }
               ></DeleteUserForm>
             </TableRow>
           ))}
