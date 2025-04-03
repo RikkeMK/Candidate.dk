@@ -1,4 +1,4 @@
-import { Form } from "react-router";
+import { Form, Link } from "react-router";
 import { useState } from "react";
 import { EditButton } from "./EditButton";
 import { ExternalLinks } from "./ExternalLinks";
@@ -49,55 +49,23 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
   className,
 }) => {
   const [previewAvatar, setPreviewAvatar] = useState(avatar);
-  const [hovering, setHovering] = useState(false);
-
-  // Update preview when a file is selected
-  const handlePreview = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const imageUrl = URL.createObjectURL(file);
-      setPreviewAvatar(imageUrl);
-    }
-  };
 
   return (
     <section className={className}>
       <Card className="relative pt-20">
-        <AvatarWrapper edit={edit}>
-          <Form method="post" encType="multipart/form-data">
-            <label
-              htmlFor="avatar-upload"
-              className="cursor-pointer"
-              onMouseEnter={() => setHovering(true)}
-              onMouseLeave={() => setHovering(false)}
-            >
-              <AvatarImage avatar={previewAvatar} />
-              <input
-                type="file"
-                id="avatar-upload"
-                name="avatar"
-                className="hidden"
-                accept="image/*"
-                onChange={handlePreview} // Preview image before upload
-              />
-              {edit && (
-                <div
-                  className={`bg-opacity-30 absolute inset-0 flex items-center justify-center rounded-full bg-black transition-opacity duration-300 ${hovering ? "opacity-100" : "opacity-0"}`}
-                >
-                  <span className="text-white">Change Image</span>
-                </div>
-              )}
-            </label>
+        {/* Use the enhanced AvatarWrapper with direct to prop */}
+        <Link to="edit/avatar">
+          <AvatarWrapper edit={edit}>
+            <AvatarImage avatar={previewAvatar} />
             {edit && (
-              <button
-                type="submit"
-                className="mt-2 rounded bg-blue-500 p-2 text-white"
-              >
-                Upload
-              </button>
+              <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all hover:opacity-100">
+                <div className="bg-opacity-80 hover:bg-opacity-100 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-all">
+                  <span className="text-black">Edit</span>
+                </div>
+              </div>
             )}
-          </Form>
-        </AvatarWrapper>
+          </AvatarWrapper>
+        </Link>
 
         <CardContent className="flex flex-col items-center justify-center text-center">
           {companyName && (
@@ -126,8 +94,8 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
                 />
                 <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all hover:opacity-100">
                   <EditButton
-                    to="edit/avatar"
-                    title="Edit Profile Image"
+                    to="edit/companyImage"
+                    title="Edit Company Image"
                     withBackground
                   />
                 </div>
