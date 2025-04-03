@@ -210,6 +210,7 @@ export default function ProfilePage() {
                   </div>
                 )}
 
+                <Link to="/recruiter/edit-contactperson">Edit</Link>
                 <ContactPersonCard
                   contacts={contacts}
                   edit={true}
