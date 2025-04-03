@@ -39,9 +39,7 @@ export default function PersonalDetails({
           alt={`${firstName || ""} ${lastName || ""}`}
         />
         <div className="absolute top-5 right-6 ml-2 flex justify-end">
-          {editable && (
-            <EditButton to="edit/general" title="Edit general info" />
-          )}
+          {editable && <EditButton to="general" title="Edit general info" />}
         </div>
 
         <CardHeader className="mt-8">

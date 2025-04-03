@@ -28,6 +28,7 @@ import Education, { type EducationType } from "~/db/models/Education";
 import Language, { type LanguageType } from "~/db/models/Language";
 import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "./+types/general-info";
+import SelectComboBox from "~/components/SelectComboBox";
 
 export async function loader({ request }: Route.LoaderArgs) {
   try {
@@ -263,34 +264,23 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
           <fieldset className="space-y-3">
             <legend className="mb-2 text-lg font-bold">Language</legend>
             <div className="flex flex-col gap-2">
-              <Select name="languages">
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select languages" />
-                </SelectTrigger>
-                <SelectContent>
-                  {languages?.map((language) => (
-                    <SelectItem key={language._id} value={language._id}>
-                      {language.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              <div className="mt-2 flex flex-wrap gap-2">
-                {candidateData?.languages?.map((language) => (
-                  <div
-                    key={language._id}
-                    className="flex items-center gap-1 rounded-md bg-gray-100 px-2 py-1"
-                  >
-                    <span>{language.title}</span>
-                    <input
-                      type="hidden"
-                      name="languages"
-                      value={language._id}
-                    />
-                  </div>
-                ))}
-              </div>
+              <SelectComboBox
+                items={
+                  languages?.map((language) => ({
+                    id: language._id,
+                    title: language.title,
+                  })) || []
+                }
+                placeholder="Select languages"
+                name="languages"
+                label="Languages"
+                emptyText="No languages found"
+                defaultSelected={
+                  candidateData?.languages?.map((lang) => lang._id) || []
+                }
+                badgeVariant="secondary"
+                maxItems={5}
+              />
             </div>
           </fieldset>
 
