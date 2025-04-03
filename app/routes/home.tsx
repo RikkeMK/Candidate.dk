@@ -6,8 +6,6 @@ import { CardHeader, CardTitle } from "~/components/ui/card";
 import { Card } from "~/components/ui/card";
 import CandidateCard from "~/components/CandidateCard";
 import type { CandidateData } from "~/components/CandidateCard";
-import Footer from "~/components/Footer";
-
 import PersonalVideo from "~/components/candidate-profile/PersonalVideo";
 
 export function meta({}: Route.MetaArgs) {
