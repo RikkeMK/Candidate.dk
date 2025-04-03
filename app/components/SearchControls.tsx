@@ -1,4 +1,4 @@
-import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
+import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group-forside";
 import { Switch } from "~/components/ui/switch";
 import { Input } from "~/components/ui/input";
 
