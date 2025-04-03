@@ -2,6 +2,8 @@ import type { Route } from "./+types/skills";
 import AdminItemList from "~/components/AdminItemList";
 import Program from "~/db/models/Program";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
 import type { MetaArgs } from "react-router";
 
@@ -22,6 +24,17 @@ export default function Admin({
   actionData,
 }: Route.ComponentProps) {
   const programs = loaderData;
+
+  useEffect(() => {
+    if (actionData?.success) {
+      toast.success(actionData.success);
+    }
+    if (actionData?.error) {
+      toast.error(actionData.error, {
+        duration: Infinity,
+      });
+    }
+  }, [actionData]);
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">

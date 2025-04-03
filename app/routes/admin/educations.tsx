@@ -1,9 +1,10 @@
-import type { Route } from "./+types/skills";
+import { useEffect } from "react";
+import type { MetaArgs } from "react-router";
+import { toast } from "sonner";
 import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import Education from "~/db/models/Education";
-import Prompt from "~/db/models/Prompt";
-import type { MetaArgs } from "react-router";
+import type { Route } from "./+types/skills";
 
 export function meta({}: MetaArgs) {
   return [
@@ -22,17 +23,22 @@ export default function Admin({
   actionData,
 }: Route.ComponentProps) {
   const educations = loaderData;
+
+  useEffect(() => {
+    if (actionData?.success) {
+      toast.success(actionData.success);
+    }
+    if (actionData?.error) {
+      toast.error(actionData.error, {
+        duration: Infinity,
+      });
+    }
+  }, [actionData]);
+
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
         <h1 className="mb-4 text-2xl font-bold text-gray-800">Educations</h1>
-        {/* display form submission result to user */}
-        {actionData?.error && (
-          <p className="text-destructive">{actionData.error}</p>
-        )}
-        {actionData?.success && (
-          <p className="text-green">{actionData.success}</p>
-        )}
 
         <AdminItemListAddButton
           label="education"
