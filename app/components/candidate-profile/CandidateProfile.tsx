@@ -10,7 +10,7 @@ import PersonalDetails from "./PersonalDetails/PersonalDetails";
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
-import type { CandidateType } from "~/types/candidate";
+import type { CandidateType } from "~/db/models/Candidate";
 import { Outlet } from "react-router";
 
 export type ViewMode = "public" | "owner";

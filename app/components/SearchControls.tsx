@@ -1,13 +1,27 @@
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import { Switch } from "~/components/ui/switch";
 import { Input } from "~/components/ui/input";
+import { useState } from "react";
 
 /*===============================================
-=         This search controls is hardcoded for now, but needs to be 
-updated with skills and programs from the database.            =
+=                =
 ===============================================*/
 
-export default function SearchControls() {
+interface SearchControlsProps {
+  onSearch?: (query: string) => void;
+}
+
+export default function SearchControls({ onSearch }: SearchControlsProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+    if (onSearch) {
+      onSearch(query);
+    }
+  };
+
   return (
     <div className="flex w-full flex-col gap-4">
       <div>
@@ -34,7 +48,13 @@ export default function SearchControls() {
             <Switch />
           </div>
         </div>
-        <Input className="w-full" variant="search" placeholder="Search" />
+        <Input
+          className="w-full"
+          variant="search"
+          placeholder="Search"
+          value={searchQuery}
+          onChange={handleSearch}
+        />
       </div>
     </div>
   );
