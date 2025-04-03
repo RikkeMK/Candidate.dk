@@ -11,6 +11,7 @@ import { Label } from "../../../components/ui/label";
 import Candidate from "~/db/models/Candidate";
 import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "./+types/add-timeline-event";
+import { RadioGroup, RadioGroupItem } from "../../../components/ui/radio-group";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await getUserFromSession(request);
@@ -95,30 +96,56 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
 
           {/* Right Column: The Form */}
           <section>
-            <Form className="flex w-full flex-col gap-2" method="post">
+            <Form className="flex w-full flex-col gap-4" method="post">
               {/* Start date */}
-              <Label htmlFor="start">Start date</Label>
-              <Input type="date" id="start" name="start" className="w-full" />
+              <div>
+                <Label htmlFor="start">Start date</Label>
+                <Input type="date" id="start" name="start" className="w-full" />
+              </div>
 
               {/* End date */}
-              <Label htmlFor="end">End date</Label>
-              <Input type="date" id="end" name="end" className="w-full" />
+              <div>
+                <Label htmlFor="end">End date</Label>
+                <Input type="date" id="end" name="end" className="w-full" />
+              </div>
 
               {/* Event type */}
-              <Label>Event type</Label>
+              <div className="flex flex-col gap-4 py-4">
+                <Label>Event type</Label>
+                <RadioGroup
+                  defaultValue="work"
+                  className="flex w-full flex-row gap-2"
+                >
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="work" id="r1" />
+                    <Label htmlFor="r1">Work</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="education" id="r2" />
+                    <Label htmlFor="r2">Education</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="voluntary" id="r3" />
+                    <Label htmlFor="r3">Voluntary</Label>
+                  </div>
+                </RadioGroup>
+              </div>
 
               {/* Title */}
-              <Label htmlFor="title">Title</Label>
-              <Input
-                type="text"
-                id="title"
-                name="title"
-                placeholder="Ex: Software Developer"
-                maxLength={50}
-                className="w-full"
-              />
+              <div>
+                <Label htmlFor="title">Title</Label>
+                <Input
+                  type="text"
+                  id="title"
+                  name="title"
+                  placeholder="Ex: Software Developer"
+                  maxLength={50}
+                  className="w-full"
+                />
+              </div>
 
               {/* Place */}
+              <div>
               <Label htmlFor="place">Place</Label>
               <Input
                 type="text"
@@ -128,8 +155,10 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
                 maxLength={50}
                 className="w-full"
               />
+              </div>
 
               {/* Description */}
+              <div>
               <Label htmlFor="description">Description</Label>
               <textarea
                 id="description"
@@ -139,7 +168,7 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
                 className="w-full rounded border p-1"
               />
               <p className="text-muted-foreground text-sm">0 / 200</p>
-              {/* If you want a character count, add a small JS snippet. */}
+              </div>
 
               {/* Buttons */}
               <div className="flex justify-end gap-4">
