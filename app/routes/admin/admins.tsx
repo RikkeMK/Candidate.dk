@@ -2,8 +2,8 @@ import type { MetaArgs } from "react-router";
 
 export function meta({}: MetaArgs) {
   return [
-    { title: "Dashboard | Recruiters" },
-    { name: "description", content: "Recruiters Dashboard Page" },
+    { title: "Dashboard | Admins" },
+    { name: "description", content: "Admins Dashboard Page" },
   ];
 }
 
