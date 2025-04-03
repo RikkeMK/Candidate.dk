@@ -15,6 +15,15 @@ export default [
         "edit-contactperson",
         "routes/recruiter/edit/edit-contactperson.tsx",
       ),
+      route("/recruiter/matchagents", "routes/recruiter/matchagents.tsx"),
+      route(
+        "/recruiter/create-matchagent",
+        "routes/recruiter/create-matchagent.tsx",
+      ),
+      route(
+        "/recruiter/edit-matchagent/:id",
+        "routes/recruiter/edit-matchagent.tsx",
+      ),
     ]),
     route("companies", "routes/companies/index.tsx"),
   ]),
@@ -52,5 +61,11 @@ export default [
     route("/admin/competences", "routes/admin/competences.tsx"),
     route("/admin/educations", "routes/admin/educations.tsx"),
     route("/admin/posts", "routes/admin/posts.tsx"),
+  ]),
+
+  route("/my-profile/", "routes/candidate/my-profile.tsx", [
+    route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
+    route("add-project", "routes/candidate/edit/add-project.tsx"),
+    route("edit-project/:slug", "routes/candidate/edit/edit-project.tsx"),
   ]),
 ] satisfies RouteConfig;

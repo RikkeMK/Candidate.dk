@@ -16,4 +16,7 @@ export type PersonalCompetenceType = InferSchemaType<
   typeof personalCompetencesSchema
 >;
 // Export the model
-export default model<PersonalCompetenceType>("PersonalCompetence", personalCompetencesSchema);
+export default model<PersonalCompetenceType>(
+  "PersonalCompetence",
+  personalCompetencesSchema,
+);
