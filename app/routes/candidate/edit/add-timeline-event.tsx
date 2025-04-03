@@ -1,0 +1,203 @@
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+} from "../../../components/ui/dialog";
+import { Button } from "../../../components/ui/button";
+import { Form, redirect, useNavigate } from "react-router";
+import { Input } from "../../../components/ui/input";
+import { Label } from "../../../components/ui/label";
+import Candidate from "~/db/models/Candidate";
+import { getUserFromSession } from "~/services/auth.server";
+import type { Route } from "./+types/add-timeline-event";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const currentUser = await getUserFromSession(request);
+  if (!currentUser) {
+    return redirect("/signin");
+  }
+
+  // Get the candidate, including the timeline array
+  const candidate = await Candidate.findOne({ userId: currentUser._id }).lean();
+  if (!candidate) {
+    throw new Response("Candidate not found", { status: 404 });
+  }
+
+  // Return the entire timeline array
+  return candidate.timeline || [];
+}
+
+export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
+  const navigate = useNavigate();
+
+  // The returned timeline is an array of objects
+  const timeline = loaderData as Array<{
+    start?: string;
+    end?: string;
+    eventtype?: string;
+    title?: string;
+    place?: string;
+    description?: string;
+  }>;
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) navigate(-1);
+      }}
+    >
+      <DialogContent className="max-w-3xl">
+        <DialogTitle>Create timeline event</DialogTitle>
+
+        <div className="grid grid-cols-[1fr_1fr] gap-6">
+          {/* Left Column */}
+          <aside className="text-muted-foreground mb-2 flex flex-col items-start gap-4 text-sm">
+            {timeline.length === 0 ? (
+              <>
+                <p>You can add, edit and remove events from your timeline.</p>
+                <p>Events you have created will be shown here.</p>
+                <p>You can create a maximum of 10 timeline events.</p>
+              </>
+            ) : (
+              timeline.map((event, index) => {
+                return (
+                  <div
+                    key={index}
+                    className="w-full rounded border bg-gray-50 p-2"
+                  >
+                    {/* Convert dates to nice strings if needed */}
+                    <p className="text-xs text-gray-600">
+                      {event.start
+                        ? new Date(event.start).toLocaleDateString("en-GB", {
+                            month: "short",
+                            year: "numeric",
+                          })
+                        : "No start"}{" "}
+                      -{" "}
+                      {event.end
+                        ? new Date(event.end).toLocaleDateString("en-GB", {
+                            month: "short",
+                            year: "numeric",
+                          })
+                        : "now"}
+                    </p>
+                    <p className="font-bold">{event.title || "Untitled"}</p>
+                    <p>{event.place}</p>
+                    <p>{event.description}</p>
+                  </div>
+                );
+              })
+            )}
+            <Button variant="outline">+ Add timeline event</Button>
+          </aside>
+
+          {/* Right Column: The Form */}
+          <section>
+            <Form className="flex w-full flex-col gap-2" method="post">
+              {/* Start date */}
+              <Label htmlFor="start">Start date</Label>
+              <Input type="date" id="start" name="start" className="w-full" />
+
+              {/* End date */}
+              <Label htmlFor="end">End date</Label>
+              <Input type="date" id="end" name="end" className="w-full" />
+
+              {/* Event type */}
+              <Label>Event type</Label>
+
+              {/* Title */}
+              <Label htmlFor="title">Title</Label>
+              <Input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="Ex: Software Developer"
+                maxLength={50}
+                className="w-full"
+              />
+
+              {/* Place */}
+              <Label htmlFor="place">Place</Label>
+              <Input
+                type="text"
+                id="place"
+                name="place"
+                placeholder="Ex: TechCorp Inc."
+                maxLength={50}
+                className="w-full"
+              />
+
+              {/* Description */}
+              <Label htmlFor="description">Description</Label>
+              <textarea
+                id="description"
+                name="description"
+                placeholder="Brief overview, responsibilities, etc."
+                maxLength={200}
+                className="w-full rounded border p-1"
+              />
+              <p className="text-muted-foreground text-sm">0 / 200</p>
+              {/* If you want a character count, add a small JS snippet. */}
+
+              {/* Buttons */}
+              <div className="flex justify-end gap-4">
+                <DialogTrigger asChild>
+                  <Button type="reset" variant="outline">
+                    Cancel
+                  </Button>
+                </DialogTrigger>
+                <Button type="submit">Create Event</Button>
+              </div>
+            </Form>
+          </section>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export async function action({ request }: { request: Request }) {
+  // Verify user
+  const currentUser = await getUserFromSession(request);
+  if (!currentUser) {
+    return redirect("/signin");
+  }
+
+  // Find candidate
+  const candidate = await Candidate.findOne({ userId: currentUser._id });
+  if (!candidate) {
+    throw new Response("Candidate not found", { status: 404 });
+  }
+
+  // Extract form data
+  const formData = await request.formData();
+  const start = formData.get("start");
+  const end = formData.get("end");
+  const eventtype = formData.get("eventtype");
+  const title = formData.get("title");
+  const place = formData.get("place");
+  const description = formData.get("description");
+
+  // Convert start/end to Date objects (if not empty)
+  const startDate = typeof start === "string" && start ? new Date(start) : null;
+  const endDate = typeof end === "string" && end ? new Date(end) : null;
+
+  // Build new timeline event object
+  const newEvent = {
+    start: startDate,
+    end: endDate,
+    eventtype,
+    title,
+    place,
+    description,
+  };
+
+  // Push into timeline array & save
+  candidate.timeline.push(newEvent);
+  await candidate.save();
+
+  // Redirect to your profile page
+  return redirect("/my-profile/add-timeline-event");
+}
