@@ -10,7 +10,6 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
-import DeleteUserForm from "~/components/DeleteUserForm";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,7 +24,6 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import Candidate from "~/db/models/Candidate";
 import type { EducationType } from "~/db/models/Education";
 import User, { type UserType } from "~/db/models/User";
 import {
@@ -37,11 +35,9 @@ import {
 } from "~/components/ui/select";
 import { Checkbox } from "~/components/ui/checkbox";
 import Candidate from "~/db/models/Candidate";
-import type { Route } from "./+types/candidates";
 import DeleteUserForm from "~/components/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/candidates";
-import { useState } from "react";
 import type { MetaArgs } from "react-router";
 
 export function meta({}: MetaArgs) {
@@ -222,7 +218,16 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
         </Button>
       </div>
-      <Input className="my-4" />
+    <div className="w-full">
+      {/* Add filter input */}
+      <div className="mb-4 mt-4">
+        <Input
+          placeholder="Filter by first name or last name..."
+          value={nameFilter}
+          onChange={(e) => setNameFilter(e.target.value)}
+          className="max-w-sm"
+        />
+      </div>
       <div className="flex justify-between gap-4 my-4">
         <Select>
           <SelectTrigger className="w-[180px]">
@@ -254,20 +259,9 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             <SelectItem value="partime">Part Time</SelectItem>
             <SelectItem value="fulltime">Full time</SelectItem>
             <SelectItem value="intern">Internship</SelectItem>
-          </SelectContent>
-        </Select>
-    <div className="w-full">
-      <h1 className="mb-4 text-3xl font-bold">Candidates</h1>
-
-      {/* Add filter input */}
-      <div className="mb-4">
-        <Input
-          placeholder="Filter by first name or last name..."
-          value={nameFilter}
-          onChange={(e) => setNameFilter(e.target.value)}
-          className="max-w-sm"
-        />
-      </div>
+        </SelectContent>
+      </Select>
+    </div>
       <Table>
         <TableHeader>
           <TableRow>
@@ -308,7 +302,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             </TableRow>
           ))}
         </TableBody>
-      </Table>
+        </Table>
+      </div>
     </div>
   );
 }
