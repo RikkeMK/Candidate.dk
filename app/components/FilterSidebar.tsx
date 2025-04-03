@@ -1,11 +1,6 @@
 import { useState } from "react";
 import { Checkbox } from "~/components/ui/checkbox";
 
-/*===============================================
-=         This filter sidebar is hardcoded for now, but needs to be 
-updated with skills and programs from the database.            =
-===============================================*/
-
 interface FilterSidebarProps {
   educations: { id: string; title: string }[];
   skills: { id: string; title: string }[];
