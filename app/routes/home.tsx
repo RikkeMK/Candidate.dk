@@ -9,7 +9,6 @@ import Education from "~/db/models/Education";
 import Skill from "~/db/models/Skill";
 import Program from "~/db/models/Program";
 import type { CandidateData } from "~/components/CandidateCard";
-
 import PersonalVideo from "~/components/candidate-profile/PersonalVideo";
 
 export function meta({}: Route.MetaArgs) {
