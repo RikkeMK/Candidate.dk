@@ -26,7 +26,7 @@ export default function EditItemForm({
 
   useEffect(() => {
     if (fetcher.data) {
-      if ((fetcher.data.modifiedCount = 1)) {
+      if (fetcher.data.modifiedCount === 1) {
         toast.success("Updated " + prev + " sucessfully!");
       } else {
         toast.error("Failed to update " + prev, {
