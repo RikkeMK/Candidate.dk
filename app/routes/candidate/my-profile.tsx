@@ -40,7 +40,7 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
     <div>
     <CandidateProfile
       candidate={candidate as unknown as CandidateType}
-      viewMode={viewMode}
+      viewMode="owner"
     />
     <Outlet />
     </div>
