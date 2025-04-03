@@ -25,10 +25,10 @@ export async function loader({ request }: Route.LoaderArgs) {
     return redirect("/recruiter");
   }
 
-  const matchAgent = recruiter.matchAgent || [];
+  const matchAgents = recruiter.matchAgent || [];
 
   return {
-    matchAgents: matchAgent.map((agent) => ({
+    matchAgents: matchAgents.map((agent) => ({
       id: agent._id.toString(),
       ...agent,
     })),
