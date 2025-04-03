@@ -6,6 +6,7 @@ import {
   Briefcase,
 } from "lucide-react";
 import EditButton from "~/components/EditButton";
+import {Link} from "react-router"
 
 interface TimelineProps {
   editable?: boolean;
@@ -17,7 +18,7 @@ export default function Timeline({ editable = false }: TimelineProps) {
       <Card className="p-6">
         <div className="mb-2 flex justify-between text-lg font-bold">
           <CardTitle>Experience timeline</CardTitle>
-          {editable && <EditButton to="/edit/timeline" title="Edit timeline" />}
+          {editable && <EditButton to="/my-profile/add-timeline-event" title="Edit timeline" />}
         </div>
         <div className="flex gap-4">
           <div className="flex items-center">
@@ -32,9 +33,10 @@ export default function Timeline({ editable = false }: TimelineProps) {
           </div>
         </div>
         {editable && (
-          <div className="flex gap-1 p-1 text-gray-400 hover:text-black">
+          <Link to="add-timeline-event" className="flex gap-1 p-1 text-foreground hover:text-blue">
             <CirclePlus /> <p>Add timeline event</p>
-          </div>
+          </Link>
+
         )}
       </Card>
     </>
