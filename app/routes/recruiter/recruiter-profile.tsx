@@ -23,7 +23,6 @@ import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentMod
 import type { Route } from "../+types/home";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
-import { Outlet } from "react-router";
 
 interface ContactPerson {
   id: string;
@@ -211,7 +210,6 @@ export default function ProfilePage() {
                   </div>
                 )}
 
-                <Link to="/recruiter/edit-contactperson">Edit</Link>
                 <ContactPersonCard
                   contacts={contacts}
                   edit={true}
