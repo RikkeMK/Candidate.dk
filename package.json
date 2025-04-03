@@ -7,7 +7,9 @@
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
-    "format": "prettier --write ."
+    "format:check": "prettier --check .",
+    "format": "prettier --write .",
+    "test": "echo \"No tests specified\" && exit 0"
   },
   "prettier": {
     "plugins": [
@@ -65,8 +67,5 @@
     "typescript": "^5.7.2",
     "vite": "^5.4.11",
     "vite-tsconfig-paths": "^5.1.4"
-  },
-  "optionalDependencies": {
-    "@rollup/rollup-linux-x64-musl": "^4.9.5"
   }
 }

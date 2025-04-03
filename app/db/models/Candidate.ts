@@ -138,5 +138,6 @@ candidateSchema.index({ userId: 1 });
 
 // Infer TypeScript type for the schema
 export type CandidateType = InferSchemaType<typeof candidateSchema>;
+
 // Export the model
 export default model<CandidateType>("Candidate", candidateSchema);
