@@ -5,7 +5,7 @@ import CandidateProfile, {
   type ViewMode,
 } from "~/components/candidate-profile/CandidateProfile";
 import { getUserFromSession } from "~/services/auth.server";
-import { redirect } from "react-router";
+import { Outlet, redirect } from "react-router";
 
 export async function loader({ request }: Route.LoaderArgs) {
   // Get the current user from the session
@@ -36,9 +36,12 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
 
   // Use a type assertion to fix the ObjectId type mismatch
   return (
+    <div>
     <CandidateProfile
       candidate={candidate as unknown as CandidateType}
       viewMode={viewMode}
     />
+    <Outlet />
+    </div>
   );
 }

@@ -90,7 +90,6 @@ export default function CandidateProfile({
 
           <SimilarCandidates />
         </div>
-        <Outlet />
       </div>
     </>
   );
