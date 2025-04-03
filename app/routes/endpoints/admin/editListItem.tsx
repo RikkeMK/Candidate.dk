@@ -41,4 +41,5 @@ export async function action({ request, params }: Route.ActionArgs) {
       break;
     }
   }
+  return response;
 }
