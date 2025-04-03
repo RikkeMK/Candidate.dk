@@ -206,8 +206,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   };
 
   return (
-    <div className="p-6 w-full h-full">
-      <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
+    <div className="h-full w-full p-6">
+      <h1 className="mb-4 text-2xl font-bold text-gray-800">Candidate</h1>
       <div className="flex gap-2">
         <Button onClick={gatherCheckedBoxes}>
           {checkboxesCopied
@@ -218,90 +218,90 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
         </Button>
       </div>
-    <div className="w-full">
-      {/* Add filter input */}
-      <div className="mb-4 mt-4">
-        <Input
-          placeholder="Filter by first name or last name..."
-          value={nameFilter}
-          onChange={(e) => setNameFilter(e.target.value)}
-          className="max-w-sm"
-        />
-      </div>
-      <div className="flex justify-between gap-4 my-4">
-        <Select>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="All Educations" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All educations</SelectItem>
-            <SelectItem value="mmd">Multimediedesigner</SelectItem>
-            <SelectItem value="dicon">Digital Concept Development</SelectItem>
-            <SelectItem value="web">Web Development</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="All Users" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="public">Public</SelectItem>
-            <SelectItem value="private">Private</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="All Jobtypes" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="partime">Part Time</SelectItem>
-            <SelectItem value="fulltime">Full time</SelectItem>
-            <SelectItem value="intern">Internship</SelectItem>
-        </SelectContent>
-      </Select>
-    </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="text-left">Select</TableHead>
-            <TableHead className="pl-1">Name</TableHead>
-            <TableHead>Education</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {candidates.map((candidate: any) => (
-            <TableRow key={candidate._id}>
-              <TableCell>
-                <Checkbox
-                  checked={checkedEmails.includes(candidate.userId?.email)}
-                  onCheckedChange={(checked) =>
-                    handleCheck(candidate.userId?.email, Boolean(checked))
-                  }
-                />
-              </TableCell>
-              <TableCell className="font-medium p-4 pl-1">
-                {candidate.userId?.firstName} {candidate.userId?.lastName}
-              </TableCell>
-              <TableCell>
-                {candidate.educationId
-                  ? candidate.educationId.title ||
-                    candidate.educationId.toString()
-                  : "N/A"}
-              </TableCell>
-              <TableCell>{candidate.userId?.email}</TableCell>
-              <TableCell>
-                <DeleteUserForm
-                  userId={objectIdToString(candidate.userId?._id)}
-                  prev={`${candidate.userId?.firstName} ${candidate.userId?.lastName}`}
-                />
-              </TableCell>
+      <div className="w-full">
+        {/* Add filter input */}
+        <div className="mt-4 mb-4">
+          <Input
+            placeholder="Filter by first name or last name..."
+            value={nameFilter}
+            onChange={(e) => setNameFilter(e.target.value)}
+            className="max-w-sm"
+          />
+        </div>
+        <div className="my-4 flex justify-between gap-4">
+          <Select>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="All Educations" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All educations</SelectItem>
+              <SelectItem value="mmd">Multimediedesigner</SelectItem>
+              <SelectItem value="dicon">Digital Concept Development</SelectItem>
+              <SelectItem value="web">Web Development</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="All Users" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="public">Public</SelectItem>
+              <SelectItem value="private">Private</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="All Jobtypes" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="partime">Part Time</SelectItem>
+              <SelectItem value="fulltime">Full time</SelectItem>
+              <SelectItem value="intern">Internship</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="text-left">Select</TableHead>
+              <TableHead className="pl-1">Name</TableHead>
+              <TableHead>Education</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Actions</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
+          </TableHeader>
+          <TableBody>
+            {candidates.map((candidate: any) => (
+              <TableRow key={candidate._id}>
+                <TableCell>
+                  <Checkbox
+                    checked={checkedEmails.includes(candidate.userId?.email)}
+                    onCheckedChange={(checked) =>
+                      handleCheck(candidate.userId?.email, Boolean(checked))
+                    }
+                  />
+                </TableCell>
+                <TableCell className="p-4 pl-1 font-medium">
+                  {candidate.userId?.firstName} {candidate.userId?.lastName}
+                </TableCell>
+                <TableCell>
+                  {candidate.educationId
+                    ? candidate.educationId.title ||
+                      candidate.educationId.toString()
+                    : "N/A"}
+                </TableCell>
+                <TableCell>{candidate.userId?.email}</TableCell>
+                <TableCell>
+                  <DeleteUserForm
+                    userId={objectIdToString(candidate.userId?._id)}
+                    prev={`${candidate.userId?.firstName} ${candidate.userId?.lastName}`}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
         </Table>
       </div>
     </div>

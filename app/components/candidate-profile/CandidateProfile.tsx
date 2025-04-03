@@ -70,7 +70,10 @@ export default function CandidateProfile({
           />
           <Timeline editable={isOwner} />
 
-          <FeaturedProjects editable={isOwner} projects={candidate.projects || []} />
+          <FeaturedProjects
+            editable={isOwner}
+            projects={candidate.projects || []}
+          />
 
           <PersonalVideo editable={isOwner} />
 
