@@ -1,19 +1,23 @@
 import { Card, CardTitle } from "~/components/ui/card";
 import {
-  PencilLine,
   CirclePlus,
   HeartHandshake,
   GraduationCap,
   Briefcase,
 } from "lucide-react";
+import EditButton from "~/components/EditButton";
 
-export default function Timeline() {
+interface TimelineProps {
+  editable?: boolean;
+}
+
+export default function Timeline({ editable = false }: TimelineProps) {
   return (
     <>
       <Card className="p-6">
         <div className="mb-2 flex justify-between text-lg font-bold">
           <CardTitle>Experience timeline</CardTitle>
-          <PencilLine className="p-1 text-gray-400 hover:text-black" />
+          {editable && <EditButton to="/edit/timeline" title="Edit timeline" />}
         </div>
         <div className="flex gap-4">
           <div className="item-center flex">
@@ -27,9 +31,11 @@ export default function Timeline() {
             <p>Started working on React Router</p>
           </div>
         </div>
-        <div className="flex gap-1 p-1 text-gray-400 hover:text-black">
-          <CirclePlus /> <p>Add timeline event</p>
-        </div>
+        {editable && (
+          <div className="flex gap-1 p-1 text-gray-400 hover:text-black">
+            <CirclePlus /> <p>Add timeline event</p>
+          </div>
+        )}
       </Card>
     </>
   );
