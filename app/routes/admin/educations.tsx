@@ -1,9 +1,17 @@
 import { useEffect } from "react";
-import type { Route } from "./+types/skills";
+import type { MetaArgs } from "react-router";
+import { toast } from "sonner";
 import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import Education from "~/db/models/Education";
-import { toast } from "sonner";
+import type { Route } from "./+types/skills";
+
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Educations" },
+    { name: "description", content: "Educations Dashboard Page" },
+  ];
+}
 
 export async function loader() {
   const educations = await Education.find().lean();

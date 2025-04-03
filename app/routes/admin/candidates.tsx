@@ -10,7 +10,6 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
-import DeleteUserForm from "~/components/DeleteUserForm";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,18 +24,34 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import Candidate from "~/db/models/Candidate";
 import type { EducationType } from "~/db/models/Education";
 import User, { type UserType } from "~/db/models/User";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { Checkbox } from "~/components/ui/checkbox";
+import Candidate from "~/db/models/Candidate";
+import DeleteUserForm from "~/components/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/candidates";
+import type { MetaArgs } from "react-router";
+
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Candidates" },
+    { name: "description", content: "Candidates Dashboard Page" },
+  ];
+}
 
 export async function loader() {
   const candidates = await Candidate.find()
     .populate<{ educationId: EducationType }>("educationId")
-    .populate<{ userId: UserType }>("userId")
+    .populate<{ userId: any }>("userId")
     .lean();
-
   return candidates;
 }
 
@@ -150,12 +165,62 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     },
   });
 
-  return (
-    <div className="w-full">
-      <h1 className="mb-4 text-3xl font-bold">Candidates</h1>
+  const [emailsCopied, setEmailsCopied] = useState<boolean>(false);
+  const [checkboxesCopied, setCheckboxesCopied] = useState<boolean>(false);
+  const [checkedEmails, setCheckedEmails] = useState<string[]>([]);
 
+  // Function to gather all candidate emails and copy them to the clipboard
+  const gatherAllEmails = () => {
+    const emails = candidates
+      .map((candidate: any) => candidate.userId?.email)
+      .filter((email: string | undefined) => email !== undefined);
+    navigator.clipboard
+      .writeText(emails.join(", "))
+      .then(() => {
+        setEmailsCopied(true);
+        setTimeout(() => setEmailsCopied(false), 2500);
+      })
+      .catch((err) => console.error("Could not copy emails: ", err));
+  };
+
+  // Function to gather checked candidate emails and copy them to the clipboard
+  const gatherCheckedBoxes = () => {
+    navigator.clipboard
+      .writeText(checkedEmails.join(", "))
+      .then(() => {
+        setCheckboxesCopied(true);
+        setTimeout(() => setCheckboxesCopied(false), 2500);
+      })
+      .catch((err) => console.error("Could not copy checked emails: ", err));
+  };
+
+  // Toggle a candidate email in the checkedEmails array based on whether it's checked or not
+  const handleCheck = (email: string, checked: boolean) => {
+    if (checked) {
+      if (!checkedEmails.includes(email)) {
+        setCheckedEmails([...checkedEmails, email]);
+      }
+    } else {
+      setCheckedEmails(checkedEmails.filter((e) => e !== email));
+    }
+  };
+
+  return (
+    <div className="p-6 w-full h-full">
+      <h1 className="text-2xl font-bold text-gray-800 mb-4">Candidate</h1>
+      <div className="flex gap-2">
+        <Button onClick={gatherCheckedBoxes}>
+          {checkboxesCopied
+            ? "Checkbox emails Copied!"
+            : "Gather Checked Emails"}
+        </Button>
+        <Button onClick={gatherAllEmails}>
+          {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+        </Button>
+      </div>
+    <div className="w-full">
       {/* Add filter input */}
-      <div className="mb-4">
+      <div className="mb-4 mt-4">
         <Input
           placeholder="Filter by first name or last name..."
           value={nameFilter}
@@ -163,63 +228,81 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           className="max-w-sm"
         />
       </div>
-
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>First name</TableHead>
-              <TableHead>Last name</TableHead>
-              <TableHead>Education</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {candidates.map((candidate) => (
-              <TableRow key={objectIdToString(candidate._id)}>
-                <TableCell className="p-4 font-medium">
-                  {candidate.userId?.firstName} {candidate.userId?.lastName}
-                </TableCell>
-                <TableCell>{candidate.educationId?.title}</TableCell>
-                <TableCell>{candidate.userId?.email}</TableCell>
-                <DeleteUserForm
-                  userId={objectIdToString(candidate._id)}
-                  prev={
-                    candidate.userId?.firstName +
-                    " " +
-                    candidate.userId?.lastName
+      <div className="flex justify-between gap-4 my-4">
+        <Select>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="All Educations" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All educations</SelectItem>
+            <SelectItem value="mmd">Multimediedesigner</SelectItem>
+            <SelectItem value="dicon">Digital Concept Development</SelectItem>
+            <SelectItem value="web">Web Development</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="All Users" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="public">Public</SelectItem>
+            <SelectItem value="private">Private</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="All Jobtypes" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="partime">Part Time</SelectItem>
+            <SelectItem value="fulltime">Full time</SelectItem>
+            <SelectItem value="intern">Internship</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="text-left">Select</TableHead>
+            <TableHead className="pl-1">Name</TableHead>
+            <TableHead>Education</TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {candidates.map((candidate: any) => (
+            <TableRow key={candidate._id}>
+              <TableCell>
+                <Checkbox
+                  checked={checkedEmails.includes(candidate.userId?.email)}
+                  onCheckedChange={(checked) =>
+                    handleCheck(candidate.userId?.email, Boolean(checked))
                   }
-                ></DeleteUserForm>
-              </TableRow>
-            ))}
-          </TableBody>
+                />
+              </TableCell>
+              <TableCell className="font-medium p-4 pl-1">
+                {candidate.userId?.firstName} {candidate.userId?.lastName}
+              </TableCell>
+              <TableCell>
+                {candidate.educationId
+                  ? candidate.educationId.title ||
+                    candidate.educationId.toString()
+                  : "N/A"}
+              </TableCell>
+              <TableCell>{candidate.userId?.email}</TableCell>
+              <TableCell>
+                <DeleteUserForm
+                  userId={objectIdToString(candidate.userId?._id)}
+                  prev={`${candidate.userId?.firstName} ${candidate.userId?.lastName}`}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
         </Table>
-      </div>
-
-      {/* Pagination */}
-      <div className="flex items-center justify-end space-x-2 py-4">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
-        >
-          Previous
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => table.nextPage()}
-          disabled={!table.getCanNextPage()}
-        >
-          Next
-        </Button>
-        <span className="flex items-center gap-1 px-4">
-          Page {table.getState().pagination.pageIndex + 1} of{" "}
-          {table.getPageCount()}
-        </span>
       </div>
     </div>
   );

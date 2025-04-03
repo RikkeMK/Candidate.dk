@@ -5,6 +5,15 @@ import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
 import { toast } from "sonner";
 
+import type { MetaArgs } from "react-router";
+
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Competences" },
+    { name: "description", content: "Competences Dashboard Page" },
+  ];
+}
+
 export async function loader() {
   const competences = await PersonalCompetences.find().lean();
   console.log(competences);
