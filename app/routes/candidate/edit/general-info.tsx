@@ -446,4 +446,90 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export async function action({ request }: Route.ActionArgs) {}
+export async function action({ request }: Route.ActionArgs) {
+  try {
+    // Get the authenticated user from the session
+    const sessionUser = await getUserFromSession(request);
+    if (!sessionUser || !sessionUser._id) {
+      throw redirect("/signin");
+    }
+
+    // Parse the form data
+    const formData = await request.formData();
+
+    // Process form data - Personal Information
+    const firstName = formData.get("firstName") as string;
+    const lastName = formData.get("lastName") as string;
+    const age = formData.get("age") ? Number(formData.get("age")) : undefined;
+    const city = formData.get("city") as string;
+    const postalCode = formData.get("postalCode") as string;
+
+    // Process form data - Education
+    const educationId = formData.get("educationId") as string;
+
+    // Process form data - Links
+    const portfolioLink = formData.get("portfolioLink") as string;
+    const externalLinksText = formData.get("externalLinks") as string;
+    const externalLinks = externalLinksText
+      ? externalLinksText.split("\n").filter((link) => link.trim() !== "")
+      : [];
+
+    // Handle language selection - SelectComboBox returns multiple values with the same name
+    const languageIds = formData.getAll("languages") as string[];
+
+    // Handle job preferences
+    const internshipChecked = formData.has("internship");
+    const partTimeChecked = formData.has("partTime");
+    const fullTimeChecked = formData.has("fullTime");
+
+    // Get internship dates if applicable
+    const internshipStart = internshipChecked
+      ? (formData.get("start") as string)
+      : undefined;
+    const internshipEnd = internshipChecked
+      ? (formData.get("end") as string)
+      : undefined;
+
+    // Update user information (first name and last name)
+    await User.findByIdAndUpdate(sessionUser._id, {
+      firstName,
+      lastName,
+    });
+
+    // Update candidate information
+    await Candidate.findOneAndUpdate(
+      { userId: sessionUser._id },
+      {
+        age,
+        city,
+        postalCode,
+        educationId: educationId || null,
+        portfolioLink,
+        externalLinks,
+        languages: languageIds,
+        "fullTime.searching": fullTimeChecked,
+        "partTime.searching": partTimeChecked,
+        "internship.searching": internshipChecked,
+        "internship.start": internshipStart || null,
+        "internship.end": internshipEnd || null,
+      },
+      { new: true }, // Return the updated document
+    );
+
+    // Redirect back to the profile page
+    return redirect("/my-profile");
+  } catch (error: any) {
+    console.error("Error in action:", error);
+
+    // If the error is a redirect (from getUserFromSession), throw it
+    if (error instanceof Response && error.status === 302) {
+      throw error;
+    }
+
+    // Otherwise return the error message
+    return {
+      ok: false,
+      error: error.message || "Error updating candidate data",
+    };
+  }
+}
