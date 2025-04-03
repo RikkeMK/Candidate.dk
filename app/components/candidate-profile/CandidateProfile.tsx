@@ -75,7 +75,7 @@ export default function CandidateProfile({
             seeking={candidate?.seeking || ""}
             description={candidate?.description || ""}
           />
-          <Timeline editable={isOwner} />
+          <Timeline editable={isOwner} timeline={candidate.timeline || []} />
 
           <FeaturedProjects
             editable={isOwner}
