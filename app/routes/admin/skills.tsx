@@ -1,19 +1,9 @@
-import { Button } from "~/components/ui/button";
-import Skill from "~/db/models/Skill";
-import type { Route } from "./+types/skills";
-import { Form } from "react-router";
-import { Input } from "~/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "~/components/ui/dialog";
-import AdminItemList from "~/components/AdminItemList";
-import { toast } from "sonner";
 import { useEffect } from "react";
+import type { Route } from "./+types/skills";
+import AdminItemList from "~/components/AdminItemList";
+import AdminItemListAddButton from "~/components/AdminItemListAddForm";
+import { toast } from "sonner";
+import Skill from "~/db/models/Skill";
 
 export async function loader() {
   const skills = await Skill.find().lean();
@@ -42,47 +32,17 @@ export default function Admin({
       <div className="mb-4 flex flex-row place-content-between items-center">
         <h1 className="mb-4 text-2xl font-bold text-gray-800">Skills</h1>
 
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button type="button">Add Skill</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Submit a new skill for candidates</DialogTitle>
-              <DialogDescription className="mb-4">
-                Enter a title for the new skill
-              </DialogDescription>
-              <Form className="flex w-full flex-col gap-2" method="post">
-                <Input
-                  type="text"
-                  id="newskill"
-                  name="newskill"
-                  placeholder="Skill name"
-                  maxLength={50}
-                  className="w-full"
-                ></Input>
-                <div className="flex w-full flex-row gap-4">
-                  <DialogTrigger className="w-full" asChild>
-                    <Button type="reset" className="w-full" variant="outline">
-                      Cancel
-                    </Button>
-                  </DialogTrigger>
-                  <DialogTrigger className="w-full" asChild>
-                    <Button type="submit" className="w-full">
-                      Submit
-                    </Button>
-                  </DialogTrigger>
-                </div>
-              </Form>
-            </DialogHeader>
-          </DialogContent>
-        </Dialog>
+        <AdminItemListAddButton
+          label="skill"
+          dialogTitle="Add a new skill for candidates"
+          dialogDesc="Enter a title for the new skill"
+        ></AdminItemListAddButton>
       </div>
 
       <AdminItemList
         list={skills}
         location="skill"
-        title="Skill Title"
+        title="Skill Name"
       ></AdminItemList>
     </div>
   );
