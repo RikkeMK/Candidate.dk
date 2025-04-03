@@ -10,13 +10,20 @@ import PersonalDetails from "./PersonalDetails/PersonalDetails";
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
-import type { CandidateType } from "~/types/candidate";
 import { Outlet } from "react-router";
+import type { CandidateType } from "~/db/models/Candidate";
+import type { UserType } from "~/db/models/User";
+import type { EducationType } from "~/db/models/Education";
+import { objectIdToString } from "~/lib/objectId";
 
 export type ViewMode = "public" | "owner";
 
 interface CandidateProfileProps {
-  candidate: CandidateType;
+  // Assuming that userId and educationId have been populated on the candidate object
+  candidate: Omit<CandidateType, "userId" | "educationId"> & {
+    userId?: UserType;
+    educationId?: EducationType;
+  };
   viewMode: ViewMode;
 }
 
@@ -47,7 +54,7 @@ export default function CandidateProfile({
 
           {isOwner && <ToggleProfileVisibility />}
           <Abilities
-            candidateId={candidate._id.toString()}
+            candidateId={objectIdToString(candidate._id)}
             editable={isOwner}
           />
         </div>
