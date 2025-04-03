@@ -26,7 +26,7 @@ export default function DeleteItemForm({
 
   useEffect(() => {
     if (fetcher.data) {
-      if ((fetcher.data.modifiedCount = 1)) {
+      if (fetcher.data.modifiedCount === 1) {
         toast.success("Deleted " + prev + " sucessfully!");
       } else {
         toast.error("failed to delete " + prev, {
