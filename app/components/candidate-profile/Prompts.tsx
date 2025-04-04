@@ -1,14 +1,19 @@
 import { Card, CardContent, CardTitle } from "~/components/ui/card";
-import { PencilLine, CirclePlus } from "lucide-react";
+import { CirclePlus } from "lucide-react";
+import EditButton from "~/components/EditButton";
 
-export default function Prompts() {
+interface PromptsProps {
+  editable?: boolean;
+}
+
+export default function Prompts({ editable = false }: PromptsProps) {
   return (
     <>
       <Card className="p-6">
         {/* Header med redigeringsikon */}
         <div className="mb-2 flex items-center justify-between text-lg font-bold">
           <CardTitle>Get to know me even better!</CardTitle>
-          <PencilLine className="cursor-pointer p-1 text-gray-400 hover:text-black" />
+          {editable && <EditButton to="/edit/prompts" title="Edit prompts" />}
         </div>
 
         {/* Liste af spørgsmål (Eksempel) */}
@@ -16,7 +21,7 @@ export default function Prompts() {
           {[
             "What role do you typically play in a group project and why?",
             "What do you do to relax?",
-            "What’s your hidden talent?",
+            "What's your hidden talent?",
             "Are you working on any personal passion projects right now?",
           ].map((question, index) => (
             <div key={index} className="mb-6 flex flex-col gap-2">
@@ -32,10 +37,12 @@ export default function Prompts() {
         </div>
 
         {/* Knappen til at tilføje flere spørgsmål */}
-        <button className="flex cursor-pointer gap-1 p-1 text-gray-400 hover:text-black">
-          <CirclePlus />
-          <p>Answer more get to know me questions</p>
-        </button>
+        {editable && (
+          <button className="flex cursor-pointer gap-1 p-1 text-gray-400 hover:text-black">
+            <CirclePlus />
+            <p>Answer more get to know me questions</p>
+          </button>
+        )}
       </Card>
     </>
   );

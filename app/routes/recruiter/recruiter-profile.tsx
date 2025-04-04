@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   isRouteErrorResponse,
   Link,
+  Outlet,
   useFetcher,
   useLoaderData,
   useRouteError,
@@ -22,7 +23,6 @@ import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentMod
 import type { Route } from "../+types/home";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
-import { Outlet } from "react-router";
 
 interface ContactPerson {
   id: string;
@@ -287,13 +287,16 @@ export default function ProfilePage() {
                   </TabsList>
 
                   <div className="flex gap-2">
-                    <MatchAgentButton
+                    {/* <MatchAgentButton
                       variant="outline"
                       matchAgents={matchAgents}
                       onAddMatchAgent={handleAddMatchAgent}
                       onDeleteMatchAgent={handleDeleteMatchAgent}
                       maxAgents={4}
-                    />
+                    /> */}
+                    <Button variant="outline" className="">
+                      <Link to="/recruiter/matchagents">Match Agents</Link>
+                    </Button>
 
                     <Button asChild>
                       <Link to="/recruiter/edit">Edit</Link>
