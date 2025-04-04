@@ -226,7 +226,10 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
               id="age"
               name="age"
               type="number"
+              min="0"
+              max="120"
               placeholder="Age"
+              className="w-24" // Limit width to be appropriate for age values
               defaultValue={(candidateData as any)?.age}
             />
           </fieldset>
@@ -450,9 +453,6 @@ export async function action({ request }: Route.ActionArgs) {
   try {
     // Get the authenticated user from the session
     const sessionUser = await getUserFromSession(request);
-    if (!sessionUser || !sessionUser._id) {
-      throw redirect("/signin");
-    }
 
     // Parse the form data
     const formData = await request.formData();
