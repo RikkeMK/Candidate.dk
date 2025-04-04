@@ -168,3 +168,7 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+.screen-height {
+  height: calc(100svh - 4rem);
+}

@@ -13,6 +13,7 @@ import {
   LoaderCircle,
   LayoutDashboard,
 } from "lucide-react";
+import { ScrollArea } from "~/components/ui/scroll-area";
 
 export default function Admin() {
   const navItems = [
@@ -47,19 +48,19 @@ export default function Admin() {
   ];
 
   return (
-    <div className="mx-auto flex h-svh max-w-7xl flex-row items-center justify-between p-4">
+    <div className="screen-height mx-auto flex max-w-7xl flex-col items-center justify-between p-4">
       <div className="mx-auto flex h-full w-full flex-row items-center justify-between gap-10 rounded-lg border-2 border-gray-200 p-4">
-        <ul className="flex h-full flex-col gap-4">
+        <ul className="flex h-full flex-col gap-0 sm:gap-2 lg:gap-4">
           {navItems.map((item) => (
             <li key={item.to}>
               <NavLink
                 to={item.to}
                 className={({ isActive, isPending }) =>
                   isActive
-                    ? "block w-full bg-gray-200 px-4 py-2 font-bold text-blue-500"
+                    ? "text-blue bg-accent box-content block w-full rounded-md px-4 py-2 font-bold"
                     : isPending
-                      ? "block w-full px-4 py-2 text-blue-300 hover:bg-gray-200"
-                      : "block w-full px-4 py-2 text-black hover:bg-gray-200"
+                      ? "text-blue/50 box-content block w-full rounded-md px-4 py-2"
+                      : "hover:text-blue hover:bg-accent box-content block w-full rounded-md px-4 py-2 text-black"
                 }
                 end
               >
@@ -78,9 +79,9 @@ export default function Admin() {
           ))}
         </ul>
 
-        <div className="flex h-full grow place-content-center overflow-y-scroll">
+        <ScrollArea className="h-full w-full">
           <Outlet />
-        </div>
+        </ScrollArea>
       </div>
     </div>
   );

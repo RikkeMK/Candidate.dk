@@ -63,7 +63,7 @@ export default function Navbar() {
     return (
       <nav className="bg-accent sticky top-0 z-20 flex w-full flex-row transition-all duration-300">
         <div className="bg-accent mx-auto flex max-w-6xl grow flex-row place-content-between rounded-md p-4">
-          <NavLink to="/" className={"mx-auto w-fit"}>
+          <NavLink to="/">
             <img src="/logos/logo-full.svg" alt="" className="h-8" />
           </NavLink>
           <div className="hidden sm:block">
