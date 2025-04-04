@@ -12,6 +12,8 @@ export const programsSchema = new mongoose.Schema(
 );
 
 // Infer TypeScript type for the schema
-export type ProgramType = InferSchemaType<typeof programsSchema> & {_id: Types.ObjectId};
+export type ProgramType = InferSchemaType<typeof programsSchema> & {
+  _id: Types.ObjectId;
+};
 // Export the model
 export default model<ProgramType>("Program", programsSchema);

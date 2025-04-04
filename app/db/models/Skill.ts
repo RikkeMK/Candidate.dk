@@ -14,9 +14,9 @@ const skillSchema = new mongoose.Schema(
 );
 
 // Infer TypeScript type for the schema
-export type SkillType = InferSchemaType<typeof skillSchema> & {_id: Types.ObjectId};
-
-
+export type SkillType = InferSchemaType<typeof skillSchema> & {
+  _id: Types.ObjectId;
+};
 
 // Export the model
 export default model<SkillType>("Skill", skillSchema);
