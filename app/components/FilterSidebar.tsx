@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Checkbox } from "~/components/ui/checkbox";
-import type { CandidateFilterOptions } from "~/utils/candidateFilters";
 
 /*===============================================
 =         This filter sidebar is hardcoded for now, but needs to be 

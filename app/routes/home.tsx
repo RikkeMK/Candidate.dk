@@ -13,11 +13,6 @@ import type { ProgramType } from "~/db/models/Program";
 import type { CandidateData } from "~/components/CandidateCard";
 import FilterSidebar from "~/components/FilterSidebar";
 import { Link } from "react-router";
-import { useState } from "react";
-import {
-  filterCandidates,
-  type CandidateFilterOptions,
-} from "~/utils/candidateFilters";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -69,11 +64,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       programs: candidate.programs?.map(toStringId) || [],
     })),
 
-    /*===============================================
-    =      Can some of this be moved to a hook, since its 
-    also used in the /recruiterInfo route?           =
-    ===============================================*/
-
     educations: educations.map((edu: any) => ({
       id: edu._id.toString(),
       title: edu.title,
@@ -97,14 +87,6 @@ function formatDate(date: Date | string | null | undefined): string {
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { candidate, educations, skills, programs } = loaderData;
 
-  // State for filters
-  const [filters, setFilters] = useState<CandidateFilterOptions>({
-    selectedEducations: [],
-    selectedSkills: [],
-    selectedPrograms: [],
-    searchQuery: "",
-  });
-
   // Transform candidates for display
   const allCandidateData: CandidateData[] = candidate.map((item: any) => ({
     id: item._id,
@@ -122,17 +104,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     bookmarked: false,
   }));
 
-  // Apply filters to candidates
-  const filteredCandidates = filterCandidates(allCandidateData, filters);
-
-  // Handle search query from SearchControls
-  const handleSearch = (query: string) => {
-    setFilters((prev) => ({
-      ...prev,
-      searchQuery: query,
-    }));
-  };
-
   return (
     <main>
       <Hero />
@@ -142,37 +113,22 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             educations={educations}
             skills={skills}
             programs={programs}
-            onFilterChange={setFilters}
-            activeFilters={filters}
           />
         </div>
         <div className="w-full">
-          <SearchControls onSearch={handleSearch} />
+          <SearchControls />
 
           <div className="mt-6 pb-6">
-            {filteredCandidates.length === 0 ? (
+            {allCandidateData.length === 0 ? (
               <div className="rounded-lg bg-gray-50 p-8 text-center text-gray-600">
                 <h3 className="mb-2 text-lg font-medium">
-                  No candidates match your filters
+                  No candidates available
                 </h3>
-                <p>Try adjusting your filter criteria or search terms</p>
-                <button
-                  className="mt-4 rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300"
-                  onClick={() =>
-                    setFilters({
-                      selectedEducations: [],
-                      selectedSkills: [],
-                      selectedPrograms: [],
-                      searchQuery: "",
-                    })
-                  }
-                >
-                  Reset All Filters
-                </button>
+                <p>There are currently no candidates in the system</p>
               </div>
             ) : (
               <div className="flex flex-col gap-10">
-                {filteredCandidates.map((candidateItem) => (
+                {allCandidateData.map((candidateItem) => (
                   <Link
                     key={candidateItem.id}
                     to={`/candidates/${candidateItem.id}`}

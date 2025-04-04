@@ -6,14 +6,9 @@ import { Input } from "~/components/ui/input";
 =                =
 ===============================================*/
 
-interface SearchControlsProps {
-  // onSearch prop removed
-}
+interface SearchControlsProps {}
 
-export default function SearchControls({} /* onSearch removed from props */ : SearchControlsProps) {
-  // searchQuery state removed
-  // handleSearch function removed
-
+export default function SearchControls({}: SearchControlsProps) {
   return (
     <div className="flex w-full flex-col gap-4">
       <div>
@@ -40,13 +35,7 @@ export default function SearchControls({} /* onSearch removed from props */ : Se
             <Switch />
           </div>
         </div>
-        <Input
-          className="w-full"
-          variant="search"
-          placeholder="Search"
-          // value prop removed
-          // onChange prop removed
-        />
+        <Input className="w-full" variant="search" placeholder="Search" />
       </div>
     </div>
   );
