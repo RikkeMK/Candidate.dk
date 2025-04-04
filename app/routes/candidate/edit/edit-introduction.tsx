@@ -1,4 +1,4 @@
-import { useNavigate, Form } from "react-router";
+import { useNavigate, Form, redirect } from "react-router";
 import {
   Dialog,
   DialogContent,
@@ -11,18 +11,34 @@ import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
 import type { Route } from "../+types/candidate";
+import { getUserFromSession } from "~/services/auth.server";
+import Candidate from "~/db/models/Candidate";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const user = await getUserFromSession(request);
+  if (!user) {
+    return redirect("/signin");
+  }
+
+  const candidate = await Candidate.findOne({ userId: user._id }).lean();
+
+  if (!candidate) {
+    return redirect("/my-profile");
+  }
+  return { candidate };
+}
 
 export default function EditIntroductionDialog({
   loaderData,
 }: Route.ComponentProps) {
   const navigate = useNavigate();
-  const candidate = loaderData;
+  const { candidate } = loaderData;
 
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) navigate(-1);
+        if (!open) navigate("/my-profile");
       }}
     >
       <DialogContent>
@@ -66,3 +82,5 @@ export default function EditIntroductionDialog({
     </Dialog>
   );
 }
+
+export async function action({});
