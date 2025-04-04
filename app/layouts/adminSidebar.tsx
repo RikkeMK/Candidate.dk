@@ -12,6 +12,8 @@ import {
   FileText,
   LoaderCircle,
   LayoutDashboard,
+  BookA,
+  Globe,
 } from "lucide-react";
 import { ScrollArea } from "~/components/ui/scroll-area";
 
@@ -44,6 +46,7 @@ export default function Admin() {
       label: "Competences",
     },
     { icon: <Book size={20} />, to: "/admin/educations", label: "Educations" },
+    { icon: <Globe size={20} />, to: "/admin/languages", label: "Languages" },
     { icon: <FileText size={20} />, to: "/admin/posts", label: "Posts" },
   ];
 
