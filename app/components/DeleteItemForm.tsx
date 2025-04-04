@@ -9,6 +9,8 @@ import {
   DialogTrigger,
 } from "./ui/dialog";
 import { Button } from "./ui/button";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
 export default function DeleteItemForm({
   itemId,
@@ -21,6 +23,18 @@ export default function DeleteItemForm({
 }) {
   let fetcher = useFetcher();
   let busy = fetcher.state !== "idle";
+
+  useEffect(() => {
+    if (fetcher.data) {
+      if (fetcher.data.deletedCount === 1) {
+        toast.success("Deleted " + prev + " successfully!");
+      } else {
+        toast.error("failed to delete " + prev, {
+          duration: Infinity,
+        });
+      }
+    }
+  }, [fetcher.data]);
 
   return (
     <Dialog>

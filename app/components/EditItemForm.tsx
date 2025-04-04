@@ -1,4 +1,4 @@
-import { Edit2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useFetcher } from "react-router";
 import {
   Dialog,
@@ -10,6 +10,8 @@ import {
 } from "./ui/dialog";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
 export default function EditItemForm({
   itemId,
@@ -21,12 +23,23 @@ export default function EditItemForm({
   prev?: string;
 }) {
   let fetcher = useFetcher();
-  let busy = fetcher.state !== "idle";
+
+  useEffect(() => {
+    if (fetcher.data) {
+      if (fetcher.data.modifiedCount === 1) {
+        toast.success("Updated " + prev + " successfully!");
+      } else {
+        toast.error("Failed to update " + prev, {
+          duration: Infinity,
+        });
+      }
+    }
+  }, [fetcher.data]);
 
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Edit2 className="fill-blue text-blue h-5 cursor-pointer" />
+        <Pencil className="text-blue h-5 cursor-pointer" />
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

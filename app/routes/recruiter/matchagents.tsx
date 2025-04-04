@@ -1,0 +1,170 @@
+import { Button } from "~/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { getUserFromSession } from "~/services/auth.server";
+import type { Route } from "./+types/matchagents";
+import Recruiter from "~/db/models/Recruiter";
+import { data, Form, Link, redirect } from "react-router";
+import { ChevronRight, Trash } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const user = await getUserFromSession(request);
+  if (!user) {
+    return redirect("/signin");
+  }
+
+  const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
+
+  if (!recruiter) {
+    return redirect("/recruiter");
+  }
+
+  const matchAgents = recruiter.matchAgent || [];
+
+  return {
+    matchAgents: matchAgents.map((agent) => ({
+      id: agent._id.toString(),
+      ...agent,
+    })),
+  };
+}
+
+export default function MatchAgents({ loaderData }: Route.ComponentProps) {
+  const { matchAgents } = loaderData;
+
+  return (
+    <>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle>
+              <p>Your Match Agents ({matchAgents.length}/4)</p>
+            </CardTitle>
+            <CardDescription>
+              These are your current match agents
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {matchAgents.length > 0 ? (
+              <ul className="space-y-2 rounded-md bg-white p-4">
+                {matchAgents.map((agent, index) => (
+                  <li
+                    key={agent.id}
+                    className="flex border-b border-gray-200 py-2"
+                  >
+                    <Link
+                      to={`/recruiter/edit-matchagent/${agent.id}`}
+                      className="flex w-full items-center justify-between"
+                    >
+                      <p className="text-sm font-light">
+                        #{index + 1} - <span>{agent.title}</span>
+                      </p>
+                      <ChevronRight className="h-4 w-4" />
+                    </Link>
+
+                    <Dialog>
+                      <DialogTrigger>
+                        <Trash className="ml-4 h-4 w-4 cursor-pointer text-red-500 hover:text-red-700" />
+                      </DialogTrigger>
+                      <DialogContent>
+                        <Form
+                          method="delete"
+                          className="ml-2 flex items-center"
+                        >
+                          <input
+                            type="hidden"
+                            name="matchAgentId"
+                            value={agent.id}
+                          />
+                          <DialogHeader>
+                            <DialogTitle>Are you absolutely sure?</DialogTitle>
+                            <DialogDescription>
+                              This action cannot be undone. This will
+                              permanently delete your account and remove your
+                              data from our servers.
+                            </DialogDescription>
+                            <div className="flex items-center gap-2">
+                              <DialogTrigger asChild>
+                                <Button variant="outline" className="mt-4">
+                                  Cancel
+                                </Button>
+                              </DialogTrigger>
+                              <Button
+                                type="submit"
+                                variant="destructive"
+                                className="mt-4"
+                              >
+                                Yes, I'm sure
+                              </Button>
+                            </div>
+                          </DialogHeader>
+                        </Form>
+                      </DialogContent>
+                    </Dialog>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">
+                No match agents created yet.
+              </p>
+            )}
+          </CardContent>
+          <CardFooter className="flex gap-4">
+            <Link to="/recruiter/create-matchagent">
+              <Button>Create</Button>
+            </Link>
+            <Link to="/recruiter">
+              <Button variant="outline">Cancel</Button>
+            </Link>
+          </CardFooter>
+        </Card>
+      </div>
+    </>
+  );
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const user = await getUserFromSession(request);
+  if (!user) {
+    return redirect("/signin");
+  }
+
+  try {
+    const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
+
+    if (!recruiter) {
+      return redirect("/recruiter");
+    }
+
+    const formData = new URLSearchParams(await request.text());
+    const matchAgentId = formData.get("matchAgentId");
+
+    if (matchAgentId) {
+      await Recruiter.updateOne(
+        { _id: recruiter._id },
+        { $pull: { matchAgent: { _id: matchAgentId } } },
+      );
+    }
+
+    return redirect("/recruiter/matchagents");
+  } catch (error) {
+    if (error instanceof Error) {
+      return data({ error: error.message });
+    }
+  }
+}

@@ -1,17 +1,20 @@
-import mongoose, { type InferSchemaType, model } from "mongoose";
+import mongoose, { model, type InferSchemaType } from "mongoose";
 
-export const languagesSchema = new mongoose.Schema({
-  title: {
-    type: String,
-    required: true,
-    trim: true,
+const languageSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: [true, "Title is required"],
+      trim: true,
+      maxLength: [50, "Language name cannot be more than 50 characters"],
+    },
   },
-  _id: {
-    type: String,
-    required: true,
+  {
+    timestamps: true,
   },
-});
+);
+
 // Infer TypeScript type for the schema
-export type LanguageType = InferSchemaType<typeof languagesSchema>;
+export type LanguageType = InferSchemaType<typeof languageSchema>;
 // Export the model
-export default model<LanguageType>("Language", languagesSchema);
+export default model<LanguageType>("Language", languageSchema);

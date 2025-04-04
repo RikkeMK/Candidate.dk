@@ -20,7 +20,7 @@ export default function Timeline({ editable = false }: TimelineProps) {
           {editable && <EditButton to="/edit/timeline" title="Edit timeline" />}
         </div>
         <div className="flex gap-4">
-          <div className="item-center flex">
+          <div className="flex items-center">
             <HeartHandshake className="h-fit self-center" />
             {/*TODO: Add icons for henholdvis
             EDUCATION/WORK/VOLUNTARY, når vi har database op og kører*/}

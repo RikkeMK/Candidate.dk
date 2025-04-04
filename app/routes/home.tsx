@@ -15,6 +15,7 @@ import FilterSidebar from "~/components/FilterSidebar";
 import { Link } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 
+
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Candidate - Find Your Next Intern" },

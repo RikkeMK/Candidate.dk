@@ -4,6 +4,7 @@ import Program from "~/db/models/Program";
 import Prompt from "~/db/models/Prompt";
 import Education from "~/db/models/Education";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
+import Language from "~/db/models/Language";
 
 export async function action({ request, params }: Route.ActionArgs) {
   // NEEDS AUTH CHECK
@@ -32,5 +33,10 @@ export async function action({ request, params }: Route.ActionArgs) {
       response = await PersonalCompetences.deleteOne({ _id: itemId });
       break;
     }
+    case "language": {
+      response = await Language.deleteOne({ _id: itemId });
+      break;
+    }
   }
+  return response;
 }
