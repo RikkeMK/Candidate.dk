@@ -3,6 +3,7 @@ export const MATCHAGENTS_MAX_LENGTH = 4;
 export const TIMELINE_MAX_LENGTH = 200;
 export const DESCRIPTION_MAX_LENGTH = 500;
 export const PROMPT_ANSWER_MAX_LENGTH = 280;
+export const TOAST_DURATION = 5000;
 export const ACCEPTED_IMAGE_TYPES = [
   "image/jpeg",
   "image/png",

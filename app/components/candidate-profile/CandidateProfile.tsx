@@ -12,11 +12,17 @@ import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
 import { objectIdToString } from "~/lib/objectId";
 import type { CandidateType } from "~/db/models/Candidate";
+import type { UserType } from "~/db/models/User";
+import type { EducationType } from "~/db/models/Education";
 
 export type ViewMode = "public" | "owner";
 
 interface CandidateProfileProps {
-  candidate: CandidateType;
+  // Assuming that userId and educationId have been populated on the candidate object
+  candidate: Omit<CandidateType, "userId" | "educationId"> & {
+    userId?: UserType;
+    educationId?: EducationType;
+  };
   viewMode: ViewMode;
 }
 
@@ -73,7 +79,10 @@ export default function CandidateProfile({
           />
           <Timeline editable={isOwner} />
 
-          <FeaturedProjects editable={isOwner} />
+          <FeaturedProjects
+            editable={isOwner}
+            projects={candidate.projects || []}
+          />
 
           <PersonalVideo editable={isOwner} />
 
