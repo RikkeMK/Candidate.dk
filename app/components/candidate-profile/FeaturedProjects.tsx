@@ -16,7 +16,6 @@ export default function FeaturedProjects({
   editable = false,
   projects = [],
 }: FeaturedProjectsProps) {
-
   return (
     <section className="mx-auto flex w-full flex-col items-center justify-center">
       <div className="mb-2 flex w-full items-center justify-between">
@@ -42,7 +41,7 @@ export default function FeaturedProjects({
               className="md:basis-1 lg:basis-1/2"
             >
               <div className="p-1">
-                <ProjectCard project={project} editable={editable}/>
+                <ProjectCard project={project} editable={editable} />
               </div>
             </CarouselItem>
           ))}
