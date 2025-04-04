@@ -1,4 +1,4 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 
 export const programsSchema = new mongoose.Schema(
   {
@@ -12,6 +12,6 @@ export const programsSchema = new mongoose.Schema(
 );
 
 // Infer TypeScript type for the schema
-export type ProgramType = InferSchemaType<typeof programsSchema>;
+export type ProgramType = InferSchemaType<typeof programsSchema> & {_id: Types.ObjectId};
 // Export the model
 export default model<ProgramType>("Program", programsSchema);
