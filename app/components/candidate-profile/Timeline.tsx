@@ -14,6 +14,22 @@ export default function Timeline({
   editable = false,
   timeline,
 }: TimelineProps) {
+
+  const sortedTimeline = [...timeline].sort((a, b) => {
+    const aOngoing = !a.end; // no end date => ongoing
+    const bOngoing = !b.end;
+    const aStart = a.start ? new Date(a.start).getTime() : 0;
+    const bStart = b.start ? new Date(b.start).getTime() : 0;
+
+    // 1) If one item is ongoing and the other is not, ongoing first
+    if (aOngoing && !bOngoing) return -1;
+    if (!aOngoing && bOngoing) return 1;
+
+    // 2) Otherwise, sort by start date descending (most recent to oldest)
+    //    so we do bStart - aStart
+    return bStart - aStart;
+  });
+
   return (
     <Card className="p-6">
       <div className="mb-2 flex justify-between text-lg font-bold">
@@ -27,10 +43,10 @@ export default function Timeline({
       </div>
 
       <div className="flex flex-col gap-4">
-        {timeline.length === 0 ? (
+        {sortedTimeline.length === 0 ? (
           <p>No timeline events yet.</p>
         ) : (
-          timeline.map((item, index) => (
+          sortedTimeline.map((item, index) => (
             <TimelineItem key={index} item={item} />
           ))
         )}
