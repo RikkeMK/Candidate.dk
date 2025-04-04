@@ -7,70 +7,7 @@ export interface CandidateFilterOptions {
   searchQuery: string;
 }
 
-/**
- * Filters candidates based on selected education, skills, and programs
- */
-export function filterCandidates(
-  candidates: CandidateData[],
-  options: CandidateFilterOptions,
-): CandidateData[] {
-  // If no filters are applied, return all candidates
-  if (
-    !options.searchQuery &&
-    options.selectedEducations.length === 0 &&
-    options.selectedSkills.length === 0 &&
-    options.selectedPrograms.length === 0
-  ) {
-    return candidates;
-  }
-
-  return candidates.filter((candidate) => {
-    // Filter by education
-    if (
-      options.selectedEducations.length > 0 &&
-      !options.selectedEducations.includes(candidate.category)
-    ) {
-      return false;
-    }
-
-    // Filter by skills
-    if (options.selectedSkills.length > 0) {
-      const hasMatchingSkill = candidate.skills.some((skill) =>
-        options.selectedSkills.includes(skill),
-      );
-      if (!hasMatchingSkill) return false;
-    }
-
-    // Filter by programs/tools
-    if (options.selectedPrograms.length > 0) {
-      const hasMatchingProgram = candidate.toolsAndPrograms.some((program) =>
-        options.selectedPrograms.includes(program),
-      );
-      if (!hasMatchingProgram) return false;
-    }
-
-    // Filter by search query
-    if (options.searchQuery) {
-      const query = options.searchQuery.toLowerCase();
-      const nameMatch = candidate.name.toLowerCase().includes(query);
-      const descriptionMatch = candidate.description
-        .toLowerCase()
-        .includes(query);
-      const skillsMatch = candidate.skills.some((skill) =>
-        skill.toLowerCase().includes(query),
-      );
-      const programsMatch = candidate.toolsAndPrograms.some((program) =>
-        program.toLowerCase().includes(query),
-      );
-
-      if (!(nameMatch || descriptionMatch || skillsMatch || programsMatch)) {
-        return false;
-      }
-    }
-
-    return true;
-  });
-}
+// The client-side filterCandidates function has been removed.
 
 /**
  * Server-side filtering for MongoDB

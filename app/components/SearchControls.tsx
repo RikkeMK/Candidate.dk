@@ -1,26 +1,18 @@
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import { Switch } from "~/components/ui/switch";
 import { Input } from "~/components/ui/input";
-import { useState } from "react";
 
 /*===============================================
 =                =
 ===============================================*/
 
 interface SearchControlsProps {
-  onSearch?: (query: string) => void;
+  // onSearch prop removed
 }
 
-export default function SearchControls({ onSearch }: SearchControlsProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const query = e.target.value;
-    setSearchQuery(query);
-    if (onSearch) {
-      onSearch(query);
-    }
-  };
+export default function SearchControls({} /* onSearch removed from props */ : SearchControlsProps) {
+  // searchQuery state removed
+  // handleSearch function removed
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -52,8 +44,8 @@ export default function SearchControls({ onSearch }: SearchControlsProps) {
           className="w-full"
           variant="search"
           placeholder="Search"
-          value={searchQuery}
-          onChange={handleSearch}
+          // value prop removed
+          // onChange prop removed
         />
       </div>
     </div>
