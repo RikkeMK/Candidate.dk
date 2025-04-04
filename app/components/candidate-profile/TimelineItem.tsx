@@ -38,7 +38,6 @@ export default function TimelineItem({ item }: TimelineItemProps) {
       </div>
       <div>
         <p className="text-xs">
-            //is this really necessary, typescript?
           {item.start ? formatDate(item.start) : ""} - {item.end ? formatDate(item.end) : "Now"}
         </p>
         <p className="text-sm font-bold">{item.title || "Untitled"}</p>
