@@ -168,18 +168,19 @@ export const AdditionalDetailsRecruiter: React.FC<
             <p>Follow the link below and check our most recent job postings.</p>
           </div>
 
-          <Card className="shadow-md">
-            <CardContent className="p-0">
-              <a
-                href={jobPostsLink}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:bg-secondary-100 flex items-center justify-center rounded-xl bg-gray-200 p-24 text-center font-semibold transition-all duration-200 hover:text-slate-900 hover:opacity-70 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-              >
-                <LinkIcon size={40} className="fill-slate-700" />
-              </a>
-            </CardContent>
-          </Card>
+          <Button
+            asChild
+            size="default"
+            variant="default"
+            className="w-[240px] rounded-full text-white"
+          >
+            <a href={jobPostsLink} target="_blank" rel="noreferrer">
+              <span className="flex items-center gap-2">
+                <LinkIcon size={16} />
+                {jobPostsLink.replace(/^(https?:\/\/)?(www\.)?|(\.com)$/g, "")}
+              </span>
+            </a>
+          </Button>
         </div>
       )}
     </section>
