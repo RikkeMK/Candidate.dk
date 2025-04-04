@@ -1,3 +1,40 @@
+import { useEffect, useState } from "react";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+
+import {
+  type ColumnDef,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
+import { MoreHorizontal } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
+import { type UserType } from "~/db/models/User";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import User, { type UserType } from "~/db/models/User";
+import { objectIdToString } from "~/lib/objectId";
+import type { Route } from "./+types/admins";
 import type { MetaArgs } from "react-router";
 
 export function meta({}: MetaArgs) {
@@ -7,10 +44,163 @@ export function meta({}: MetaArgs) {
   ];
 }
 
-export default function Admin() {
+export async function loader() {
+  // Find users with admin role
+  const adminUsers = await User.find({ role: "admin" }).lean();
+  return adminUsers;
+}
+
+// Main Admin Component
+export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
+  const admins = loaderData;
+
+  // Column definitions
+  const columns: ColumnDef<any>[] = [
+    {
+      accessorKey: "firstName",
+      header: "First Name",
+      cell: ({ row }) => (
+        <div className="text-left">{row.getValue("firstName")}</div>
+      ),
+      size: 150,
+    },
+    {
+      accessorKey: "lastName",
+      header: "Last Name",
+      cell: ({ row }) => (
+        <div className="text-left">{row.getValue("lastName")}</div>
+      ),
+      size: 150,
+    },
+    {
+      accessorKey: "email",
+      header: "Email",
+      cell: ({ row }) => (
+        <div className="text-left">{row.getValue("email")}</div>
+      ),
+      size: 250,
+    },
+    {
+      accessorKey: "permissions",
+      header: "Permissions",
+      cell: ({ row }) => (
+        <div className="text-left">{row.getValue("permissions")}</div>
+      ),
+      size: 200,
+    },
+    {
+      accessorKey: "actions",
+      header: "Actions",
+      cell: ({ row }) => {
+        const email = row.getValue("email") as string;
+
+        return (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem
+                onClick={() => {
+                  // View admin details
+                  alert("View admin details");
+                }}
+              >
+                View Details
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  // Edit admin permissions
+                  alert("Edit permissions");
+                }}
+              >
+                Edit Permissions
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="text-red-500"
+                onClick={() => {
+                  // Delete admin
+                  alert("Delete admin");
+                }}
+              >
+                Remove Admin
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        );
+      },
+      size: 150,
+    },
+  ];
+
+  const table = useReactTable({
+    data: loaderData,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+  });
+
   return (
-    <div>
-      <h1>Hello there</h1>
+    <div className="h-full w-full p-6">
+      <h1 className="mb-4 text-2xl font-bold text-gray-800">Admins</h1>
+
+      <div className="w-full">
+        {/* Add filter input */}
+
+        <div className="my-4 flex justify-end">
+          <Button variant="outline">Add New Admin</Button>
+        </div>
+
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="pl-1">Name</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Created At</TableHead>
+              <TableHead>Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {admins.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={4} className="py-8 text-center">
+                  No admins found.
+                </TableCell>
+              </TableRow>
+            ) : (
+              admins.map((admin: UserType) => (
+                <TableRow key={admin._id}>
+                  <TableCell className="p-4 pl-1 font-medium">
+                    {admin.firstName} {admin.lastName}
+                  </TableCell>
+                  <TableCell>{admin.email}</TableCell>
+                  <TableCell>
+                    {admin.createdAt
+                      ? new Date(admin.createdAt).toLocaleDateString()
+                      : "Unknown"}
+                  </TableCell>
+                  <TableCell>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-red-500 hover:bg-red-100 hover:text-red-700"
+                      onClick={() => {
+                        // Delete admin
+                        alert(`Remove admin role from ${admin.firstName}`);
+                      }}
+                    >
+                      Delete
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
