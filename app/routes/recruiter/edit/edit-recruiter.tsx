@@ -198,6 +198,14 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                     id="postalCode"
                     name="postalCode"
                     defaultValue={defaultValues.address?.postalCode || ""}
+                    maxLength={4}
+                    pattern="\d*"
+                    inputMode="numeric"
+                    onKeyPress={(e) => {
+                      if (!/[0-9]/.test(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
                   />
                 </div>
               </div>
