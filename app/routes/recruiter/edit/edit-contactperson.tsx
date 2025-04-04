@@ -1,4 +1,4 @@
-import { Form, redirect, useNavigate, data } from "react-router";
+import { Form, useNavigate, useNavigation } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -18,6 +18,7 @@ interface ContactPerson {
   jobTitle: string | null;
   isPrimary: boolean;
 }
+
 export async function loader({ request }: Route.LoaderArgs) {
   const userId = await getUser(request);
   const user = await User.findById(userId);
@@ -59,20 +60,20 @@ export default function EditContactPerson({
   actionData,
 }: Route.ComponentProps) {
   const navigate = useNavigate();
+  const navigation = useNavigation(); // FIX: Added to track form status
 
   useEffect(() => {
     if (actionData?.success && navigation.state === "idle") {
       toast.success("Kontaktperson opdateret");
-      setTimeout(() => navigate("/recruiter"), 200); // eller navigate med det samme
+      navigate("/recruiter"); // immediate redirect
     }
 
     if (actionData?.success === false && navigation.state === "idle") {
       toast.error(actionData.message || "Noget gik galt – prøv igen");
     }
-  }, [actionData]);
+  }, [actionData, navigation.state]);
 
   const contactPersons = loaderData.contactPersons;
-  const errors: Record<string, string> = {};
 
   const primaryContact = contactPersons.find(
     (contact) => contact.isPrimary,
@@ -98,7 +99,6 @@ export default function EditContactPerson({
             <div className="space-y-4">
               <div className="flex gap-4">
                 <div className="space-y-4">
-                  {" "}
                   <Label htmlFor="contactPersonFirstName">First Name</Label>
                   <Input
                     id="contactPersonFirstName"
@@ -108,7 +108,6 @@ export default function EditContactPerson({
                 </div>
 
                 <div className="space-y-4">
-                  {" "}
                   <Label htmlFor="contactPersonLastName">Last Name</Label>
                   <Input
                     id="contactPersonLastName"
@@ -173,12 +172,12 @@ export async function action({ request }: Route.ActionArgs) {
     await Recruiter.findByIdAndUpdate(
       existingRecruiter._id,
       { $set: { contactPersons: [updatedContactPerson] } },
-      { new: true }, // returns the updated doc (optional)
+      { new: true },
     );
-    return { succes: "Contact person updated successfully" };
-    return redirect("/recruiter");
+
+    return { success: true, message: "Contact person updated successfully" }; // ✅ fixed
   } catch (error) {
-    console.error("❌ ACTION ERROR");
-    return { error: error.message };
+    console.error("❌ ACTION ERROR", error);
+    return { success: false, message: error.message }; // ✅ fixed
   }
 }
