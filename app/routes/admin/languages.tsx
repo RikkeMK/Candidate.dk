@@ -4,6 +4,7 @@ import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import { toast } from "sonner";
 import Language from "~/db/models/Language";
+import mongoose from "mongoose";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -58,24 +59,23 @@ export default function Admin({
 export async function action({ request }: Route.ActionArgs) {
   const label = "language";
   try {
-    // pull out submitted language as a string to allow for length checking without type errors
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
 
-    // temporary: can be done on the database model instead
-    if (newItem && newItem.length > 50) {
-      return { error: `${label} name too long` };
-    }
-
-    // submit to database and inform frontend of success
     const response = await Language.create({ title: newItem });
     if (response) {
       return { success: `${label} submitted` };
     }
   } catch (error) {
-    // this should also handle errors from the database model
-    if (error instanceof Error) {
+    if (error instanceof mongoose.Error.ValidationError) {
+      const errorMessages = Object.values(error.errors).map(
+        (err) => err.message,
+      );
+      return { error: errorMessages.join(", ") };
+    } else if (error instanceof Error) {
       return { error: error.message };
     }
+
+    return { error: "An unknown error occurred" };
   }
 }
