@@ -7,7 +7,7 @@ import {
   useLoaderData,
   useRouteError,
 } from "react-router";
-import { EyeOff } from "lucide-react";
+import { EyeOff, Eye } from "lucide-react";
 import { MaxWidth } from "~/components/recruiter/MaxWidth";
 import { CompanyDetails } from "~/components/recruiter/CompanyDetail";
 import { AdditionalDetailsRecruiter } from "~/components/recruiter/AdditionalDetailsRecruiter";
@@ -263,7 +263,7 @@ export default function ProfilePage() {
                         : "text-gray-400"
                     }
                   >
-                    <EyeOff size={20} />
+                    <Eye size={20} />
                   </Button>
                 </visibilityFetcher.Form>
               </CardContent>
@@ -338,6 +338,33 @@ export default function ProfilePage() {
       <Outlet />
     </>
   );
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const userId = await getUser(request);
+  if (!userId) return new Response("Unauthorized", { status: 401 });
+
+  const recruiter = await Recruiter.findOne({ userId });
+  if (!recruiter) return new Response("Recruiter not found", { status: 404 });
+
+  const formData = await request.formData();
+  const intent = formData.get("intent");
+  console.log("🔍 Før toggle:", recruiter.visible); // Log før ændring
+  if (intent === "show") {
+    recruiter.visible = true;
+  } else if (intent === "hide") {
+    recruiter.visible = false;
+  } else {
+    return new Response("Invalid intent", { status: 400 });
+  }
+  await Recruiter.findOneAndUpdate(
+    { userId },
+    { $set: { visible: intent === "show" } },
+    { new: true },
+  );
+  console.log("✅ Efter toggle:", recruiter.visible); // Log efter ændring
+
+  return new Response("Visibility updated", { status: 200 });
 }
 
 export function ErrorBoundary() {
