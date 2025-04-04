@@ -1,3 +1,5 @@
+import { Form, Link } from "react-router";
+import { useState } from "react";
 import { EditButton } from "./EditButton";
 import { ExternalLinks } from "./ExternalLinks";
 import { AvatarWrapper } from "./AvatarWrapper";
@@ -6,7 +8,6 @@ import { CompanyImageWrapper } from "./CompanyImageWrapper";
 import { CompanyImage } from "./CompanyImage";
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
-import { cn } from "~/lib/utils";
 
 interface CompanyDetailsProps {
   avatar: string;
@@ -27,9 +28,6 @@ interface CompanyDetailsProps {
   externalLinks?: string[];
   jobPostsLinks?: string[];
   edit?: boolean;
-  user?: any;
-  profile?: any;
-  benefits?: any;
   showContactPerson?: boolean;
   className?: string;
 }
@@ -39,7 +37,6 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
   firstName,
   lastName,
   jobTitle,
-  phoneNumber,
   address,
   companyName,
   companyImage,
@@ -48,69 +45,66 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
   status = [],
   externalLinks = [],
   edit = false,
-  user,
-  profile,
   showContactPerson,
   className,
 }) => {
-  const companyWebsiteLinks = companyWebsiteLink ? [companyWebsiteLink] : [];
+  const [previewAvatar, setPreviewAvatar] = useState(avatar);
 
   return (
     <section className={className}>
       <Card className="relative pt-20">
-        {edit ? (
-          <AvatarWrapper edit={true}>
-            <AvatarImage avatar={companyImage} />
-            <div className="bg-opacity-30 absolute inset-0 flex items-center justify-center rounded-full bg-black opacity-0 transition-all duration-500 hover:opacity-100">
-              <EditButton
-                to="edit/companyImage"
-                title="Edit company image"
-                withBackground
-              />
-            </div>
+        {/* Use the enhanced AvatarWrapper with direct to prop */}
+        <Link to="edit/avatar">
+          <AvatarWrapper edit={edit}>
+            <AvatarImage avatar={previewAvatar} />
+            {edit && (
+              <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all hover:opacity-100">
+                <div className="bg-opacity-80 hover:bg-opacity-100 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-all">
+                  <span className="text-black">Edit</span>
+                </div>
+              </div>
+            )}
           </AvatarWrapper>
-        ) : (
-          <AvatarWrapper edit={false}>
-            <AvatarImage avatar={companyImage} />
-          </AvatarWrapper>
-        )}
+        </Link>
 
         <CardContent className="flex flex-col items-center justify-center text-center">
           {companyName && (
             <h2 className="mt-4 text-xl font-bold">{companyName}</h2>
           )}
-
           {address?.city && address?.postalCode && address?.street && (
             <p className="mt-1 text-sm capitalize">
               {address.street}
               <br />
-              {address.postalCode}
-              {", "}
-              {address.city}
+              {address.postalCode}, {address.city}
             </p>
           )}
-
-          <ExternalLinks links={companyWebsiteLinks} />
+          <ExternalLinks
+            links={companyWebsiteLink ? [companyWebsiteLink] : []}
+          />
         </CardContent>
       </Card>
 
       {showContactPerson && (
         <Card className="relative my-4">
           <CardContent className="flex flex-col items-center py-4">
-            {edit === true ? (
+            {edit ? (
               <CompanyImageWrapper edit={true}>
-                <CompanyImage companyImage={avatar} />
+                <CompanyImage
+                  companyImage={companyImage || "default-image-url"}
+                />
                 <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all hover:opacity-100">
                   <EditButton
-                    to="edit/avatar"
-                    title="Edit Profile image"
+                    to="edit/companyImage"
+                    title="Edit Company Image"
                     withBackground
                   />
                 </div>
               </CompanyImageWrapper>
             ) : (
               <CompanyImageWrapper edit={false}>
-                <CompanyImage companyImage={avatar} />
+                <CompanyImage
+                  companyImage={companyImage || "default-image-url"}
+                />
               </CompanyImageWrapper>
             )}
 
@@ -121,8 +115,7 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
                 </p>
               )}
 
-              {status?.length > 0 && <p>{status.join(", ")}</p>}
-
+              {status.length > 0 && <p>{status.join(", ")}</p>}
               {jobTitle && <p className="capitalize">{jobTitle}</p>}
 
               {email && (

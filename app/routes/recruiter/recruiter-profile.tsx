@@ -63,12 +63,12 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!recruiter) {
     throw new Error("Recruiter not found");
   }
-
+  console.log("Recruiter data:", recruiter);
   const profile = {
     _id: recruiter._id.toString(),
     firstName: user.firstName,
     lastName: user.lastName,
-    avatar: null, // No avatar in the provided data
+    avatar: user.avatar || "https://picsum.photos/200/300",
     jobTitle: recruiter.jobTitle || "",
     phoneNumber: recruiter.phoneNumber || "",
     email: user.email,
@@ -95,7 +95,7 @@ export async function loader({ request }: Route.LoaderArgs) {
         avatar: person.avatar || null,
         isPrimary: person.isPrimary || false,
       })) || [],
-    cover: null,
+    cover: user.cover || "https://picsum.photos/200/300",
     visible: recruiter.visible || false,
   };
 

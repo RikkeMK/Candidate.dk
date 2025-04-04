@@ -11,6 +11,8 @@ export default [
     route("/candidates/:id", "routes/candidate/candidate.tsx"),
     route("/recruiter", "routes/recruiter/recruiter-profile.tsx", [
       route("edit", "routes/recruiter/edit/edit-recruiter.tsx"),
+      route("edit/avatar", "routes/recruiter/edit/edit-avatar.tsx"),
+      route("edit/cover", "routes/recruiter/edit/edit-cover.tsx"),
     ]),
     route("companies", "routes/companies/index.tsx"),
   ]),
