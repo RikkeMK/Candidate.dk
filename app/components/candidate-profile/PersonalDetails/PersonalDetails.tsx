@@ -33,7 +33,7 @@ export default function PersonalDetails({
 }: PersonalDetailsProps) {
   return (
     <div className="relative pt-20">
-      <Card className="relative px-6 pt-20 pb-6 text-center">
+      <Card className="relative px-6 pt-16 pb-6 text-center">
         <AvatarComponent
           avatar={avatar}
           alt={`${firstName || ""} ${lastName || ""}`}

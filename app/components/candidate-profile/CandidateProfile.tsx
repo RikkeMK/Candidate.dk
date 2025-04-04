@@ -10,7 +10,7 @@ import PersonalDetails from "./PersonalDetails/PersonalDetails";
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
-import type { CandidateType } from "~/types/candidate";
+import type { CandidateType } from "~/types/Candidate";
 import { Outlet } from "react-router";
 
 export type ViewMode = "public" | "owner";
@@ -43,6 +43,12 @@ export default function CandidateProfile({
             firstName={candidate?.userId?.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
+            // languages={candidate?.languages?.map((lang) => lang.title)}
+            age={candidate?.age}
+            city={candidate?.city}
+            postalCode={candidate?.postalCode}
+            portfolioLink={candidate?.portfolioLink}
+            externalLinks={candidate?.externalLinks}
             editable={isOwner}
           />
 
@@ -71,7 +77,10 @@ export default function CandidateProfile({
           />
           <Timeline editable={isOwner} />
 
-          <FeaturedProjects editable={isOwner} projects={candidate.projects || []} />
+          <FeaturedProjects
+            editable={isOwner}
+            projects={candidate.projects || []}
+          />
 
           <PersonalVideo editable={isOwner} />
 
