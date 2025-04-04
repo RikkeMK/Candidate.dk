@@ -36,8 +36,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     return redirect("/onboarding/candidate-info");
   }
 
-  console.log(candidate);
-
   return { candidate };
 }
 
