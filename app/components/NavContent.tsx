@@ -8,21 +8,12 @@ import {
 } from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
 import { LogOut, Moon, Sun, User } from "lucide-react";
+import NavLinks from "./NavLinks";
 
 export default function NavContent() {
   return (
-    <div className="flex flex-row items-center gap-4">
-      <ul className="flex flex-row gap-4">
-        <li>
-          <NavLink to="/">Companies</NavLink>
-        </li>
-        <li>
-          <NavLink to="/">Candidates</NavLink>
-        </li>
-        <li>
-          <NavLink to="/">About</NavLink>
-        </li>
-      </ul>
+    <div className="mt-4 flex flex-col-reverse items-center gap-4 sm:mt-0 sm:flex-row">
+      <NavLinks></NavLinks>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon">
