@@ -123,7 +123,7 @@ export default function ProfilePage() {
   const visibilityFetcher = useFetcher();
   const { profile, candidates } = useLoaderData();
   const [activeTab, setActiveTab] = useState("profile");
-  const [contacts, setContacts] = useState(profile.contactPersons || []);
+  const contacts = profile.contactPersons;
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [matchAgents, setMatchAgents] = useState<MatchAgent[]>(
@@ -180,11 +180,12 @@ export default function ProfilePage() {
                   companyName={profile.companyName}
                   companyWebsiteLink={profile.companyWebsiteLink}
                   jobPostsLinks={profile.jobPostsLinks}
-                  edit={false}
+                  edit={true}
                   companyImage={profile.companyImage}
                   showContactPerson={false}
                   address={profile.address}
                   benefits={profile.benefits}
+                  key={profile.avatar} // forces re-render
                 />
 
                 {errorMessage && (
