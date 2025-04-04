@@ -13,6 +13,7 @@ import type { ProgramType } from "~/db/models/Program";
 import type { CandidateData } from "~/components/CandidateCard";
 import FilterSidebar from "~/components/FilterSidebar";
 import { Link } from "react-router";
+import { objectIdToString } from "~/lib/objectId";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -49,60 +50,56 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     Program.find().lean(),
   ]);
 
-  // Helper function to safely convert MongoDB ObjectIds to strings
-  const toStringId = (doc: any) =>
-    doc && doc._id ? { ...doc, _id: doc._id.toString() } : doc;
-
   return {
     // Convert all MongoDB ObjectIds to strings for client-side use
     candidate: candidate.map((candidate: any) => ({
       ...candidate,
-      _id: candidate._id.toString(),
-      userId: toStringId(candidate.userId),
-      educationId: toStringId(candidate.educationId),
-      skills: candidate.skills?.map(toStringId) || [],
-      programs: candidate.programs?.map(toStringId) || [],
+      _id: objectIdToString(candidate._id),
+      id: objectIdToString(candidate._id),
+      userId: objectIdToString(candidate.userId),
+      educationId: objectIdToString(candidate.educationId),
+      skills: candidate.skills?.map((s: any) => s.title) || [],
+      programs: candidate.programs?.map(objectIdToString) || [],
+      name:
+        candidate.userId?.firstName + " " + candidate.userId?.lastName ||
+        "Unknown Name",
+      position: candidate.educationId?.title || "Unknown Position",
+      dateRange: {
+        start: candidate.internship?.start
+          ? new Date(candidate.internship.start).toLocaleDateString()
+          : "TBD",
+        end: candidate.internship?.end
+          ? new Date(candidate.internship.end).toLocaleDateString()
+          : "TBD",
+      },
+      toolsAndPrograms: candidate.programs?.map((p: any) => p.title) || [],
+      description: candidate.description || "No description provided",
+      profileImage:
+        candidate.userId?.profileImage || "/placeholder-profilepic.jpg",
+      category: candidate.educationId?.title || "Student",
     })),
 
+    /*===============================================
+    =  Tobi uses same functionality in /recruiterInfo route  =
+    ===============================================*/
+
     educations: educations.map((edu: any) => ({
-      id: edu._id.toString(),
+      id: objectIdToString(edu._id),
       title: edu.title,
     })),
     skills: skills.map((skill: any) => ({
-      id: skill._id.toString(),
+      id: objectIdToString(skill._id),
       title: skill.title,
     })),
     programs: programs.map((program: any) => ({
-      id: program._id.toString(),
+      id: objectIdToString(program._id),
       title: program.title,
     })),
   };
 }
 
-function formatDate(date: Date | string | null | undefined): string {
-  if (!date) return "TBD";
-  return new Date(date).toLocaleDateString();
-}
-
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { candidate, educations, skills, programs } = loaderData;
-
-  // Transform candidates for display
-  const allCandidateData: CandidateData[] = candidate.map((item: any) => ({
-    id: item._id,
-    name: `${item.userId?.firstName || ""} ${item.userId?.lastName || ""}`,
-    position: item.seeking || "Internship",
-    dateRange: {
-      start: formatDate(item.internship?.start),
-      end: formatDate(item.internship?.end),
-    },
-    skills: item.skills?.map((skill: any) => skill.title) || [],
-    toolsAndPrograms: item.programs?.map((program: any) => program.title) || [],
-    description: item.description || "No description provided",
-    profileImage: item.profileImage || "",
-    category: item.educationId?.title || "Unknown education",
-    bookmarked: false,
-  }));
 
   return (
     <main>
@@ -119,7 +116,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <SearchControls />
 
           <div className="mt-6 pb-6">
-            {allCandidateData.length === 0 ? (
+            {candidate.length === 0 ? (
               <div className="rounded-lg bg-gray-50 p-8 text-center text-gray-600">
                 <h3 className="mb-2 text-lg font-medium">
                   No candidates available
@@ -128,10 +125,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </div>
             ) : (
               <div className="flex flex-col gap-10">
-                {allCandidateData.map((candidateItem) => (
+                {candidate.map((candidateItem) => (
                   <Link
-                    key={candidateItem.id}
-                    to={`/candidates/${candidateItem.id}`}
+                    key={objectIdToString(candidateItem._id)}
+                    to={`/candidates/${candidateItem._id}`}
                   >
                     <CandidateCard candidate={candidateItem} />
                   </Link>
