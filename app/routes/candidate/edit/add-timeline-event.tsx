@@ -73,7 +73,7 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
                     key={index}
                     className="w-full rounded border bg-gray-50 p-2"
                   >
-                    <p className="text-xs text-foreground">
+                    <p className="text-foreground text-xs">
                       {event.start
                         ? new Date(event.start).toLocaleDateString("en-GB", {
                             month: "short",
@@ -129,23 +129,25 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
               {/* Event type */}
               <div className="flex flex-col gap-4 py-4">
                 <Label>Choose the type of timeline event:</Label>
-                <RadioGroup
-                  defaultValue="work"
-                  className="flex w-full flex-row gap-2"
-                >
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="work" id="r1" />
-                    <Label htmlFor="r1">Work</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="education" id="r2" />
-                    <Label htmlFor="r2">Education</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="voluntary" id="r3" />
-                    <Label htmlFor="r3">Voluntary</Label>
-                  </div>
-                </RadioGroup>
+                <div className="flex flex-row gap-2">
+                  <label className="flex items-center space-x-2 text-sm">
+                    <input
+                      type="radio"
+                      name="eventtype"
+                      value="work"
+                      defaultChecked
+                    />
+                    <span>Work</span>
+                  </label>
+                  <label className="flex items-center space-x-2 text-sm">
+                    <input type="radio" name="eventtype" value="education"/>
+                    <span>Education</span>
+                  </label>
+                  <label className="flex items-center space-x-2 text-sm">
+                    <input type="radio" name="eventtype" value="volunteer" />
+                    <span>Volunteer</span>
+                  </label>
+                </div>
               </div>
 
               {/* Title */}
@@ -225,7 +227,7 @@ export async function action({ request }: { request: Request }) {
   const title = formData.get("title");
   const place = formData.get("place");
   const description = formData.get("description");
-
+  
   // Convert start/end to Date objects (if not empty)
   const startDate = typeof start === "string" && start ? new Date(start) : null;
   const endDate = typeof end === "string" && end ? new Date(end) : null;
