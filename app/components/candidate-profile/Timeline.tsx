@@ -4,6 +4,7 @@ import EditButton from "~/components/EditButton";
 import { Link } from "react-router";
 import TimelineItem from "./TimelineItem";
 import type { TimelineItemType } from "../../db/models/Candidate";
+import { sortTimelineEvents } from "~/utils/sortTimelineEvents";
 
 interface TimelineProps {
   editable?: boolean;
@@ -14,21 +15,7 @@ export default function Timeline({
   editable = false,
   timeline,
 }: TimelineProps) {
-
-  const sortedTimeline = [...timeline].sort((a, b) => {
-    const aOngoing = !a.end; // no end date => ongoing
-    const bOngoing = !b.end;
-    const aStart = a.start ? new Date(a.start).getTime() : 0;
-    const bStart = b.start ? new Date(b.start).getTime() : 0;
-
-    // 1) If one item is ongoing and the other is not, ongoing first
-    if (aOngoing && !bOngoing) return -1;
-    if (!aOngoing && bOngoing) return 1;
-
-    // 2) Otherwise, sort by start date descending (most recent to oldest)
-    //    so we do bStart - aStart
-    return bStart - aStart;
-  });
+  const sortedTimeline = sortTimelineEvents(timeline);
 
   return (
     <Card className="p-6">

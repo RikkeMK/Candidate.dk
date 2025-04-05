@@ -14,6 +14,7 @@ import type { Route } from "./+types/add-timeline-event";
 import { useState } from "react";
 import { Checkbox } from "../../../components/ui/checkbox";
 import type { TimelineItemType } from "~/db/models/Candidate";
+import { sortTimelineEvents } from "~/utils/sortTimelineEvents";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await getUserFromSession(request);
@@ -34,6 +35,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
   const timeline = loaderData as TimelineItemType[];
+  const sortedTimeline = sortTimelineEvents(timeline);
 
   const [isCurrent, setIsCurrent] = useState(false);
 
@@ -45,19 +47,19 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
       }}
     >
       <DialogContent className="w-full max-w-3xl min-w-2xl">
-        <DialogTitle>Create timeline event</DialogTitle>
+        <DialogTitle>Create a timeline event</DialogTitle>
 
-        <div className="grid grid-cols-[1fr_2fr] gap-6">
+        <div className="grid grid-cols-[1fr_2fr] gap-6 mt-4">
           {/* Left Column */}
           <aside className="text-foreground mb-2 flex flex-col items-start gap-2 text-sm">
-            {timeline.length === 0 ? (
+            {sortedTimeline.length === 0 ? (
               <>
                 <p>You can add, edit and remove events from your timeline.</p>
                 <p>Events you have created will be shown here.</p>
                 <p>You can create a maximum of 10 timeline events.</p>
               </>
             ) : (
-              timeline.map((event, index) => {
+              sortedTimeline.map((event, index) => {
                 return (
                   <div
                     key={index}
