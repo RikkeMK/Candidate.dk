@@ -44,9 +44,9 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
     description?: string;
   }>;
 
-    const [isCurrent, setIsCurrent] = useState(false);
+  const [isCurrent, setIsCurrent] = useState(false);
 
-
+  
   return (
     <Dialog
       open
@@ -59,7 +59,7 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
 
         <div className="grid grid-cols-[1fr_1fr] gap-6">
           {/* Left Column */}
-          <aside className="text-foreground mb-2 flex flex-col items-start gap-4 text-sm">
+          <aside className="text-foreground mb-2 flex flex-col items-start gap-2 text-sm">
             {timeline.length === 0 ? (
               <>
                 <p>You can add, edit and remove events from your timeline.</p>
@@ -90,46 +90,21 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
                     </p>
                     <p className="font-bold">{event.title || "Untitled"}</p>
                     <p>{event.place}</p>
-                    <p>{event.description}</p>
                   </div>
                 );
               })
             )}
-            <Button variant="outline">+ Add timeline event</Button>
+            <button className="w-full rounded border bg-gray-50 p-2">+ Add a timeline event</button>
+
           </aside>
 
           {/* Right Column: The Form */}
           <section>
             <Form className="flex w-full flex-col gap-4" method="post">
-              {/* Start date */}
-              <div>
-                <Label htmlFor="start">Start date</Label>
-                <Input type="date" id="start" name="start" className="w-full" />
-              </div>
-
-              {/* Checkbox: current position */}
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="current"
-                  // By default, if checked, Radix sets "checked" to true/false
-                  checked={isCurrent}
-                  onCheckedChange={(val) => setIsCurrent(!!val)}
-                  name="current" // so the server receives "on" or "off"
-                />
-                <Label htmlFor="current">Current position</Label>
-              </div>
-
-              {/* End date: only show if NOT current */}
-              {!isCurrent && (
-                <div>
-                  <Label htmlFor="end">End date</Label>
-                  <Input type="date" id="end" name="end" className="w-full" />
-                </div>
-              )}
               {/* Event type */}
-              <div className="flex flex-col gap-4 py-4">
+              <div className="flex flex-col gap-1">
                 <Label>Choose the type of timeline event:</Label>
-                <div className="flex flex-row gap-2">
+                <div className="mt-2 flex flex-row gap-2">
                   <label className="flex items-center space-x-2 text-sm">
                     <input
                       type="radio"
@@ -140,7 +115,7 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
                     <span>Work</span>
                   </label>
                   <label className="flex items-center space-x-2 text-sm">
-                    <input type="radio" name="eventtype" value="education"/>
+                    <input type="radio" name="eventtype" value="education" />
                     <span>Education</span>
                   </label>
                   <label className="flex items-center space-x-2 text-sm">
@@ -159,7 +134,7 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
                   name="title"
                   placeholder="Job title, degree, position"
                   maxLength={50}
-                  className="w-full"
+                  className="mt-2 w-full"
                 />
               </div>
 
@@ -172,7 +147,7 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
                   name="place"
                   placeholder="Company name, school, organisation"
                   maxLength={50}
-                  className="w-full"
+                  className="mt-2 w-full"
                 />
               </div>
 
@@ -184,10 +159,47 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
                   name="description"
                   placeholder="Brief overview, responsibilities, etc."
                   maxLength={200}
-                  className="w-full rounded border p-1 text-sm"
+                  className="mt-2 w-full rounded border p-1 text-sm"
                 />
-                <p className="text-muted-foreground text-sm">0 / 200</p>
               </div>
+
+              {/* Start date */}
+              <div>
+                <Label htmlFor="start">Start date</Label>
+                <Input
+                  type="date"
+                  id="start"
+                  name="start"
+                  className="mt-2 w-full"
+                />
+
+                {/* Checkbox: current position */}
+                <div className="mt-2 flex items-center gap-2">
+                  <Checkbox
+                    id="current"
+                    // By default, if checked, Radix sets "checked" to true/false
+                    checked={isCurrent}
+                    onCheckedChange={(val) => setIsCurrent(!!val)}
+                    name="current" // so the server receives "on" or "off"
+                  />
+                  <Label htmlFor="current">Current position</Label>
+                </div>
+              </div>
+
+              {/* End date */}
+
+              {/* End date: only show if NOT current */}
+              {!isCurrent && (
+                <div>
+                  <Label htmlFor="end">End date</Label>
+                  <Input
+                    type="date"
+                    id="end"
+                    name="end"
+                    className="mt-2 w-full"
+                  />
+                </div>
+              )}
 
               {/* Buttons */}
               <div className="flex justify-end gap-4">
@@ -227,7 +239,7 @@ export async function action({ request }: { request: Request }) {
   const title = formData.get("title");
   const place = formData.get("place");
   const description = formData.get("description");
-  
+
   // Convert start/end to Date objects (if not empty)
   const startDate = typeof start === "string" && start ? new Date(start) : null;
   const endDate = typeof end === "string" && end ? new Date(end) : null;
