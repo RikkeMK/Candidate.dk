@@ -1,4 +1,4 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
+import mongoose, { model, type InferSchemaType, Types } from "mongoose";
 
 // Sub-schema for Projects
 const projectSchema = new mongoose.Schema(
@@ -13,17 +13,18 @@ const projectSchema = new mongoose.Schema(
 );
 
 // Sub-schema for Timeline
-const timelineSchema = new mongoose.Schema(
-  {
-    start: { type: Date, required: true },
-    end: { type: Date },
-    eventtype: { type: String, enum: ["education", "work", "volunteer"], default: "work" },
-    title: { type: String, required: true },
-    place: { type: String, required: true },
-    description: { type: String },
+const timelineSchema = new mongoose.Schema({
+  start: { type: Date, required: true },
+  end: { type: Date },
+  eventtype: {
+    type: String,
+    enum: ["education", "work", "volunteer"],
+    default: "work",
   },
-  { _id: false },
-);
+  title: { type: String, required: true },
+  place: { type: String, required: true },
+  description: { type: String },
+});
 
 // Sub-schema for Attachments
 const attachmentSchema = new mongoose.Schema(
@@ -138,7 +139,9 @@ candidateSchema.index({ userId: 1 });
 
 // Infer TypeScript type for the schema
 export type CandidateType = InferSchemaType<typeof candidateSchema>;
-export type TimelineItemType = InferSchemaType<typeof timelineSchema>;
+export type TimelineItemType = InferSchemaType<typeof timelineSchema> & {
+  _id: Types.ObjectId;
+};
 
 // Export the model
 export default model<CandidateType>("Candidate", candidateSchema);
