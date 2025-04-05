@@ -23,7 +23,7 @@ export default function Timeline({
         <CardTitle>Experience timeline</CardTitle>
         {editable && (
           <EditButton
-            to="/my-profile/add-timeline-event"
+            to="/my-profile/edit-timeline"
             title="Edit timeline"
           />
         )}
@@ -41,7 +41,7 @@ export default function Timeline({
 
       {editable && (
         <Link
-          to="add-timeline-event"
+          to="edit-timeline"
           className="text-foreground hover:text-blue mt-4 inline-flex items-center gap-1 p-1"
         >
           <CirclePlus /> <span>Add timeline event</span>
