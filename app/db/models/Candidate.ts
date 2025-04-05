@@ -15,11 +15,11 @@ const projectSchema = new mongoose.Schema(
 // Sub-schema for Timeline
 const timelineSchema = new mongoose.Schema(
   {
-    start: { type: Date },
+    start: { type: Date, required: true },
     end: { type: Date },
-    eventtype: { type: String },
-    title: { type: String },
-    place: { type: String },
+    eventtype: { type: String, enum: ["education", "work", "volunteer"], default: "work" },
+    title: { type: String, required: true },
+    place: { type: String, required: true },
     description: { type: String },
   },
   { _id: false },
@@ -138,6 +138,7 @@ candidateSchema.index({ userId: 1 });
 
 // Infer TypeScript type for the schema
 export type CandidateType = InferSchemaType<typeof candidateSchema>;
+export type TimelineItemType = InferSchemaType<typeof timelineSchema>;
 
 // Export the model
 export default model<CandidateType>("Candidate", candidateSchema);
