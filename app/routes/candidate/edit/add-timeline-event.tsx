@@ -11,9 +11,9 @@ import { Label } from "../../../components/ui/label";
 import Candidate from "~/db/models/Candidate";
 import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "./+types/add-timeline-event";
-import { RadioGroup, RadioGroupItem } from "../../../components/ui/radio-group";
 import { useState } from "react";
 import { Checkbox } from "../../../components/ui/checkbox";
+import type { TimelineItemType } from "~/db/models/Candidate";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await getUserFromSession(request);
@@ -33,20 +33,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
-
-  // The returned timeline is an array of objects
-  const timeline = loaderData as Array<{
-    start?: string;
-    end?: string;
-    eventtype?: string;
-    title?: string;
-    place?: string;
-    description?: string;
-  }>;
+  const timeline = loaderData as TimelineItemType[];
 
   const [isCurrent, setIsCurrent] = useState(false);
 
-  
   return (
     <Dialog
       open
@@ -54,10 +44,10 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
         if (!open) navigate(-1);
       }}
     >
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="w-full max-w-3xl min-w-2xl">
         <DialogTitle>Create timeline event</DialogTitle>
 
-        <div className="grid grid-cols-[1fr_1fr] gap-6">
+        <div className="grid grid-cols-[1fr_2fr] gap-6">
           {/* Left Column */}
           <aside className="text-foreground mb-2 flex flex-col items-start gap-2 text-sm">
             {timeline.length === 0 ? (
