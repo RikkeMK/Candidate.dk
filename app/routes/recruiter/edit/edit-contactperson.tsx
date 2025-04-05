@@ -1,25 +1,35 @@
-import { Form, useNavigate, useNavigation } from "react-router";
+import { Form, redirect, useNavigate, useNavigation } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
-import type { Route } from "../../+types/home";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { getUser } from "~/services/auth.server";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
+import type { Route } from "./+types/edit-contactperson";
 
-interface ContactPerson {
-  firstName: string | null;
-  lastName: string | null;
-  email: string | null;
-  jobTitle: string | null;
-  isPrimary: boolean;
-}
+type EditContactPersonLoaderData = {
+  contactPersons: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    jobTitle: string;
+    email: string;
+    avatar: string | null;
+    isPrimary: boolean;
+  }[];
+};
 
-export async function loader({ request }: Route.LoaderArgs) {
+type EditContactPersonActionData =
+  | { success: true; message: string }
+  | { success: false; message: string };
+
+export async function loader({
+  request,
+}: Route.LoaderArgs): Promise<EditContactPersonLoaderData> {
   const userId = await getUser(request);
   const user = await User.findById(userId);
   if (!user) throw new Error("User not found");
@@ -58,7 +68,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function EditContactPerson({
   loaderData,
   actionData,
-}: Route.ComponentProps) {
+}: {
+  loaderData: EditContactPersonLoaderData;
+  actionData?: EditContactPersonActionData;
+}) {
   const navigate = useNavigate();
   const navigation = useNavigation(); // FIX: Added to track form status
 
@@ -178,6 +191,7 @@ export async function action({ request }: Route.ActionArgs) {
     return { success: true, message: "Contact person updated successfully" }; // ✅ fixed
   } catch (error) {
     console.error("❌ ACTION ERROR", error);
-    return { success: false, message: error.message }; // ✅ fixed
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return { success: false, message };
   }
 }
