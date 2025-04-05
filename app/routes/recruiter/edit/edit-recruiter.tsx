@@ -1,15 +1,18 @@
+"use client";
+
 import { Form, redirect, useNavigate } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
-import { Switch } from "~/components/ui/switch";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import type { Route } from "../../+types/home";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { getUser } from "~/services/auth.server";
+import Benefit from "~/db/models/Benefit";
+import SelectComboBox from "~/components/SelectComboBox";
 
 interface Address {
   street: string | null;
@@ -63,6 +66,14 @@ type RecruiterFormProps = {
 };
 
 export async function loader({ request }: Route.LoaderArgs) {
+  const benefits = await Benefit.find({});
+
+  const mappedBenefits = benefits.map((benefit) => ({
+    id: benefit._id.toString(),
+    title: benefit.title,
+  }));
+  console.log("Mapped benefits:", mappedBenefits);
+
   const userId = await getUser(request);
 
   const user = await User.findById(userId);
@@ -70,8 +81,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!user) {
     throw new Error("User not found");
   }
-  const recruiter = await Recruiter.findOne({ userId: user._id });
-
+  const recruiter = await Recruiter.findOne({ userId: user._id }).populate(
+    "benefits",
+  );
   // Transform the real data to match the expected format in the component
   if (!recruiter) {
     throw new Error("Recruiter not found");
@@ -112,6 +124,15 @@ export async function loader({ request }: Route.LoaderArgs) {
     visible: recruiter.visible || false,
   };
 
+  // Extract benefit IDs for the SelectComboBox
+  const benefitIds =
+    recruiter.benefits?.map((benefit: any) =>
+      benefit._id ? benefit._id.toString() : benefit.toString(),
+    ) || [];
+
+  console.log("Benefit IDs for SelectComboBox:", benefitIds);
+  console.log("Recruiter benefits:", recruiter.benefits);
+
   // If no contact persons are defined, create a default one based on the user
   if (!profile.contactPersons || profile.contactPersons.length === 0) {
     profile.contactPersons = [
@@ -127,17 +148,19 @@ export async function loader({ request }: Route.LoaderArgs) {
     ];
   }
 
-  return { profile };
+  return { profile, mappedBenefits, benefitIds };
 }
 
 export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
+  const benefits = loaderData.mappedBenefits;
+  const benefitIds = loaderData.benefitIds || [];
 
   const defaultValues = loaderData.profile; // ✅ use loader data directly
   const errors: Record<string, string> = {};
 
   const primaryContact = defaultValues.contactPersons?.find(
-    (contact) => contact.isPrimary, // it works but Typescript doesn't know the type of contact
+    (contact: ContactPerson) => contact.isPrimary, // it works but Typescript doesn't know the type of contact
   ) || {
     firstName: "",
     lastName: "",
@@ -282,22 +305,16 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
             </div>
           </Card>
 
-          <h2 className="mb-4 text-xl font-semibold">Company Details</h2>
+          <h2 className="mb-4 text-xl font-semibold">Benefits</h2>
           <Card className="p-6">
-            <div className="space-y-4">
-              <Label htmlFor="benefits">Benefits</Label>
-              <Textarea
-                id="benefits"
-                name="benefits"
-                defaultValue={defaultValues.benefits.join("\n")}
-                placeholder="One benefit per line"
-                rows={4}
-                className="bg-white"
-              />
-              <p className="mt-1 text-xs text-gray-500">
-                Enter one benefit per line
-              </p>
-            </div>
+            <SelectComboBox
+              items={benefits}
+              placeholder="Select benefits..."
+              name="benefits"
+              label="Benefits"
+              emptyText="No benefits found"
+              defaultSelected={benefitIds}
+            />
           </Card>
 
           <h2 className="mb-4 text-xl font-semibold">Links</h2>
@@ -338,6 +355,12 @@ export async function action({ request }: Route.ActionArgs) {
     if (!currentUser) return redirect("/signin");
 
     const formData = await request.formData();
+    const selectedBenefits = formData
+      .getAll("benefits")
+      .map((b) => b.toString())
+      .filter((id) => id.trim() !== ""); // Filter out empty strings
+
+    console.log("Selected benefits:", selectedBenefits);
 
     const existingRecruiter = await Recruiter.findOne({
       userId: currentUser._id,
@@ -367,14 +390,8 @@ export async function action({ request }: Route.ActionArgs) {
           formData.get("postalCode") || existingRecruiter.address?.postalCode,
       },
       benefits:
-        ((formData.get("benefits") as string) || "")
-          .split("\n")
-          .map((b) => b.trim())
-          .filter(Boolean).length > 0
-          ? ((formData.get("benefits") as string) || "")
-              .split("\n")
-              .map((b) => b.trim())
-              .filter(Boolean)
+        selectedBenefits.length > 0
+          ? selectedBenefits
           : existingRecruiter.benefits,
       description: formData.get("description") || existingRecruiter.description,
       internDescription:

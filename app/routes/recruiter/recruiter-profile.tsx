@@ -57,13 +57,23 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!user) {
     throw new Error("User not found");
   }
-  const recruiter = await Recruiter.findOne({ userId: user._id });
-
+  const recruiter = await Recruiter.findOne({ userId: user._id }).populate(
+    "benefits",
+  );
   // Transform the real data to match the expected format in the component
   if (!recruiter) {
     throw new Error("Recruiter not found");
   }
   console.log("Recruiter data:", recruiter);
+
+  // Transform benefits to ensure they have the correct structure
+  const transformedBenefits =
+    recruiter.benefits?.map((benefit: any) => ({
+      _id: benefit._id.toString(),
+      title: benefit.title,
+      icon: benefit.icon || "checkmark", // Provide a default if missing
+    })) || [];
+
   const profile = {
     _id: recruiter._id.toString(),
     firstName: user.firstName,
@@ -81,7 +91,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       city: "",
       postalCode: "",
     },
-    benefits: recruiter.benefits || [],
+    benefits: transformedBenefits,
     description: recruiter.description || "",
     internDescription: recruiter.internDescription || "",
     matchAgent: recruiter.matchAgent || [],
