@@ -1,0 +1,146 @@
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+} from "../../../components/ui/dialog";
+import { Button } from "../../../components/ui/button";
+import { NavLink, Outlet, redirect, useNavigate } from "react-router";
+import Candidate from "~/db/models/Candidate";
+import { getUserFromSession } from "~/services/auth.server";
+import type { Route } from "./+types/add-timeline-event";
+import type { TimelineItemType } from "~/db/models/Candidate";
+import { sortTimelineEvents } from "~/utils/sortTimelineEvents";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const currentUser = await getUserFromSession(request);
+  if (!currentUser) {
+    return redirect("/signin");
+  }
+
+  // Get the candidate, including the timeline array
+  const candidate = await Candidate.findOne({ userId: currentUser._id }).lean();
+  if (!candidate) {
+    throw new Response("Candidate not found", { status: 404 });
+  }
+  // There is for sure a better way to do this, but I can't figure it out right now
+  // we need to convert _id to string to avoid Mongoose ObjectId issues
+  const timeline = (candidate.timeline || []).map((event) => ({
+    ...event,
+    _id: event._id ? event._id.toString() : null,
+  }));
+
+  // Return the entire timeline array
+  return timeline || [];
+}
+export default function EditTimeline({ loaderData }: Route.ComponentProps) {
+  const navigate = useNavigate();
+  const timeline = loaderData as TimelineItemType[];
+  const sortedTimeline = sortTimelineEvents(timeline);
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) navigate(-1);
+      }}
+    >
+      <DialogContent className="w-full max-w-3xl min-w-2xl">
+        <DialogTitle>Create a timeline event</DialogTitle>
+
+        <div className="mt-4 grid grid-cols-[1fr_2fr] gap-6">
+          {/* Left Column */}
+          <aside className="text-foreground mb-2 flex flex-col items-start gap-2 text-sm">
+            {sortedTimeline.length === 0 ? (
+              <>
+                <p>You can add, edit and remove events from your timeline.</p>
+                <p>Events you have created will be shown here.</p>
+                <p>You can create a maximum of 10 timeline events.</p>
+              </>
+            ) : (
+              sortedTimeline.map((event, index) => {
+                return (
+                  <NavLink
+                    to={`update/${event._id}`}
+                    key={index}
+                    className="w-full rounded border bg-gray-50 p-2"
+                  >
+                    <p className="text-foreground text-xs">
+                      {event.start
+                        ? new Date(event.start).toLocaleDateString("en-GB", {
+                            month: "short",
+                            year: "numeric",
+                          })
+                        : "No start"}{" "}
+                      -{" "}
+                      {event.end
+                        ? new Date(event.end).toLocaleDateString("en-GB", {
+                            month: "short",
+                            year: "numeric",
+                          })
+                        : "now"}
+                    </p>
+                    <p className="font-bold">{event.title || "Untitled"}</p>
+                    <p>{event.place}</p>
+                  </NavLink>
+                );
+              })
+            )}
+            <NavLink to="" className="w-full rounded border bg-gray-50 p-2">
+              + Add a timeline event
+            </NavLink>
+          </aside>
+
+          {/* Right Column: The Form */}
+          <section>
+            <Outlet />
+          </section>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export async function action({ request }: { request: Request }) {
+  // Verify user
+  const currentUser = await getUserFromSession(request);
+  if (!currentUser) {
+    return redirect("/signin");
+  }
+
+  // Find candidate
+  const candidate = await Candidate.findOne({ userId: currentUser._id });
+  if (!candidate) {
+    throw new Response("Candidate not found", { status: 404 });
+  }
+
+  // Extract form data
+  const formData = await request.formData();
+  const start = formData.get("start");
+  const end = formData.get("end");
+  const eventtype = formData.get("eventtype");
+  const title = formData.get("title");
+  const place = formData.get("place");
+  const description = formData.get("description");
+
+  // Convert start/end to Date objects (if not empty)
+  const startDate = typeof start === "string" && start ? new Date(start) : null;
+  const endDate = typeof end === "string" && end ? new Date(end) : null;
+
+  // Build new timeline event object
+  const newEvent = {
+    start: startDate,
+    end: endDate,
+    eventtype,
+    title,
+    place,
+    description,
+  };
+
+  // Push into timeline array & save
+  candidate.timeline.push(newEvent);
+  await candidate.save();
+
+  // Redirect to your profile page
+  return redirect("");
+}
