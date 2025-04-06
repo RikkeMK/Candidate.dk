@@ -139,8 +139,13 @@ candidateSchema.index({ userId: 1 });
 
 // Infer TypeScript type for the schema
 export type CandidateType = InferSchemaType<typeof candidateSchema>;
+
+// Infer TypeScript type for the timeline schema
+//There is probably a better way than to declare everything like this?
 export type TimelineItemType = InferSchemaType<typeof timelineSchema> & {
-  _id: Types.ObjectId;
+  _id: Types.ObjectId | string;
+  start: Date | string;
+  end: Date | string | null;
 };
 
 // Export the model

@@ -1,10 +1,8 @@
 import {
   Dialog,
-  DialogTrigger,
   DialogContent,
   DialogTitle,
 } from "../../../components/ui/dialog";
-import { Button } from "../../../components/ui/button";
 import { NavLink, Outlet, redirect, useNavigate } from "react-router";
 import Candidate from "~/db/models/Candidate";
 import { getUserFromSession } from "~/services/auth.server";
@@ -35,8 +33,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 export default function EditTimeline({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
-  const timeline = loaderData as TimelineItemType[];
+  const timeline = (loaderData || []) as TimelineItemType[];
   const sortedTimeline = sortTimelineEvents(timeline);
+  const location = window.location.pathname;
 
   return (
     <Dialog
@@ -47,7 +46,7 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
     >
       <DialogContent className="w-full max-w-3xl min-w-2xl">
         <DialogTitle>
-          {location.pathname.includes("update")
+          {location.includes("update")
             ? "Edit a timeline event"
             : "Create a timeline event"}
         </DialogTitle>
@@ -100,7 +99,9 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
               end
               className={({ isActive }) =>
                 "w-full rounded border p-2 " +
-                (isActive ? "bg-blue text-white" : "text-foreground bg-gray-50")
+                (isActive
+                  ? "bg-foreground text-white"
+                  : "text-foreground bg-gray-50")
               }
             >
               + Add a timeline event
@@ -109,7 +110,7 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
 
           {/* Right Column: either update or create form is displayed here*/}
           <section>
-            <Outlet />
+            <Outlet/>
           </section>
         </div>
       </DialogContent>
