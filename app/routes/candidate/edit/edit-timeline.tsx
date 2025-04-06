@@ -46,10 +46,12 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
       }}
     >
       <DialogContent className="w-full max-w-3xl min-w-2xl">
-        <DialogTitle>Create a timeline event</DialogTitle>
+        <DialogTitle>
+          {location.pathname.includes("update") ? "Edit a timeline event" : "Create a timeline event"}
+        </DialogTitle>
 
         <div className="mt-4 grid grid-cols-[1fr_2fr] gap-6">
-          {/* Left Column */}
+          {/* Left Column for displaying the current timeline events*/}
           <aside className="text-foreground mb-2 flex flex-col items-start gap-2 text-sm">
             {sortedTimeline.length === 0 ? (
               <>
@@ -63,9 +65,14 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
                   <NavLink
                     to={`update/${event._id}`}
                     key={index}
-                    className="w-full rounded border bg-gray-50 p-2"
+                    className={({ isActive }) =>
+                      "w-full rounded border p-2 " +
+                      (isActive
+                        ? "bg-blue text-white "
+                        : "text-foreground bg-gray-50")
+                    }
                   >
-                    <p className="text-foreground text-xs">
+                    <p className="text-xs">
                       {event.start
                         ? new Date(event.start).toLocaleDateString("en-GB", {
                             month: "short",
@@ -91,7 +98,7 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
             </NavLink>
           </aside>
 
-          {/* Right Column: The Form */}
+          {/* Right Column: either update or create form is displayed here*/}
           <section>
             <Outlet />
           </section>
