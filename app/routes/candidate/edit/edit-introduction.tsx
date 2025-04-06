@@ -13,6 +13,7 @@ import { Textarea } from "~/components/ui/textarea";
 import type { Route } from "../+types/candidate";
 import { getUserFromSession } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
+import mongoose from "mongoose";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserFromSession(request);
@@ -30,6 +31,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function EditIntroductionDialog({
   loaderData,
+  actionData,
 }: Route.ComponentProps) {
   const navigate = useNavigate();
   const { candidate } = loaderData;
@@ -37,8 +39,8 @@ export default function EditIntroductionDialog({
   return (
     <Dialog
       open
-      onOpenChange={(open) => {
-        if (!open) navigate("/my-profile");
+      onOpenChange={() => {
+        navigate("/my-profile");
       }}
     >
       <DialogContent>
@@ -52,10 +54,14 @@ export default function EditIntroductionDialog({
             <h3 className="mb-1 font-semibold">Introduction</h3>
             <Textarea
               name="description"
-              defaultValue={candidate.description}
+              defaultValue={candidate.description?.toString()}
               placeholder="Write your introduction here..."
               className="w-full rounded border p-2"
+              aria-invalid={actionData?.errors.description ? "true" : "false"}
             />
+            <p className="m-2 text-xs text-red-600">
+              {actionData?.errors.description.message}
+            </p>
           </section>
 
           {/* --- Seeking --- */}
@@ -63,7 +69,7 @@ export default function EditIntroductionDialog({
             <h3 className="mb-1 font-semibold">What I'm Looking For</h3>
             <Input
               name="seeking"
-              defaultValue={candidate.seeking}
+              defaultValue={candidate.seeking?.toString()}
               placeholder="What are you seeking?"
               className="w-full rounded border p-2"
             />
@@ -75,7 +81,9 @@ export default function EditIntroductionDialog({
                 Close
               </Button>
             </DialogClose>
-            <Button type="submit">Save</Button>
+            <DialogClose asChild>
+              <Button type="submit">Save</Button>
+            </DialogClose>
           </DialogFooter>
         </Form>
       </DialogContent>
@@ -83,4 +91,29 @@ export default function EditIntroductionDialog({
   );
 }
 
-export async function action({});
+export async function action({ request }: Route.ActionArgs) {
+  try {
+    const formData = await request.formData();
+    const description = formData.get("description");
+    const seeking = formData.get("seeking");
+    const user = await getUserFromSession(request);
+
+    if (!user) {
+      return redirect("/signin");
+    }
+
+    const candidate = await Candidate.findOne({ userId: user._id });
+    if (!candidate) {
+      return redirect("/my-profile");
+    }
+
+    candidate.description = description as string;
+    candidate.seeking = seeking as string;
+    await candidate.save();
+    return redirect("/my-profile");
+  } catch (error) {
+    if (error instanceof mongoose.Error.ValidationError) {
+      return { errors: error.errors };
+    }
+  }
+}
