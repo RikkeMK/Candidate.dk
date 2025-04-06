@@ -9,7 +9,12 @@ import type { Route } from "./+types/add-timeline-event";
 import { useState } from "react";
 import { Checkbox } from "../../../components/ui/checkbox";
 
-///////////////// It works but I don't like it /////////////////
+//////////////////////////////////////////////////////////////
+
+// It works but I don't like it
+// Need to find a better way to handle ObjectId conversion and fix types
+
+//////////////////////////////////////////////////////////////
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const currentUser = await getUserFromSession(request);
@@ -41,7 +46,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
 export default function EditTimelineEvent({
   loaderData,
-}: Route.ComponentProps) {
+}: Route.ComponentProps & { loaderData: { _id: string; [key: string]: any } }) {
   const navigate = useNavigate();
   const [isCurrent, setIsCurrent] = useState(false);
   const timeline = loaderData;
@@ -64,6 +69,7 @@ export default function EditTimelineEvent({
               name="eventtype"
               value="work"
               defaultChecked={timeline.eventtype === "work"}
+              className="accent-blue"
             />
             <span>Work</span>
           </label>
@@ -73,6 +79,7 @@ export default function EditTimelineEvent({
               name="eventtype"
               value="education"
               defaultChecked={timeline.eventtype === "education"}
+              className="accent-blue"
             />
             <span>Education</span>
           </label>
@@ -82,6 +89,7 @@ export default function EditTimelineEvent({
               name="eventtype"
               value="volunteer"
               defaultChecked={timeline.eventtype === "volunteer"}
+              className="accent-blue"
             />
             <span>Volunteer</span>
           </label>

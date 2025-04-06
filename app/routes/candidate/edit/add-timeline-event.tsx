@@ -37,116 +37,117 @@ export default function AddTimelineEvent({ loaderData }: Route.ComponentProps) {
   const [isCurrent, setIsCurrent] = useState(false);
 
   return (
-            <Form className="flex w-full flex-col gap-4" method="post">
-              {/* Event type */}
-              <div className="flex flex-col gap-1">
-                <Label>Choose the type of timeline event:</Label>
-                <div className="mt-2 flex flex-row gap-2">
-                  <label className="flex items-center space-x-2 text-sm">
-                    <input
-                      type="radio"
-                      name="eventtype"
-                      value="work"
-                      defaultChecked
-                    />
-                    <span>Work</span>
-                  </label>
-                  <label className="flex items-center space-x-2 text-sm">
-                    <input type="radio" name="eventtype" value="education" />
-                    <span>Education</span>
-                  </label>
-                  <label className="flex items-center space-x-2 text-sm">
-                    <input type="radio" name="eventtype" value="volunteer" />
-                    <span>Volunteer</span>
-                  </label>
-                </div>
-              </div>
+    <Form className="flex w-full flex-col gap-4" method="post">
+      {/* Event type */}
+      <div className="flex flex-col gap-1">
+        <Label>Choose the type of timeline event:</Label>
+        <div className="mt-2 flex flex-row gap-2">
+          <label className="flex items-center space-x-2 text-sm">
+            <input
+              type="radio"
+              name="eventtype"
+              value="work"
+              defaultChecked
+              className="accent-blue"
+            />
+            <span>Work</span>
+          </label>
+          <label className="flex items-center space-x-2 text-sm">
+            <input
+              type="radio"
+              name="eventtype"
+              value="education"
+              className="accent-blue"
+            />
+            <span>Education</span>
+          </label>
+          <label className="flex items-center space-x-2 text-sm">
+            <input
+              type="radio"
+              name="eventtype"
+              value="volunteer"
+              className="accent-blue"
+            />
+            <span>Volunteer</span>
+          </label>
+        </div>
+      </div>
 
-              {/* Title */}
-              <div>
-                <Label htmlFor="title">Title:</Label>
-                <Input
-                  type="text"
-                  id="title"
-                  name="title"
-                  placeholder="Job title, degree, position"
-                  maxLength={50}
-                  className="mt-2 w-full"
-                />
-              </div>
+      {/* Title */}
+      <div>
+        <Label htmlFor="title">Title:</Label>
+        <Input
+          type="text"
+          id="title"
+          name="title"
+          placeholder="Job title, degree, position"
+          maxLength={50}
+          className="mt-2 w-full"
+        />
+      </div>
 
-              {/* Place */}
-              <div>
-                <Label htmlFor="place">Place</Label>
-                <Input
-                  type="text"
-                  id="place"
-                  name="place"
-                  placeholder="Company name, school, organisation"
-                  maxLength={50}
-                  className="mt-2 w-full"
-                />
-              </div>
+      {/* Place */}
+      <div>
+        <Label htmlFor="place">Place</Label>
+        <Input
+          type="text"
+          id="place"
+          name="place"
+          placeholder="Company name, school, organisation"
+          maxLength={50}
+          className="mt-2 w-full"
+        />
+      </div>
 
-              {/* Description */}
-              <div>
-                <Label htmlFor="description">Description</Label>
-                <textarea
-                  id="description"
-                  name="description"
-                  placeholder="Brief overview, responsibilities, etc."
-                  maxLength={200}
-                  className="mt-2 w-full rounded border p-1 text-sm"
-                />
-              </div>
+      {/* Description */}
+      <div>
+        <Label htmlFor="description">Description</Label>
+        <textarea
+          id="description"
+          name="description"
+          placeholder="Brief overview, responsibilities, etc."
+          maxLength={200}
+          className="mt-2 w-full rounded border p-1 text-sm"
+        />
+      </div>
 
-              {/* Start date */}
-              <div>
-                <Label htmlFor="start">Start date</Label>
-                <Input
-                  type="date"
-                  id="start"
-                  name="start"
-                  className="mt-2 w-full"
-                />
+      {/* Start date */}
+      <div>
+        <Label htmlFor="start">Start date</Label>
+        <Input type="date" id="start" name="start" className="mt-2 w-full" />
 
-                {/* Checkbox: current position */}
-                <div className="mt-2 flex items-center gap-2">
-                  <Checkbox
-                    id="current"
-                    // By default, if checked, Radix sets "checked" to true/false
-                    checked={isCurrent}
-                    onCheckedChange={(val) => setIsCurrent(!!val)}
-                    name="current" // so the server receives "on" or "off"
-                  />
-                  <Label htmlFor="current">Current position</Label>
-                </div>
-              </div>
+        {/* Checkbox: current position */}
+        <div className="mt-2 flex items-center gap-2">
+          <Checkbox
+            id="current"
+            // By default, if checked, Radix sets "checked" to true/false
+            checked={isCurrent}
+            onCheckedChange={(val) => setIsCurrent(!!val)}
+            name="current" // so the server receives "on" or "off"
+          />
+          <Label htmlFor="current">Current position</Label>
+        </div>
+      </div>
 
-              {/* End date */}
+      {/* End date */}
 
-              {/* End date: only show if NOT current */}
-              {!isCurrent && (
-                <div>
-                  <Label htmlFor="end">End date</Label>
-                  <Input
-                    type="date"
-                    id="end"
-                    name="end"
-                    className="mt-2 w-full"
-                  />
-                </div>
-              )}
+      {/* End date: only show if NOT current */}
+      {!isCurrent && (
+        <div>
+          <Label htmlFor="end">End date</Label>
+          <Input type="date" id="end" name="end" className="mt-2 w-full" />
+        </div>
+      )}
 
-              {/* Buttons */}
-              <div className="flex justify-end gap-4">
-                <DialogTrigger asChild>
-                  <Button type="reset" variant="outline">
-                    Cancel
-                  </Button>
-                </DialogTrigger>
-                <Button type="submit">Create Event</Button>
-              </div>
-            </Form>
+      {/* Buttons */}
+      <div className="flex justify-end gap-4">
+        <DialogTrigger asChild>
+          <Button type="reset" variant="outline">
+            Cancel
+          </Button>
+        </DialogTrigger>
+        <Button type="submit">Create Event</Button>
+      </div>
+    </Form>
   );
 }
