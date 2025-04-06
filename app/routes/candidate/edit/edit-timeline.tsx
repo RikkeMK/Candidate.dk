@@ -47,7 +47,9 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
     >
       <DialogContent className="w-full max-w-3xl min-w-2xl">
         <DialogTitle>
-          {location.pathname.includes("update") ? "Edit a timeline event" : "Create a timeline event"}
+          {location.pathname.includes("update")
+            ? "Edit a timeline event"
+            : "Create a timeline event"}
         </DialogTitle>
 
         <div className="mt-4 grid grid-cols-[1fr_2fr] gap-6">
@@ -68,7 +70,7 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
                     className={({ isActive }) =>
                       "w-full rounded border p-2 " +
                       (isActive
-                        ? "bg-blue text-white "
+                        ? "bg-blue text-white"
                         : "text-foreground bg-gray-50")
                     }
                   >
@@ -93,7 +95,14 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
                 );
               })
             )}
-            <NavLink to="" className="w-full rounded border bg-gray-50 p-2">
+            <NavLink
+              to=""
+              end
+              className={({ isActive }) =>
+                "w-full rounded border p-2 " +
+                (isActive ? "bg-blue text-white" : "text-foreground bg-gray-50")
+              }
+            >
               + Add a timeline event
             </NavLink>
           </aside>
