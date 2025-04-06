@@ -42,7 +42,7 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) navigate(-1);
+        if (!open) navigate("/my-profile");
       }}
     >
       <DialogContent className="w-full max-w-3xl min-w-2xl">
@@ -101,7 +101,7 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export async function action({ request }: { request: Request }) {
+export async function action({ request }: Route.ActionArgs) {
   // Verify user
   const currentUser = await getUserFromSession(request);
   if (!currentUser) {
