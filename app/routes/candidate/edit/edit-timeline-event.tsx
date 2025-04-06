@@ -1,7 +1,4 @@
-import {
-  redirect,
-  useLoaderData
-} from "react-router";
+import { redirect, useLoaderData } from "react-router";
 import type { TimelineItemType } from "~/db/models/Candidate";
 import { getUserFromSession } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
@@ -48,6 +45,30 @@ export async function action({ request }: { request: Request }) {
 
   const formData = await request.formData();
   const id = formData.get("id");
+  const action = formData.get("formAction");
+
+  // Handle delete action
+  if (action === "delete") {
+    if (!id) {
+      throw new Response("Timeline event id not provided", { status: 400 });
+    }
+
+    const updatedCandidate = await Candidate.findOneAndUpdate(
+      { userId: currentUser._id },
+      { $pull: { timeline: { _id: id } } },
+      { new: true },
+    );
+
+    if (!updatedCandidate) {
+      throw new Response("Candidate or timeline event not found", {
+        status: 404,
+      });
+    }
+
+    return redirect("/my-profile/edit-timeline");
+  }
+
+  // Handle update action
   const eventtype = formData.get("eventtype");
   const title = formData.get("title");
   const place = formData.get("place");
@@ -58,8 +79,6 @@ export async function action({ request }: { request: Request }) {
 
   const startDate = typeof start === "string" && start ? new Date(start) : null;
   const endDate = typeof end === "string" && end ? new Date(end) : null;
-
-  console.log("formData", formData);
 
   // Update the timeline event using the positional operator
   const updatedCandidate = await Candidate.findOneAndUpdate(

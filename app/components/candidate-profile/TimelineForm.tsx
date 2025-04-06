@@ -159,6 +159,15 @@ export default function TimelineForm({ timeline }: TimelineFormProps) {
 
       {/* Buttons */}
       <div className="flex justify-end gap-4">
+        {eventData._id && (
+          <Button
+            type="submit"
+            variant="destructive"
+            formAction={`/my-profile/edit-timeline/update/${eventData._id}/delete`}
+          >
+            Delete Event
+          </Button>
+        )}
         <Button
           type="button"
           variant="outline"
