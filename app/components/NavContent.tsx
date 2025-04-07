@@ -10,7 +10,9 @@ import { Button } from "./ui/button";
 import { LogOut, Moon, Sun, User } from "lucide-react";
 import NavLinks from "./NavLinks";
 
-export default function NavContent() {
+export default function NavContent(userData: any) {
+  const user = userData.userData;
+  const initials = user.firstName.charAt(0) + user.lastName.charAt(0);
   return (
     <div className="mt-4 flex flex-col-reverse items-center gap-4 sm:mt-0 sm:flex-row">
       <NavLinks></NavLinks>
@@ -31,8 +33,8 @@ export default function NavContent() {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Avatar>
-            <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-            <AvatarFallback>CN</AvatarFallback>
+            <AvatarImage src={user.avatar} alt="@shadcn" />
+            <AvatarFallback>{initials || "UN"}</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

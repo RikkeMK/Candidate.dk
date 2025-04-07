@@ -6,7 +6,6 @@ import NavContentMobile from "./NavContentMobile";
 export default function Navbar({ userData }: { userData?: any }) {
   const [isShrunk, setShrunk] = useState(false);
   const user = userData;
-  console.log(user);
 
   useEffect(() => {
     const handler = () => {
@@ -43,10 +42,10 @@ export default function Navbar({ userData }: { userData?: any }) {
             <img src="/logos/logo-full.svg" alt="" className="h-4" />
           </NavLink>
           <div className="hidden sm:block">
-            <NavContent></NavContent>
+            <NavContent userData={user}></NavContent>
           </div>
           <div className="sm:hidden">
-            <NavContentMobile></NavContentMobile>
+            <NavContentMobile userData={user}></NavContentMobile>
           </div>
         </div>
       </nav>
@@ -59,10 +58,10 @@ export default function Navbar({ userData }: { userData?: any }) {
             <img src="/logos/logo-full.svg" alt="" className="h-8" />
           </NavLink>
           <div className="hidden sm:block">
-            <NavContent></NavContent>
+            <NavContent userData={user}></NavContent>
           </div>
           <div className="sm:hidden">
-            <NavContentMobile></NavContentMobile>
+            <NavContentMobile userData={user}></NavContentMobile>
           </div>
         </div>
       </nav>

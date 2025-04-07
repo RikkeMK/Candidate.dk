@@ -11,18 +11,23 @@ import {
 import { LogOut, Menu, Moon, Sun, User } from "lucide-react";
 import { links } from "./NavLinks";
 
-export default function NavContentMobile() {
+export default function NavContentMobile(userData: any) {
+  const user = userData.userData;
+  const initials = user.firstName.charAt(0) + user.lastName.charAt(0);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
         <Menu className="text-blue -mb-2 h-8 w-8" />
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuItem>
+        <DropdownMenuItem className="flex flex-col">
           <Avatar className="mx-auto">
-            <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-            <AvatarFallback>CN</AvatarFallback>
+            <AvatarImage src={user.avatar} alt="@shadcn" />
+            <AvatarFallback>{initials || "??"}</AvatarFallback>
           </Avatar>
+          <p className="text-md font-semibold">
+            {user.firstName + " " + user.lastName}
+          </p>
         </DropdownMenuItem>
 
         <DropdownMenuItem>
