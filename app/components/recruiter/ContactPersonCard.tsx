@@ -15,6 +15,8 @@ interface ContactPerson {
 
 interface ContactPersonCardProps {
   contacts: ContactPerson[];
+  edit?: boolean;
+  isLoading?: boolean;
 }
 
 export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
