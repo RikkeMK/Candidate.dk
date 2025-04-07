@@ -50,6 +50,10 @@ export default [
       "/admin/:listType/delete/:id",
       "routes/endpoints/admin/deleteListItem.tsx",
     ),
+    route(
+      "/admin/candidates/toggle-visibility/:id",
+      "routes/endpoints/admin/toggleVisibility.tsx"
+    ),
     route("/admin/skills", "routes/admin/skills.tsx"),
     route("/admin/deleteuser/:id", "routes/endpoints/admin/deleteUser.tsx"),
     route("/admin/programs", "routes/admin/programs.tsx"),

@@ -39,6 +39,7 @@ import DeleteUserForm from "~/components/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/candidates";
 import type { MetaArgs } from "react-router";
+import { Switch } from "~/components/ui/switch";
 
 export function meta({}: MetaArgs) {
   return [
@@ -165,6 +166,29 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     },
   });
 
+  const handleVisibilityToggle = async (
+    candidateId: string,
+    isVisible: boolean,
+  ) => {
+    try {
+      // Convert the ObjectId to string if it's not already a string
+      const id =
+        typeof candidateId === "object"
+          ? objectIdToString(candidateId)
+          : candidateId;
+
+      await fetch(`/admin/candidates/toggle-visibility/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ visible: isVisible }),
+      });
+    } catch (error) {
+      console.error("Failed to update visibility:", error);
+    }
+  };
+
   const [emailsCopied, setEmailsCopied] = useState<boolean>(false);
   const [checkboxesCopied, setCheckboxesCopied] = useState<boolean>(false);
   const [checkedEmails, setCheckedEmails] = useState<string[]>([]);
@@ -269,6 +293,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
               <TableHead className="pl-1">Name</TableHead>
               <TableHead>Education</TableHead>
               <TableHead>Email</TableHead>
+              <TableHead>Visible</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -293,6 +318,14 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
                     : "N/A"}
                 </TableCell>
                 <TableCell>{candidate.userId?.email}</TableCell>
+                <TableCell>
+                  <Switch
+                    checked={candidate.visible}
+                    onCheckedChange={(isVisible) =>
+                      handleVisibilityToggle(candidate._id, isVisible)
+                    }
+                  />
+                </TableCell>
                 <TableCell>
                   <DeleteUserForm
                     userId={objectIdToString(candidate.userId?._id)}
