@@ -172,3 +172,30 @@ body {
 .screen-height {
   height: calc(100svh - 5rem);
 }
+
+.navbar-in {
+  animation: navbar-slide 300ms ease-in-out forwards;
+}
+
+.navbar-out {
+  animation: navbar-slide 300ms ease-in-out forwards;
+}
+
+@keyframes navbar-slide {
+  0% {
+    transform: translateY(-4rem);
+  }
+
+  100% {
+    transform: translateY(0rem);
+  }
+}
+
+@keyframes navbar-reappear {
+  0% {
+    opacity: 0%;
+  }
+  100% {
+    opacity: 100%;
+  }
+}
