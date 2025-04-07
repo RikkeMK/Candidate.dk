@@ -12,6 +12,7 @@ import "./app.css";
 import { Toaster } from "./components/ui/sonner";
 import { TOAST_DURATION } from "./utils/constants";
 import Navbar from "./components/Navbar";
+import { getUserData } from "./services/auth.server";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -26,6 +27,16 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+export async function loader({ request }: Route.LoaderArgs) {
+  // Check if the user is already logged in. If so, redirect to the home page
+  const user = await getUserData(request);
+  if (user) {
+    return user;
+  } else {
+    return "test";
+  }
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
@@ -36,7 +47,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        <Navbar></Navbar>
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -45,9 +55,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
+export default function App({ loaderData }: any) {
   return (
     <>
+      <Navbar userData={loaderData}></Navbar>
       <Outlet />
       <Toaster
         richColors

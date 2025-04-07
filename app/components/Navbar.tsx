@@ -1,20 +1,12 @@
 import { NavLink } from "react-router";
 import { useEffect, useState } from "react";
 import NavContent from "./NavContent";
-import { Button } from "./ui/button";
-import { Menu } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
 import NavContentMobile from "./NavContentMobile";
 
-export default function Navbar() {
+export default function Navbar({ userData }: { userData?: any }) {
   const [isShrunk, setShrunk] = useState(false);
+  const user = userData;
+  console.log(user);
 
   useEffect(() => {
     const handler = () => {
@@ -29,8 +21,8 @@ export default function Navbar() {
 
         if (
           isShrunk &&
-          document.body.scrollTop < 40 &&
-          document.documentElement.scrollTop < 40
+          document.body.scrollTop < 100 &&
+          document.documentElement.scrollTop < 100
         ) {
           return false;
         }
