@@ -10,9 +10,8 @@ import type { EducationType } from "~/db/models/Education";
 import type { UserType } from "~/db/models/User";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
-import type { CandidateData } from "~/components/CandidateCard";
 import FilterSidebar from "~/components/FilterSidebar";
-import { Link } from "react-router";
+import { Link, useNavigation, useSearchParams } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 
 export function meta({}: Route.MetaArgs) {
@@ -27,79 +26,117 @@ export function meta({}: Route.MetaArgs) {
 }
 
 /*===============================================
-=          Home page for the candidate          =
+=          Home page Loader (Full Filtering)   =
 ===============================================*/
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  // Fetch candidates with populated data
-  const candidate = await Candidate.find()
+  // Parse URL search parameters
+  const url = new URL(request.url);
+  const q = url.searchParams.get("q");
+  const skillsParams = url.searchParams.getAll("skill");
+  const programsParams = url.searchParams.getAll("program");
+  const educationsParams = url.searchParams.getAll("education");
+  // Add back employmentType if needed later
+
+  // Build query for MongoDB
+  let query: any = {};
+
+  // Add skills filter
+  if (skillsParams.length > 0) {
+    query.skills = { $in: skillsParams };
+  }
+
+  // Add programs filter
+  if (programsParams.length > 0) {
+    query.programs = { $in: programsParams };
+  }
+
+  // Add education filter
+  if (educationsParams.length > 0) {
+    query.educationId = { $in: educationsParams };
+  }
+
+  // --- Search Query Handling ---
+  const getMatchingIdsBySearch = async (searchTerm: string | null) => {
+    if (!searchTerm) return null;
+
+    try {
+      const allCandidates = await Candidate.find({})
+        .populate<{ userId: UserType }>("userId")
+        .lean();
+
+      const lowerCaseSearchTerm = searchTerm.toLowerCase();
+      const matches = allCandidates.filter((candidate) => {
+        const firstName = candidate.userId?.firstName?.toLowerCase() || "";
+        const description = candidate.description?.toLowerCase() || "";
+        return (
+          firstName.includes(lowerCaseSearchTerm) ||
+          description.includes(lowerCaseSearchTerm)
+        );
+      });
+      return matches.map((candidate) => candidate._id);
+    } catch (err) {
+      console.error("Error during search pre-filtering:", err);
+      return [];
+    }
+  };
+
+  if (q) {
+    const matchingIds = await getMatchingIdsBySearch(q);
+    if (!matchingIds || matchingIds.length === 0) {
+      // If search returns no IDs, no candidates will match overall query
+      query._id = { $in: [] }; // Ensure query returns nothing
+    } else {
+      query._id = { $in: matchingIds };
+    }
+  }
+  // --- End Search Query Handling ---
+
+  /*===============================================
+=          Fetch Candidates           =
+===============================================*/
+
+  const candidates = await Candidate.find(query)
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ userId: UserType }>("userId")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
     .lean();
 
-  if (!candidate || candidate.length === 0) {
-    throw new Response("No candidates", { status: 404 });
-  }
+  /*===============================================
+  =          Fetch Filter Data            =
+  ===============================================*/
 
-  // Fetch unique educations, skills, and programs directly from their collections
-  const [educations, skills, programs] = await Promise.all([
+  const [educationsData, skillsData, programsData] = await Promise.all([
     Education.find().lean(),
     Skill.find().lean(),
     Program.find().lean(),
   ]);
 
+  // Return candidates and filter data
   return {
-    // Convert all MongoDB ObjectIds to strings for client-side use
-    candidate: candidate.map((candidate: any) => ({
-      ...candidate,
-      _id: objectIdToString(candidate._id),
-      id: objectIdToString(candidate._id),
-      userId: objectIdToString(candidate.userId),
-      educationId: objectIdToString(candidate.educationId),
-      skills: candidate.skills?.map((s: any) => s.title) || [],
-      programs: candidate.programs?.map(objectIdToString) || [],
-      name:
-        candidate.userId?.firstName + " " + candidate.userId?.lastName ||
-        "Unknown Name",
-      position: candidate.educationId?.title || "Unknown Position",
-      dateRange: {
-        start: candidate.internship?.start
-          ? new Date(candidate.internship.start).toLocaleDateString()
-          : "TBD",
-        end: candidate.internship?.end
-          ? new Date(candidate.internship.end).toLocaleDateString()
-          : "TBD",
-      },
-      toolsAndPrograms: candidate.programs?.map((p: any) => p.title) || [],
-      description: candidate.description || "No description provided",
-      profileImage:
-        candidate.userId?.profileImage || "/placeholder-profilepic.jpg",
-      category: candidate.educationId?.title || "Student",
-    })),
-
-    /*===============================================
-    =  Tobi uses same functionality in /recruiterInfo route  =
-    ===============================================*/
-
-    educations: educations.map((edu: any) => ({
-      id: objectIdToString(edu._id),
-      title: edu.title,
-    })),
-    skills: skills.map((skill: any) => ({
-      id: objectIdToString(skill._id),
-      title: skill.title,
-    })),
-    programs: programs.map((program: any) => ({
-      id: objectIdToString(program._id),
-      title: program.title,
-    })),
+    // Return raw candidates array
+    candidate: candidates,
+    educations: educationsData,
+    skills: skillsData,
+    programs: programsData,
   };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { candidate, educations, skills, programs } = loaderData;
+  const { candidate, educations, skills, programs } = loaderData || {
+    candidate: [],
+    educations: [],
+    skills: [],
+    programs: [],
+  };
+
+  // Reintroduce useNavigation for loading state
+  const navigation = useNavigation();
+  // Reintroduce useSearchParams to pass to children for controlled state
+  const [searchParams] = useSearchParams();
+
+  const isLoading = navigation.state === "loading"; // Use navigation state
 
   return (
     <main>
@@ -107,25 +144,32 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <div className="mt-10 flex flex-col gap-6 px-4 md:flex-row md:px-10">
         <div className="md:sticky md:top-10 md:h-screen md:w-1/3 md:overflow-y-auto">
           <FilterSidebar
-            educations={educations}
-            skills={skills}
-            programs={programs}
+            educations={educations as unknown as EducationType[]}
+            skills={skills as unknown as SkillType[]}
+            programs={programs as unknown as ProgramType[]}
+            // Pass searchParams for defaultChecked state
+            currentFilters={searchParams}
           />
         </div>
         <div className="w-full">
-          <SearchControls />
+          <SearchControls
+            // Pass searchParams for default values
+            currentFilters={searchParams}
+          />
 
-          <div className="mt-6 pb-6">
+          <div
+            className={`mt-6 pb-6 transition-opacity duration-200 ${isLoading ? "opacity-50" : "opacity-100"}`}
+          >
             {candidate.length === 0 ? (
               <div className="rounded-lg bg-gray-50 p-8 text-center text-gray-600">
                 <h3 className="mb-2 text-lg font-medium">
                   No candidates available
                 </h3>
-                <p>There are currently no candidates in the system</p>
+                <p>There are currently no candidates matching your filters.</p>
               </div>
             ) : (
               <div className="flex flex-col gap-10">
-                {candidate.map((candidateItem) => (
+                {candidate.map((candidateItem: any) => (
                   <Link
                     key={objectIdToString(candidateItem._id)}
                     to={`/candidates/${candidateItem._id}`}
