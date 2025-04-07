@@ -22,10 +22,7 @@ export default function Timeline({
       <div className="mb-2 flex justify-between text-lg font-bold">
         <CardTitle>Experience timeline</CardTitle>
         {editable && (
-          <EditButton
-            to="/my-profile/edit-timeline"
-            title="Edit timeline"
-          />
+          <EditButton to="/my-profile/edit-timeline" title="Edit timeline" />
         )}
       </div>
 
