@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+import { toast } from "sonner";
 
 import {
   type ColumnDef,
@@ -58,7 +59,7 @@ export async function loader() {
 
 // Main Admin Component
 export default function Admin({ loaderData }: Route.ComponentProps) {
-  const candidates = loaderData;
+  const [candidates, setCandidates] = useState(loaderData);
   const [nameFilter, setNameFilter] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -177,15 +178,45 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           ? objectIdToString(candidateId)
           : candidateId;
 
-      await fetch(`/admin/candidates/toggle-visibility/${id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
+      // Update local state immediately for a responsive UI
+      setCandidates((prevCandidates) =>
+        prevCandidates.map((candidate: any) =>
+          candidate._id === candidateId
+            ? { ...candidate, visible: isVisible }
+            : candidate,
+        ),
+      );
+
+      // Send the request to update the server
+      const response = await fetch(
+        `/admin/candidates/toggle-visibility/${id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ visible: isVisible }),
         },
-        body: JSON.stringify({ visible: isVisible }),
-      });
+      );
+
+      // Check if the response was successful
+      if (!response.ok) {
+        throw new Error(`Server responded with status: ${response.status}`);
+      }
     } catch (error) {
       console.error("Failed to update visibility:", error);
+
+      // Show an error toast to inform the user
+      toast.error("Failed to update visibility. Please try again.");
+
+      // Revert the local state change if the request failed
+      setCandidates((prevCandidates) =>
+        prevCandidates.map((candidate: any) =>
+          candidate._id === candidateId
+            ? { ...candidate, visible: !isVisible }
+            : candidate,
+        ),
+      );
     }
   };
 
