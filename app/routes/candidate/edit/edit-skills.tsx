@@ -71,7 +71,7 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) navigate("/my-profile/edit-skills");
+        if (!open) navigate("/my-profile");
       }}
     >
       <DialogContent>
@@ -161,21 +161,20 @@ export async function action({ request }: Route.ActionArgs) {
     }
 
     // Update the candidate's skills, programs, and competences
-    await Candidate.findByIdAndUpdate(candidate._id, {
-      $set: {
-        skills,
-        programs,
-        personalCompetences: competences,
+    await Candidate.findByIdAndUpdate(
+      candidate._id,
+      {
+        $set: {
+          skills,
+          programs,
+          personalCompetences: competences,
+        },
       },
-    });
+      { runValidators: true },
+    );
 
     // Redirect back to the profile page after successful update
-    return new Response(null, {
-      status: 302,
-      headers: {
-        Location: "/my-profile/edit-skills",
-      },
-    });
+    return redirect("/my-profile");
   } catch (error) {
     console.error("Error updating candidate data:", error);
 
