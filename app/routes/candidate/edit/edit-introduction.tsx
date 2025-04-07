@@ -8,7 +8,6 @@ import {
   DialogClose,
 } from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
 import type { Route } from "../+types/candidate";
 import { getUserFromSession } from "~/services/auth.server";
@@ -57,22 +56,26 @@ export default function EditIntroductionDialog({
               defaultValue={candidate.description?.toString()}
               placeholder="Write your introduction here..."
               className="w-full rounded border p-2"
-              aria-invalid={actionData?.errors.description ? "true" : "false"}
+              aria-invalid={actionData?.errors?.description ? "true" : "false"}
             />
             <p className="m-2 text-xs text-red-600">
-              {actionData?.errors.description.message}
+              {actionData?.errors?.description?.message}
             </p>
           </section>
 
           {/* --- Seeking --- */}
           <section className="mb-6">
             <h3 className="mb-1 font-semibold">What I'm Looking For</h3>
-            <Input
+            <Textarea
               name="seeking"
+              placeholder="Write what you're seeking here..."
               defaultValue={candidate.seeking?.toString()}
-              placeholder="What are you seeking?"
+              aria-invalid={actionData?.errors?.seeking ? "true" : "false"}
               className="w-full rounded border p-2"
             />
+            <p className="m-2 text-xs text-red-600">
+              {actionData?.errors?.seeking?.message}
+            </p>
           </section>
 
           <DialogFooter>
