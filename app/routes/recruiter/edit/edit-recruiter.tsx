@@ -309,6 +309,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
           <Card className="p-6">
             <SelectComboBox
               items={benefits}
+              maxItems={20}
               placeholder="Select benefits..."
               name="benefits"
               label="Benefits"
