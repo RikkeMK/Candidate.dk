@@ -1,4 +1,4 @@
-import { Edit2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useFetcher } from "react-router";
 import {
   Dialog,
@@ -39,7 +39,7 @@ export default function EditItemForm({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Edit2 className="fill-blue text-blue h-5 cursor-pointer" />
+        <Pencil className="text-blue h-5 cursor-pointer" />
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

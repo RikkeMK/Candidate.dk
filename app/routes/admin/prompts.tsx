@@ -3,8 +3,15 @@ import type { Route } from "./+types/skills";
 import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import Prompt from "~/db/models/Prompt";
+import type { MetaArgs } from "react-router";
 import { toast } from "sonner";
 
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Prompts" },
+    { name: "description", content: "Prompts Dashboard Page" },
+  ];
+}
 export async function loader() {
   const prompts = await Prompt.find().lean();
   return prompts;
