@@ -3,7 +3,13 @@ import {
   DialogContent,
   DialogTitle,
 } from "../../../components/ui/dialog";
-import { NavLink, Outlet, redirect, useLocation, useNavigate } from "react-router";
+import {
+  NavLink,
+  Outlet,
+  redirect,
+  useLocation,
+  useNavigate,
+} from "react-router";
 import Candidate from "~/db/models/Candidate";
 import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "./+types/add-timeline-event";
@@ -109,7 +115,7 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
 
           {/* Right Column: either update or create form is displayed here*/}
           <section>
-            <Outlet/>
+            <Outlet />
           </section>
         </div>
       </DialogContent>
