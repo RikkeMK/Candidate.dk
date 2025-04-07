@@ -1,4 +1,4 @@
-import { useNavigate, Form, redirect } from "react-router";
+import { useNavigate, Form, redirect, data } from "react-router";
 import {
   Dialog,
   DialogContent,
@@ -84,9 +84,7 @@ export default function EditIntroductionDialog({
                 Close
               </Button>
             </DialogClose>
-            <DialogClose asChild>
-              <Button type="submit">Save</Button>
-            </DialogClose>
+            <Button type="submit">Save</Button>´{" "}
           </DialogFooter>
         </Form>
       </DialogContent>
@@ -116,7 +114,7 @@ export async function action({ request }: Route.ActionArgs) {
     return redirect("/my-profile");
   } catch (error) {
     if (error instanceof mongoose.Error.ValidationError) {
-      return { errors: error.errors };
+      return data({ errors: error.errors }, { status: 400 });
     }
   }
 }
