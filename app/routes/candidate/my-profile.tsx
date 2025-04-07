@@ -38,12 +38,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const similarCandidates = await Candidate.find({
     skills: { $in: candidate.skills },
-    _id: { $ne: candidate._id },
   })
-    .populate<{ educationId: EducationType }>("educationId")
-    .populate<{ skills: SkillType[] }>("skills")
     .populate<{ userId: UserType }>("userId")
-    .limit(5)
+    .limit(3)
     .lean();
 
   return { candidate, similarCandidates };

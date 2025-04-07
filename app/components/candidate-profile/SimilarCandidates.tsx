@@ -39,11 +39,8 @@ export default function SimilarCandidates({
                 </div>
                 <div>
                   <h2 className="text-sm font-bold">
-                    {candidate.userId.firstName}
+                    {`${candidate.userId.firstName} ${candidate.userId.lastName}`}
                   </h2>
-                  <span className="text-xs opacity-80">
-                    {candidate.skills.map((skill) => skill.name).join(", ")}
-                  </span>
                 </div>
               </div>
               <div className="flex items-center justify-center">
