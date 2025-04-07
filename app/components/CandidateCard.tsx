@@ -43,7 +43,7 @@ export default function CandidateCard({
         {/* Profile Image Column */}
         <div className="relative w-[180px] flex-shrink-0">
           <img
-            src={candidate?.profileImage || "placeholder-profilepic.jpg"}
+            src={candidate?.profileImage || "/placeholder-profilepic.jpg"}
             alt={`Profile of ${candidate?.name}`}
             className="absolute inset-0 h-full w-full object-cover"
           />
