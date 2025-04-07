@@ -35,7 +35,7 @@ export default function FilterSidebar({
                 key={objectIdToString(education._id)}
                 className="flex items-center gap-2"
               >
-                <Checkbox id={education.title} />
+                <Checkbox id={objectIdToString(education._id)} />
                 <span className="text-sm">{education.title}</span>
               </label>
             ))
@@ -64,7 +64,7 @@ export default function FilterSidebar({
                   key={objectIdToString(skill._id)}
                   className="flex items-center gap-2"
                 >
-                  <Checkbox id={skill.title} />
+                  <Checkbox id={objectIdToString(skill._id)} />
                   <span className="text-sm">{skill.title}</span>
                 </label>
               ),
@@ -96,7 +96,7 @@ export default function FilterSidebar({
                 key={objectIdToString(program._id)}
                 className="flex items-center gap-2"
               >
-                <Checkbox id={program.title} />
+                <Checkbox id={objectIdToString(program._id)} />
                 <span className="text-sm">{program.title}</span>
               </label>
             ))
