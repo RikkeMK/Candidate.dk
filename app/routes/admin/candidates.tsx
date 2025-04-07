@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { toast } from "sonner";
+import { useFetcher } from "react-router";
 
 import {
   type ColumnDef,
@@ -59,9 +60,10 @@ export async function loader() {
 
 // Main Admin Component
 export default function Admin({ loaderData }: Route.ComponentProps) {
-  const [candidates, setCandidates] = useState(loaderData);
+  const candidates = loaderData;
   const [nameFilter, setNameFilter] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const visibilityFetcher = useFetcher();
 
   // Simulate loading for demonstration purposes
   useEffect(() => {
@@ -166,59 +168,6 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       return value.toLowerCase().includes(filterValue.toLowerCase());
     },
   });
-
-  const handleVisibilityToggle = async (
-    candidateId: string,
-    isVisible: boolean,
-  ) => {
-    try {
-      // Convert the ObjectId to string if it's not already a string
-      const id =
-        typeof candidateId === "object"
-          ? objectIdToString(candidateId)
-          : candidateId;
-
-      // Update local state immediately for a responsive UI
-      setCandidates((prevCandidates) =>
-        prevCandidates.map((candidate: any) =>
-          candidate._id === candidateId
-            ? { ...candidate, visible: isVisible }
-            : candidate,
-        ),
-      );
-
-      // Send the request to update the server
-      const response = await fetch(
-        `/admin/candidates/toggle-visibility/${id}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ visible: isVisible }),
-        },
-      );
-
-      // Check if the response was successful
-      if (!response.ok) {
-        throw new Error(`Server responded with status: ${response.status}`);
-      }
-    } catch (error) {
-      console.error("Failed to update visibility:", error);
-
-      // Show an error toast to inform the user
-      toast.error("Failed to update visibility. Please try again.");
-
-      // Revert the local state change if the request failed
-      setCandidates((prevCandidates) =>
-        prevCandidates.map((candidate: any) =>
-          candidate._id === candidateId
-            ? { ...candidate, visible: !isVisible }
-            : candidate,
-        ),
-      );
-    }
-  };
 
   const [emailsCopied, setEmailsCopied] = useState<boolean>(false);
   const [checkboxesCopied, setCheckboxesCopied] = useState<boolean>(false);
@@ -352,9 +301,19 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
                 <TableCell>
                   <Switch
                     checked={candidate.visible}
-                    onCheckedChange={(isVisible) =>
-                      handleVisibilityToggle(candidate._id, isVisible)
-                    }
+                    onCheckedChange={(checked) => {
+                      visibilityFetcher.submit(
+                        { visible: checked },
+                        {
+                          method: "post",
+                          action: `/admin/candidates/toggle-visibility/${
+                            typeof candidate._id === "object"
+                              ? objectIdToString(candidate._id)
+                              : candidate._id
+                          }`,
+                        },
+                      );
+                    }}
                   />
                 </TableCell>
                 <TableCell>
