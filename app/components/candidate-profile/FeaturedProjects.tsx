@@ -79,15 +79,18 @@ export default function FeaturedProjects({
         </CarouselContent>
 
         <div className="mt-4 flex w-full items-center justify-between pl-2">
-          <div className="text-muted-foreground text-sm font-bold">
+          <div className="text-blue text-md font-bold">
             {current} / {totalItems}
           </div>
           <div className="flex gap-2">
-            <CarouselPrevious className="static translate-y-0" />
-            <CarouselNext className="static translate-y-0" />
+            <CarouselPrevious
+              className="static translate-y-0"
+              variant="default"
+            />
+            <CarouselNext className="static translate-y-0" variant="default" />
           </div>
         </div>
-        <Separator className="w-full my-2" />
+        <Separator className="my-2 w-full" />
       </Carousel>
     </section>
   );
