@@ -10,11 +10,10 @@ import PersonalDetails from "./PersonalDetails/PersonalDetails";
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
-import { Outlet } from "react-router";
+import { objectIdToString } from "~/lib/objectId";
 import type { CandidateType } from "~/db/models/Candidate";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
-import { objectIdToString } from "~/lib/objectId";
 
 export type ViewMode = "public" | "owner";
 
@@ -49,9 +48,18 @@ export default function CandidateProfile({
         {/* Mobile: PersonalDetails */}
         <div className="order-1 -mt-20 md:hidden">
           <PersonalDetails
-            firstName={candidate?.userId?.firstName}
+            firstName={candidate?.userId.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
+          />
+
+          {isOwner && <ToggleProfileVisibility />}
+          <Abilities
+            editable={isOwner}
+            candidateId={objectIdToString(candidate._id)}
+            skills={candidate?.skills || []}
+            programs={candidate?.programs || []}
+            personalCompetences={candidate?.personalCompetences || []}
           />
         </div>
 
@@ -90,8 +98,11 @@ export default function CandidateProfile({
         {/* Mobile: Abilities */}
         <div className="order-6 md:hidden">
           <Abilities
-            candidateId={objectIdToString(candidate._id as string)}
             editable={isOwner}
+            candidateId={objectIdToString(candidate._id)}
+            skills={candidate?.skills || []}
+            programs={candidate?.programs || []}
+            personalCompetences={candidate?.personalCompetences || []}
           />
         </div>
 
@@ -136,8 +147,11 @@ export default function CandidateProfile({
           </div>
           {isOwner && <ToggleProfileVisibility />}
           <Abilities
-            candidateId={objectIdToString(candidate._id as string)}
             editable={isOwner}
+            candidateId={objectIdToString(candidate._id)}
+            skills={candidate?.skills || []}
+            programs={candidate?.programs || []}
+            personalCompetences={candidate?.personalCompetences || []}
           />
           {/* Tablet-only SimilarCandidates */}
           <div className="md:block lg:hidden">
@@ -190,8 +204,6 @@ export default function CandidateProfile({
             <SimilarCandidates />
           </div>
         </div>
-
-        <Outlet />
       </div>
     </>
   );

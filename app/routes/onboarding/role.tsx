@@ -43,11 +43,7 @@ export default function Role({ loaderData, actionData }: Route.ComponentProps) {
           </h1>
           <div className="mb-8 flex items-center justify-center gap-2">
             <p className="text-xl">Welcome to</p>
-            <img
-              src="/public/logos/logo-full.svg"
-              className="w-40"
-              alt="logo"
-            />
+            <img src="/logos/logo-full.svg" className="w-40" alt="logo" />
           </div>
           <p className="font-light italic">
             First of all, we need to know if you are joining us as a candidate
