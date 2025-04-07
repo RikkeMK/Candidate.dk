@@ -118,7 +118,7 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
               placeholder="Select competences..."
               name="competences"
               label="competences"
-              emptyText="No compentences found"
+              emptyText="No competences found"
               defaultSelected={candidate.competences}
             />
           </section>
