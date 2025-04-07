@@ -48,18 +48,9 @@ export default function CandidateProfile({
         {/* Mobile: PersonalDetails */}
         <div className="order-1 -mt-20 md:hidden">
           <PersonalDetails
-            firstName={candidate?.userId.firstName}
+            firstName={candidate?.userId?.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
-          />
-
-          {isOwner && <ToggleProfileVisibility />}
-          <Abilities
-            editable={isOwner}
-            candidateId={objectIdToString(candidate._id)}
-            skills={candidate?.skills || []}
-            programs={candidate?.programs || []}
-            personalCompetences={candidate?.personalCompetences || []}
           />
         </div>
 
@@ -106,17 +97,17 @@ export default function CandidateProfile({
           />
         </div>
 
-        {/* Mobile: Timeline */}
-        <div className="order-7 md:hidden">
-          <Timeline editable={isOwner} />
-        </div>
-
         {/* Mobile: Featured Projects */}
-        <div className="order-8 md:hidden">
+        <div className="order-7 md:hidden">
           <FeaturedProjects
             editable={isOwner}
             projects={candidate.projects || []}
           />
+        </div>
+
+        {/* Mobile: Timeline */}
+        <div className="order-8 md:hidden">
+          <Timeline editable={isOwner} />
         </div>
 
         {/* Mobile: Personal Video */}
@@ -130,9 +121,13 @@ export default function CandidateProfile({
           <Prompts editable={isOwner} />
         </div>
 
-        {/* Mobile: Attachments and Similar Candidates */}
-        <div className="order-11 flex flex-col gap-6 md:hidden">
+        {/* Mobile: Attachments */}
+        <div className="order-11 md:hidden">
           <AttachmentsCard />
+        </div>
+
+        {/* Mobile: Similar Candidates */}
+        <div className="order-12 md:hidden">
           <SimilarCandidates />
         </div>
 
@@ -193,7 +188,7 @@ export default function CandidateProfile({
         </div>
 
         {/* Right column */}
-        <div className="order-9 flex flex-col gap-6 md:order-3 lg:order-3">
+        <div className="order-13 flex flex-col gap-6 md:order-3 lg:order-3">
           <div className="hidden lg:block">
             {isOwner && <Button>Edit profile</Button>}
           </div>
