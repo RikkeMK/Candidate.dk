@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import {
   DropdownMenu,
@@ -8,7 +8,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { LogOut, Menu, Moon, Sun, User } from "lucide-react";
+import {
+  KeyRound,
+  LogOut,
+  Menu,
+  Moon,
+  Sun,
+  User,
+  UserPlus,
+} from "lucide-react";
 import { links } from "./NavLinks";
 
 export default function NavContentMobile(userData: any) {
@@ -23,22 +31,40 @@ export default function NavContentMobile(userData: any) {
         <Menu className="text-blue -mb-2 h-8 w-8" />
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuItem className="flex flex-col">
-          <Avatar className="mx-auto">
-            <AvatarImage src={user.avatar} alt="@shadcn" />
-            <AvatarFallback>{initials || "??"}</AvatarFallback>
-          </Avatar>
-          <p className="text-md font-semibold">
-            {user.firstName + " " + user.lastName}
-          </p>
-        </DropdownMenuItem>
+        {user._id ? (
+          <>
+            <DropdownMenuItem className="flex flex-col">
+              <Avatar className="mx-auto">
+                <AvatarImage src={user.avatar} alt="@shadcn" />
+                <AvatarFallback>{initials || "??"}</AvatarFallback>
+              </Avatar>
+              <p className="text-md font-semibold">
+                {user.firstName + " " + user.lastName}
+              </p>
+            </DropdownMenuItem>
 
-        <DropdownMenuItem>
-          <User /> <p>Profile</p>
-        </DropdownMenuItem>
-        <DropdownMenuItem>
-          <LogOut /> <p>Log out</p>
-        </DropdownMenuItem>
+            <DropdownMenuItem>
+              <User /> <p>Profile</p>
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <LogOut /> <p>Log out</p>
+            </DropdownMenuItem>
+          </>
+        ) : (
+          <>
+            <Link to="/signup">
+              <DropdownMenuItem>
+                <UserPlus /> <p>Sign Up</p>
+              </DropdownMenuItem>
+            </Link>
+            <Link to="/signin">
+              <DropdownMenuItem>
+                <KeyRound /> <p>Log In</p>
+              </DropdownMenuItem>
+            </Link>
+          </>
+        )}
+
         <DropdownMenuItem>
           <Sun /> <p>Toggle Dark / Light mode</p>
         </DropdownMenuItem>

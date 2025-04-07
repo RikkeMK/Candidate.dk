@@ -52,7 +52,18 @@ export default function NavContent(userData: any) {
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
-        ""
+        <>
+          <Link to="/signup">
+            <Button className="gap-2 px-4 py-1" variant={"outline"}>
+              <p>Sign up</p>
+            </Button>
+          </Link>
+          <Link to="/signin">
+            <Button className="gap-2 px-4 py-1">
+              <p>Log in</p>
+            </Button>
+          </Link>
+        </>
       )}
     </div>
   );
