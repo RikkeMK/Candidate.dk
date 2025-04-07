@@ -22,14 +22,17 @@ export default function FeaturedProjects({
         <h1 className="text-lg font-bold">Featured projects</h1>
       </div>
       <Carousel
-        className="w-full max-w-lg"
+        className="w-full max-w-full"
         opts={{
           align: "start",
         }}
       >
         <CarouselContent>
           {editable && (
-            <CarouselItem key="add-project" className="md:basis-1 lg:basis-1/2">
+            <CarouselItem
+              key="add-project"
+              className="md:basis-1/2 lg:basis-1/2"
+            >
               <div className="p-1">
                 <AddProjectCard />
               </div>
@@ -38,7 +41,7 @@ export default function FeaturedProjects({
           {projects.map((project, index) => (
             <CarouselItem
               key={project.slug || index}
-              className="md:basis-1 lg:basis-1/2"
+              className="md:basis-1/2 lg:basis-1/2"
             >
               <div className="p-1">
                 <ProjectCard project={project} editable={editable} />
@@ -47,8 +50,8 @@ export default function FeaturedProjects({
           ))}
         </CarouselContent>
 
-        <CarouselPrevious />
-        <CarouselNext />
+        <CarouselPrevious className="hidden md:flex" />
+        <CarouselNext className="hidden md:flex" />
       </Carousel>
     </section>
   );
