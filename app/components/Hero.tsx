@@ -1,6 +1,6 @@
 import { Button } from "./ui/button";
 import { Link } from "react-router";
-import FullLogo from "/public/logos/logo-full.svg";
+import FullLogo from "/logos/logo-full.svg?url";
 
 export default function Hero() {
   return (
