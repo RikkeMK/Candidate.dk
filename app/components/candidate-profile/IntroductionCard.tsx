@@ -15,7 +15,7 @@ export default function IntroductionCard({
       <CardHeader className="mb-2 flex justify-between">
         <CardTitle>Introduction</CardTitle>
         {editable && (
-          <EditButton to="/edit/introduction" title="Edit introduction" />
+          <EditButton to="edit-introduction" title="Edit introduction" />
         )}
       </CardHeader>
       <CardContent>

@@ -61,9 +61,11 @@ const candidateSchema = new mongoose.Schema(
     },
     description: {
       type: String,
+      maxLength: [500, "Description must be at most 500 characters long."],
     },
     seeking: {
       type: String,
+      maxLength: [500, "Seeking must be at most 500 characters long."],
     },
     fullTime: {
       searching: { type: Boolean, default: false },

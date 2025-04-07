@@ -10,11 +10,10 @@ import PersonalDetails from "./PersonalDetails/PersonalDetails";
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
-import { Outlet } from "react-router";
+import { objectIdToString } from "~/lib/objectId";
 import type { CandidateType } from "~/db/models/Candidate";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
-import { objectIdToString } from "~/lib/objectId";
 
 export type ViewMode = "public" | "owner";
 
@@ -47,15 +46,18 @@ export default function CandidateProfile({
         {/* Left column */}
         <div className="flex flex-col gap-6">
           <PersonalDetails
-            firstName={candidate?.userId?.firstName}
+            firstName={candidate?.userId.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
           />
 
           {isOwner && <ToggleProfileVisibility />}
           <Abilities
-            candidateId={objectIdToString(candidate._id)}
             editable={isOwner}
+            candidateId={objectIdToString(candidate._id)}
+            skills={candidate?.skills || []}
+            programs={candidate?.programs || []}
+            personalCompetences={candidate?.personalCompetences || []}
           />
         </div>
 
@@ -100,7 +102,6 @@ export default function CandidateProfile({
 
           <SimilarCandidates />
         </div>
-        <Outlet />
       </div>
     </>
   );

@@ -71,5 +71,6 @@ export default [
         "routes/candidate/edit/delete-timeline-event.tsx",
       ),
     ]),
+    route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
   ]),
 ] satisfies RouteConfig;
