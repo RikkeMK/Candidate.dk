@@ -34,14 +34,15 @@ interface MatchAgentData {
   sendEmail?: boolean;
 }
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { id } = params;
   const userId = await getUser(request);
 
   const user = await User.findById(userId);
   if (!user) {
     throw new Error("User not found");
   }
-  const profile = await Recruiter.findOne({ userId: user._id })
+  const profile = await Recruiter.findOne({ _id: id })
     .populate<{
       benefits: BenefitType[];
     }>("benefits")
