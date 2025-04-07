@@ -8,8 +8,8 @@ import CandidateCard from "~/components/CandidateCard";
 import Education from "~/db/models/Education";
 import Skill from "~/db/models/Skill";
 import Program from "~/db/models/Program";
-import type { CandidateData } from "~/components/CandidateCard";
 import PersonalVideo from "~/components/candidate-profile/PersonalVideo";
+import Candidate from "~/db/models/Candidate";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -117,6 +117,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const educations = await Education.find().lean();
   const skills = await Skill.find().lean();
   const programs = await Program.find().lean();
+  const candidates = await Candidate.find().lean();
 
   if (!educations || educations.length === 0) {
     throw new Response("No educations", { status: 404 });
@@ -129,11 +130,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!programs || programs.length === 0) {
     throw new Response("No programs", { status: 404 });
   }
-  return { educations, skills, programs };
+  return { educations, skills, programs, candidates };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { educations, skills, programs } = loaderData;
+  const { educations, skills, programs, candidates } = loaderData;
   return (
     <main>
       <Hero />
@@ -152,7 +153,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <div className="flex flex-col gap-10">
               {/* Show all cards */}
               {candidates.map((candidate, index) => (
-                <CandidateCard key={candidate.id} candidate={candidate} />
+                <CandidateCard key={candidate._id} candidate={candidate} />
               ))}
             </div>
           </div>
