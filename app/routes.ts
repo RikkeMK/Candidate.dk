@@ -52,7 +52,7 @@ export default [
     ),
     route(
       "/admin/candidates/toggle-visibility/:id",
-      "routes/endpoints/admin/toggleVisibility.tsx"
+      "routes/endpoints/admin/toggleVisibility.tsx",
     ),
     route("/admin/skills", "routes/admin/skills.tsx"),
     route("/admin/deleteuser/:id", "routes/endpoints/admin/deleteUser.tsx"),

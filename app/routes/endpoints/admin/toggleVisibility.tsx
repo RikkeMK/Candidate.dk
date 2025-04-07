@@ -1,11 +1,12 @@
 import Candidate from "~/db/models/Candidate";
 import type { Route } from "./+types/toggleVisibility";
+import { data } from "react-router";
 
 export async function action({ request, params }: Route.ActionArgs) {
   const candidateId = params.id;
-
+  const formData = await request.formData();
   try {
-    const { visible } = await request.json();
+    const visible = formData.get("visible");
 
     // Update the visibility of the candidate
     const updatedCandidate = await Candidate.findByIdAndUpdate(
@@ -18,21 +19,17 @@ export async function action({ request, params }: Route.ActionArgs) {
       throw new Error("Candidate not found");
     }
 
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    return { success: true };
   } catch (error) {
     console.error("Error updating visibility:", error);
 
     const errorMessage =
       error instanceof Error ? error.message : "An unknown error occurred";
 
-    return new Response(
-      JSON.stringify({ success: false, error: errorMessage }),
+    return data(
+      { success: false, error: errorMessage },
       {
-        status: 500,
-        headers: { "Content-Type": "application/json" },
+        status: 400,
       },
     );
   }
