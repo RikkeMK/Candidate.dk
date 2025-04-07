@@ -13,7 +13,7 @@
 
 @font-face {
   font-family: "Outfit";
-  src: url(/public/Outfit-VariableFont_wght.ttf) format("truetype");
+  src: url(/fonts/Outfit-VariableFont_wght.ttf) format("truetype");
   font-weight: 1 999;
   font-style: normal;
 }
