@@ -3,16 +3,17 @@ import { Checkbox } from "~/components/ui/checkbox";
 import type { EducationType } from "~/db/models/Education";
 import type { ProgramType } from "~/db/models/Program";
 import type { SkillType } from "~/db/models/Skill";
+import { objectIdToString } from "~/lib/objectId";
 
 export default function FilterSidebar({
   educations,
   skills,
   programs,
-}: {  
-    educations: EducationType[];  
-    skills: SkillType[];  
-    programs: ProgramType[];  
-  }) {
+}: {
+  educations: EducationType[];
+  skills: SkillType[];
+  programs: ProgramType[];
+}) {
   const [showAllEducations, setShowAllEducations] = useState(false);
   const [showAllSkills, setShowAllSkills] = useState(false);
   const [showAllPrograms, setShowAllPrograms] = useState(false);
@@ -30,7 +31,10 @@ export default function FilterSidebar({
               ? educations
               : educations.slice(0, maxVisibleItems)
             ).map((education) => (
-              <label key={education.title} className="flex items-center gap-2">
+              <label
+                key={objectIdToString(education._id)}
+                className="flex items-center gap-2"
+              >
                 <Checkbox id={education.title} />
                 <span className="text-sm">{education.title}</span>
               </label>
@@ -56,7 +60,10 @@ export default function FilterSidebar({
           {skills && skills.length > 0 ? (
             (showAllSkills ? skills : skills.slice(0, maxVisibleItems)).map(
               (skill) => (
-                <label key={skill.title} className="flex items-center gap-2">
+                <label
+                  key={objectIdToString(skill._id)}
+                  className="flex items-center gap-2"
+                >
                   <Checkbox id={skill.title} />
                   <span className="text-sm">{skill.title}</span>
                 </label>
@@ -85,7 +92,10 @@ export default function FilterSidebar({
               ? programs
               : programs.slice(0, maxVisibleItems)
             ).map((program) => (
-              <label key={program.title} className="flex items-center gap-2">
+              <label
+                key={objectIdToString(program._id)}
+                className="flex items-center gap-2"
+              >
                 <Checkbox id={program.title} />
                 <span className="text-sm">{program.title}</span>
               </label>
