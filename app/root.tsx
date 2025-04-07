@@ -28,13 +28,10 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  // Check if the user is already logged in. If so, redirect to the home page
   const user = await getUserData(request);
   if (user) {
     return user;
-  } else {
-    return "test";
-  }
+  } else return;
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -55,7 +52,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App({ loaderData }: any) {
+export default function App({ loaderData }: Route.ComponentProps) {
   return (
     <>
       <Navbar userData={loaderData}></Navbar>
