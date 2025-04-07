@@ -211,6 +211,8 @@ export async function getUserFromSession(request: Request) {
 
 export async function getUserData(request: Request) {
   const _id = await getUser(request);
-  const user = await User.findOne({ _id }).lean();
-  return user;
+  const user = await User.findOne({ _id })
+    .select("firstName lastName email avatar role")
+    .lean();
+  return { ...user, ..._id };
 }
