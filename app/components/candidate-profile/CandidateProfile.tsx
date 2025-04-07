@@ -24,11 +24,13 @@ interface CandidateProfileProps {
     educationId?: EducationType;
   };
   viewMode: ViewMode;
+  similarCandidates: CandidateType[];
 }
 
 export default function CandidateProfile({
   candidate,
   viewMode,
+  similarCandidates,
 }: CandidateProfileProps) {
   // Determine if the current user is the owner of the profile
   const isOwner = viewMode === "owner";
@@ -100,7 +102,7 @@ export default function CandidateProfile({
 
           <AttachmentsCard />
 
-          <SimilarCandidates />
+          <SimilarCandidates candidates={similarCandidates} />
         </div>
       </div>
     </>

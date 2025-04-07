@@ -1,4 +1,3 @@
-import type { Route } from "./+types/candidate";
 import Candidate from "~/db/models/Candidate";
 import type { CandidateType } from "~/db/models/Candidate";
 import CandidateProfile, {
@@ -11,6 +10,7 @@ import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { UserType } from "~/db/models/User";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
+import type { Route } from "./+types/my-profile";
 
 /*===============================================
 =          Profile page for a candidate          =
@@ -36,17 +36,29 @@ export async function loader({ request }: Route.LoaderArgs) {
     return redirect("/onboarding/candidate-info");
   }
 
-  return { candidate };
+  const similarCandidates = await Candidate.find({
+    skills: { $in: candidate.skills },
+    _id: { $ne: candidate._id },
+  })
+    .populate<{ educationId: EducationType }>("educationId")
+    .populate<{ skills: SkillType[] }>("skills")
+    .populate<{ userId: UserType }>("userId")
+    .limit(5)
+    .lean();
+
+  return { candidate, similarCandidates };
 }
 
 export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
-  const { candidate } = loaderData;
+  const { candidate, similarCandidates } = loaderData;
+  console.log(similarCandidates);
 
   // Use a type assertion to fix the ObjectId type mismatch
   return (
     <div>
       <CandidateProfile
         candidate={candidate as unknown as CandidateType}
+        similarCandidates={similarCandidates}
         viewMode="owner"
       />
       <Outlet />
