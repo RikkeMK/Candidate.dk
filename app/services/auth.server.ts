@@ -208,3 +208,9 @@ export async function getUserFromSession(request: Request) {
   }
   return user;
 }
+
+export async function getUserData(request: Request) {
+  const _id = await getUser(request);
+  const user = await User.findOne({ _id }).lean();
+  return user;
+}
