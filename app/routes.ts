@@ -30,6 +30,7 @@ export default [
     route("/signin", "routes/signin.tsx"),
     route("/signup", "routes/signup.tsx"),
   ]),
+  route("/logout", "routes/logout.tsx"),
   layout("layouts/onboardingLayout.tsx", [
     route("onboarding/role", "routes/onboarding/role.tsx"),
     route("onboarding/recruiter-info", "routes/onboarding/recruiterInfo.tsx"),

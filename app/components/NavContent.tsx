@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import {
   DropdownMenu,
@@ -12,7 +12,10 @@ import NavLinks from "./NavLinks";
 
 export default function NavContent(userData: any) {
   const user = userData.userData;
-  const initials = user.firstName.charAt(0) + user.lastName.charAt(0);
+  let initials = "??";
+  if (user.firstName && user.lastName) {
+    initials = user.firstName.charAt(0) + user.lastName.charAt(0);
+  }
   return (
     <div className="mt-4 flex flex-col-reverse items-center gap-4 sm:mt-0 sm:flex-row">
       <NavLinks></NavLinks>
@@ -29,23 +32,28 @@ export default function NavContent(userData: any) {
           <DropdownMenuItem>Dark</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Avatar>
-            <AvatarImage src={user.avatar} alt="@shadcn" />
-            <AvatarFallback>{initials || "UN"}</AvatarFallback>
-          </Avatar>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem>
-            <User /> <p>Profile</p>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <LogOut /> <p>Log out</p>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {user._id ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Avatar>
+              <AvatarImage src={user.avatar} alt="@shadcn" />
+              <AvatarFallback>{initials || "UN"}</AvatarFallback>
+            </Avatar>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem>
+              <User /> <p>Profile</p>
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <Link to="/logout" className="flex flex-row gap-2">
+                <LogOut /> <p>Log out</p>
+              </Link>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        ""
+      )}
     </div>
   );
 }

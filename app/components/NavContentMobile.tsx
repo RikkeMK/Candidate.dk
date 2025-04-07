@@ -13,7 +13,10 @@ import { links } from "./NavLinks";
 
 export default function NavContentMobile(userData: any) {
   const user = userData.userData;
-  const initials = user.firstName.charAt(0) + user.lastName.charAt(0);
+  let initials = "??";
+  if (user.firstName && user.lastName) {
+    initials = user.firstName.charAt(0) + user.lastName.charAt(0);
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
