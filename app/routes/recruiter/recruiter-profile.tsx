@@ -153,7 +153,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 )}
 
                 <ContactPersonCard
-                  contacts={contacts}
+                  contacts={contacts || []}
                   edit={true}
                   isLoading={isLoading}
                 />
