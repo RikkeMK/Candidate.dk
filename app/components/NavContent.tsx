@@ -4,6 +4,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
@@ -41,14 +42,24 @@ export default function NavContent(userData: any) {
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem>
-              <User /> <p>Profile</p>
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Link to="/logout" className="flex flex-row gap-2">
+            <Link to="/my-profile">
+              <DropdownMenuLabel className="flex flex-col place-content-center">
+                <p className="w-full text-center font-semibold">
+                  {user.firstName + " " + user.lastName}
+                </p>
+                <p className="w-full text-center opacity-50">{user.email}</p>
+              </DropdownMenuLabel>
+            </Link>
+            <Link to="/my-profile">
+              <DropdownMenuItem>
+                <User /> <p>Profile</p>
+              </DropdownMenuItem>
+            </Link>
+            <Link to="/logout">
+              <DropdownMenuItem>
                 <LogOut /> <p>Log out</p>
-              </Link>
-            </DropdownMenuItem>
+              </DropdownMenuItem>
+            </Link>
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (

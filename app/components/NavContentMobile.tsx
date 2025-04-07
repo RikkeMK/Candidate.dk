@@ -33,22 +33,30 @@ export default function NavContentMobile(userData: any) {
       <DropdownMenuContent>
         {user._id ? (
           <>
-            <DropdownMenuItem className="flex flex-col">
-              <Avatar className="mx-auto">
-                <AvatarImage src={user.avatar} alt="@shadcn" />
-                <AvatarFallback>{initials || "??"}</AvatarFallback>
-              </Avatar>
-              <p className="text-lg font-semibold">
-                {user.firstName + " " + user.lastName}
-              </p>
-            </DropdownMenuItem>
-
-            <DropdownMenuItem className="text-lg">
-              <User /> <p>Profile</p>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="text-lg">
-              <LogOut /> <p>Log out</p>
-            </DropdownMenuItem>
+            <Link to="/my-profile">
+              <DropdownMenuLabel className="flex flex-col place-content-center">
+                <Avatar className="mx-auto">
+                  <AvatarImage src={user.avatar} alt="@shadcn" />
+                  <AvatarFallback>{initials || "??"}</AvatarFallback>
+                </Avatar>
+                <p className="w-full text-center text-lg font-semibold">
+                  {user.firstName + " " + user.lastName}
+                </p>
+                <p className="w-full text-center text-lg opacity-50">
+                  {user.email}
+                </p>
+              </DropdownMenuLabel>
+            </Link>
+            <Link to="/my-profile">
+              <DropdownMenuItem className="text-lg">
+                <User /> <p>Profile</p>
+              </DropdownMenuItem>
+            </Link>
+            <Link to="/logout">
+              <DropdownMenuItem className="text-lg">
+                <LogOut /> <p>Log out</p>
+              </DropdownMenuItem>
+            </Link>
           </>
         ) : (
           <>
