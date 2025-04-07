@@ -81,7 +81,7 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
           </DialogTitle>
         </DialogHeader>
 
-        <Form method="put">
+        <Form method="post">
           {/* --- Skills --- */}
           <section className="mb-6">
             <h3 className="mb-1 font-semibold">
