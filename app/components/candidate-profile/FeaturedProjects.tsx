@@ -1,11 +1,15 @@
+import { useState, useEffect } from "react";
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from "../ui/carousel";
 import ProjectCard, { AddProjectCard } from "./ProjectCard";
+import { DivideCircle } from "lucide-react";
+import { Separator } from "../ui/separator";
 
 interface FeaturedProjectsProps {
   editable?: boolean;
@@ -16,6 +20,29 @@ export default function FeaturedProjects({
   editable = false,
   projects = [],
 }: FeaturedProjectsProps) {
+  const [api, setApi] = useState<CarouselApi | null>(null);
+  const [current, setCurrent] = useState(1);
+  const totalItems = projects.length;
+
+  useEffect(() => {
+    if (!api) return;
+
+    const handleSelect = () => {
+      setCurrent(api.selectedScrollSnap() + 1);
+    };
+
+    // Call once to set initial position
+    handleSelect();
+
+    // Add event listener for changes
+    api.on("select", handleSelect);
+
+    // Cleanup
+    return () => {
+      api.off("select", handleSelect);
+    };
+  }, [api]);
+
   return (
     <section className="mx-auto flex w-full flex-col items-center justify-center">
       <div className="mb-2 flex w-full items-center justify-between">
@@ -26,6 +53,7 @@ export default function FeaturedProjects({
         opts={{
           align: "start",
         }}
+        setApi={setApi}
       >
         <CarouselContent className="-ml-0">
           {editable && (
@@ -50,10 +78,16 @@ export default function FeaturedProjects({
           ))}
         </CarouselContent>
 
-        <div className="mt-4 flex justify-end gap-2">
-          <CarouselPrevious className="static translate-y-0" />
-          <CarouselNext className="static translate-y-0" />
+        <div className="mt-4 flex w-full items-center justify-between pl-2">
+          <div className="text-muted-foreground text-sm font-bold">
+            {current} / {totalItems}
+          </div>
+          <div className="flex gap-2">
+            <CarouselPrevious className="static translate-y-0" />
+            <CarouselNext className="static translate-y-0" />
+          </div>
         </div>
+        <Separator className="w-full my-2" />
       </Carousel>
     </section>
   );
