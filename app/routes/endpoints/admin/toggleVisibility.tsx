@@ -1,5 +1,5 @@
 import Candidate from "~/db/models/Candidate";
-import type { Route } from "../../admin/+types/candidates";
+import type { Route } from "./+types/toggleVisibility";
 
 export async function action({ request, params }: Route.ActionArgs) {
   const candidateId = params.id;
