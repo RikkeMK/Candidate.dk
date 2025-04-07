@@ -8,7 +8,7 @@ export default function Hero() {
       {/* Background Image with Enhanced Overlay */}
       <div className="absolute inset-0 z-0">
         <img
-          src="/company-day.png"
+          src="/images/company-day.png"
           alt="People walking around at company day"
           className="h-full w-full object-cover"
         />
