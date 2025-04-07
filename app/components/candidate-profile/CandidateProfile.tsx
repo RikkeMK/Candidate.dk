@@ -180,10 +180,10 @@ export default function CandidateProfile({
 
         {/* Right column */}
         <div className="order-9 flex flex-col gap-6 md:order-3 lg:order-3">
-          <div className="hidden md:hidden lg:block">
+          <div className="hidden lg:block">
             {isOwner && <Button>Edit profile</Button>}
           </div>
-          <div className="hidden md:hidden lg:block">
+          <div className="hidden lg:block">
             <AttachmentsCard />
           </div>
           <div className="hidden lg:block">
