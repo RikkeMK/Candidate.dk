@@ -3,70 +3,20 @@ import { Badge } from "~/components/ui/badge";
 import { Bookmark } from "lucide-react";
 import { Avatar } from "~/components/ui/avatar";
 import BadgeContainer from "~/components/BadgeContainer";
+import type { CandidateType } from "~/db/models/Candidate";
 
 /*===============================================
 =          Quick mockup component for candidate  =
 =          cards. Will be replaced with actual component.                   =
 ===============================================*/
 
-// Type definition for candidate data
-export type CandidateData = {
-  id: string;
-  name: string;
-  position: string;
-  dateRange: {
-    start: string;
-    end: string;
-  };
-  skills: string[];
-  toolsAndPrograms: string[];
-  description: string;
-  profileImage: string;
-  category: string;
-  bookmarked?: boolean;
-};
-
-// Example data structure that will be replaced with database values
-const exampleCandidate: CandidateData = {
-  id: "1",
-  name: "Nikolai Heeg",
-  position: "Internship",
-  dateRange: {
-    start: "05/06/2023",
-    end: "10/10/2023",
-  },
-  skills: [
-    "Frontend development",
-    "Backend development",
-    "Project Management",
-    "UX",
-  ],
-  toolsAndPrograms: [
-    "React",
-    "HTML, CSS & JS",
-    "WordPress",
-    "Figma",
-    "MongoDB",
-    "VS Code",
-    "Git & GitHub",
-  ],
-  description:
-    "Fullstack webudvikler med erfaring indenfor backend. Udover at arbejde med design og digitalt, har jeg også arbejdet med CX, Swift, Python, Java og SQL...",
-  profileImage:
-    "https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=1160&auto=format&fit=crop",
-  category: "Web Development",
-  bookmarked: false,
-};
-
-type CandidateCardProps = {
-  candidate?: CandidateData;
-  className?: string;
-};
-
 export default function CandidateCard({
-  candidate = exampleCandidate,
+  candidate,
   className,
-}: CandidateCardProps) {
+}: {
+  candidate: CandidateType[];
+  className?: string;
+}) {
   return (
     <Card className={`h-[300px] overflow-hidden py-0 ${className}`}>
       {/* Desktop Layout - Side Image */}
