@@ -3,7 +3,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "../../../components/ui/dialog";
-import { NavLink, Outlet, redirect, useNavigate } from "react-router";
+import { NavLink, Outlet, redirect, useLocation, useNavigate } from "react-router";
 import Candidate from "~/db/models/Candidate";
 import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "./+types/add-timeline-event";
@@ -35,8 +35,7 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
   const timeline = (loaderData || []) as TimelineItemType[];
   const sortedTimeline = sortTimelineEvents(timeline);
-  const location = window.location.pathname;
-
+  const location = useLocation().pathname;
   return (
     <Dialog
       open
