@@ -37,9 +37,9 @@ export default function Navbar({ userData }: { userData?: any }) {
   if (isShrunk === true) {
     return (
       <nav className="sticky top-2 z-20 flex flex-row bg-none transition-all duration-300">
-        <div className="bg-accent mx-4 flex max-w-3xl grow flex-row place-content-between items-center rounded-md border p-2 shadow-md sm:mx-auto">
+        <div className="bg-accent mx-4 flex max-w-3xl grow flex-row place-content-between items-center rounded-full border p-2 shadow-md sm:mx-auto">
           <NavLink to="/">
-            <img src="/logos/logo-full.svg" alt="" className="h-4" />
+            <img src="/logos/logo-full.svg" alt="" className="ml-2 h-4" />
           </NavLink>
           <div className="hidden sm:block">
             <NavContent userData={user}></NavContent>

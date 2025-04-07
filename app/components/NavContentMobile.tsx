@@ -38,40 +38,42 @@ export default function NavContentMobile(userData: any) {
                 <AvatarImage src={user.avatar} alt="@shadcn" />
                 <AvatarFallback>{initials || "??"}</AvatarFallback>
               </Avatar>
-              <p className="text-md font-semibold">
+              <p className="text-lg font-semibold">
                 {user.firstName + " " + user.lastName}
               </p>
             </DropdownMenuItem>
 
-            <DropdownMenuItem>
+            <DropdownMenuItem className="text-lg">
               <User /> <p>Profile</p>
             </DropdownMenuItem>
-            <DropdownMenuItem>
+            <DropdownMenuItem className="text-lg">
               <LogOut /> <p>Log out</p>
             </DropdownMenuItem>
           </>
         ) : (
           <>
             <Link to="/signup">
-              <DropdownMenuItem>
+              <DropdownMenuItem className="text-lg">
                 <UserPlus /> <p>Sign Up</p>
               </DropdownMenuItem>
             </Link>
             <Link to="/signin">
-              <DropdownMenuItem>
+              <DropdownMenuItem className="text-lg">
                 <KeyRound /> <p>Log In</p>
               </DropdownMenuItem>
             </Link>
           </>
         )}
 
-        <DropdownMenuItem>
+        <DropdownMenuItem className="text-lg">
           <Sun /> <p>Toggle Dark / Light mode</p>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {links.map((link) => (
           <NavLink to={link.link} key={link.title} className={"cursor-pointer"}>
-            <DropdownMenuItem>{link.title}</DropdownMenuItem>
+            <DropdownMenuItem className="text-lg">
+              {link.title}
+            </DropdownMenuItem>
           </NavLink>
         ))}
       </DropdownMenuContent>
