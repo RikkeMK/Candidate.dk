@@ -9,7 +9,7 @@ export default [
   layout("layouts/appLayout.tsx", [
     index("routes/home.tsx"),
     route("/candidates/:id", "routes/candidate/candidate.tsx"),
-    route("/recruiter", "routes/recruiter/recruiter-profile.tsx", [
+    route("/recruiter/:id", "routes/recruiter/recruiter-profile.tsx", [
       route("edit", "routes/recruiter/edit/edit-recruiter.tsx"),
       route("edit/avatar", "routes/recruiter/edit/edit-avatar.tsx"),
       route("edit/cover", "routes/recruiter/edit/edit-cover.tsx"),
@@ -17,13 +17,13 @@ export default [
         "edit-contactperson",
         "routes/recruiter/edit/edit-contactperson.tsx",
       ),
-      route("/recruiter/matchagents", "routes/recruiter/matchagents.tsx"),
+      route("/recruiter/:id/matchagents", "routes/recruiter/matchagents.tsx"),
       route(
-        "/recruiter/create-matchagent",
+        "/recruiter/:id/create-matchagent",
         "routes/recruiter/create-matchagent.tsx",
       ),
       route(
-        "/recruiter/edit-matchagent/:id",
+        "/recruiter/:id/edit-matchagent/:matchAgentId",
         "routes/recruiter/edit-matchagent.tsx",
       ),
     ]),
