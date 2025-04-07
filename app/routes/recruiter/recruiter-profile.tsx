@@ -4,7 +4,6 @@ import {
   Link,
   Outlet,
   useFetcher,
-  useLoaderData,
   useRouteError,
 } from "react-router";
 import { EyeOff, Eye } from "lucide-react";
@@ -18,14 +17,15 @@ import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
 import { getUser } from "~/services/auth.server";
-import { MatchAgentButton } from "~/components/recruiter/matchagent/MatchAgentButton";
 import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentModal";
-
 import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import Benefit, { type BenefitType } from "~/db/models/Benefit";
-import type { CandidateType } from "~/db/models/Candidate";
 import type { Route } from "./+types/recruiter-profile";
+import Candidate from "~/db/models/Candidate";
+import { objectIdToString } from "~/lib/objectId";
+import type { SkillType } from "~/db/models/Skill";
+import { Badge } from "~/components/ui/badge";
 
 interface MatchAgentData {
   _id: string;
@@ -53,9 +53,20 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw new Error("Recruiter not found");
   }
 
-  const bookmarkedCandidates: CandidateType[] = [];
+  // const bookmarkedCandidates: CandidateType[] = [];
 
-  return { profile, candidates: bookmarkedCandidates };
+  const candidates = await Candidate.find()
+    .populate<{ userId: UserType }>("userId")
+    .populate<{ skills: SkillType[] }>("skills")
+    .lean();
+
+  return {
+    profile,
+    candidates: candidates.map((candidate) => ({
+      id: candidate._id.toString(),
+      ...candidate,
+    })),
+  };
 }
 
 export default function ProfilePage({ loaderData }: Route.ComponentProps) {
@@ -261,14 +272,54 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 </TabsContent>
 
                 <TabsContent value="bookmarks">
-                  <div className="grid gap-4">
-                    <h2 className="text-2xl font-bold">
-                      Bookmarked Candidates
-                    </h2>
-                    {/* BookmarkedCandidates component would go here */}
-                    <p>
-                      You have {candidates?.length || 0} bookmarked candidates.
-                    </p>
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {candidates.map((candidate) => (
+                      <div className="" key={candidate.id}>
+                        <Link
+                          to={`/candidates/${candidate.id}`}
+                          className="flex h-full"
+                        >
+                          <Card className="flex flex-col justify-between overflow-hidden p-0">
+                            <CardContent className="p-0">
+                              <img
+                                src={
+                                  candidate.userId.avatar ||
+                                  "/images/company-day.webp"
+                                }
+                                alt={`${candidate.userId.firstName}'s avatar`}
+                                className="mb-4 h-64 object-cover object-center"
+                              />
+                              <div className="my-4 px-4">
+                                <h3 className="text-lg font-semibold">
+                                  {candidate.userId.firstName}{" "}
+                                  {candidate.userId.lastName}
+                                </h3>
+                                <div className="mt-2">
+                                  <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
+                                    {candidate.skills &&
+                                    candidate.skills.length > 0 ? (
+                                      candidate.skills.map((skill) => (
+                                        <Badge
+                                          key={skill.title}
+                                          variant="outline"
+                                          className="text-xs"
+                                        >
+                                          {skill.title}
+                                        </Badge>
+                                      ))
+                                    ) : (
+                                      <p className="text-sm text-gray-500">
+                                        No skills listed
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </Link>
+                      </div>
+                    ))}
                   </div>
                 </TabsContent>
               </Tabs>
