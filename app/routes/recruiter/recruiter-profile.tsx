@@ -340,7 +340,6 @@ export async function action({ request }: Route.ActionArgs) {
 
   const formData = await request.formData();
   const intent = formData.get("intent");
-  console.log("🔍 Før toggle:", recruiter.visible); // Log før ændring
   if (intent === "show") {
     recruiter.visible = true;
   } else if (intent === "hide") {
