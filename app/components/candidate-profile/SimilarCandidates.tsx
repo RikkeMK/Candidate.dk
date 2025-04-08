@@ -37,11 +37,16 @@ export default function SimilarCandidates({
                     {candidate.userId.firstName}
                   </AvatarFallback>
                 </Avatar>
-                <h2 className="text-xs font-bold">
-                  {`${candidate.userId.firstName} ${candidate.userId.lastName}`}
-                </h2>
+                <div className="flex flex-col gap-1">
+                  <h2 className="text-xs font-bold">
+                    {`${candidate.userId.firstName} ${candidate.userId.lastName}`}
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    {candidate.educationId?.title || "Education not available"}
+                  </p>
+                </div>
               </div>
-              <ArrowRight className="text-primary flex-shrink-0 text-xs font-bold dark:text-white" />
+              <ArrowRight className="flex-shrink-0 text-xs font-bold dark:text-white" />
             </div>
           </Link>
         ))}

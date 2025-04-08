@@ -37,6 +37,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   const similarCandidates = await Candidate.find({
+    _id: { $ne: candidate._id }, // Exclude the current candidate
     skills: { $in: candidate.skills },
   })
     .populate<{ userId: UserType }>("userId")
