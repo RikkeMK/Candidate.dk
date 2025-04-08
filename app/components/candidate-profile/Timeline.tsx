@@ -15,7 +15,9 @@ export default function Timeline({
   editable = false,
   timeline,
 }: TimelineProps) {
-  const sortedTimeline = sortTimelineEvents(timeline);
+  // Ensure timeline is an array before sorting
+  const timelineArray = Array.isArray(timeline) ? timeline : [];
+  const sortedTimeline = sortTimelineEvents(timelineArray);
 
   return (
     <Card className="p-6">

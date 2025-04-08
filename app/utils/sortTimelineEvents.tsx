@@ -8,6 +8,11 @@ import type { TimelineItemType } from "~/db/models/Candidate";
 export function sortTimelineEvents(
   timeline: TimelineItemType[],
 ): TimelineItemType[] {
+  // Return empty array if timeline is null or undefined
+  if (!timeline || !Array.isArray(timeline)) {
+    return [];
+  }
+
   return [...timeline].sort((a, b) => {
     const aOngoing = !a.end;
     const bOngoing = !b.end;
