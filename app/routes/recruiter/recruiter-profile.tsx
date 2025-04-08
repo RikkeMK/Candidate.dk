@@ -4,6 +4,7 @@ import {
   Link,
   Outlet,
   useFetcher,
+  useLoaderData,
   useRouteError,
 } from "react-router";
 import { EyeOff, Eye } from "lucide-react";
@@ -17,15 +18,15 @@ import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
 import { getUser } from "~/services/auth.server";
+import { MatchAgentButton } from "~/components/recruiter/matchagent/MatchAgentButton";
 import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentModal";
+
 import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import Benefit, { type BenefitType } from "~/db/models/Benefit";
+import type { CandidateType } from "~/db/models/Candidate";
 import type { Route } from "./+types/recruiter-profile";
-import Candidate from "~/db/models/Candidate";
 import { objectIdToString } from "~/lib/objectId";
-import type { SkillType } from "~/db/models/Skill";
-import { Badge } from "~/components/ui/badge";
 
 interface MatchAgentData {
   _id: string;
@@ -54,25 +55,14 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Error("Recruiter not found");
   }
 
-  // const bookmarkedCandidates: CandidateType[] = [];
+  const bookmarkedCandidates: CandidateType[] = [];
 
-  const candidates = await Candidate.find()
-    .populate<{ userId: UserType }>("userId")
-    .populate<{ skills: SkillType[] }>("skills")
-    .lean();
-
-  return {
-    profile,
-    candidates: candidates.map((candidate) => ({
-      id: candidate._id.toString(),
-      ...candidate,
-    })),
-  };
+  return { profile, candidates: bookmarkedCandidates, id, userId };
 }
 
 export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const visibilityFetcher = useFetcher();
-  const { profile, candidates } = loaderData;
+  const { profile, candidates, id, userId } = loaderData;
   const [activeTab, setActiveTab] = useState("profile");
   const contacts = profile.contactPersons;
   const [isLoading, setIsLoading] = useState(false);
@@ -89,6 +79,15 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   );
 
   console.log("The profile:", profile);
+
+  // Check if the logged-in user owns this recruiter profile
+  const isOwner =
+    userId && objectIdToString(profile?.userId?._id) === userId._id.toString();
+
+  console.log("Is owner:", isOwner);
+
+  console.log("userId:", userId._id.toString());
+  console.log("profile.userId._id:", objectIdToString(profile.userId._id));
 
   const handleVisibilityChange = (enabled: boolean) => {
     visibilityFetcher.submit(
@@ -116,7 +115,10 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <Cover imageUrl={profile.userId.cover || ""} edit={true} />
+      <Cover
+        imageUrl={profile.userId.cover || ""}
+        edit={isOwner ? true : false}
+      />
       <MaxWidth paddingY={true}>
         <main className="relative grid gap-y-6 md:grid-cols-5 md:gap-x-12 lg:grid-cols-4">
           {/* Sidebar */}
@@ -166,61 +168,62 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 
                 <ContactPersonCard
                   contacts={contacts || []}
-                  edit={true}
+                  edit={isOwner ? true : false}
                   isLoading={isLoading}
                 />
               </>
             )}
+            {isOwner && (
+              <Card>
+                <CardContent className="flex flex-col items-center gap-4 p-6">
+                  <div className="text-center dark:text-slate-200">
+                    <h3 className="font-bold">Profile Visibility</h3>
+                    <p>{profile.visible ? "Visible" : "Hidden"}</p>
+                  </div>
 
-            <Card>
-              <CardContent className="flex flex-col items-center gap-4 p-6">
-                <div className="text-center dark:text-slate-200">
-                  <h3 className="font-bold">Profile Visibility</h3>
-                  <p>{profile.visible ? "Visible" : "Hidden"}</p>
-                </div>
-
-                <visibilityFetcher.Form
-                  method="post"
-                  className="mb-2 flex flex-row items-center gap-2"
-                >
-                  <Button
-                    type="submit"
-                    name="intent"
-                    value="hide"
-                    variant="ghost"
-                    size="icon"
-                    className={
-                      profile.visible
-                        ? "text-gray-400"
-                        : "text-black dark:text-white"
-                    }
+                  <visibilityFetcher.Form
+                    method="post"
+                    className="mb-2 flex flex-row items-center gap-2"
                   >
-                    <EyeOff size={20} />
-                  </Button>
+                    <Button
+                      type="submit"
+                      name="intent"
+                      value="hide"
+                      variant="ghost"
+                      size="icon"
+                      className={
+                        profile.visible
+                          ? "text-gray-400"
+                          : "text-black dark:text-white"
+                      }
+                    >
+                      <EyeOff size={20} />
+                    </Button>
 
-                  <ToggleButton
-                    enabled={profile.visible}
-                    onChange={handleVisibilityChange}
-                    value={String(profile.visible)}
-                  />
+                    <ToggleButton
+                      enabled={profile.visible}
+                      onChange={handleVisibilityChange}
+                      value={String(profile.visible)}
+                    />
 
-                  <Button
-                    type="submit"
-                    name="intent"
-                    value="show"
-                    variant="ghost"
-                    size="icon"
-                    className={
-                      profile.visible
-                        ? "text-black dark:text-white"
-                        : "text-gray-400"
-                    }
-                  >
-                    <Eye size={20} />
-                  </Button>
-                </visibilityFetcher.Form>
-              </CardContent>
-            </Card>
+                    <Button
+                      type="submit"
+                      name="intent"
+                      value="show"
+                      variant="ghost"
+                      size="icon"
+                      className={
+                        profile.visible
+                          ? "text-black dark:text-white"
+                          : "text-gray-400"
+                      }
+                    >
+                      <Eye size={20} />
+                    </Button>
+                  </visibilityFetcher.Form>
+                </CardContent>
+              </Card>
+            )}
           </aside>
 
           {/* Main Content */}
@@ -240,22 +243,23 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                     </TabsTrigger>
                   </TabsList>
 
-                  <div className="flex gap-2">
-                    {/* <MatchAgentButton
+                  {isOwner && (
+                    <div className="flex gap-2">
+                      {/* <MatchAgentButton
                       variant="outline"
                       matchAgents={matchAgents}
                       onAddMatchAgent={handleAddMatchAgent}
                       onDeleteMatchAgent={handleDeleteMatchAgent}
                       maxAgents={4}
                     /> */}
-                    <Button variant="outline" className="">
-                      <Link to="/recruiter/matchagents">Match Agents</Link>
-                    </Button>
-
-                    <Button asChild>
-                      <Link to="/recruiter/edit">Edit</Link>
-                    </Button>
-                  </div>
+                      <Button variant="outline">
+                        <Link to="/recruiter/matchagents">Match Agents</Link>
+                      </Button>
+                      <Button asChild>
+                        <Link to={`/recruiter/${id}/edit`}>Edit</Link>
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
                 <TabsContent value="profile">
@@ -273,54 +277,14 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 </TabsContent>
 
                 <TabsContent value="bookmarks">
-                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {candidates.map((candidate) => (
-                      <div className="" key={candidate.id}>
-                        <Link
-                          to={`/candidates/${candidate.id}`}
-                          className="flex h-full"
-                        >
-                          <Card className="flex flex-col justify-between overflow-hidden p-0">
-                            <CardContent className="p-0">
-                              <img
-                                src={
-                                  candidate.userId.avatar ||
-                                  "/images/company-day.webp"
-                                }
-                                alt={`${candidate.userId.firstName}'s avatar`}
-                                className="mb-4 h-64 object-cover object-center"
-                              />
-                              <div className="my-4 px-4">
-                                <h3 className="text-lg font-semibold">
-                                  {candidate.userId.firstName}{" "}
-                                  {candidate.userId.lastName}
-                                </h3>
-                                <div className="mt-2">
-                                  <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
-                                    {candidate.skills &&
-                                    candidate.skills.length > 0 ? (
-                                      candidate.skills.map((skill) => (
-                                        <Badge
-                                          key={skill.title}
-                                          variant="outline"
-                                          className="text-xs"
-                                        >
-                                          {skill.title}
-                                        </Badge>
-                                      ))
-                                    ) : (
-                                      <p className="text-sm text-gray-500">
-                                        No skills listed
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        </Link>
-                      </div>
-                    ))}
+                  <div className="grid gap-4">
+                    <h2 className="text-2xl font-bold">
+                      Bookmarked Candidates
+                    </h2>
+                    {/* BookmarkedCandidates component would go here */}
+                    <p>
+                      You have {candidates?.length || 0} bookmarked candidates.
+                    </p>
                   </div>
                 </TabsContent>
               </Tabs>
