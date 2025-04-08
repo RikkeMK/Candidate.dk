@@ -1,6 +1,5 @@
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
-import { Link } from "react-router";
 import { EditButton } from "./EditButton";
 
 interface ContactPerson {
@@ -25,8 +24,8 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
   return (
     <div className="space-y-4">
       {contacts.length > 0 ? (
-        contacts.map((contact) => (
-          <Card key={contact.id} className="relative">
+        contacts.map((contact, index) => (
+          <Card key={index} className="relative">
             <CardContent className="flex flex-col items-center py-4">
               <EditButton
                 to={`/recruiter/edit-contactperson`}

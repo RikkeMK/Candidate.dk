@@ -7,18 +7,12 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
-import type { Route } from "../../+types/home";
-import User from "~/db/models/User";
+import type { Route } from "./+types/edit-recruiter";
+import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { getUser } from "~/services/auth.server";
-import Benefit from "~/db/models/Benefit";
+import Benefit, { type BenefitType } from "~/db/models/Benefit";
 import SelectComboBox from "~/components/SelectComboBox";
-
-interface Address {
-  street: string | null;
-  city: string | null;
-  postalCode: string | null;
-}
 
 interface ContactPerson {
   firstName: string | null;
@@ -28,51 +22,13 @@ interface ContactPerson {
   isPrimary: boolean;
 }
 
-interface RecruiterData {
-  companyName: string | null;
-  companyWebsiteLink: string | null;
-  jobPostsLinks: string[];
-  address: Address;
-  benefits: string[];
-  description: string | null;
-  internDescription: string | null;
-  visible: boolean;
-  contactPersons: ContactPerson[];
-}
-
-type RecruiterFormProps = {
-  defaultValues: {
-    companyName: string;
-    companyWebsiteLink: string;
-    jobPostsLinks: string[];
-    address: {
-      street: string;
-      city: string;
-      postalCode: string;
-    };
-    benefits: string[];
-    description: string;
-    internDescription: string;
-    visible: boolean;
-    contactPersons: Array<{
-      firstName: string;
-      lastName: string;
-      email: string;
-      jobTitle: string;
-      isPrimary: boolean;
-    }>;
-  };
-  errors: Record<string, string>;
-};
-
 export async function loader({ request }: Route.LoaderArgs) {
   const benefits = await Benefit.find({});
 
   const mappedBenefits = benefits.map((benefit) => ({
     id: benefit._id.toString(),
-    title: benefit.title,
+    title: benefit.title || "", // Provide default empty string for null/undefined titles
   }));
-  console.log("Mapped benefits:", mappedBenefits);
 
   const userId = await getUser(request);
 
@@ -89,40 +45,12 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw new Error("Recruiter not found");
   }
 
-  const profile = {
-    _id: recruiter._id.toString(),
-    firstName: user.firstName,
-    lastName: user.lastName,
-    avatar: user.avatar || null,
-    jobTitle: recruiter.jobTitle || "",
-    phoneNumber: recruiter.phoneNumber || "",
-    email: user.email,
-    companyName: recruiter.companyName || "",
-    companyWebsiteLink: recruiter.companyWebsiteLink || "",
-    jobPostsLinks: recruiter.jobPostsLinks || [],
-    companyImage: null,
-    address: recruiter.address || {
-      street: "",
-      city: "",
-      postalCode: "",
-    },
-    benefits: recruiter.benefits || [],
-    description: recruiter.description || "",
-    internDescription: recruiter.internDescription || "",
-    matchAgent: recruiter.matchAgent || [],
-    contactPersons:
-      recruiter.contactPersons?.map((person: any) => ({
-        id: person._id.toString(),
-        firstName: person.firstName || "",
-        lastName: person.lastName || "",
-        jobTitle: person.jobTitle || "",
-        email: person.email || "",
-        avatar: person.avatar || null,
-        isPrimary: person.isPrimary || false,
-      })) || [],
-    cover: null,
-    visible: recruiter.visible || false,
-  };
+  const profile = await Recruiter.findOne({ userId: user._id })
+    .populate<{
+      benefits: BenefitType[];
+    }>("benefits")
+    .populate<{ userId: UserType }>("userId")
+    .lean();
 
   // Extract benefit IDs for the SelectComboBox
   const benefitIds =
@@ -130,36 +58,19 @@ export async function loader({ request }: Route.LoaderArgs) {
       benefit._id ? benefit._id.toString() : benefit.toString(),
     ) || [];
 
-  console.log("Benefit IDs for SelectComboBox:", benefitIds);
-  console.log("Recruiter benefits:", recruiter.benefits);
-
-  // If no contact persons are defined, create a default one based on the user
-  if (!profile.contactPersons || profile.contactPersons.length === 0) {
-    profile.contactPersons = [
-      {
-        id: "default",
-        firstName: user.firstName,
-        lastName: user.lastName,
-        jobTitle: "",
-        email: user.email,
-        avatar: null,
-        isPrimary: true,
-      },
-    ];
-  }
-
   return { profile, mappedBenefits, benefitIds };
 }
 
 export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
-  const benefits = loaderData.mappedBenefits;
-  const benefitIds = loaderData.benefitIds || [];
 
-  const defaultValues = loaderData.profile; // ✅ use loader data directly
+  const { profile, mappedBenefits, benefitIds } = loaderData;
+  const defaultValues = profile;
+
+  // const defaultValues = loaderData.profile; // ✅ use loader data directly
   const errors: Record<string, string> = {};
 
-  const primaryContact = defaultValues.contactPersons?.find(
+  const primaryContact = defaultValues?.contactPersons?.find(
     (contact: ContactPerson) => contact.isPrimary, // it works but Typescript doesn't know the type of contact
   ) || {
     firstName: "",
@@ -190,7 +101,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
               <Input
                 id="companyName"
                 name="companyName"
-                defaultValue={defaultValues.companyName}
+                defaultValue={defaultValues?.companyName || ""}
                 className={errors.companyName ? "border-red-500" : ""}
               />
               {errors.companyName && (
@@ -203,7 +114,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
               <Input
                 id="street"
                 name="street"
-                defaultValue={defaultValues.address?.street || ""}
+                defaultValue={defaultValues?.address?.street || ""}
               />
 
               <div className="flex gap-4">
@@ -212,7 +123,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                   <Input
                     id="city"
                     name="city"
-                    defaultValue={defaultValues.address?.city || ""}
+                    defaultValue={defaultValues?.address?.city || ""}
                   />
                 </div>
                 <div className="space-y-4">
@@ -220,7 +131,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                   <Input
                     id="postalCode"
                     name="postalCode"
-                    defaultValue={defaultValues.address?.postalCode || ""}
+                    defaultValue={defaultValues?.address?.postalCode || ""}
                     maxLength={4}
                     pattern="\d*"
                     inputMode="numeric"
@@ -237,7 +148,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
               <Textarea
                 id="description"
                 name="description"
-                defaultValue={defaultValues.description}
+                defaultValue={defaultValues?.description || ""}
                 rows={5}
                 className="bg-white"
               />
@@ -246,7 +157,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
               <Textarea
                 id="internDescription"
                 name="internDescription"
-                defaultValue={defaultValues.internDescription}
+                defaultValue={defaultValues?.internDescription || ""}
                 rows={5}
                 className="bg-white"
               />
@@ -264,7 +175,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
               <Input
                 id="jobPostsLinks"
                 name="jobPostsLinks"
-                defaultValue={defaultValues.jobPostsLinks.join("\n")}
+                defaultValue={defaultValues?.jobPostsLinks.join("\n")}
                 placeholder="Job Posts URL"
               />
             </div>
@@ -308,7 +219,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
           <h2 className="mb-4 text-xl font-semibold">Benefits</h2>
           <Card className="p-6">
             <SelectComboBox
-              items={benefits}
+              items={mappedBenefits || []}
               maxItems={20}
               placeholder="Select benefits..."
               name="benefits"
@@ -325,10 +236,11 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
               <Input
                 id="companyWebsiteLink"
                 name="companyWebsiteLink"
-                defaultValue={defaultValues.companyWebsiteLink}
+                defaultValue={defaultValues?.companyWebsiteLink || ""}
                 placeholder="https://example.com"
                 type="url"
               />
+              <p className="text-xs text-gray-500"></p>
             </div>
           </Card>
 
@@ -349,8 +261,6 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  console.log("ACTION HIT");
-
   try {
     const currentUser = await getUser(request);
     if (!currentUser) return redirect("/signin");
@@ -360,8 +270,6 @@ export async function action({ request }: Route.ActionArgs) {
       .getAll("benefits")
       .map((b) => b.toString())
       .filter((id) => id.trim() !== ""); // Filter out empty strings
-
-    console.log("Selected benefits:", selectedBenefits);
 
     const existingRecruiter = await Recruiter.findOne({
       userId: currentUser._id,

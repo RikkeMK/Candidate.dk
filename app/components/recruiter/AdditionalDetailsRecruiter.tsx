@@ -135,9 +135,9 @@ export const AdditionalDetailsRecruiter: React.FC<
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {benefits.map((benefit, index) => (
               <PerksAndBenefitsCard
-                key={benefit._id || index}
+                key={index}
                 icon={benefit.icon}
-                title={benefit.title}
+                title={benefit.title || ""}
               />
             ))}
           </div>
