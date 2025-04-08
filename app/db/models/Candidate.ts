@@ -1,11 +1,4 @@
 import mongoose, { model, Types, type InferSchemaType } from "mongoose";
-import type { EducationType } from "./Education";
-import type { LanguageType } from "./Language";
-import type { PersonalCompetenceType } from "./PersonalCompetences";
-import type { ProgramType } from "./Program";
-import type { PromptType } from "./Prompt";
-import type { SkillType } from "./Skill";
-import type { UserType } from "./User";
 
 // Sub-schema for Projects
 const projectSchema = new mongoose.Schema(
@@ -148,16 +141,6 @@ candidateSchema.index({ userId: 1 });
 // Infer TypeScript type for the schema
 export type CandidateType = InferSchemaType<typeof candidateSchema> & {
   _id: Types.ObjectId;
-  userId: Types.ObjectId | UserType;
-  educationId: Types.ObjectId | EducationType;
-  languages: (Types.ObjectId | LanguageType)[];
-  skills: (Types.ObjectId | SkillType)[];
-  programs: (Types.ObjectId | ProgramType)[];
-  personalCompetences: (Types.ObjectId | PersonalCompetenceType)[];
-  prompts: {
-    question: Types.ObjectId | PromptType;
-    answer: string;
-  }[];
 };
 
 // Export the model
