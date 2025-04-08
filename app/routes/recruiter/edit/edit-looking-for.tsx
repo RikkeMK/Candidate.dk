@@ -188,6 +188,26 @@ export async function action({ request }: Route.ActionArgs) {
       ? new Date(formData.get("internshipEnd") || "")
       : null;
 
+    // Tjek at startdato ikke er efter slutdato
+    if (internshipStart > internshipEnd) {
+      return {
+        success: false,
+        message: "Startdato må ikke være efter slutdato.",
+      };
+    }
+
+    if (internship && internshipStart && internshipEnd) {
+      const weeks =
+        (internshipEnd.getTime() - internshipStart.getTime()) /
+        (1000 * 60 * 60 * 24 * 7);
+      if (weeks > 20) {
+        return {
+          success: false,
+          message: "Praktikperioden må højst være 20 uger.",
+        };
+      }
+    }
+
     await Recruiter.updateOne(
       { userId: currentUser._id },
       {
