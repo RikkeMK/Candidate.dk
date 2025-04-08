@@ -69,11 +69,13 @@ export default function EditJobType({
 
   useEffect(() => {
     if (actionData?.success && navigation.state === "idle") {
-      toast.success("Jobtyper opdateret");
+      toast.success("Job types updated");
       navigate("/recruiter");
     }
     if (actionData?.success === false && navigation.state === "idle") {
-      toast.error(actionData.message || "Noget gik galt – prøv igen");
+      toast.error(
+        actionData.message || "Something went wrong – please try again",
+      );
     }
   }, [actionData, navigation.state]);
 
@@ -85,7 +87,7 @@ export default function EditJobType({
       }}
     >
       <DialogContent className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-full max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900">
-        <DialogTitle>Hvilken type kandidat søger du?</DialogTitle>
+        <DialogTitle>What type of candidate are you looking for?</DialogTitle>
         <Form method="post" className="space-y-6">
           <Card className="space-y-6 p-6">
             <div className="space-y-4">
@@ -95,7 +97,7 @@ export default function EditJobType({
                   name="fullTimeSearching"
                   defaultChecked={loaderData.fullTime?.searching}
                 />{" "}
-                Fuldtid
+                Full-time
               </Label>
 
               <Label>
@@ -104,7 +106,7 @@ export default function EditJobType({
                   name="partTimeSearching"
                   defaultChecked={loaderData.partTime?.searching}
                 />{" "}
-                Deltid
+                Part-time
               </Label>
 
               <Label>
@@ -114,13 +116,13 @@ export default function EditJobType({
                   defaultChecked={loaderData.internship?.searching}
                   onChange={(e) => setShowInternshipDates(e.target.checked)}
                 />{" "}
-                Praktik
+                Internship
               </Label>
 
               {showInternshipDates && (
                 <div className="ml-6 space-y-4">
                   <p className="text-grey text-xs">Maximum 20 weeks</p>
-                  <Label htmlFor="internshipStart">Startdato</Label>
+                  <Label htmlFor="internshipStart">Start date</Label>
                   <Input
                     type="date"
                     name="internshipStart"
@@ -128,7 +130,7 @@ export default function EditJobType({
                     defaultValue={loaderData.internship?.start?.slice(0, 10)}
                   />
 
-                  <Label htmlFor="internshipEnd">Slutdato</Label>
+                  <Label htmlFor="internshipEnd">End date</Label>
                   <Input
                     type="date"
                     name="internshipEnd"
@@ -138,7 +140,7 @@ export default function EditJobType({
                 </div>
               )}
 
-              <Label htmlFor="workLocation">Foretrukken arbejdsform</Label>
+              <Label htmlFor="workLocation">Preferred work setup</Label>
 
               <select
                 name="workLocation"
@@ -146,8 +148,8 @@ export default function EditJobType({
                 defaultValue={loaderData.workLocation}
                 className="w-full rounded border border-gray-300 px-3 py-2 text-sm dark:bg-gray-800 dark:text-white"
               >
-                <option value="onsite">Fysisk fremmøde (Onsite)</option>
-                <option value="remote">Fjernarbejde (Remote)</option>
+                <option value="onsite">Onsite</option>
+                <option value="remote">Remote</option>
                 <option value="hybrid">Hybrid</option>
               </select>
             </div>
@@ -159,9 +161,9 @@ export default function EditJobType({
               variant="outline"
               onClick={() => navigate(-1)}
             >
-              Annuller
+              Cancel
             </Button>
-            <Button type="submit">Gem</Button>
+            <Button type="submit">Save</Button>
           </div>
         </Form>
       </DialogContent>
@@ -192,7 +194,7 @@ export async function action({ request }: Route.ActionArgs) {
     if (internshipStart > internshipEnd) {
       return {
         success: false,
-        message: "Startdato må ikke være efter slutdato.",
+        message: "Start date cannot be after end date.",
       };
     }
 
@@ -203,7 +205,7 @@ export async function action({ request }: Route.ActionArgs) {
       if (weeks > 20) {
         return {
           success: false,
-          message: "Praktikperioden må højst være 20 uger.",
+          message: "Internship period cannot exceed 20 weeks.",
         };
       }
     }
@@ -224,10 +226,10 @@ export async function action({ request }: Route.ActionArgs) {
       },
     );
 
-    return { success: true, message: "Jobtyper opdateret" };
+    return { success: true, message: "Job types updated" };
   } catch (error) {
     console.error("❌ JobType ACTION ERROR", error);
-    const message = error instanceof Error ? error.message : "Ukendt fejl";
+    const message = error instanceof Error ? error.message : "Unknown error";
     return { success: false, message };
   }
 }
