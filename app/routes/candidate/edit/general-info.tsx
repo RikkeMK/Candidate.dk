@@ -35,7 +35,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     // Get the authenticated user from the session
     const sessionUser = await getUserFromSession(request);
 
-    // Find the candidate associated with the authenticated user with proper population
+    // Find the candidate with all necessary populated fields
     const candidate = await Candidate.findOne({ userId: sessionUser._id })
       .populate<{ userId: UserType }>("userId")
       .populate<{ educationId: EducationType }>("educationId")
@@ -46,68 +46,50 @@ export async function loader({ request }: Route.LoaderArgs) {
       return { error: "Candidate profile not found" };
     }
 
-    // Fetch all available educations for selection
-    const educations = await Education.find().lean();
+    // Fetch all available options for selection fields
+    const [educations, languages] = await Promise.all([
+      Education.find().lean(),
+      Language.find().lean(),
+    ]);
 
-    // Fetch all available languages for selection
-    const languages = await Language.find().lean();
-
-    // Format and normalize the candidate data
-    const formattedCandidate = {
-      ...candidate,
-      _id: candidate._id.toString(),
-      userId: {
-        ...candidate.userId,
-        _id: (candidate.userId as any)._id.toString(),
-      },
-      educationId: candidate.educationId
-        ? (candidate.educationId as any)._id.toString()
+    // Format dates for form inputs
+    const formattedDates = {
+      internshipStart: candidate.internship?.start
+        ? new Date(candidate.internship.start).toISOString().split("T")[0]
         : "",
-      age: candidate.age ?? null,
-      city: candidate.city || "",
-      postalCode: candidate.postalCode || "",
-      description: candidate.description || "",
-      seeking: candidate.seeking || "",
-      portfolioLink: candidate.portfolioLink || "",
-      externalLinks: candidate.externalLinks || [],
-      languages:
-        candidate.languages?.map((lang) => ({
-          ...lang,
-          _id: lang._id.toString(),
-        })) || [],
-      fullTime: {
-        searching: candidate.fullTime?.searching || false,
-      },
-      partTime: {
-        searching: candidate.partTime?.searching || false,
-      },
-      internship: {
-        searching: candidate.internship?.searching || false,
-        start: candidate.internship?.start
-          ? format(new Date(candidate.internship.start), "yyyy-MM-dd")
-          : "",
-        end: candidate.internship?.end
-          ? format(new Date(candidate.internship.end), "yyyy-MM-dd")
-          : "",
-      },
-      theme: candidate.theme || "",
+      internshipEnd: candidate.internship?.end
+        ? new Date(candidate.internship.end).toISOString().split("T")[0]
+        : "",
     };
 
-    // Format educations and languages to have string IDs
-    const formattedEducations = educations.map((edu) => ({
-      ...edu,
-      _id: edu._id.toString(),
-    }));
+    // Convert ObjectIds to strings throughout the data
+    const stringifyIds = (obj: any): any => {
+      if (!obj) return obj;
 
-    const formattedLanguages = languages.map((lang) => ({
-      ...lang,
-      _id: lang._id.toString(),
-    }));
+      if (Array.isArray(obj)) {
+        return obj.map((item) => stringifyIds(item));
+      }
+
+      if (typeof obj === "object" && obj !== null) {
+        if (obj._id) {
+          return { ...obj, _id: obj._id.toString() };
+        }
+
+        const result: Record<string, any> = {};
+        for (const [key, value] of Object.entries(obj)) {
+          result[key] = stringifyIds(value);
+        }
+        return result;
+      }
+
+      return obj;
+    };
 
     return {
-      candidateData: formattedCandidate,
-      educations: formattedEducations,
-      languages: formattedLanguages,
+      candidate: stringifyIds(candidate),
+      formDates: formattedDates,
+      educations: stringifyIds(educations),
+      languages: stringifyIds(languages),
     };
   } catch (error: any) {
     console.error("Error in loader:", error);
@@ -152,15 +134,34 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
     );
   }
 
-  const { candidateData, educations, languages } = loaderData;
+  const {
+    candidate,
+    formDates = {},
+    educations = [],
+    languages = [],
+  } = loaderData;
+  console.log("Candidate data:", candidate);
+  console.log("Form dates:", formDates);
+  console.log("Educations:", educations);
+  console.log("Languages:", languages);
+
+  // Destructure common data for easier access
+  const {
+    userId,
+    age,
+    city,
+    postalCode,
+    portfolioLink,
+    educationId,
+    externalLinks,
+  } = candidate;
+  const { fullTime, partTime, internship } = candidate;
 
   const [internshipChecked, setInternshipChecked] = useState(
-    candidateData?.internship?.searching || false,
+    internship?.searching || false,
   );
 
-  const [dateStart, setDateStart] = useState(
-    candidateData?.internship?.start || "",
-  );
+  const [dateStart, setDateStart] = useState(formDates?.internshipStart || "");
 
   // Handle date change
   const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -169,11 +170,11 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
 
   // Initialize with data from the database
   useEffect(() => {
-    if (candidateData) {
-      setInternshipChecked(candidateData.internship?.searching || false);
-      setDateStart(candidateData.internship?.start || "");
+    if (candidate) {
+      setInternshipChecked(internship?.searching || false);
+      setDateStart(formDates?.internshipStart || "");
     }
-  }, [candidateData]);
+  }, [candidate, internship, formDates]);
 
   return (
     <Dialog
@@ -202,7 +203,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                   id="firstName"
                   name="firstName"
                   placeholder="First name"
-                  defaultValue={candidateData?.userId?.firstName}
+                  defaultValue={userId?.firstName}
                 />
               </div>
               <div>
@@ -213,7 +214,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                   id="lastName"
                   name="lastName"
                   placeholder="Last name"
-                  defaultValue={candidateData?.userId?.lastName}
+                  defaultValue={userId?.lastName}
                 />
               </div>
             </div>
@@ -230,7 +231,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
               max="120"
               placeholder="Age"
               className="w-24" // Limit width to be appropriate for age values
-              defaultValue={(candidateData as any)?.age}
+              defaultValue={age}
             />
           </fieldset>
 
@@ -246,7 +247,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                   id="city"
                   name="city"
                   placeholder="City"
-                  defaultValue={candidateData?.city}
+                  defaultValue={city}
                 />
               </div>
               <div>
@@ -257,7 +258,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                   id="postalCode"
                   name="postalCode"
                   placeholder="Postal code"
-                  defaultValue={candidateData?.postalCode}
+                  defaultValue={postalCode}
                 />
               </div>
             </div>
@@ -268,22 +269,35 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             <legend className="mb-2 text-lg font-bold">Language</legend>
             <div className="flex flex-col gap-2">
               <SelectComboBox
-                items={
-                  languages?.map((language) => ({
-                    id: language._id,
-                    title: language.title,
-                  })) || []
-                }
-                placeholder="Select languages"
+                items={languages?.map((language) => ({
+                  id: language._id.toString(),
+                  title: language.title,
+                }))}
+                placeholder="Select languages..."
                 name="languages"
                 label="Languages"
                 emptyText="No languages found"
                 defaultSelected={
-                  candidateData?.languages?.map((lang) => lang._id) || []
+                  candidate?.languages?.map((lang) => lang._id.toString()) || []
                 }
                 badgeVariant="secondary"
                 maxItems={5}
               />
+
+              {/* Debug info for language selection */}
+              <div className="mt-2 text-xs text-gray-500">
+                <p>Selected languages: {candidate.languages?.length || 0}</p>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {candidate.languages?.map((lang) => (
+                    <span
+                      key={lang._id}
+                      className="rounded bg-gray-100 px-2 py-0.5"
+                    >
+                      {lang.title}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
           </fieldset>
 
@@ -305,7 +319,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                     value={education._id}
                     className="mr-1 accent-black"
                     defaultChecked={
-                      candidateData?.educationId === education._id
+                      candidate?.educationId?._id === education._id
                     }
                   />
                   <label htmlFor={`education-${education._id}`}>
@@ -329,7 +343,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 checked={internshipChecked}
                 onCheckedChange={() => setInternshipChecked(!internshipChecked)}
                 className="mr-1"
-                defaultChecked={candidateData?.internship?.searching}
+                defaultChecked={internship?.searching}
               />
               <Label htmlFor="internship" className="cursor-pointer">
                 Internship
@@ -347,7 +361,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                       id="start"
                       name="start"
                       type="date"
-                      defaultValue={candidateData?.internship?.start}
+                      defaultValue={formDates?.internshipStart || ""}
                       onChange={handleStartDateChange}
                     />
                   </div>
@@ -360,7 +374,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                       name="end"
                       type="date"
                       min={dateStart}
-                      defaultValue={candidateData?.internship?.end}
+                      defaultValue={formDates?.internshipEnd || ""}
                       max={
                         dateStart
                           ? new Date(
@@ -384,7 +398,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 id="partTime"
                 name="partTime"
                 className="mr-1"
-                defaultChecked={candidateData?.partTime?.searching}
+                defaultChecked={partTime?.searching}
               />
               <Label htmlFor="partTime" className="cursor-pointer">
                 Part time job
@@ -396,7 +410,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 id="fullTime"
                 name="fullTime"
                 className="mr-1"
-                defaultChecked={candidateData?.fullTime?.searching}
+                defaultChecked={fullTime?.searching}
               />
               <Label htmlFor="fullTime" className="cursor-pointer">
                 Full time job
@@ -415,7 +429,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 id="portfolioLink"
                 name="portfolioLink"
                 placeholder="Portfolio URL"
-                defaultValue={candidateData?.portfolioLink}
+                defaultValue={portfolioLink}
               />
             </div>
 
@@ -430,7 +444,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 placeholder="Example: https://www.linkedin.com/in/username/"
                 rows={4}
                 className="min-h-[100px]"
-                defaultValue={candidateData?.externalLinks?.join("\n")}
+                defaultValue={externalLinks?.join("\n")}
               />
             </div>
           </fieldset>
