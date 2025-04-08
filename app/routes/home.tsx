@@ -124,12 +124,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { candidate, educations, skills, programs } = loaderData || {
-    candidate: [],
-    educations: [],
-    skills: [],
-    programs: [],
-  };
+  // Destructure directly - loader errors should be caught by RR error boundaries
+  const { candidate, educations, skills, programs } = loaderData;
 
   // Reintroduce useNavigation for loading state
   const navigation = useNavigation();

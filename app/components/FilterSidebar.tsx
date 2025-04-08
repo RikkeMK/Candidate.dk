@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Form, useSubmit } from "react-router";
-import type { URLSearchParams } from "url";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";

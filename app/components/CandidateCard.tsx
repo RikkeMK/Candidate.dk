@@ -91,7 +91,7 @@ export default function CandidateCard({
             <BadgeContainer items={programTitles || []} />
           </div>
           <p className="mt-auto line-clamp-3 overflow-hidden text-sm text-gray-700">
-            {descriptionText}
+            {descriptionText || "No description provided."}
           </p>
         </CardContent>
       </div>
