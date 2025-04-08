@@ -1,6 +1,4 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
-import type { UserType } from "./User";
-import type { EducationType } from "./Education";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 
 // Sub-schema for Projects
 const projectSchema = new mongoose.Schema(
@@ -142,9 +140,7 @@ candidateSchema.index({ userId: 1 });
 
 // Infer TypeScript type for the schema
 export type CandidateType = InferSchemaType<typeof candidateSchema> & {
-  _id: mongoose.Types.ObjectId;
-  userId: UserType;
-  educationId: EducationType;
+  _id: Types.ObjectId;
 };
 
 // Export the model
