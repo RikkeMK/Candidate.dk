@@ -7,7 +7,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
-import type { Route } from "../../+types/home";
+import type { Route } from "./+types/edit-recruiter";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { getUser } from "~/services/auth.server";
@@ -65,7 +65,9 @@ type RecruiterFormProps = {
   errors: Record<string, string>;
 };
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { id } = params;
+
   const benefits = await Benefit.find({});
 
   const mappedBenefits = benefits.map((benefit) => ({
@@ -81,12 +83,13 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!user) {
     throw new Error("User not found");
   }
-  const recruiter = await Recruiter.findOne({ userId: user._id }).populate(
-    "benefits",
-  );
-  // Transform the real data to match the expected format in the component
+  const recruiter = await Recruiter.findOne({ _id: id }).populate("benefits");
   if (!recruiter) {
     throw new Error("Recruiter not found");
+  }
+
+  if (user._id.toString() !== recruiter.userId.toString()) {
+    throw new Error("User does not have permission to edit this recruiter");
   }
 
   const profile = {
@@ -148,10 +151,11 @@ export async function loader({ request }: Route.LoaderArgs) {
     ];
   }
 
-  return { profile, mappedBenefits, benefitIds };
+  return { profile, mappedBenefits, benefitIds, id };
 }
 
 export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
+  const { id } = loaderData;
   const navigate = useNavigate();
   const benefits = loaderData.mappedBenefits;
   const benefitIds = loaderData.benefitIds || [];
@@ -173,7 +177,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) navigate("/recruiter");
+        if (!open) navigate(`/recruiter/${id}`); // Close the dialog and navigate back to the recruiter profile
       }}
     >
       <DialogContent className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900">
@@ -348,12 +352,15 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export async function action({ request }: Route.ActionArgs) {
+export async function action({ params, request }: Route.ActionArgs) {
   console.log("ACTION HIT");
+
+  const { id } = params;
 
   try {
     const currentUser = await getUser(request);
     if (!currentUser) return redirect("/signin");
+    if (!id) throw new Error("Recruiter ID is missing");
 
     const formData = await request.formData();
     const selectedBenefits = formData
@@ -363,10 +370,15 @@ export async function action({ request }: Route.ActionArgs) {
 
     console.log("Selected benefits:", selectedBenefits);
 
-    const existingRecruiter = await Recruiter.findOne({
-      userId: currentUser._id,
-    });
+    const existingRecruiter = await Recruiter.findById(id);
     if (!existingRecruiter) throw new Error("Recruiter profile not found");
+
+    // Check if the logged-in user is the owner of the recruiter profile
+    if (existingRecruiter.userId.toString() !== currentUser._id.toString()) {
+      throw new Error(
+        "You do not have permission to edit this recruiter profile",
+      );
+    }
 
     // 🔁 Only override if new value is provided
     const updatedRecruiterData = {
@@ -425,7 +437,7 @@ export async function action({ request }: Route.ActionArgs) {
     );
 
     console.log("✅ Recruiter updated:", result);
-    return redirect("/recruiter");
+    return redirect(`/recruiter/${id}`);
   } catch (err) {
     console.error("❌ ACTION ERROR", err);
     throw err;
