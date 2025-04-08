@@ -1,6 +1,5 @@
 import mongoose, { Types, model, type InferSchemaType } from "mongoose";
 
-
 const skillSchema = new mongoose.Schema(
   {
     title: {
