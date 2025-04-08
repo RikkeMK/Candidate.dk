@@ -56,16 +56,12 @@ export default function ProjectCard({
 
 export function AddProjectCard() {
   return (
-    <Card className="h-80 overflow-hidden rounded-lg">
-      <CardContent className="hover:gray flex h-full cursor-pointer flex-col items-center justify-center gap-1 p-1 text-black">
-        <Link
-          to="add-project"
-          className="flex flex-col items-center justify-center gap-1"
-        >
-          <CirclePlus />
-          <p>Add new project</p>
-        </Link>
+    <Card className="group relative h-80 overflow-hidden rounded-lg">
+      <CardContent className="hover:gray flex h-full flex-col items-center justify-center gap-1 p-1 text-black">
+        <CirclePlus />
+        <p>Add new project</p>
       </CardContent>
+      <Link to="add-project" className="absolute inset-0 cursor-pointer" />
     </Card>
   );
 }
