@@ -60,9 +60,11 @@ const candidateSchema = new mongoose.Schema(
     },
     description: {
       type: String,
+      maxLength: [500, "Description must be at most 500 characters long."],
     },
     seeking: {
       type: String,
+      maxLength: [500, "Seeking must be at most 500 characters long."],
     },
     fullTime: {
       searching: { type: Boolean, default: false },
@@ -138,5 +140,6 @@ candidateSchema.index({ userId: 1 });
 
 // Infer TypeScript type for the schema
 export type CandidateType = InferSchemaType<typeof candidateSchema>;
+
 // Export the model
 export default model<CandidateType>("Candidate", candidateSchema);

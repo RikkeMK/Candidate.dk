@@ -1,7 +1,18 @@
+import { useEffect } from "react";
 import type { Route } from "./+types/skills";
 import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
+import { toast } from "sonner";
+
+import type { MetaArgs } from "react-router";
+
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Competences" },
+    { name: "description", content: "Competences Dashboard Page" },
+  ];
+}
 
 export async function loader() {
   const competences = await PersonalCompetences.find().lean();
@@ -14,19 +25,24 @@ export default function Admin({
   actionData,
 }: Route.ComponentProps) {
   const competences = loaderData;
+
+  useEffect(() => {
+    if (actionData?.success) {
+      toast.success(actionData.success);
+    }
+    if (actionData?.error) {
+      toast.error(actionData.error, {
+        duration: Infinity,
+      });
+    }
+  }, [actionData]);
+
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
         <h1 className="mb-4 text-2xl font-bold text-gray-800">
           Personal Competences
         </h1>
-        {/* display form submission result to user */}
-        {actionData?.error && (
-          <p className="text-destructive">{actionData.error}</p>
-        )}
-        {actionData?.success && (
-          <p className="text-green">{actionData.success}</p>
-        )}
 
         <AdminItemListAddButton
           label="competence"

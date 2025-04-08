@@ -1,8 +1,17 @@
+import { useEffect } from "react";
 import type { Route } from "./+types/skills";
 import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import Prompt from "~/db/models/Prompt";
+import type { MetaArgs } from "react-router";
+import { toast } from "sonner";
 
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Prompts" },
+    { name: "description", content: "Prompts Dashboard Page" },
+  ];
+}
 export async function loader() {
   const prompts = await Prompt.find().lean();
   return prompts;
@@ -13,17 +22,22 @@ export default function Admin({
   actionData,
 }: Route.ComponentProps) {
   const prompts = loaderData;
+
+  useEffect(() => {
+    if (actionData?.success) {
+      toast.success(actionData.success);
+    }
+    if (actionData?.error) {
+      toast.error(actionData.error, {
+        duration: Infinity,
+      });
+    }
+  }, [actionData]);
+
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
         <h1 className="mb-4 text-2xl font-bold text-gray-800">Prompts</h1>
-        {/* display form submission result to user */}
-        {actionData?.error && (
-          <p className="text-destructive">{actionData.error}</p>
-        )}
-        {actionData?.success && (
-          <p className="text-green">{actionData.success}</p>
-        )}
 
         <AdminItemListAddButton
           label="prompt"

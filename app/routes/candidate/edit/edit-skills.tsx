@@ -1,4 +1,4 @@
-import { useNavigate, Form } from "react-router";
+import { useNavigate, Form, redirect } from "react-router";
 import {
   Dialog,
   DialogContent,
@@ -8,24 +8,70 @@ import {
   DialogClose,
 } from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
-import { Badge } from "~/components/ui/badge";
-import { Input } from "~/components/ui/input";
 import Skill from "~/db/models/Skill";
 import type { Route } from "./+types/edit-skills";
+import SelectComboBox from "~/components/SelectComboBox";
+import Program from "~/db/models/Program";
+import PersonalCompetences from "~/db/models/PersonalCompetences";
+import { getUserFromSession } from "~/services/auth.server";
+import Candidate from "~/db/models/Candidate";
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
   const skills = await Skill.find().lean();
-  return skills;
+  const programs = await Program.find().lean();
+  const competences = await PersonalCompetences.find().lean();
+  const user = await getUserFromSession(request);
+  if (!user) {
+    return redirect("/signin");
+  }
+
+  const candidate = await Candidate.findOne({ userId: user._id }).lean();
+
+  if (!candidate) {
+    return redirect("/my-profile");
+  }
+
+  const candidateSkills = candidate.skills || [];
+  const candidatePrograms = candidate.programs || [];
+  const candidateCompetences = candidate.personalCompetences || [];
+  const candidateSkillIds = candidateSkills.map((id) => id.toString());
+  const candidateProgramIds = candidatePrograms.map((id) => id.toString());
+  const candidateCompetenceIds = candidateCompetences.map((id) =>
+    id.toString(),
+  );
+
+  return {
+    skills: skills.map((skill) => ({
+      title: skill.title,
+      id: skill._id.toString(),
+    })),
+
+    programs: programs.map((program) => ({
+      title: program.title,
+      id: program._id.toString(),
+    })),
+
+    competences: competences.map((competence) => ({
+      title: competence.title,
+      id: competence._id.toString(),
+    })),
+    candidate: {
+      skills: candidateSkillIds,
+      programs: candidateProgramIds,
+      competences: candidateCompetenceIds,
+    },
+  };
 }
 
 export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
-  const skills = loaderData;
+  const { skills, programs, competences, candidate } = loaderData;
   const navigate = useNavigate();
+
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) navigate(-1);
+        if (!open) navigate("/my-profile");
       }}
     >
       <DialogContent>
@@ -41,52 +87,40 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
             <h3 className="mb-1 font-semibold">
               Skills <span className="text-xs text-gray-500">(Max 5)</span>
             </h3>
-            <Input
+            <SelectComboBox
+              items={skills}
+              placeholder="Select skills..."
               name="skills"
-              placeholder="Search"
-              className="mb-2 w-full rounded border p-2"
+              label="skills"
+              emptyText="No skills found"
+              defaultSelected={candidate.skills}
             />
-            <div className="flex flex-wrap gap-2">
-              {skills.map((skill) => (
-                <Badge key={skill._id} variant="secondary">
-                  {skill.title}
-                </Badge>
-              ))}
-            </div>
           </section>
 
           {/* --- Tools & Programs --- */}
           <section className="mb-6">
             <h3 className="mb-1 font-semibold">Tools & programs</h3>
-            <Input
-              name="tools"
-              placeholder="Search"
-              className="mb-2 w-full rounded border p-2"
+            <SelectComboBox
+              items={programs}
+              placeholder="Select programs..."
+              name="programs"
+              label="programs"
+              emptyText="No programs found"
+              defaultSelected={candidate.programs}
             />
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="secondary">MongoDB</Badge>
-              <Badge variant="secondary">Shopify</Badge>
-              <Badge variant="secondary">Git & GitHub</Badge>
-              <Badge variant="secondary">React</Badge>
-              <Badge variant="secondary">VS Code</Badge>
-            </div>
           </section>
 
           {/* --- Personal Competences --- */}
           <section className="mb-6">
             <h3 className="mb-1 font-semibold">Personal competences</h3>
-            <Input
+            <SelectComboBox
+              items={competences}
+              placeholder="Select competences..."
               name="competences"
-              placeholder="Search"
-              className="mb-2 w-full rounded border p-2"
+              label="competences"
+              emptyText="No competences found"
+              defaultSelected={candidate.competences}
             />
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="secondary">Communication</Badge>
-              <Badge variant="secondary">Teamwork</Badge>
-              <Badge variant="secondary">Leadership</Badge>
-              <Badge variant="secondary">Creativity</Badge>
-              <Badge variant="secondary">Problem-solving</Badge>
-            </div>
           </section>
 
           <DialogFooter>
@@ -103,4 +137,47 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export async function action({ request }: Route.ActionArgs) {}
+export async function action({ request }: Route.ActionArgs) {
+  const formData = await request.formData();
+
+  // Extract selected data from the form
+  const skills = formData.getAll("skills");
+  const programs = formData.getAll("programs");
+  const competences = formData.getAll("competences");
+
+  // Get the authenticated user from the session
+  const user = await getUserFromSession(request);
+
+  if (!user) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  try {
+    // Find the candidate associated with the user
+    const candidate = await Candidate.findOne({ userId: user._id });
+
+    if (!candidate) {
+      return new Response("Candidate not found", { status: 404 });
+    }
+
+    // Update the candidate's skills, programs, and competences
+    await Candidate.findByIdAndUpdate(
+      candidate._id,
+      {
+        $set: {
+          skills,
+          programs,
+          personalCompetences: competences,
+        },
+      },
+      { runValidators: true },
+    );
+
+    // Redirect back to the profile page after successful update
+    return redirect("/my-profile");
+  } catch (error) {
+    console.error("Error updating candidate data:", error);
+
+    return new Response("Internal Server Error", { status: 500 });
+  }
+}
