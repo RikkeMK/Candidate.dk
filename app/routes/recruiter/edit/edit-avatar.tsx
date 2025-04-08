@@ -10,6 +10,7 @@ import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { getUser } from "~/services/auth.server";
 import User from "~/db/models/User"; // Assuming you have a User model
+import type { Route } from "../+types/recruiter-profile";
 
 export default function EditAvatar() {
   const navigate = useNavigate();
@@ -51,7 +52,8 @@ export default function EditAvatar() {
   );
 }
 
-export async function action({ request }: { request: Request }) {
+export async function action({ params, request }: Route.ActionArgs) {
+  const { id } = params;
   // Get the current user ID from the session
   const userId = await getUser(request);
   if (!userId) {
@@ -77,5 +79,5 @@ export async function action({ request }: { request: Request }) {
 
   // Redirect back to the profile page
   // Adjust the redirect path based on your application's routes
-  return redirect(`/recruiter`);
+  return redirect(`/recruiter/${id}`);
 }
