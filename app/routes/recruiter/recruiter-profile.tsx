@@ -87,7 +87,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
       : [],
   );
 
-  console.log("The profile:", profile);
 
   const handleVisibilityChange = (enabled: boolean) => {
     visibilityFetcher.submit(
