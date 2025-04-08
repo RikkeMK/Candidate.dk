@@ -20,7 +20,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
     return { success: true };
   } catch (error) {
-    console.error("Error updating visibility:", error);
+    console.error(`Error updating visibility for candidate ${candidateId} by admin:`, error);
 
     const errorMessage =
       error instanceof Error ? error.message : "An unknown error occurred";
