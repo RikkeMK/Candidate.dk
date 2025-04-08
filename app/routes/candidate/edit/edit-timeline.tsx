@@ -49,16 +49,16 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
         if (!open) navigate("/my-profile");
       }}
     >
-      <DialogContent className="w-full max-w-3xl min-w-2xl">
+      <DialogContent className="h-auto max-h-[80%] overflow-y-auto sm:h-auto sm:max-h-screen sm:max-w-[90%] md:max-w-[85%] lg:max-w-3xl">
         <DialogTitle>
           {location.includes("update")
             ? "Edit a timeline event"
             : "Create a timeline event"}
         </DialogTitle>
 
-        <div className="mt-4 grid grid-cols-[1fr_2fr] gap-6">
-          {/* Left Column for displaying the current timeline events*/}
-          <aside className="text-foreground mb-2 flex flex-col items-start gap-2 text-sm">
+        <div className="mt-4 flex flex-col gap-6 md:grid md:grid-cols-[1fr_2fr]">
+          {/* Timeline events list - will appear on top on mobile */}
+          <aside className="text-foreground flex flex-col items-start gap-2 text-sm">
             {sortedTimeline.length === 0 ? (
               <>
                 <p>You can add, edit and remove events from your timeline.</p>
@@ -113,7 +113,7 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
             </NavLink>
           </aside>
 
-          {/* Right Column: either update or create form is displayed here*/}
+          {/* Form section - will appear below the list on mobile */}
           <section>
             <Outlet />
           </section>
