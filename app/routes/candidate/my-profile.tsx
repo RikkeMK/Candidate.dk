@@ -40,7 +40,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     skills: { $in: candidate.skills },
   })
     .populate<{ userId: UserType }>("userId")
-    .limit(3)
+    .limit(5)
     .lean();
 
   return { candidate, similarCandidates };
