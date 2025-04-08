@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { model, Schema, type InferSchemaType } from "mongoose";
+import { model, Schema, Types, type InferSchemaType } from "mongoose";
 
 const userSchema = new Schema(
   {
@@ -68,6 +68,8 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
-export type UserType = InferSchemaType<typeof userSchema>;
+export type UserType = InferSchemaType<typeof userSchema> & {
+  _id: Types.ObjectId;
+};
 // Export the model
 export default model<UserType>("User", userSchema);

@@ -1,5 +1,6 @@
 import mongoose, { Types, model, type InferSchemaType } from "mongoose";
 
+
 export const programsSchema = new mongoose.Schema(
   {
     title: {

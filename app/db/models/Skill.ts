@@ -1,5 +1,6 @@
 import mongoose, { Types, model, type InferSchemaType } from "mongoose";
 
+
 const skillSchema = new mongoose.Schema(
   {
     title: {
@@ -17,5 +18,6 @@ const skillSchema = new mongoose.Schema(
 export type SkillType = InferSchemaType<typeof skillSchema> & {
   _id: Types.ObjectId;
 };
+
 // Export the model
 export default model<SkillType>("Skill", skillSchema);
