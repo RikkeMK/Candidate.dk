@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import { model, Schema, Types, type InferSchemaType } from "mongoose";
+import type { CreateModelTypes } from "~/lib/mongooseTypes";
 
+// Define the base User schema, without the ID and document methods
 const userSchema = new Schema(
   {
     email: {
@@ -68,8 +70,16 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
-export type UserType = InferSchemaType<typeof userSchema> & {
-  _id: Types.ObjectId;
-};
+// Define the base type without _id
+type UserDoc = InferSchemaType<typeof userSchema>;
+
+// Create and export the types for this model
+export type UserTypes = CreateModelTypes<UserDoc>;
+
+// Export the specific types for different use cases
+export type UserDB = UserTypes['DBType']; // For database operations
+export type UserSerialized = UserTypes['SerializedType']; // For client-side data
+export type UserPopulated = UserTypes['PopulatedType']; // If we had any populated fields
+
 // Export the model
-export default model<UserType>("User", userSchema);
+export default model<UserDB>("User", userSchema);

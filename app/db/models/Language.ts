@@ -1,4 +1,5 @@
 import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import type { CreateModelTypes } from "~/lib/mongooseTypes";
 
 const languageSchema = new mongoose.Schema(
   {
@@ -14,9 +15,16 @@ const languageSchema = new mongoose.Schema(
   },
 );
 
-// Infer TypeScript type for the schema
-export type LanguageType = InferSchemaType<typeof languageSchema> & {
-  _id: Types.ObjectId;
-};
+// Define the base type without _id
+type LanguageDoc = InferSchemaType<typeof languageSchema>;
+
+// Create and export the types for this model
+export type LanguageTypes = CreateModelTypes<LanguageDoc>;
+
+// Export the specific types for different use cases
+export type LanguageDB = LanguageTypes['DBType']; // For database operations
+export type LanguageSerialized = LanguageTypes['SerializedType']; // For client-side data
+export type LanguagePopulated = LanguageTypes['PopulatedType']; // If we had any populated fields
+
 // Export the model
-export default model<LanguageType>("Language", languageSchema);
+export default model<LanguageDB>("Language", languageSchema);

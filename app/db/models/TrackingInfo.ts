@@ -1,4 +1,5 @@
 import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import type { CreateModelTypes } from "~/lib/mongooseTypes";
 
 export const trackingInfoSchema = new mongoose.Schema({
   activeUsers: [
@@ -116,9 +117,16 @@ export const trackingInfoSchema = new mongoose.Schema({
   ],
 });
 
-// Infer TypeScript type for the schema
-export type TrackingInfoType = InferSchemaType<typeof trackingInfoSchema> & {
-  _id: Types.ObjectId;
-};
+// Define the base type without _id
+type TrackingInfoDoc = InferSchemaType<typeof trackingInfoSchema>;
+
+// Create and export the types for this model
+export type TrackingInfoTypes = CreateModelTypes<TrackingInfoDoc>;
+
+// Export the specific types for different use cases
+export type TrackingInfoDB = TrackingInfoTypes['DBType']; // For database operations
+export type TrackingInfoSerialized = TrackingInfoTypes['SerializedType']; // For client-side data
+export type TrackingInfoPopulated = TrackingInfoTypes['PopulatedType']; // If we had any populated fields
+
 // Export the model
-export default model<TrackingInfoType>("TrackingInfo", trackingInfoSchema);
+export default model<TrackingInfoDB>("TrackingInfo", trackingInfoSchema);

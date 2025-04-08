@@ -1,11 +1,74 @@
 import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import type { CreateModelTypes, Ref, ArrayRef } from "~/lib/mongooseTypes";
+import { DESCRIPTION_MAX_LENGTH, MATCHAGENTS_MAX_LENGTH, SKILLS_MAX_LENGTH } from "../../utils/constants";
+import type { UserDB } from "./User";
+import type { CandidateDB } from "./Candidate";
+import type { SkillDB } from "./Skill";
+import type { BenefitDB } from "./Benefit";
+
 const { Schema } = mongoose;
 
-import {
-  DESCRIPTION_MAX_LENGTH,
-  MATCHAGENTS_MAX_LENGTH,
-  SKILLS_MAX_LENGTH,
-} from "../../utils/constants";
+// Define schema for contact persons
+const contactPersonSchema = new Schema(
+  {
+    id: {
+      type: String,
+      required: true,
+    },
+    firstName: {
+      type: String,
+      trim: true,
+      required: [true, "First name is required"],
+    },
+    lastName: {
+      type: String,
+      trim: true,
+      required: [true, "Last name is required"],
+    },
+    jobTitle: {
+      type: String,
+      trim: true,
+      minLength: [2, "Job title must be at least 2 characters long."],
+    },
+    email: {
+      type: String,
+      trim: true,
+      required: [true, "Email is required"],
+    },
+    avatar: {
+      type: String,
+    },
+    isPrimary: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  { _id: false }
+);
+
+// Define schema for match agent
+const matchAgentSchema = new Schema(
+  {
+    title: {
+      type: String,
+      minLength: [2, "Title must be at least 2 characters long."],
+      maxLength: [30, "Title must be at most 30 characters long."],
+    },
+    skills: {
+      type: [Schema.Types.ObjectId],
+      ref: "Skill",
+      validate: [
+        (input: any[]) => input.length <= SKILLS_MAX_LENGTH,
+        `Max ${SKILLS_MAX_LENGTH} skills`,
+      ],
+    },
+    sendEmail: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  { _id: false }
+);
 
 const recruiterSchema = new Schema(
   {
@@ -15,42 +78,7 @@ const recruiterSchema = new Schema(
       required: true,
       index: true,
     },
-    // Add embedded contact persons
-    contactPersons: [
-      {
-        id: {
-          type: String,
-          required: true,
-        },
-        firstName: {
-          type: String,
-          trim: true,
-          required: [true, "First name is required"],
-        },
-        lastName: {
-          type: String,
-          trim: true,
-          required: [true, "Last name is required"],
-        },
-        jobTitle: {
-          type: String,
-          trim: true,
-          minLength: [2, "Job title must be at least 2 characters long."],
-        },
-        email: {
-          type: String,
-          trim: true,
-          required: [true, "Email is required"],
-        },
-        avatar: {
-          type: String,
-        },
-        isPrimary: {
-          type: Boolean,
-          default: false,
-        },
-      },
-    ],
+    contactPersons: [contactPersonSchema],
     bookmarkedCandidates: [
       {
         type: Schema.Types.ObjectId,
@@ -62,7 +90,11 @@ const recruiterSchema = new Schema(
       required: true,
       default: false,
     },
-    visible: { type: Boolean, required: true, default: false },
+    visible: { 
+      type: Boolean, 
+      required: true, 
+      default: false 
+    },
     phoneNumber: {
       type: String,
       trim: true,
@@ -146,29 +178,9 @@ const recruiterSchema = new Schema(
       ],
     },
     matchAgent: {
-      type: [
-        {
-          title: {
-            type: String,
-            minLength: [2, "Title must be at least 2 characters long."],
-            maxLength: [30, "Title must be at most 30 characters long."],
-          },
-          skills: {
-            type: [Schema.Types.ObjectId],
-            ref: "Skill",
-            validate: [
-              (input: string) => input.length <= SKILLS_MAX_LENGTH,
-              `Max ${SKILLS_MAX_LENGTH} skills`,
-            ],
-          },
-          sendEmail: {
-            type: Boolean,
-            default: false,
-          },
-        },
-      ],
+      type: [matchAgentSchema],
       validate: [
-        (input: string) => input.length <= MATCHAGENTS_MAX_LENGTH,
+        (input: any[]) => input.length <= MATCHAGENTS_MAX_LENGTH,
         `Max ${MATCHAGENTS_MAX_LENGTH} match agents`,
       ],
     },
@@ -198,7 +210,7 @@ const recruiterSchema = new Schema(
     video: {
       type: String,
       validate: {
-        validator: (v) =>
+        validator: (v: string) =>
           /^(https?:\/\/)?(www\.youtube\.com|youtu\.?be)\/.+$/i.test(v),
         message: (props) => `${props.value} is not a valid YouTube link!`,
       },
@@ -223,9 +235,44 @@ recruiterSchema.index({
   userId: 1,
 });
 
-// Infer TypeScript type for the schema
-export type RecruiterType = InferSchemaType<typeof recruiterSchema> & {
-  _id: Types.ObjectId;
+// Define the match agent with typed skills
+interface MatchAgentWithIdSkills {
+  title: string;
+  skills: Types.ObjectId[];
+  sendEmail?: boolean;
+}
+
+interface MatchAgentWithPopulatedSkills {
+  title: string;
+  skills: ArrayRef<SkillDB>;
+  sendEmail?: boolean;
+}
+
+// Define the base type without _id and without populated references
+type RecruiterBase = Omit<InferSchemaType<typeof recruiterSchema>,
+  'userId' | 'bookmarkedCandidates' | 'benefits' | 'matchAgent'> & {
+  userId: Types.ObjectId;
+  bookmarkedCandidates: Types.ObjectId[];
+  benefits: Types.ObjectId[];
+  matchAgent: MatchAgentWithIdSkills[];
 };
+
+// Define the populated version of the Recruiter type
+interface RecruiterPopulated extends Omit<RecruiterBase, 
+  'userId' | 'bookmarkedCandidates' | 'benefits' | 'matchAgent'> {
+  userId: Ref<UserDB>;
+  bookmarkedCandidates: ArrayRef<CandidateDB>;
+  benefits: ArrayRef<BenefitDB>;
+  matchAgent: MatchAgentWithPopulatedSkills[];
+}
+
+// Create and export the types for this model
+export type RecruiterTypes = CreateModelTypes<RecruiterBase, RecruiterPopulated>;
+
+// Export the specific types for different use cases
+export type RecruiterDB = RecruiterTypes['DBType']; // For database operations
+export type RecruiterSerialized = RecruiterTypes['SerializedType']; // For client-side data
+export type RecruiterPopulatedDB = RecruiterTypes['PopulatedType']; // For populated queries
+
 // Export the model
-export default model<RecruiterType>("Recruiter", recruiterSchema);
+export default model<RecruiterDB>("Recruiter", recruiterSchema);

@@ -1,4 +1,5 @@
 import mongoose, { type InferSchemaType, model, Types } from "mongoose";
+import type { CreateModelTypes } from "~/lib/mongooseTypes";
 
 export const benefitsSchema = new mongoose.Schema(
   {
@@ -31,8 +32,16 @@ export const benefitsSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Infer TypeScript type for the schema
-export type BenefitType = InferSchemaType<typeof benefitsSchema> & {
-  _id: Types.ObjectId;
-};
-export default model<BenefitType>("Benefit", benefitsSchema);
+// Define the base type without _id
+type BenefitDoc = InferSchemaType<typeof benefitsSchema>;
+
+// Create and export the types for this model
+export type BenefitTypes = CreateModelTypes<BenefitDoc>;
+
+// Export the specific types for different use cases
+export type BenefitDB = BenefitTypes['DBType']; // For database operations
+export type BenefitSerialized = BenefitTypes['SerializedType']; // For client-side data
+export type BenefitPopulated = BenefitTypes['PopulatedType']; // If we had any populated fields
+
+// Export the model
+export default model<BenefitDB>("Benefit", benefitsSchema);

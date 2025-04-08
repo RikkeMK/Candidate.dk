@@ -1,4 +1,5 @@
 import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import type { CreateModelTypes } from "~/lib/mongooseTypes";
 
 export const datesSchema = new mongoose.Schema(
   {
@@ -11,9 +12,15 @@ export const datesSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Infer TypeScript type for the schema
-export type DateType = InferSchemaType<typeof datesSchema> & {
-  _id: Types.ObjectId;
-};
+// Define the base type without _id
+type DateDoc = InferSchemaType<typeof datesSchema>;
 
-export default model<DateType>("Date", datesSchema);
+// Create and export the types for this model
+export type DateTypes = CreateModelTypes<DateDoc>;
+
+// Export the specific types for different use cases
+export type DateDB = DateTypes['DBType']; // For database operations
+export type DateSerialized = DateTypes['SerializedType']; // For client-side data
+export type DatePopulated = DateTypes['PopulatedType']; // If we had any populated fields
+
+export default model<DateDB>("Date", datesSchema);

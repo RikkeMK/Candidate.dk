@@ -1,4 +1,6 @@
 import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import type { CreateModelTypes, Ref } from "~/lib/mongooseTypes";
+import type { UserDB } from "./User";
 
 export const notificationSchema = new mongoose.Schema({
   title: {
@@ -51,9 +53,29 @@ export const notificationSchema = new mongoose.Schema({
 
 notificationSchema.index({ "recipients.userId": 1 });
 
-// Infer TypeScript type for the schema
-export type NotificationType = InferSchemaType<typeof notificationSchema> & {
-  _id: Types.ObjectId;
+// Define the base type without populated references
+type NotificationBase = Omit<InferSchemaType<typeof notificationSchema>, 'recipients'> & {
+  recipients: Array<{
+    userId: Types.ObjectId;
+    isRead: number;
+  }>;
 };
+
+// Define the populated version with references resolved
+interface NotificationPopulated extends Omit<NotificationBase, 'recipients'> {
+  recipients: Array<{
+    userId: Ref<UserDB>;
+    isRead: number;
+  }>;
+}
+
+// Create and export the types for this model
+export type NotificationTypes = CreateModelTypes<NotificationBase, NotificationPopulated>;
+
+// Export the specific types for different use cases
+export type NotificationDB = NotificationTypes['DBType']; // For database operations
+export type NotificationSerialized = NotificationTypes['SerializedType']; // For client-side data
+export type NotificationPopulatedDB = NotificationTypes['PopulatedType']; // For populated queries
+
 // Export the model
-export default model<NotificationType>("Notification", notificationSchema);
+export default model<NotificationDB>("Notification", notificationSchema);
