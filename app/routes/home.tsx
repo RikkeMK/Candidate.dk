@@ -116,7 +116,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // Return candidates and filter data
   return {
     // Return raw candidates array
-    candidate: candidates,
+    candidates: candidates,
     educations: educationsData,
     skills: skillsData,
     programs: programsData,
@@ -125,7 +125,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   // Destructure directly - loader errors should be caught by RR error boundaries
-  const { candidate, educations, skills, programs } = loaderData;
+  const { candidates, educations, skills, programs } = loaderData;
 
   // Reintroduce useNavigation for loading state
   const navigation = useNavigation();
@@ -156,7 +156,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <div
             className={`mt-6 pb-6 transition-opacity duration-200 ${isLoading ? "opacity-50" : "opacity-100"}`}
           >
-            {candidate.length === 0 ? (
+            {candidates.length === 0 ? (
               <div className="rounded-lg bg-gray-50 p-8 text-center text-gray-600">
                 <h3 className="mb-2 text-lg font-medium">
                   No candidates available
@@ -165,7 +165,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </div>
             ) : (
               <div className="flex flex-col gap-10">
-                {candidate.map((candidateItem: any) => (
+                {candidates.map((candidateItem: any) => (
                   <Link
                     key={objectIdToString(candidateItem._id)}
                     to={`/candidates/${candidateItem._id}`}

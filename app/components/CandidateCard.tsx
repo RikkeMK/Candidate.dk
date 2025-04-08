@@ -33,13 +33,15 @@ export default function CandidateCard({
   // --- Transform raw data for display ---
   const candidateName = candidate.userId?.firstName;
   const positionTitle = candidate.educationId?.title;
-  const dateStart =
-    candidate.internship?.start &&
-    new Date(candidate.internship.start).toLocaleDateString();
 
-  const dateEnd =
-    candidate.internship?.end &&
-    new Date(candidate.internship.end).toLocaleDateString();
+  // Safely compute the date range string
+  const dateRangeString =
+    candidate.internship &&
+    candidate.internship.start &&
+    candidate.internship.end
+      ? `${new Date(candidate.internship.start).toLocaleDateString()} - ${new Date(candidate.internship.end).toLocaleDateString()}`
+      : null; // Or use "Date not specified" if you prefer text
+
   const skillTitles =
     Array.isArray(candidate.skills) &&
     candidate.skills.map((skill) => skill?.title || "").filter(Boolean);
@@ -78,7 +80,7 @@ export default function CandidateCard({
             <div className="truncate text-sm text-gray-600">
               {positionTitle}
               <span className="ml-2 text-xs text-gray-500">
-                {dateStart} - {dateEnd}
+                {dateRangeString}
               </span>
             </div>
           </div>
@@ -118,7 +120,7 @@ export default function CandidateCard({
             <div className="mb-1 truncate text-sm text-gray-600">
               {positionTitle}
               <span className="ml-2 text-xs text-gray-500">
-                {dateStart} - {dateEnd}
+                {dateRangeString}
               </span>
             </div>
             <Badge
