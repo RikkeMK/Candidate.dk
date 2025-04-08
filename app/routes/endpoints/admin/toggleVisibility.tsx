@@ -6,8 +6,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const candidateId = params.id;
   const formData = await request.formData();
   try {
-    const visible = formData.get("visible");
-
+    const visible = formData.get("visible") === "true";
     // Update the visibility of the candidate
     const updatedCandidate = await Candidate.findByIdAndUpdate(
       candidateId,
