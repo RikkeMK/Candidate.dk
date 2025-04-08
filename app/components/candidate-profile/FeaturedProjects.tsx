@@ -49,19 +49,19 @@ export default function FeaturedProjects({
         <h1 className="text-lg font-bold">Featured projects</h1>
       </div>
       <Carousel
-        className="w-full max-w-full"
+        className="w-full max-w-full px-1 pb-6"
         opts={{
           align: "start",
         }}
         setApi={setApi}
       >
-        <CarouselContent className="-ml-0">
+        <CarouselContent className="-ml-4">
           {editable && (
             <CarouselItem
               key="add-project"
-              className="md:basis-1/2 lg:basis-1/2"
+              className="py-1 pl-4 md:basis-1/2 lg:basis-1/2"
             >
-              <div className="p-1">
+              <div className="w-full">
                 <AddProjectCard />
               </div>
             </CarouselItem>
@@ -69,9 +69,9 @@ export default function FeaturedProjects({
           {projects.map((project, index) => (
             <CarouselItem
               key={project.slug || index}
-              className="md:basis-1/2 lg:basis-1/2"
+              className="py-1 pl-4 md:basis-1/2 lg:basis-1/2"
             >
-              <div className="p-1">
+              <div className="w-full">
                 <ProjectCard project={project} editable={editable} />
               </div>
             </CarouselItem>
