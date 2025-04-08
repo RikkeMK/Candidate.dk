@@ -14,14 +14,23 @@ import { objectIdToString } from "~/lib/objectId";
 import type { CandidateType } from "~/db/models/Candidate";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
+import type { SkillType } from "~/db/models/Skill";
+import type { ProgramType } from "~/db/models/Program";
+import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 
 export type ViewMode = "public" | "owner";
 
 interface CandidateProfileProps {
-  // Assuming that userId and educationId have been populated on the candidate object
-  candidate: Omit<CandidateType, "userId" | "educationId"> & {
+  // Assuming that userId, educationId, skills, programs, and personalCompetences have been populated on the candidate object
+  candidate: Omit<
+    CandidateType,
+    "userId" | "educationId" | "skills" | "programs" | "personalCompetences"
+  > & {
     userId?: UserType;
     educationId?: EducationType;
+    skills?: SkillType[];
+    programs?: ProgramType[];
+    personalCompetences?: PersonalCompetenceType[];
   };
   viewMode: ViewMode;
 }

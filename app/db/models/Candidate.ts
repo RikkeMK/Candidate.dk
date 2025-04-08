@@ -1,4 +1,4 @@
-import mongoose, { model, type InferSchemaType, Types } from "mongoose";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 
 // Sub-schema for Projects
 const projectSchema = new mongoose.Schema(
@@ -140,7 +140,9 @@ const candidateSchema = new mongoose.Schema(
 candidateSchema.index({ userId: 1 });
 
 // Infer TypeScript type for the schema
-export type CandidateType = InferSchemaType<typeof candidateSchema>;
+export type CandidateType = InferSchemaType<typeof candidateSchema> & {
+  _id: Types.ObjectId;
+};
 
 // Infer TypeScript type for the timeline schema
 //There is probably a better way than to declare everything like this?
