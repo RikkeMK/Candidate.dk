@@ -61,6 +61,7 @@ export default [
     route("/admin/deleteuser/:id", "routes/endpoints/admin/deleteUser.tsx"),
     route("/admin/programs", "routes/admin/programs.tsx"),
     route("/admin/prompts", "routes/admin/prompts.tsx"),
+    route("/admin/languages", "routes/admin/languages.tsx"),
     route("/admin/competences", "routes/admin/competences.tsx"),
     route("/admin/educations", "routes/admin/educations.tsx"),
     route("/admin/posts", "routes/admin/posts.tsx"),

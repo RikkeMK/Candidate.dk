@@ -5,6 +5,15 @@ import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+import type { MetaArgs } from "react-router";
+
+export function meta({}: MetaArgs) {
+  return [
+    { title: "Dashboard | Programs" },
+    { name: "description", content: "Programs Dashboard Page" },
+  ];
+}
+
 export async function loader() {
   const programs = await Program.find().lean();
   return programs;

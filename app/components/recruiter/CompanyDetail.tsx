@@ -8,12 +8,14 @@ import { CompanyImageWrapper } from "./CompanyImageWrapper";
 import { CompanyImage } from "./CompanyImage";
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
+import type { BenefitType } from "~/db/models/Benefit";
 
 interface CompanyDetailsProps {
   avatar: string;
   firstName?: string;
   lastName?: string;
   jobTitle?: string;
+  benefits?: BenefitType[];
   phoneNumber?: string;
   address?: {
     city?: string;
@@ -37,6 +39,7 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
   firstName,
   lastName,
   jobTitle,
+  benefits,
   address,
   companyName,
   companyImage,

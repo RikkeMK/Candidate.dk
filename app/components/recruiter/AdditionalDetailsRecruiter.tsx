@@ -5,6 +5,7 @@ import { SkillBadge } from "./SkillBadge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
+import type { BenefitType } from "~/db/models/Benefit";
 
 interface AdditionalDetailsRecruiterProps {
   description?: string;
@@ -12,7 +13,7 @@ interface AdditionalDetailsRecruiterProps {
   jobPostsLink?: string;
   edit?: boolean;
   matchAgent?: { _id: string; title: string; skills?: any[] }[];
-  benefits?: { _id: string; icon: string; title: string }[];
+  benefits?: BenefitType[];
   companyName?: string;
   className?: string;
 }

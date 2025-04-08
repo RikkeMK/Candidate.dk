@@ -4,7 +4,6 @@ import {
   Link,
   Outlet,
   useFetcher,
-  useLoaderData,
   useRouteError,
 } from "react-router";
 import { EyeOff, Eye } from "lucide-react";
@@ -18,30 +17,15 @@ import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
 import { getUser } from "~/services/auth.server";
-import { MatchAgentButton } from "~/components/recruiter/matchagent/MatchAgentButton";
 import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentModal";
-import type { Route } from "../+types/home";
-import User from "~/db/models/User";
+import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
-
-interface ContactPerson {
-  id: string;
-  firstName: string;
-  lastName: string;
-  jobTitle: string;
-  email: string;
-  avatar: string | null;
-  isPrimary: boolean;
-}
-
-// Get bookmarked candidates (empty for now as we don't have that data)
-interface Candidate {
-  id: string;
-  name: string;
-  email: string;
-  skills: string[];
-  experience: number;
-}
+import Benefit, { type BenefitType } from "~/db/models/Benefit";
+import type { Route } from "./+types/recruiter-profile";
+import Candidate from "~/db/models/Candidate";
+import { objectIdToString } from "~/lib/objectId";
+import type { SkillType } from "~/db/models/Skill";
+import { Badge } from "~/components/ui/badge";
 
 interface MatchAgentData {
   _id: string;
@@ -57,81 +41,37 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!user) {
     throw new Error("User not found");
   }
-  const recruiter = await Recruiter.findOne({ userId: user._id }).populate(
-    "benefits",
-  );
+  const profile = await Recruiter.findOne({ userId: user._id })
+    .populate<{
+      benefits: BenefitType[];
+    }>("benefits")
+    .populate<{ userId: UserType }>("userId")
+    .lean();
+
   // Transform the real data to match the expected format in the component
-  if (!recruiter) {
+  if (!profile) {
     throw new Error("Recruiter not found");
   }
-  console.log("Recruiter data:", recruiter);
 
-  // Transform benefits to ensure they have the correct structure
-  const transformedBenefits =
-    recruiter.benefits?.map((benefit: any) => ({
-      _id: benefit._id.toString(),
-      title: benefit.title,
-      icon: benefit.icon || "checkmark", // Provide a default if missing
-    })) || [];
+  // const bookmarkedCandidates: CandidateType[] = [];
 
-  const profile = {
-    _id: recruiter._id.toString(),
-    firstName: user.firstName,
-    lastName: user.lastName,
-    avatar: user.avatar || "https://picsum.photos/200/300",
-    jobTitle: recruiter.jobTitle || "",
-    phoneNumber: recruiter.phoneNumber || "",
-    email: user.email,
-    companyName: recruiter.companyName || "",
-    companyWebsiteLink: recruiter.companyWebsiteLink || "",
-    jobPostsLinks: recruiter.jobPostsLinks || [],
-    companyImage: null,
-    address: recruiter.address || {
-      street: "",
-      city: "",
-      postalCode: "",
-    },
-    benefits: transformedBenefits,
-    description: recruiter.description || "",
-    internDescription: recruiter.internDescription || "",
-    matchAgent: recruiter.matchAgent || [],
-    contactPersons:
-      recruiter.contactPersons?.map((person: any) => ({
-        id: person._id.toString(),
-        firstName: person.firstName || "",
-        lastName: person.lastName || "",
-        jobTitle: person.jobTitle || "",
-        email: person.email || "",
-        avatar: person.avatar || null,
-        isPrimary: person.isPrimary || false,
-      })) || [],
-    cover: user.cover || "https://picsum.photos/200/300",
-    visible: recruiter.visible || false,
+  const candidates = await Candidate.find()
+    .populate<{ userId: UserType }>("userId")
+    .populate<{ skills: SkillType[] }>("skills")
+    .lean();
+
+  return {
+    profile,
+    candidates: candidates.map((candidate) => ({
+      id: candidate._id.toString(),
+      ...candidate,
+    })),
   };
-
-  // If no contact persons are defined, create a default one based on the user
-  if (!profile.contactPersons || profile.contactPersons.length === 0) {
-    profile.contactPersons = [
-      {
-        id: "default",
-        firstName: user.firstName,
-        lastName: user.lastName,
-        jobTitle: "",
-        email: user.email,
-        avatar: null,
-        isPrimary: true,
-      },
-    ];
-  }
-
-  const bookmarkedCandidates: Candidate[] = [];
-
-  return { profile, candidates: bookmarkedCandidates };
 }
 
-export default function ProfilePage() {
+export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const visibilityFetcher = useFetcher();
-  const { profile, candidates } = useLoaderData();
+  const { profile, candidates } = loaderData;
   const [activeTab, setActiveTab] = useState("profile");
   const contacts = profile.contactPersons;
   const [isLoading, setIsLoading] = useState(false);
@@ -146,6 +86,8 @@ export default function ProfilePage() {
         }))
       : [],
   );
+
+  console.log("The profile:", profile);
 
   const handleVisibilityChange = (enabled: boolean) => {
     visibilityFetcher.submit(
@@ -173,7 +115,7 @@ export default function ProfilePage() {
 
   return (
     <>
-      <Cover imageUrl={profile.cover} edit={true} />
+      <Cover imageUrl={profile.userId.cover || ""} edit={true} />
       <MaxWidth paddingY={true}>
         <main className="relative grid gap-y-6 md:grid-cols-5 md:gap-x-12 lg:grid-cols-4">
           {/* Sidebar */}
@@ -181,21 +123,21 @@ export default function ProfilePage() {
             {(activeTab === "profile" || activeTab === "bookmarks") && (
               <>
                 <CompanyDetails
-                  firstName={profile.firstName}
-                  lastName={profile.lastName}
-                  avatar={profile.avatar}
-                  jobTitle={profile.jobTitle}
-                  phoneNumber={profile.phoneNumber}
-                  email={profile.email}
+                  firstName={profile.userId.firstName}
+                  lastName={profile.userId.lastName}
+                  avatar={profile.userId.avatar || ""}
+                  jobTitle={profile.jobTitle || ""}
+                  phoneNumber={profile.phoneNumber || ""}
+                  email={profile.userId.email || ""}
                   companyName={profile.companyName}
-                  companyWebsiteLink={profile.companyWebsiteLink}
+                  companyWebsiteLink={profile.companyWebsiteLink || ""}
                   jobPostsLinks={profile.jobPostsLinks}
                   edit={true}
-                  companyImage={profile.companyImage}
+                  companyImage={profile.companyImage || ""}
                   showContactPerson={false}
-                  address={profile.address}
-                  benefits={profile.benefits}
-                  key={profile.avatar} // forces re-render
+                  address={profile.address || {}}
+                  benefits={profile.benefits || []}
+                  key={profile.userId.avatar} // forces re-render
                 />
 
                 {errorMessage && (
@@ -222,7 +164,7 @@ export default function ProfilePage() {
                 )}
 
                 <ContactPersonCard
-                  contacts={contacts}
+                  contacts={contacts || []}
                   edit={true}
                   isLoading={isLoading}
                 />
@@ -318,26 +260,66 @@ export default function ProfilePage() {
                 <TabsContent value="profile">
                   {profile && (
                     <AdditionalDetailsRecruiter
-                      description={profile.description}
+                      description={profile.description || ""}
                       edit={true}
-                      internDescription={profile.internDescription}
+                      internDescription={profile.internDescription || ""}
                       jobPostsLink={profile.jobPostsLinks?.[0]}
                       matchAgent={profile.matchAgent}
-                      benefits={profile.benefits}
+                      benefits={profile.benefits || []}
                       companyName={profile.companyName}
                     />
                   )}
                 </TabsContent>
 
                 <TabsContent value="bookmarks">
-                  <div className="grid gap-4">
-                    <h2 className="text-2xl font-bold">
-                      Bookmarked Candidates
-                    </h2>
-                    {/* BookmarkedCandidates component would go here */}
-                    <p>
-                      You have {candidates?.length || 0} bookmarked candidates.
-                    </p>
+                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {candidates.map((candidate) => (
+                      <div className="" key={candidate.id}>
+                        <Link
+                          to={`/candidates/${candidate.id}`}
+                          className="flex h-full"
+                        >
+                          <Card className="flex flex-col justify-between overflow-hidden p-0">
+                            <CardContent className="p-0">
+                              <img
+                                src={
+                                  candidate.userId.avatar ||
+                                  "/images/company-day.webp"
+                                }
+                                alt={`${candidate.userId.firstName}'s avatar`}
+                                className="mb-4 h-64 object-cover object-center"
+                              />
+                              <div className="my-4 px-4">
+                                <h3 className="text-lg font-semibold">
+                                  {candidate.userId.firstName}{" "}
+                                  {candidate.userId.lastName}
+                                </h3>
+                                <div className="mt-2">
+                                  <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
+                                    {candidate.skills &&
+                                    candidate.skills.length > 0 ? (
+                                      candidate.skills.map((skill) => (
+                                        <Badge
+                                          key={skill.title}
+                                          variant="outline"
+                                          className="text-xs"
+                                        >
+                                          {skill.title}
+                                        </Badge>
+                                      ))
+                                    ) : (
+                                      <p className="text-sm text-gray-500">
+                                        No skills listed
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </Link>
+                      </div>
+                    ))}
                   </div>
                 </TabsContent>
               </Tabs>

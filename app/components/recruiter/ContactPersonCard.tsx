@@ -15,6 +15,8 @@ interface ContactPerson {
 
 interface ContactPersonCardProps {
   contacts: ContactPerson[];
+  edit?: boolean;
+  isLoading?: boolean;
 }
 
 export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
@@ -22,37 +24,52 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
 }) => {
   return (
     <div className="space-y-4">
-      {contacts.map((contact) => (
-        <Card key={contact.id} className="relative">
+      {contacts.length > 0 ? (
+        contacts.map((contact) => (
+          <Card key={contact.id} className="relative">
+            <CardContent className="flex flex-col items-center py-4">
+              <EditButton
+                to={`/recruiter/edit-contactperson`}
+                title="Edit Contact Person Details"
+                withBackground
+              />
+
+              <div className="mt-2 flex w-full flex-col items-center justify-center text-center text-sm">
+                {(contact.firstName || contact.lastName) && (
+                  <p className="text-md px-8 font-semibold capitalize">
+                    {`${contact.firstName} ${contact.lastName}`.trim()}
+                  </p>
+                )}
+
+                {contact.jobTitle && (
+                  <p className="capitalize">{contact.jobTitle}</p>
+                )}
+
+                {contact.email && (
+                  <div className="mt-6 w-full px-4">
+                    <Button asChild className="w-full">
+                      <a href={`mailto:${contact.email}`}>Contact</a>
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        ))
+      ) : (
+        <Card>
           <CardContent className="flex flex-col items-center py-4">
+            <p className="text-muted-foreground mb-4 text-sm">
+              No contact persons
+            </p>
             <EditButton
               to={`/recruiter/edit-contactperson`}
-              title="Edit Contact Person Details"
+              title="Add Contact Person"
               withBackground
             />
-
-            <div className="mt-2 flex w-full flex-col items-center justify-center text-center text-sm">
-              {(contact.firstName || contact.lastName) && (
-                <p className="text-md px-8 font-semibold capitalize">
-                  {`${contact.firstName} ${contact.lastName}`.trim()}
-                </p>
-              )}
-
-              {contact.jobTitle && (
-                <p className="capitalize">{contact.jobTitle}</p>
-              )}
-
-              {contact.email && (
-                <div className="mt-6 w-full px-4">
-                  <Button asChild className="w-full">
-                    <a href={`mailto:${contact.email}`}>Contact</a>
-                  </Button>
-                </div>
-              )}
-            </div>
           </CardContent>
         </Card>
-      ))}
+      )}
     </div>
   );
 };

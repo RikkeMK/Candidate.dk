@@ -5,6 +5,13 @@ import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import { toast } from "sonner";
 import Skill from "~/db/models/Skill";
 
+export function meta({}: Route.MetaArgs) {
+  return [
+    { title: "Dashboard | Skills" },
+    { name: "description", content: "Skills Dashboard Page" },
+  ];
+}
+
 export async function loader() {
   const skills = await Skill.find().lean();
   return skills;
