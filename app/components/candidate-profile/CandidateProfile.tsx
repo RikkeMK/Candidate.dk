@@ -116,7 +116,7 @@ export default function CandidateProfile({
 
         {/* Mobile: Timeline */}
         <div className="order-8 md:hidden">
-          <Timeline editable={isOwner} />
+          <Timeline editable={isOwner} timeline={candidate.timeline || []} />
         </div>
 
         {/* Mobile: Personal Video */}
