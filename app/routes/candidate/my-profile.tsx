@@ -35,21 +35,38 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!candidate) {
     return redirect("/onboarding/candidate-info");
   }
+  const candidateSkillIds = candidate.skills.map((skill) => skill._id);
+  const similarCandidates = await Candidate.aggregate([
+    {
+      $match: {
+        _id: { $ne: candidate._id },
+        skills: { $in: candidateSkillIds },
+      },
+    },
+    {
+      $addFields: {
+        commonSkillCount: {
+          $size: {
+            $setIntersection: ["$skills", candidateSkillIds],
+          },
+        },
+      },
+    },
+    { $sort: { commonSkillCount: -1 } }, // Sort by commonSkillCount in descending order
+    { $limit: 5 }, // Limit to top 5 candidates
+  ]);
 
-  const similarCandidates = await Candidate.find({
-    _id: { $ne: candidate._id }, // Exclude the current candidate
-    skills: { $in: candidate.skills },
-  })
-    .populate<{ userId: UserType }>("userId")
-    .limit(5)
-    .lean();
+  await Candidate.populate(similarCandidates, [
+    { path: "userId" },
+    { path: "educationId" },
+  ]);
 
+  console.log(similarCandidates);
   return { candidate, similarCandidates };
 }
 
 export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
   const { candidate, similarCandidates } = loaderData;
-  console.log(similarCandidates);
 
   // Use a type assertion to fix the ObjectId type mismatch
   return (
