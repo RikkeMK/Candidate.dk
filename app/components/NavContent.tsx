@@ -1,4 +1,4 @@
-import { Link, NavLink } from "react-router";
+import { Link, Form } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import {
   DropdownMenu,
@@ -58,11 +58,13 @@ export default function NavContent({ userData }: { userData: any }) {
                 <User /> <p>Profile</p>
               </DropdownMenuItem>
             </Link>
-            <Link to="/logout">
-              <DropdownMenuItem>
-                <LogOut /> <p>Log out</p>
+            <Form method="post" action="/logout">
+              <DropdownMenuItem asChild>
+                <button className="flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden">
+                  <LogOut /> <p>Log out</p>
+                </button>
               </DropdownMenuItem>
-            </Link>
+            </Form>
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
