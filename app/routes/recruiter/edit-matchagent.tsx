@@ -16,32 +16,35 @@ import { Input } from "~/components/ui/input";
 import { Checkbox } from "~/components/ui/checkbox";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  const { id } = params;
+  console.log("Loader params:", params); // Debugging
+  const { id, matchAgentId } = params;
+
   const user = await getUserFromSession(request);
   if (!user) {
+    console.log("User not found, redirecting to /signin");
     return redirect("/signin");
   }
 
-  // Find the recruiter profile for the user
   const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
   if (!recruiter) {
+    console.log("Recruiter not found, redirecting to /recruiter/:id");
     return redirect(`/recruiter/${id}`);
   }
 
-  // Find the match agent by the id from the params
   const currentMatchAgent = recruiter.matchAgent.find(
-    (agent) => agent._id.toString() === params.id,
+    (agent) => agent._id.toString() === matchAgentId,
   );
   if (!currentMatchAgent) {
+    console.log(
+      "Match agent not found, redirecting to /recruiter/:id/matchagents",
+    );
     return redirect(`/recruiter/${id}/matchagents`);
   }
 
-  // Get all skills from the database
   const skills = await Skill.find();
-
-  // Get the skills of the current match agent and stringify the ids
-  const matchAgentSkills = currentMatchAgent.skills || [];
-  const matchAgentSkillIds = matchAgentSkills.map((id) => id.toString());
+  const matchAgentSkillIds = currentMatchAgent.skills.map((id) =>
+    id.toString(),
+  );
 
   return {
     matchAgent: {
