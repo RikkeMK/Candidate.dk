@@ -63,7 +63,7 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
               No contact persons
             </p>
             <EditButton
-              to={`/recruiter/edit-contactperson`}
+              to={`/recruiter/edit/contactperson`}
               title="Add Contact Person"
               withBackground
             />
