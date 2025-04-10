@@ -14,29 +14,26 @@ import {
 import { Button } from "~/components/ui/button";
 import { Form } from "react-router";
 import { useState } from "react";
+import { objectIdToString } from "~/lib/objectId";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const currentUser = await getUserFromSession(request);
   if (!currentUser) return redirect("/signin");
 
-  const candidate = await Candidate.findOne({ userId: currentUser._id }).lean();
+  const candidate = await Candidate.findOne({ userId: currentUser._id });
   if (!candidate) throw new Response("Candidate not found", { status: 404 });
 
   const { id } = params;
-  if (!id)
-    throw new Response("Timeline event id not provided", { status: 400 });
-
-  const timelineEvent = candidate.timeline.find((e) => e._id.toString() === id);
-
+  const timelineEvent = candidate.timeline.id(id);
   if (!timelineEvent)
     throw new Response("Timeline event not found", { status: 404 });
 
-  const isCurrent = !timelineEvent.end;
-
+  // Convert the timeline event to a plain object and convert the _id to string
+  const eventData = timelineEvent.toObject();
   return {
-    ...timelineEvent,
-    _id: timelineEvent._id.toString(),
-    isCurrent,
+    ...eventData,
+    _id: objectIdToString(eventData._id),
+    isCurrent: !timelineEvent.end,
   };
 }
 
@@ -66,7 +63,11 @@ export default function EditTimelineEvent() {
               </Button>
             </DialogClose>
             <Form method="post">
-              <input type="hidden" name="id" value={event._id} />
+              <input
+                type="hidden"
+                name="id"
+                value={objectIdToString(event._id)}
+              />
               <input type="hidden" name="formAction" value="delete" />
               <Button type="submit" variant="destructive">
                 Delete

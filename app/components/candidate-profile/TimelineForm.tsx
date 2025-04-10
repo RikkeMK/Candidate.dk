@@ -6,6 +6,7 @@ import { Button } from "../ui/button";
 import { useNavigate } from "react-router";
 import { useState, useEffect } from "react";
 import type { TimelineItemType } from "~/db/models/Candidate";
+import { objectIdToString } from "~/lib/objectId";
 
 // Make the timeline prop optional
 interface TimelineFormProps {
@@ -30,11 +31,15 @@ export default function TimelineForm({
     <Form
       className="flex w-full flex-col gap-4"
       method="post"
-      key={eventData._id?.toString() || "new"}
+      key={eventData._id ? objectIdToString(eventData._id) : "new"}
     >
       {/* Render hidden id only in edit mode */}
       {eventData._id && (
-        <input type="hidden" name="id" value={eventData._id.toString()} />
+        <input
+          type="hidden"
+          name="id"
+          value={objectIdToString(eventData._id)}
+        />
       )}
 
       {/* Event type */}
@@ -164,11 +169,7 @@ export default function TimelineForm({
       {/* Buttons */}
       <div className="flex justify-end gap-4">
         {eventData._id && onDelete && (
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={onDelete}
-          >
+          <Button type="button" variant="destructive" onClick={onDelete}>
             Delete Event
           </Button>
         )}
