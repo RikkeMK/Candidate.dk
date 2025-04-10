@@ -28,8 +28,11 @@ type EditContactPersonActionData =
   | { success: false; message: string };
 
 export async function loader({
+  params,
   request,
 }: Route.LoaderArgs): Promise<EditContactPersonLoaderData> {
+  const { id } = params;
+
   const userId = await getUser(request);
   const user = await User.findById(userId);
   if (!user) throw new Error("User not found");
@@ -62,7 +65,7 @@ export async function loader({
     ];
   }
 
-  return { contactPersons };
+  return { contactPersons, id };
 }
 
 export default function EditContactPerson({
@@ -75,10 +78,12 @@ export default function EditContactPerson({
   const navigate = useNavigate();
   const navigation = useNavigation(); // FIX: Added to track form status
 
+  const { id } = loaderData;
+
   useEffect(() => {
     if (actionData?.success && navigation.state === "idle") {
       toast.success("Kontaktperson opdateret");
-      navigate("/recruiter"); // immediate redirect
+      navigate(`/recruiter/${id}`); // immediate redirect
     }
 
     if (actionData?.success === false && navigation.state === "idle") {
@@ -102,7 +107,7 @@ export default function EditContactPerson({
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) navigate("/recruiter");
+        if (!open) navigate(`/recruiter/${id}`);
       }}
     >
       <DialogContent className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900">

@@ -16,6 +16,7 @@ import { Input } from "~/components/ui/input";
 import { Checkbox } from "~/components/ui/checkbox";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
+  const { id } = params;
   const user = await getUserFromSession(request);
   if (!user) {
     return redirect("/signin");
@@ -24,7 +25,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   // Find the recruiter profile for the user
   const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
   if (!recruiter) {
-    return redirect("/recruiter");
+    return redirect(`/recruiter/${id}`);
   }
 
   // Find the match agent by the id from the params
@@ -32,7 +33,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     (agent) => agent._id.toString() === params.id,
   );
   if (!currentMatchAgent) {
-    return redirect("/recruiter/matchagents");
+    return redirect(`/recruiter/${id}/matchagents`);
   }
 
   // Get all skills from the database
@@ -52,6 +53,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       title: skill.title,
       id: skill._id.toString(),
     })),
+    id,
   };
 }
 
@@ -59,7 +61,7 @@ export default function EditMatchAgent({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { matchAgent, skills } = loaderData;
+  const { matchAgent, skills, id } = loaderData;
 
   return (
     <>
@@ -112,7 +114,7 @@ export default function EditMatchAgent({
 
             <CardFooter className="mt-4 flex gap-4 p-0">
               <Button type="submit">Update</Button>
-              <Link to="/recruiter">
+              <Link to={`/recruiter/${id}`}>
                 <Button variant="destructive">Cancel</Button>
               </Link>
             </CardFooter>
@@ -124,6 +126,7 @@ export default function EditMatchAgent({
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
+  const { id } = params;
   const user = await getUserFromSession(request);
   if (!user) {
     return redirect("/signin");
@@ -151,7 +154,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     const recruiter = await Recruiter.findOne({ userId: user._id });
 
     if (!recruiter) {
-      return redirect("/recruiter");
+      return redirect(`/recruiter/${id}`);
     }
 
     await Recruiter.findOneAndUpdate(
@@ -170,7 +173,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       },
     );
 
-    return redirect("/recruiter");
+    return redirect(`/recruiter/${id}`);
   } catch (error) {
     if (error instanceof Error) {
       return data({ error: error.message });

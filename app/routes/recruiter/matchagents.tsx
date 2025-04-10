@@ -21,7 +21,9 @@ import {
   DialogTrigger,
 } from "~/components/ui/dialog";
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { id } = params;
+
   const user = await getUserFromSession(request);
   if (!user) {
     return redirect("/signin");
@@ -30,7 +32,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
 
   if (!recruiter) {
-    return redirect("/recruiter");
+    return redirect(`/recruiter/${id}`);
   }
 
   const matchAgents = recruiter.matchAgent || [];
@@ -40,11 +42,12 @@ export async function loader({ request }: Route.LoaderArgs) {
       id: agent._id.toString(),
       ...agent,
     })),
+    id,
   };
 }
 
 export default function MatchAgents({ loaderData }: Route.ComponentProps) {
-  const { matchAgents } = loaderData;
+  const { matchAgents, id } = loaderData;
 
   return (
     <>
@@ -67,7 +70,7 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
                     className="flex border-b border-gray-200 py-2"
                   >
                     <Link
-                      to={`/recruiter/edit-matchagent/${agent.id}`}
+                      to={`/recruiter/${id}/edit-matchagent/${agent.id}`}
                       className="flex w-full items-center justify-between"
                     >
                       <p className="text-sm font-light">
@@ -94,8 +97,8 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
                             <DialogTitle>Are you absolutely sure?</DialogTitle>
                             <DialogDescription>
                               This action cannot be undone. This will
-                              permanently delete your account and remove your
-                              data from our servers.
+                              permanently delete the match agent from your
+                              account.
                             </DialogDescription>
                             <div className="flex items-center gap-2">
                               <DialogTrigger asChild>
@@ -125,10 +128,10 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
             )}
           </CardContent>
           <CardFooter className="flex gap-4">
-            <Link to="/recruiter/create-matchagent">
+            <Link to={`/recruiter/${id}/create-matchagent`}>
               <Button>Create</Button>
             </Link>
-            <Link to="/recruiter">
+            <Link to={`/recruiter/${id}`}>
               <Button variant="outline">Cancel</Button>
             </Link>
           </CardFooter>
@@ -138,7 +141,8 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export async function action({ request }: Route.ActionArgs) {
+export async function action({ params, request }: Route.ActionArgs) {
+  const { id } = params;
   const user = await getUserFromSession(request);
   if (!user) {
     return redirect("/signin");
@@ -148,7 +152,7 @@ export async function action({ request }: Route.ActionArgs) {
     const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
 
     if (!recruiter) {
-      return redirect("/recruiter");
+      return redirect(`/recruiter/${id}`);
     }
 
     const formData = new URLSearchParams(await request.text());
@@ -161,7 +165,7 @@ export async function action({ request }: Route.ActionArgs) {
       );
     }
 
-    return redirect("/recruiter/matchagents");
+    return redirect(`/recruiter/${id}/matchagents`);
   } catch (error) {
     if (error instanceof Error) {
       return data({ error: error.message });

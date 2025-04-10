@@ -311,7 +311,9 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                       maxAgents={4}
                     /> */}
                       <Button variant="outline">
-                        <Link to="/recruiter/matchagents">Match Agents</Link>
+                        <Link to={`/recruiter/${id}/matchagents`}>
+                          Match Agents
+                        </Link>
                       </Button>
                       <Button asChild>
                         <Link to={`/recruiter/${id}/edit`}>Edit</Link>

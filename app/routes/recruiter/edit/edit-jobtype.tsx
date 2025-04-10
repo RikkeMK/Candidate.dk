@@ -29,8 +29,10 @@ type EditJobTypeActionData =
   | { success: false; message: string };
 
 export async function loader({
+  params,
   request,
 }: Route.LoaderArgs): Promise<EditJobTypeLoaderData> {
+  const { id } = params;
   const userId = await getUser(request);
   const user = await User.findById(userId);
   if (!user) throw new Error("User not found");
@@ -51,6 +53,7 @@ export async function loader({
       searching: recruiter.fullTime?.searching ?? false,
     },
     workLocation: recruiter.workLocation || "onsite", // 👈 tilføjet
+    id,
   };
 }
 
@@ -70,7 +73,7 @@ export default function EditJobType({
   useEffect(() => {
     if (actionData?.success && navigation.state === "idle") {
       toast.success("Job types updated");
-      navigate("/recruiter");
+      redirect(`/recruiter/${id}`);
     }
     if (actionData?.success === false && navigation.state === "idle") {
       toast.error(
@@ -83,7 +86,7 @@ export default function EditJobType({
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) navigate("/recruiter");
+        if (!open) navigate(`/recruiter/${id}`);
       }}
     >
       <DialogContent className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-full max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900">
