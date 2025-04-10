@@ -4,6 +4,7 @@ import Program from "~/db/models/Program";
 import Prompt from "~/db/models/Prompt";
 import Education from "~/db/models/Education";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
+import Language from "~/db/models/Language";
 
 export async function action({ request, params }: Route.ActionArgs) {
   // NEEDS AUTH CHECK
@@ -38,6 +39,10 @@ export async function action({ request, params }: Route.ActionArgs) {
         { _id: itemId },
         { title: newTitle },
       );
+      break;
+    }
+    case "language": {
+      response = await Language.updateOne({ _id: itemId }, { title: newTitle });
       break;
     }
   }

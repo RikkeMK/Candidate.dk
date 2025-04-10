@@ -54,6 +54,7 @@ export default [
     route("/admin/deleteuser/:id", "routes/endpoints/admin/deleteUser.tsx"),
     route("/admin/programs", "routes/admin/programs.tsx"),
     route("/admin/prompts", "routes/admin/prompts.tsx"),
+    route("/admin/languages", "routes/admin/languages.tsx"),
     route("/admin/competences", "routes/admin/competences.tsx"),
     route("/admin/educations", "routes/admin/educations.tsx"),
     route("/admin/posts", "routes/admin/posts.tsx"),
@@ -63,5 +64,6 @@ export default [
     route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
     route("add-project", "routes/candidate/edit/add-project.tsx"),
     route("edit-project/:slug", "routes/candidate/edit/edit-project.tsx"),
+    route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
   ]),
 ] satisfies RouteConfig;
