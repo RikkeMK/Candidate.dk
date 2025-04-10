@@ -35,8 +35,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!candidate) {
     return redirect("/onboarding/candidate-info");
   }
+  // Get all candidate IDs with matching skills, sorted by most skills in common
   const candidateSkillIds = candidate.skills.map((skill) => skill._id);
-  const similarCandidates = await Candidate.aggregate([
+  const candidatesWithMatchingSkills = await Candidate.aggregate([
     {
       $match: {
         _id: { $ne: candidate._id },
@@ -45,23 +46,30 @@ export async function loader({ request }: Route.LoaderArgs) {
     },
     {
       $addFields: {
-        commonSkillCount: {
-          $size: {
-            $setIntersection: ["$skills", candidateSkillIds],
-          },
+        matchingSkillsCount: {
+          $size: { $setIntersection: ["$skills", candidateSkillIds] },
         },
       },
     },
-    { $sort: { commonSkillCount: -1 } }, // Sort by commonSkillCount in descending order
-    { $limit: 5 }, // Limit to top 5 candidates
+    { $sort: { matchingSkillsCount: -1 } },
+    { $limit: 5 },
+    { $project: { _id: 1 } },
   ]);
 
-  await Candidate.populate(similarCandidates, [
-    { path: "userId" },
-    { path: "educationId" },
-  ]);
+  const candidateIds = candidatesWithMatchingSkills.map((c) => c._id);
+  const similarCandidates = await Candidate.find({ _id: { $in: candidateIds } })
+    .populate<{ userId: UserType }>("userId")
+    .populate<{ educationId: EducationType }>("educationId")
+    .sort({ _id: 1 }) // Maintain the same order as the candidateIds array
+    .lean();
 
-  console.log(similarCandidates);
+  // Sort the results to match the order from the aggregation (most matches first)
+  similarCandidates.sort(
+    (a, b) =>
+      candidateIds.findIndex((id) => id.equals(a._id)) -
+      candidateIds.findIndex((id) => id.equals(b._id)),
+  );
+
   return { candidate, similarCandidates };
 }
 
