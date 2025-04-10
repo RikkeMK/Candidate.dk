@@ -4,6 +4,16 @@ import { getUserFromSession } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import TimelineForm from "~/components/candidate-profile/TimelineForm";
 import type { Route } from "../+types/candidate";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from "~/components/ui/dialog";
+import { Button } from "~/components/ui/button";
+import { Form } from "react-router";
+import { useState } from "react";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const currentUser = await getUserFromSession(request);
@@ -32,8 +42,41 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
 export default function EditTimelineEvent() {
   const event = useLoaderData() as TimelineItemType & { isCurrent: boolean };
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  return <TimelineForm timelineEvent={event} />;
+  return (
+    <>
+      <TimelineForm
+        timelineEvent={event}
+        onDelete={() => setShowDeleteConfirm(true)}
+      />
+
+      <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <DialogContent>
+          <DialogTitle>Delete timeline event</DialogTitle>
+          <p>
+            Are you sure you want to delete this timeline event? This action
+            cannot be undone.
+          </p>
+
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="secondary" type="button">
+                Cancel
+              </Button>
+            </DialogClose>
+            <Form method="post">
+              <input type="hidden" name="id" value={event._id} />
+              <input type="hidden" name="formAction" value="delete" />
+              <Button type="submit" variant="destructive">
+                Delete
+              </Button>
+            </Form>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 }
 
 export async function action({ request }: { request: Request }) {

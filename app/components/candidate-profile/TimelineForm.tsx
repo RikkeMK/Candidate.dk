@@ -10,9 +10,13 @@ import type { TimelineItemType } from "~/db/models/Candidate";
 // Make the timeline prop optional
 interface TimelineFormProps {
   timelineEvent?: (TimelineItemType & { isCurrent?: boolean }) | null;
+  onDelete?: () => void;
 }
 
-export default function TimelineForm({ timelineEvent }: TimelineFormProps) {
+export default function TimelineForm({
+  timelineEvent,
+  onDelete,
+}: TimelineFormProps) {
   const [isCurrent, setIsCurrent] = useState(timelineEvent?.isCurrent || false);
   const navigate = useNavigate();
 
@@ -159,11 +163,11 @@ export default function TimelineForm({ timelineEvent }: TimelineFormProps) {
 
       {/* Buttons */}
       <div className="flex justify-end gap-4">
-        {eventData._id && (
+        {eventData._id && onDelete && (
           <Button
-            type="submit"
+            type="button"
             variant="destructive"
-            formAction={`/my-profile/edit-timeline/update/${eventData._id}/delete`}
+            onClick={onDelete}
           >
             Delete Event
           </Button>
