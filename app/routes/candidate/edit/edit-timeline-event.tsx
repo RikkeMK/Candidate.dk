@@ -33,7 +33,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 export default function EditTimelineEvent() {
   const event = useLoaderData() as TimelineItemType & { isCurrent: boolean };
 
-  return <TimelineForm timeline={event} />;
+  return <TimelineForm timelineEvent={event} />;
 }
 
 export async function action({ request }: { request: Request }) {

@@ -9,18 +9,18 @@ import type { TimelineItemType } from "~/db/models/Candidate";
 
 // Make the timeline prop optional
 interface TimelineFormProps {
-  timeline?: (TimelineItemType & { isCurrent?: boolean }) | null;
+  timelineEvent?: (TimelineItemType & { isCurrent?: boolean }) | null;
 }
 
-export default function TimelineForm({ timeline }: TimelineFormProps) {
-  const [isCurrent, setIsCurrent] = useState(timeline?.isCurrent || false);
+export default function TimelineForm({ timelineEvent }: TimelineFormProps) {
+  const [isCurrent, setIsCurrent] = useState(timelineEvent?.isCurrent || false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    setIsCurrent(timeline?.isCurrent || false);
-  }, [timeline]);
+    setIsCurrent(timelineEvent?.isCurrent || false);
+  }, [timelineEvent]);
 
-  const eventData = timeline || ({} as Partial<TimelineItemType>);
+  const eventData = timelineEvent || ({} as Partial<TimelineItemType>);
 
   return (
     <Form
