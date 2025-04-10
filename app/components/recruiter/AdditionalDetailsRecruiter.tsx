@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
 import type { BenefitType } from "~/db/models/Benefit";
+import { objectIdToString } from "~/lib/objectId";
 
 interface AdditionalDetailsRecruiterProps {
   description?: string;
@@ -133,9 +134,9 @@ export const AdditionalDetailsRecruiter: React.FC<
           </h3>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {benefits.map((benefit, index) => (
+            {benefits.map((benefit) => (
               <PerksAndBenefitsCard
-                key={index}
+                key={objectIdToString(benefit._id)}
                 icon={benefit.icon}
                 title={benefit.title || ""}
               />
