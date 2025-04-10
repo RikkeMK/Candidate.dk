@@ -146,10 +146,14 @@ export async function action({ request }: Route.ActionArgs) {
 
   // Convert start/end to Date objects (if not empty)
   const startDate = typeof start === "string" && start ? new Date(start) : null;
-  
+
   // If current is true, set endDate to null regardless of what was in the end field
   // Otherwise, use the end date from the form (if provided)
-  const endDate = current ? null : (typeof end === "string" && end ? new Date(end) : null);
+  const endDate = current
+    ? null
+    : typeof end === "string" && end
+      ? new Date(end)
+      : null;
 
   // Build new timeline event object
   const newEvent = {
