@@ -24,8 +24,8 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
   return (
     <div className="space-y-4">
       {contacts.length > 0 ? (
-        contacts.map((contact, index) => (
-          <Card key={index} className="relative">
+        contacts.map((contact) => (
+          <Card key={contact.id} className="relative">
             <CardContent className="flex flex-col items-center py-4">
               <EditButton
                 to={`/recruiter/edit-contactperson`}
