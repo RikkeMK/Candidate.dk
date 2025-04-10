@@ -212,7 +212,7 @@ export async function getUserFromSession(request: Request) {
 export async function getUserData(request: Request) {
   const _id = await getUser(request);
   const user = await User.findOne({ _id })
-    .select("firstName lastName email avatar role")
+    .select("_id firstName lastName email avatar role")
     .lean();
-  return { ...user, ..._id };
+  return user;
 }

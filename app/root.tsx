@@ -31,7 +31,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserData(request);
   if (user) {
     return user;
-  } else return;
+  } else return { error: "no user" };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
