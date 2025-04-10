@@ -46,10 +46,12 @@ export default function ProjectCard({
           <Pen className="fill-blue h-4 w-4" />
         </div>
       )}
-      <Link
-        to={`edit-project/${project.slug}`}
-        className="absolute inset-0 cursor-pointer"
-      />
+      {editable && (
+        <Link
+          to={`edit-project/${project.slug}`}
+          className="absolute inset-0 cursor-pointer"
+        />
+      )}
     </Card>
   );
 }
