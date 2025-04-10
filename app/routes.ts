@@ -18,13 +18,10 @@ export default [
         "edit-contactperson",
         "routes/recruiter/edit/edit-contactperson.tsx",
       ),
-      route("/recruiter/:id/matchagents", "routes/recruiter/matchagents.tsx"),
+      route("matchagents", "routes/recruiter/matchagents.tsx"),
+      route("create-matchagent", "routes/recruiter/create-matchagent.tsx"),
       route(
-        "/recruiter/:id/create-matchagent",
-        "routes/recruiter/create-matchagent.tsx",
-      ),
-      route(
-        "/recruiter/:id/edit-matchagent/:matchAgentId",
+        "edit-matchagent/:matchAgentId",
         "routes/recruiter/edit-matchagent.tsx",
       ),
     ]),
