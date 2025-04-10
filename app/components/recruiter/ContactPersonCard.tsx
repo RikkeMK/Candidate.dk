@@ -29,7 +29,7 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
           <Card key={objectIdToString(contact.id)} className="relative">
             <CardContent className="flex flex-col items-center py-4">
               <EditButton
-                to={`/recruiter/edit-contactperson`}
+                to={`/recruiter/edit/contactperson`}
                 title="Edit Contact Person Details"
                 withBackground
               />
@@ -63,7 +63,7 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
               No contact persons
             </p>
             <EditButton
-              to={`/recruiter/edit-contactperson`}
+              to={`/recruiter/edit/contactperson`}
               title="Add Contact Person"
               withBackground
             />

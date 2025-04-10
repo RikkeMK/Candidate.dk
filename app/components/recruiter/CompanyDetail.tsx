@@ -1,4 +1,4 @@
-import { Form, Link } from "react-router";
+import { Link } from "react-router";
 import { useState } from "react";
 import { EditButton } from "./EditButton";
 import { ExternalLinks } from "./ExternalLinks";
@@ -97,7 +97,7 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
                 />
                 <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all hover:opacity-100">
                   <EditButton
-                    to="edit/companyImage"
+                    to="edit/company-image"
                     title="Edit Company Image"
                     withBackground
                   />
