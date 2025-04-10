@@ -55,7 +55,7 @@ export default function NavContentMobile({ userData }: { userData: any }) {
                 <User /> <p>Profile</p>
               </DropdownMenuItem>
             </Link>
-            <Form method="post" action="/logout">
+            <Form method="post" action="/logout" reloadDocument>
               <DropdownMenuItem asChild className="text-lg">
                 <button className="flex w-full cursor-default items-center gap-2 px-2 py-1.5 text-lg outline-hidden">
                   <LogOut /> <p>Log out</p>
