@@ -8,7 +8,6 @@ import {
   type CarouselApi,
 } from "../ui/carousel";
 import ProjectCard, { AddProjectCard } from "./ProjectCard";
-import { DivideCircle } from "lucide-react";
 import { Separator } from "../ui/separator";
 
 interface FeaturedProjectsProps {
