@@ -15,11 +15,15 @@ interface ContactPerson {
 interface ContactPersonCardProps {
   contacts: ContactPerson[];
   edit?: boolean;
+  editId?: string;
   isLoading?: boolean;
 }
 
 export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
   contacts,
+  edit,
+  editId,
+  isLoading,
 }) => {
   return (
     <div className="space-y-4">
@@ -27,12 +31,13 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
         contacts.map((contact, index) => (
           <Card key={index} className="relative">
             <CardContent className="flex flex-col items-center py-4">
-              <EditButton
-                to={`/recruiter/edit-contactperson`}
-                title="Edit Contact Person Details"
-                withBackground
-              />
-
+              {edit && (
+                <EditButton
+                  to={`/recruiter/${editId}/edit-contactperson`}
+                  title="Edit Contact Person Details"
+                  withBackground
+                />
+              )}
               <div className="mt-2 flex w-full flex-col items-center justify-center text-center text-sm">
                 {(contact.firstName || contact.lastName) && (
                   <p className="text-md px-8 font-semibold capitalize">
@@ -62,7 +67,7 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
               No contact persons
             </p>
             <EditButton
-              to={`/recruiter/edit-contactperson`}
+              to={`/recruiter/${editId}/edit-contactperson`}
               title="Add Contact Person"
               withBackground
             />

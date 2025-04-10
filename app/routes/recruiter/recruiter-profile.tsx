@@ -28,6 +28,7 @@ import type { Route } from "./+types/recruiter-profile";
 import Candidate from "~/db/models/Candidate";
 import type { SkillType } from "~/db/models/Skill";
 import { Badge } from "~/components/ui/badge";
+import { objectIdToString } from "~/lib/objectId";
 import {
   Select,
   SelectContent,
@@ -39,12 +40,8 @@ import mongoose from "mongoose";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { id } = params;
-  const userId = await getUser(request);
+  const userId = await getUser(request); // This will be `null` if the user is not logged in.
 
-  const user = await User.findById(userId);
-  if (!user) {
-    throw new Error("User not found");
-  }
   const profile = await Recruiter.findOne({ _id: id })
     .populate<{
       benefits: BenefitType[];
@@ -52,7 +49,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     .populate<{ userId: UserType }>("userId")
     .lean();
 
-  // Transform the real data to match the expected format in the component
   if (!profile) {
     throw new Error("Recruiter not found");
   }
@@ -61,13 +57,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const q = url.searchParams.get("q");
   const matchAgentId = url.searchParams.get("matchAgentId");
 
-  // Get the skills of the current match agent and stringify the ids
   const matchAgentSkills = profile.matchAgent.find(
     (agent) => agent._id.toString() === matchAgentId,
   )?.skills;
   const matchAgentSkillIds = matchAgentSkills?.map((id) => id.toString()) ?? [];
 
-  // Filter candidates based on the selected match agent's skills
   const candidates = await Candidate.aggregate([
     {
       $match: {
@@ -78,7 +72,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     },
     {
       $addFields: {
-        // Calculate the number of matching skills
         matchingSkillsCount: {
           $size: {
             $setIntersection: [
@@ -90,10 +83,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       },
     },
     {
-      $sort: { matchingSkillsCount: -1 }, // Sort by number of matching skills (descending)
+      $sort: { matchingSkillsCount: -1 },
     },
     {
-      // Populate userId with user information
       $lookup: {
         from: "users",
         localField: "userId",
@@ -105,7 +97,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       $unwind: "$userInfo",
     },
     {
-      // Populate skills with skill information
       $lookup: {
         from: "skills",
         localField: "skills",
@@ -131,12 +122,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       id: agent._id.toString(),
       ...agent,
     })),
+    userId, // This will be `null` if the user is not logged in.
+    id,
   };
 }
 
 export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const visibilityFetcher = useFetcher();
-  const { profile, candidates, matchAgents, matchAgentId } = loaderData;
+  const { profile, candidates, matchAgents, matchAgentId, userId, id } =
+    loaderData;
   const [activeTab, setActiveTab] = useState("profile");
   const contacts = profile.contactPersons;
   const [isLoading, setIsLoading] = useState(false);
@@ -152,12 +146,21 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 
   // Check if the logged-in user owns this recruiter profile
   const isOwner =
-    userId && objectIdToString(profile?.userId?._id) === userId._id.toString();
+    userId &&
+    profile?.userId &&
+    objectIdToString(profile.userId) === userId._id.toString();
 
-  console.log("Is owner:", isOwner);
+  if (userId) {
+    console.log("userId:", userId._id.toString());
+  } else {
+    console.log("userId is null");
+  }
 
-  console.log("userId:", userId._id.toString());
-  console.log("profile.userId._id:", objectIdToString(profile.userId._id));
+  if (profile?.userId) {
+    console.log("profile.userId._id:", objectIdToString(profile.userId));
+  } else {
+    console.log("profile.userId is null");
+  }
 
   const handleVisibilityChange = (enabled: boolean) => {
     visibilityFetcher.submit(
@@ -172,10 +175,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <Cover
-        imageUrl={profile.userId.cover || ""}
-        edit={isOwner ? true : false}
-      />
+      <Cover imageUrl={profile.userId.cover || ""} edit={isOwner} />
       <MaxWidth paddingY={true}>
         <main className="relative grid gap-y-6 md:grid-cols-5 md:gap-x-12 lg:grid-cols-4">
           {/* Sidebar */}
@@ -192,7 +192,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                   companyName={profile.companyName}
                   companyWebsiteLink={profile.companyWebsiteLink || ""}
                   jobPostsLinks={profile.jobPostsLinks}
-                  edit={true}
+                  edit={isOwner}
                   companyImage={profile.companyImage || ""}
                   showContactPerson={false}
                   address={profile.address || {}}
@@ -225,7 +225,8 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 
                 <ContactPersonCard
                   contacts={contacts || []}
-                  edit={isOwner ? true : false}
+                  edit={isOwner}
+                  editId={`${id}`}
                   isLoading={isLoading}
                 />
               </>
@@ -449,10 +450,14 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 
 export async function action({ request }: Route.ActionArgs) {
   const userId = await getUser(request);
-  if (!userId) return new Response("Unauthorized", { status: 401 });
+  if (!userId) {
+    return new Response("Unauthorized", { status: 401 });
+  }
 
   const recruiter = await Recruiter.findOne({ userId });
-  if (!recruiter) return new Response("Recruiter not found", { status: 404 });
+  if (!recruiter) {
+    return new Response("Recruiter not found", { status: 404 });
+  }
 
   const formData = await request.formData();
   const intent = formData.get("intent");
@@ -468,7 +473,6 @@ export async function action({ request }: Route.ActionArgs) {
     { $set: { visible: intent === "show" } },
     { new: true },
   );
-  console.log("✅ Efter toggle:", recruiter.visible); // Log efter ændring
 
   return new Response("Visibility updated", { status: 200 });
 }
