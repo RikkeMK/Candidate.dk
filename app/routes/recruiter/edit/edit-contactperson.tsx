@@ -29,7 +29,7 @@ type EditContactPersonActionData =
 
 export async function loader({
   request,
-}: Route.LoaderArgs): Promise<EditContactPersonLoaderData> {
+}: Route.LoaderArgs) {
   const userId = await getUser(request);
   const user = await User.findById(userId);
   if (!user) throw new Error("User not found");
