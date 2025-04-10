@@ -10,10 +10,25 @@ import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { getUser } from "~/services/auth.server";
 import User from "~/db/models/User"; // Assuming you have a User model
-import type { Route } from "../+types/recruiter-profile";
+import type { Route } from "./+types/edit-avatar";
 
-export default function EditAvatar() {
+export async function loader({ request }: Route.LoaderArgs) {
+  const userId = await getUser(request);
+  if (!userId) {
+    return redirect("/signin");
+  }
+
+  const user = await User.findById(userId).lean();
+  if (!user) {
+    throw new Response("User not found", { status: 404 });
+  }
+
+  return { avatar: user.avatar || "" };
+}
+
+export default function EditAvatar({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
+  const { avatar } = loaderData;
 
   return (
     <Dialog
@@ -35,6 +50,7 @@ export default function EditAvatar() {
             name="avatar"
             placeholder="Image URL"
             className="w-full"
+            defaultValue={avatar}
           />
           <div className="flex w-full flex-row gap-4">
             <DialogTrigger className="w-full" asChild>
