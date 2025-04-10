@@ -172,6 +172,7 @@ body {
 .screen-height {
   /* This allows for the admin dashboard to fill the screen, but still have space for the navbar at the top */
   height: calc(100svh - 5rem);
+  margin-top: 5rem;
 }
 
 .navbar-in {
