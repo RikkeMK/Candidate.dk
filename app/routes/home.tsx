@@ -168,7 +168,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 {candidates.map((candidateItem: any) => (
                   <Link
                     key={objectIdToString(candidateItem._id)}
-                    to={`/candidates/${candidateItem._id}`}
+                    to={`/candidates/${objectIdToString(candidateItem._id)}`}
                   >
                     <CandidateCard candidate={candidateItem} />
                   </Link>
