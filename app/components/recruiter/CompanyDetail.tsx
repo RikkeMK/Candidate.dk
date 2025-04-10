@@ -57,7 +57,20 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
     <section className={className}>
       <Card className="relative pt-20">
         {/* Use the enhanced AvatarWrapper with direct to prop */}
-        <Link to="edit/avatar">
+        {edit ? (
+          <Link to="edit/avatar">
+            <AvatarWrapper edit={edit}>
+              <AvatarImage avatar={previewAvatar} />
+              {edit && (
+                <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all hover:opacity-100">
+                  <div className="bg-opacity-80 hover:bg-opacity-100 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-all">
+                    <span className="text-black">Edit</span>
+                  </div>
+                </div>
+              )}
+            </AvatarWrapper>
+          </Link>
+        ) : (
           <AvatarWrapper edit={edit}>
             <AvatarImage avatar={previewAvatar} />
             {edit && (
@@ -68,7 +81,7 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
               </div>
             )}
           </AvatarWrapper>
-        </Link>
+        )}
 
         <CardContent className="flex flex-col items-center justify-center text-center">
           {companyName && (
