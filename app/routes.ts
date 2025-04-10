@@ -13,6 +13,7 @@ export default [
       route("edit", "routes/recruiter/edit/edit-recruiter.tsx"),
       route("edit/avatar", "routes/recruiter/edit/edit-avatar.tsx"),
       route("edit/cover", "routes/recruiter/edit/edit-cover.tsx"),
+      route("edit/jobtype", "routes/recruiter/edit/edit-jobtype.tsx"),
       route(
         "edit-contactperson",
         "routes/recruiter/edit/edit-contactperson.tsx",
