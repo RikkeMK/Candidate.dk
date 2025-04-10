@@ -19,8 +19,8 @@ import {
 } from "lucide-react";
 import { links } from "./NavLinks";
 
-export default function NavContentMobile(userData: any) {
-  const user = userData.userData;
+export default function NavContentMobile({ userData }: { userData: any }) {
+  const user = userData;
   let initials = "??";
   if (user.firstName && user.lastName) {
     initials = user.firstName.charAt(0) + user.lastName.charAt(0);
@@ -36,8 +36,11 @@ export default function NavContentMobile(userData: any) {
             <Link to="/my-profile">
               <DropdownMenuLabel className="flex flex-col place-content-center">
                 <Avatar className="mx-auto">
-                  <AvatarImage src={user.avatar} alt="@shadcn" />
-                  <AvatarFallback>{initials || "??"}</AvatarFallback>
+                  <AvatarImage
+                    src={user.avatar}
+                    alt={`Avatar for ${user.firstName} ${user.lastName}`}
+                  />
+                  <AvatarFallback>{initials}</AvatarFallback>
                 </Avatar>
                 <p className="w-full text-center text-lg font-semibold">
                   {user.firstName + " " + user.lastName}
