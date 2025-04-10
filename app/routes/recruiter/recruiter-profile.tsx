@@ -21,7 +21,7 @@ import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
 import { getUser } from "~/services/auth.server";
 import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
-import Benefit, { type BenefitType } from "~/db/models/Benefit";
+import { type BenefitType } from "~/db/models/Benefit";
 import type { Route } from "./+types/recruiter-profile";
 import Candidate from "~/db/models/Candidate";
 import type { SkillType } from "~/db/models/Skill";
@@ -49,7 +49,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     .populate<{ userId: UserType }>("userId")
     .lean();
 
-  // Transform the real data to match the expected format in the component
   if (!profile) {
     throw new Error("Recruiter not found");
   }
@@ -442,7 +441,6 @@ export async function action({ request }: Route.ActionArgs) {
   await Recruiter.findOneAndUpdate(
     { userId },
     { $set: { visible: intent === "show" } },
-    { new: true },
   );
   console.log("✅ Efter toggle:", recruiter.visible); // Log efter ændring
 
