@@ -1,10 +1,12 @@
 import { useState } from "react";
 import {
+  Form,
   isRouteErrorResponse,
   Link,
   Outlet,
   useFetcher,
   useRouteError,
+  useSubmit,
 } from "react-router";
 import { EyeOff, Eye } from "lucide-react";
 import { MaxWidth } from "~/components/recruiter/MaxWidth";
@@ -17,22 +19,21 @@ import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
 import { getUser } from "~/services/auth.server";
-import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentModal";
 import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import Benefit, { type BenefitType } from "~/db/models/Benefit";
 import type { Route } from "./+types/recruiter-profile";
 import Candidate from "~/db/models/Candidate";
-import { objectIdToString } from "~/lib/objectId";
 import type { SkillType } from "~/db/models/Skill";
 import { Badge } from "~/components/ui/badge";
-
-interface MatchAgentData {
-  _id: string;
-  title: string;
-  skills?: Array<{ _id: string; title: string }>;
-  sendEmail?: boolean;
-}
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import mongoose from "mongoose";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const userId = await getUser(request);
@@ -53,41 +54,98 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw new Error("Recruiter not found");
   }
 
-  // const bookmarkedCandidates: CandidateType[] = [];
+  const url = new URL(request.url);
+  const q = url.searchParams.get("q");
+  const matchAgentId = url.searchParams.get("matchAgentId");
 
-  const candidates = await Candidate.find()
-    .populate<{ userId: UserType }>("userId")
-    .populate<{ skills: SkillType[] }>("skills")
-    .lean();
+  // Get the skills of the current match agent and stringify the ids
+  const matchAgentSkills = profile.matchAgent.find(
+    (agent) => agent._id.toString() === matchAgentId,
+  )?.skills;
+  const matchAgentSkillIds = matchAgentSkills?.map((id) => id.toString()) ?? [];
+
+  // Filter candidates based on the selected match agent's skills
+  const candidates = await Candidate.aggregate([
+    {
+      $match: {
+        skills: {
+          $in: matchAgentSkillIds.map((id) => new mongoose.Types.ObjectId(id)),
+        },
+      },
+    },
+    {
+      $addFields: {
+        // Calculate the number of matching skills
+        matchingSkillsCount: {
+          $size: {
+            $setIntersection: [
+              "$skills",
+              matchAgentSkillIds.map((id) => new mongoose.Types.ObjectId(id)),
+            ],
+          },
+        },
+      },
+    },
+    {
+      $sort: { matchingSkillsCount: -1 }, // Sort by number of matching skills (descending)
+    },
+    {
+      // Populate userId with user information
+      $lookup: {
+        from: "users",
+        localField: "userId",
+        foreignField: "_id",
+        as: "userInfo",
+      },
+    },
+    {
+      $unwind: "$userInfo",
+    },
+    {
+      // Populate skills with skill information
+      $lookup: {
+        from: "skills",
+        localField: "skills",
+        foreignField: "_id",
+        as: "skillInfo",
+      },
+    },
+  ]);
+
+  const matchAgents = profile.matchAgent || [];
 
   return {
     profile,
+    q,
+    matchAgentId,
     candidates: candidates.map((candidate) => ({
       id: candidate._id.toString(),
-      ...candidate,
+      userId: candidate.userInfo,
+      skills: candidate.skillInfo,
+      matchingSkillsCount: candidate.matchingSkillsCount,
+    })),
+    matchAgents: matchAgents.map((agent) => ({
+      id: agent._id.toString(),
+      ...agent,
     })),
   };
 }
 
 export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const visibilityFetcher = useFetcher();
-  const { profile, candidates } = loaderData;
+  const { profile, candidates, matchAgents, matchAgentId } = loaderData;
   const [activeTab, setActiveTab] = useState("profile");
   const contacts = profile.contactPersons;
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [matchAgents, setMatchAgents] = useState<MatchAgent[]>(
-    profile.matchAgent
-      ? profile.matchAgent.map((agent: MatchAgentData) => ({
-          _id: agent._id,
-          title: agent.title,
-          skills: agent.skills || [],
-          sendEmail: Boolean(agent.sendEmail),
-        }))
-      : [],
-  );
+  const submit = useSubmit();
 
-  console.log("The profile:", profile);
+  // submit change of match agent for filtering candidates
+  const handleSelectChange = (value: string) => {
+    const formData = new FormData();
+    formData.set("matchAgentId", value);
+    submit(formData, { method: "get" });
+  };
 
   const handleVisibilityChange = (enabled: boolean) => {
     visibilityFetcher.submit(
@@ -98,20 +156,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
     );
   };
 
-  const handleAddMatchAgent = (newAgent: Omit<MatchAgent, "_id">) => {
-    // In a real app, you'd make an API call here
-    const agentWithId: MatchAgent = {
-      ...newAgent,
-      _id: `new-${Date.now()}`, // Temporary ID for demo, your API would provide a real one
-    };
-
-    setMatchAgents([...matchAgents, agentWithId]);
-  };
-
-  const handleDeleteMatchAgent = (id: string) => {
-    // In a real app, you'd make an API call here
-    setMatchAgents(matchAgents.filter((agent) => agent._id !== id));
-  };
+  //
 
   return (
     <>
@@ -240,13 +285,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                   </TabsList>
 
                   <div className="flex gap-2">
-                    {/* <MatchAgentButton
-                      variant="outline"
-                      matchAgents={matchAgents}
-                      onAddMatchAgent={handleAddMatchAgent}
-                      onDeleteMatchAgent={handleDeleteMatchAgent}
-                      maxAgents={4}
-                    /> */}
                     <Button variant="outline" className="">
                       <Link to="/recruiter/matchagents">Match Agents</Link>
                     </Button>
@@ -272,54 +310,107 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 </TabsContent>
 
                 <TabsContent value="bookmarks">
-                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {candidates.map((candidate) => (
-                      <div className="" key={candidate.id}>
-                        <Link
-                          to={`/candidates/${candidate.id}`}
-                          className="flex h-full"
-                        >
-                          <Card className="flex flex-col justify-between overflow-hidden p-0">
-                            <CardContent className="p-0">
-                              <img
-                                src={
-                                  candidate.userId.avatar ||
-                                  "/images/company-day.webp"
-                                }
-                                alt={`${candidate.userId.firstName}'s avatar`}
-                                className="mb-4 h-64 object-cover object-center"
-                              />
-                              <div className="my-4 px-4">
-                                <h3 className="text-lg font-semibold">
-                                  {candidate.userId.firstName}{" "}
-                                  {candidate.userId.lastName}
-                                </h3>
-                                <div className="mt-2">
-                                  <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
-                                    {candidate.skills &&
-                                    candidate.skills.length > 0 ? (
-                                      candidate.skills.map((skill) => (
-                                        <Badge
-                                          key={skill.title}
-                                          variant="outline"
-                                          className="text-xs"
-                                        >
-                                          {skill.title}
-                                        </Badge>
-                                      ))
-                                    ) : (
-                                      <p className="text-sm text-gray-500">
-                                        No skills listed
-                                      </p>
+                  {/* Select a match agent for filtering */}
+                  <Form>
+                    <div className="mb-4 flex items-center gap-4">
+                      <Select
+                        onValueChange={handleSelectChange}
+                        defaultValue={matchAgentId || ""}
+                      >
+                        <SelectTrigger className="w-[180px]">
+                          <SelectValue placeholder="Match Agents" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {matchAgents.map((agent) => (
+                            <SelectItem
+                              key={agent.id}
+                              value={agent.id}
+                              className="text-sm"
+                            >
+                              {agent.title}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p>Select a match agent to filter candidates</p>
+                    </div>
+                  </Form>
+
+                  {/* Display candidates */}
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6 xl:grid-cols-3 xl:gap-8">
+                    {candidates.length > 0 ? (
+                      candidates.map((candidate) => (
+                        <div className="" key={candidate.id}>
+                          <Link
+                            to={`/candidates/${candidate.id}`}
+                            className="flex h-full"
+                          >
+                            <Card className="relative flex w-9/12 flex-col justify-between overflow-hidden p-0 lg:w-auto">
+                              <CardContent className="p-0">
+                                {/* Match percentage badge */}
+                                <div className="absolute top-2 left-2 z-10">
+                                  <Badge
+                                    variant="secondary"
+                                    className="bg-blue text-white"
+                                  >
+                                    {Math.round(
+                                      (candidate.matchingSkillsCount /
+                                        (matchAgents.find(
+                                          (a) => a.id === matchAgentId,
+                                        )?.skills?.length || 1)) *
+                                        100,
                                     )}
+                                    % Match
+                                  </Badge>
+                                </div>
+                                <img
+                                  src={
+                                    candidate.userId.avatar ||
+                                    "/images/company-day.webp"
+                                  }
+                                  alt={`${candidate.userId.firstName}'s avatar`}
+                                  className="top-center mb-4 h-80 w-full object-cover object-top lg:h-96 xl:h-80"
+                                />
+                                <div className="my-4 px-4">
+                                  <h3 className="text-lg font-semibold">
+                                    {candidate.userId.firstName}{" "}
+                                    {candidate.userId.lastName}
+                                  </h3>
+                                  <div className="mt-2">
+                                    <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
+                                      {candidate.skills &&
+                                      candidate.skills.length > 0 ? (
+                                        candidate.skills.map(
+                                          (skill: SkillType) => (
+                                            <Badge
+                                              key={skill.title}
+                                              variant="outline"
+                                              className="text-xs"
+                                            >
+                                              {skill.title}
+                                            </Badge>
+                                          ),
+                                        )
+                                      ) : (
+                                        <p className="text-sm text-gray-500">
+                                          No skills listed
+                                        </p>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        </Link>
+                              </CardContent>
+                            </Card>
+                          </Link>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="col-span-full text-center">
+                        <p className="text-gray-500">
+                          No candidates found matching your criteria
+                        </p>
                       </div>
-                    ))}
+                    )}
                   </div>
                 </TabsContent>
               </Tabs>
