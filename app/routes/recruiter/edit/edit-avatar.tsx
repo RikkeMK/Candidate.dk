@@ -9,7 +9,7 @@ import { Form, redirect, useNavigate } from "react-router";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { getUser } from "~/services/auth.server";
-import User from "~/db/models/User"; // Assuming you have a User model
+import User from "~/db/models/User";
 
 export default function EditAvatar() {
   const navigate = useNavigate();
