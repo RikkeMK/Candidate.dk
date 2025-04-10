@@ -15,6 +15,7 @@ import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "./+types/add-timeline-event";
 import type { TimelineItemType } from "~/db/models/Candidate";
 import { sortTimelineEvents } from "~/utils/sortTimelineEvents";
+import { objectIdToString } from "~/lib/objectId";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await getUserFromSession(request);
@@ -23,19 +24,16 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   // Get the candidate, including the timeline array
-  const candidate = await Candidate.findOne({ userId: currentUser._id }).lean();
+  const candidate = await Candidate.findOne(
+    { userId: currentUser._id },
+    { timeline: 1 },
+  ).lean();
   if (!candidate) {
     throw new Response("Candidate not found", { status: 404 });
   }
-  // There is for sure a better way to do this, but I can't figure it out right now
-  // we need to convert _id to string to avoid Mongoose ObjectId issues
-  const timeline = (candidate.timeline || []).map((event) => ({
-    ...event,
-    _id: event._id ? event._id.toString() : null,
-  }));
 
   // Return the entire timeline array
-  return timeline || [];
+  return candidate.timeline || [];
 }
 export default function EditTimeline({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
@@ -69,7 +67,7 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
               sortedTimeline.map((event, index) => {
                 return (
                   <NavLink
-                    to={`update/${event._id}`}
+                    to={`update/${objectIdToString(event._id)}`}
                     key={index}
                     className={({ isActive }) =>
                       "w-full rounded border p-2 " +
@@ -144,10 +142,14 @@ export async function action({ request }: Route.ActionArgs) {
   const title = formData.get("title");
   const place = formData.get("place");
   const description = formData.get("description");
+  const current = formData.get("current") === "true";
 
   // Convert start/end to Date objects (if not empty)
   const startDate = typeof start === "string" && start ? new Date(start) : null;
-  const endDate = typeof end === "string" && end ? new Date(end) : null;
+  
+  // If current is true, set endDate to null regardless of what was in the end field
+  // Otherwise, use the end date from the form (if provided)
+  const endDate = current ? null : (typeof end === "string" && end ? new Date(end) : null);
 
   // Build new timeline event object
   const newEvent = {
