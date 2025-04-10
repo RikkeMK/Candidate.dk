@@ -190,7 +190,7 @@ export async function action({ request }: Route.ActionArgs) {
       ? new Date(formData.get("internshipEnd") || "")
       : null;
 
-    // Tjek at startdato ikke er efter slutdato
+    // Check that the start date is not after the end date
     if (internshipStart > internshipEnd) {
       return {
         success: false,
