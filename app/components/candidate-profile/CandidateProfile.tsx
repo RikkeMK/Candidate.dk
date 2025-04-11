@@ -20,20 +20,24 @@ import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 
 export type ViewMode = "public" | "owner";
 
+export type PopulatedCandidateType = Omit<
+  CandidateType,
+  "userId" | "educationId" | "skills" | "programs" | "personalCompetences"
+> & {
+  userId?: UserType;
+  educationId?: EducationType;
+  skills?: SkillType[];
+  programs?: ProgramType[];
+  personalCompetences?: PersonalCompetenceType[];
+};
+
 interface CandidateProfileProps {
-  // Assuming that userId, educationId, skills, programs, and personalCompetences have been populated on the candidate object
-  candidate: Omit<
-    CandidateType,
-    "userId" | "educationId" | "skills" | "programs" | "personalCompetences"
-  > & {
-    userId?: UserType;
-    educationId?: EducationType;
-    skills?: SkillType[];
-    programs?: ProgramType[];
-    personalCompetences?: PersonalCompetenceType[];
-  };
+  candidate: PopulatedCandidateType;
   viewMode: ViewMode;
-  similarCandidates: CandidateType[];
+  similarCandidates: Pick<
+    PopulatedCandidateType,
+    "_id" | "userId" | "educationId"
+  >[];
 }
 
 export default function CandidateProfile({

@@ -57,13 +57,15 @@ export async function loader({ request }: Route.LoaderArgs) {
   ]);
 
   const candidateIds = candidatesWithMatchingSkills.map((c) => c._id);
-  const similarCandidates = await Candidate.find({ _id: { $in: candidateIds } })
+  const similarCandidates = await Candidate.find(
+    { _id: { $in: candidateIds } },
+    { _id: 1 },
+  )
     .populate<{ userId: UserType }>("userId")
     .populate<{ educationId: EducationType }>("educationId")
-    .sort({ _id: 1 }) // Maintain the same order as the candidateIds array
+    .sort({ _id: 1 })
     .lean();
 
-  // Sort the results to match the order from the aggregation (most matches first)
   similarCandidates.sort(
     (a, b) =>
       candidateIds.findIndex((id) => id.equals(a._id)) -
@@ -76,11 +78,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
   const { candidate, similarCandidates } = loaderData;
 
-  // Use a type assertion to fix the ObjectId type mismatch
   return (
     <div>
       <CandidateProfile
-        candidate={candidate as unknown as CandidateType}
+        candidate={candidate}
         similarCandidates={similarCandidates}
         viewMode="owner"
       />
