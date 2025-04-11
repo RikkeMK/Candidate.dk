@@ -64,6 +64,14 @@ export default [
     route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
     route("add-project", "routes/candidate/edit/add-project.tsx"),
     route("edit-project/:slug", "routes/candidate/edit/edit-project.tsx"),
+    route("edit-timeline", "routes/candidate/edit/edit-timeline.tsx", [
+      route("", "routes/candidate/edit/add-timeline-event.tsx"),
+      route("update/:id", "routes/candidate/edit/edit-timeline-event.tsx"),
+      route(
+        "update/:id/delete",
+        "routes/candidate/edit/delete-timeline-event.tsx",
+      ),
+    ]),
     route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
   ]),
 ] satisfies RouteConfig;

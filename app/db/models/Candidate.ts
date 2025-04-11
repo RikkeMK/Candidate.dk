@@ -13,17 +13,18 @@ const projectSchema = new mongoose.Schema(
 );
 
 // Sub-schema for Timeline
-const timelineSchema = new mongoose.Schema(
-  {
-    start: { type: Date },
-    end: { type: Date },
-    eventtype: { type: String },
-    title: { type: String },
-    place: { type: String },
-    description: { type: String },
+const timelineSchema = new mongoose.Schema({
+  start: { type: Date, required: true },
+  end: { type: Date },
+  eventtype: {
+    type: String,
+    enum: ["education", "work", "volunteer"],
+    default: "work",
   },
-  { _id: false },
-);
+  title: { type: String, required: true },
+  place: { type: String, required: true },
+  description: { type: String },
+});
 
 // Sub-schema for Attachments
 const attachmentSchema = new mongoose.Schema(
@@ -141,6 +142,14 @@ candidateSchema.index({ userId: 1 });
 // Infer TypeScript type for the schema
 export type CandidateType = InferSchemaType<typeof candidateSchema> & {
   _id: Types.ObjectId;
+};
+
+// Infer TypeScript type for the timeline schema
+//There is probably a better way than to declare everything like this?
+export type TimelineItemType = InferSchemaType<typeof timelineSchema> & {
+  _id: Types.ObjectId | string;
+  start: Date | string;
+  end: Date | string | null;
 };
 
 // Export the model
