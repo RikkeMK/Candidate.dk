@@ -330,7 +330,6 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
-  console.log("ACTION HIT");
 
   const { id } = params;
 
