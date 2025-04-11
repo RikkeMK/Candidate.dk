@@ -20,24 +20,30 @@ import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 
 export type ViewMode = "public" | "owner";
 
+export type PopulatedCandidateType = Omit<
+  CandidateType,
+  "userId" | "educationId" | "skills" | "programs" | "personalCompetences"
+> & {
+  userId?: UserType;
+  educationId?: EducationType;
+  skills?: SkillType[];
+  programs?: ProgramType[];
+  personalCompetences?: PersonalCompetenceType[];
+};
+
 interface CandidateProfileProps {
-  // Assuming that userId, educationId, skills, programs, and personalCompetences have been populated on the candidate object
-  candidate: Omit<
-    CandidateType,
-    "userId" | "educationId" | "skills" | "programs" | "personalCompetences"
-  > & {
-    userId?: UserType;
-    educationId?: EducationType;
-    skills?: SkillType[];
-    programs?: ProgramType[];
-    personalCompetences?: PersonalCompetenceType[];
-  };
+  candidate: PopulatedCandidateType;
   viewMode: ViewMode;
+  similarCandidates: Pick<
+    PopulatedCandidateType,
+    "_id" | "userId" | "educationId"
+  >[];
 }
 
 export default function CandidateProfile({
   candidate,
   viewMode,
+  similarCandidates,
 }: CandidateProfileProps) {
   // Determine if the current user is the owner of the profile
   const isOwner = viewMode === "owner";
@@ -137,7 +143,7 @@ export default function CandidateProfile({
 
         {/* Mobile: Similar Candidates */}
         <div className="order-12 md:hidden">
-          <SimilarCandidates />
+          <SimilarCandidates candidates={similarCandidates} />
         </div>
 
         {/* Left column (desktop/tablet) */}
@@ -205,7 +211,7 @@ export default function CandidateProfile({
             <AttachmentsCard />
           </div>
           <div className="hidden lg:block">
-            <SimilarCandidates />
+            <SimilarCandidates candidates={similarCandidates} />
           </div>
         </div>
       </div>
