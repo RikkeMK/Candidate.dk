@@ -76,7 +76,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!user) {
     throw new Error("User not found");
   }
-  const recruiter = await Recruiter.findOne({ _id: id }).populate("benefits");
+  const recruiter = await Recruiter.findById(id).populate("benefits");
   if (!recruiter) {
     throw new Error("Recruiter not found");
   }
