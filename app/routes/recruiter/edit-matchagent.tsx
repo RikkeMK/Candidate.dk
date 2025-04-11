@@ -16,7 +16,6 @@ import { Input } from "~/components/ui/input";
 import { Checkbox } from "~/components/ui/checkbox";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  console.log("Loader params:", params); // Debugging
   const { id, matchAgentId } = params;
 
   const user = await getUserFromSession(request);
