@@ -168,3 +168,37 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+.screen-height {
+  /* This allows for the admin dashboard to fill the screen, but still have space for the navbar at the top */
+  --navbar-height: 5rem;
+  height: calc(100svh - var(--navbar-height));
+  margin-top: var(--navbar-height);
+}
+
+.navbar-in {
+  animation: navbar-slide 300ms ease-in-out forwards;
+}
+
+.navbar-out {
+  animation: navbar-slide 300ms ease-in-out forwards;
+}
+
+@keyframes navbar-slide {
+  0% {
+    transform: translateY(-4rem);
+  }
+
+  100% {
+    transform: translateY(0rem);
+  }
+}
+
+@keyframes navbar-reappear {
+  0% {
+    opacity: 0%;
+  }
+  100% {
+    opacity: 100%;
+  }
+}
