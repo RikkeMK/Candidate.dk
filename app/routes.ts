@@ -79,10 +79,6 @@ export default [
     route("edit-timeline", "routes/candidate/edit/edit-timeline.tsx", [
       index("routes/candidate/edit/add-timeline-event.tsx"),
       route("update/:id", "routes/candidate/edit/edit-timeline-event.tsx"),
-      route(
-        "update/:id/delete",
-        "routes/candidate/edit/delete-timeline-event.tsx",
-      ),
     ]),
     route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
   ]),

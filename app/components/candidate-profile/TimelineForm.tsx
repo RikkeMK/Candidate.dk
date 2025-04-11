@@ -168,11 +168,6 @@ export default function TimelineForm({
 
       {/* Buttons */}
       <div className="flex justify-end gap-4">
-        {eventData._id && onDelete && (
-          <Button type="button" variant="destructive" onClick={onDelete}>
-            Delete Event
-          </Button>
-        )}
         <Button
           type="button"
           variant="outline"
@@ -180,6 +175,12 @@ export default function TimelineForm({
         >
           Cancel
         </Button>
+        {eventData._id && onDelete && (
+          <Button type="button" variant="destructive" onClick={onDelete}>
+            Delete Event
+          </Button>
+        )}
+
         <Button type="submit">
           {eventData._id ? "Save Changes" : "Create Event"}
         </Button>
