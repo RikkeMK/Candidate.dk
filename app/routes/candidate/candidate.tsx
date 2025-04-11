@@ -40,6 +40,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     _id: { $ne: candidate._id },
     skills: { $in: candidate.skills },
   })
+    .select("_id")
     .populate<{ userId: UserType }>("userId")
     .populate<{ educationId: EducationType }>("educationId")
     .limit(5)
