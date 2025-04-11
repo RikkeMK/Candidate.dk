@@ -161,18 +161,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
     profile?.userId &&
     objectIdToString(profile.userId) === userId._id.toString();
 
-  if (userId) {
-    console.log("userId:", userId._id.toString());
-  } else {
-    console.log("userId is null");
-  }
-
-  if (profile?.userId) {
-    console.log("profile.userId._id:", objectIdToString(profile.userId));
-  } else {
-    console.log("profile.userId is null");
-  }
-
   const handleVisibilityChange = (enabled: boolean) => {
     visibilityFetcher.submit(
       {
@@ -181,8 +169,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
       { method: "POST" },
     );
   };
-
-  //
 
   return (
     <>
