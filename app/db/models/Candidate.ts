@@ -147,7 +147,6 @@ export type CandidateType = InferSchemaType<typeof candidateSchema> & {
 // Infer TypeScript type for the timeline schema
 export type TimelineItemType = InferSchemaType<typeof timelineSchema> & {
   _id: Types.ObjectId | string;
-
 };
 
 // Export the model
