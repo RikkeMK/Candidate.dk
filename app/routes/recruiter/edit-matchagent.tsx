@@ -123,7 +123,7 @@ export default function EditMatchAgent({
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
-  const { id } = params;
+  const { id, matchAgentId } = params;
   const user = await getUserFromSession(request);
   if (!user) {
     return redirect("/signin");
@@ -157,14 +157,13 @@ export async function action({ request, params }: Route.ActionArgs) {
     await Recruiter.findOneAndUpdate(
       {
         _id: recruiter._id, // recruiter id
-        "matchAgent._id": params.id, // match agent id should match the id in params
+        "matchAgent._id": params.matchAgentId, // match agent id should match the id in params
       },
       {
         $set: {
           "matchAgent.$": {
-            // Update the specific match agent
             ...updatedMatchAgent,
-            _id: params.id,
+            _id: params.matchAgentId,
           },
         },
       },
