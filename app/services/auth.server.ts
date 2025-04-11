@@ -216,3 +216,10 @@ export async function getUserData(request: Request) {
     .lean();
   return user;
 }
+
+export async function verifyAdmin(request: Request) {
+  const user = await getUserData(request);
+  if (!user || user.role !== "admin") {
+    throw redirect("/");
+  }
+}

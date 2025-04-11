@@ -8,6 +8,8 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import type { MetaArgs } from "react-router";
+import { verifyAdmin } from "~/services/auth.server";
+import type { Route } from "./+types/companies";
 
 export function meta({}: MetaArgs) {
   return [
@@ -16,7 +18,9 @@ export function meta({}: MetaArgs) {
   ];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await verifyAdmin(request);
+
   return Response.json(companies);
 }
 
