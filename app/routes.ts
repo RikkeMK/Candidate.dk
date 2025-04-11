@@ -10,6 +10,14 @@ export default [
     index("routes/home.tsx"),
     route("/candidates/:id", "routes/candidate/candidate.tsx"),
     route("/recruiter", "routes/recruiter/recruiter-profile.tsx", [
+      route("edit", "routes/recruiter/edit/edit-recruiter.tsx"),
+      route("edit/avatar", "routes/recruiter/edit/edit-avatar.tsx"),
+      route("edit/cover", "routes/recruiter/edit/edit-cover.tsx"),
+      route("edit/jobtype", "routes/recruiter/edit/edit-jobtype.tsx"),
+      route(
+        "edit/contactperson",
+        "routes/recruiter/edit/edit-contactperson.tsx",
+      ),
       route("/recruiter/matchagents", "routes/recruiter/matchagents.tsx"),
       route(
         "/recruiter/create-matchagent",
@@ -50,6 +58,10 @@ export default [
       "/admin/:listType/delete/:id",
       "routes/endpoints/admin/deleteListItem.tsx",
     ),
+    route(
+      "/admin/candidates/toggle-visibility/:id",
+      "routes/endpoints/admin/toggleVisibility.tsx",
+    ),
     route("/admin/skills", "routes/admin/skills.tsx"),
     route("/admin/deleteuser/:id", "routes/endpoints/admin/deleteUser.tsx"),
     route("/admin/programs", "routes/admin/programs.tsx"),
@@ -64,6 +76,14 @@ export default [
     route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
     route("add-project", "routes/candidate/edit/add-project.tsx"),
     route("edit-project/:slug", "routes/candidate/edit/edit-project.tsx"),
+    route("edit-timeline", "routes/candidate/edit/edit-timeline.tsx", [
+      index("routes/candidate/edit/add-timeline-event.tsx"),
+      route("update/:id", "routes/candidate/edit/edit-timeline-event.tsx"),
+      route(
+        "update/:id/delete",
+        "routes/candidate/edit/delete-timeline-event.tsx",
+      ),
+    ]),
     route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
   ]),
 ] satisfies RouteConfig;
