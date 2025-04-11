@@ -223,8 +223,8 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 <ContactPersonCard
                   contacts={contacts || []}
                   edit={isOwner}
-                  editId={`${id}`}
-                  isLoading={isLoading}
+                  recruiterId={`${id}`}
+                  // isLoading={isLoading}
                 />
               </>
             )}

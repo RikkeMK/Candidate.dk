@@ -16,7 +16,7 @@ interface ContactPerson {
 interface ContactPersonCardProps {
   contacts: ContactPerson[];
   edit?: boolean;
-  editId?: string;
+  recruiterId?: string;
   isLoading?: boolean;
 }
 
@@ -24,7 +24,7 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
   contacts,
   edit,
   editId,
-  isLoading,
+  // isLoading,
 }) => {
   return (
     <div className="space-y-4">
