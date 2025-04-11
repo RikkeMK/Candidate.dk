@@ -4,6 +4,7 @@ import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import { toast } from "sonner";
 import Skill from "~/db/models/Skill";
+import { verifyAdmin } from "~/services/auth.server";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -12,7 +13,8 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await verifyAdmin(request);
   const skills = await Skill.find().lean();
   return skills;
 }
