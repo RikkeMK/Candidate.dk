@@ -22,43 +22,6 @@ interface ContactPerson {
   isPrimary: boolean;
 }
 
-interface RecruiterData {
-  companyName: string | null;
-  companyWebsiteLink: string | null;
-  jobPostsLinks: string[];
-  address: Address;
-  benefits: string[];
-  description: string | null;
-  internDescription: string | null;
-  visible: boolean;
-  contactPersons: ContactPerson[];
-}
-
-type RecruiterFormProps = {
-  defaultValues: {
-    companyName: string;
-    companyWebsiteLink: string;
-    jobPostsLinks: string[];
-    address: {
-      street: string;
-      city: string;
-      postalCode: string;
-    };
-    benefits: string[];
-    description: string;
-    internDescription: string;
-    visible: boolean;
-    contactPersons: Array<{
-      firstName: string;
-      lastName: string;
-      email: string;
-      jobTitle: string;
-      isPrimary: boolean;
-    }>;
-  };
-  errors: Record<string, string>;
-};
-
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { id } = params;
 
@@ -330,7 +293,6 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
-
   const { id } = params;
 
   try {
