@@ -179,8 +179,7 @@ export const AdditionalDetailsRecruiter: React.FC<
             <a href={jobPostsLink} target="_blank" rel="noreferrer">
               <span className="flex items-center gap-2 whitespace-nowrap">
                 <LinkIcon size={16} />
-                {jobPostsLink.match(/(?<=www\.)[^.]+(?=\.com)/)?.[0] ||
-                  "Unknown"}
+                {jobPostsLink.replace(/^https?:\/\//i, "") || "Unknown"}
               </span>
             </a>
           </Button>

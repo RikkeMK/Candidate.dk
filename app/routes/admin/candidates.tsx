@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+import { toast } from "sonner";
+import { useFetcher } from "react-router";
 
 import {
   type ColumnDef,
@@ -39,6 +41,7 @@ import DeleteUserForm from "~/components/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/candidates";
 import type { MetaArgs } from "react-router";
+import { Switch } from "~/components/ui/switch";
 
 export function meta({}: MetaArgs) {
   return [
@@ -60,6 +63,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   const candidates = loaderData;
   const [nameFilter, setNameFilter] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const visibilityFetcher = useFetcher();
 
   // Simulate loading for demonstration purposes
   useEffect(() => {
@@ -269,6 +273,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
               <TableHead className="pl-1">Name</TableHead>
               <TableHead>Education</TableHead>
               <TableHead>Email</TableHead>
+              <TableHead>Visible</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -293,6 +298,22 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
                     : "N/A"}
                 </TableCell>
                 <TableCell>{candidate.userId?.email}</TableCell>
+                <TableCell>
+                  <Switch
+                    checked={candidate.visible}
+                    onCheckedChange={(checked) => {
+                      visibilityFetcher.submit(
+                        { visible: checked },
+                        {
+                          method: "post",
+                          action: `/admin/candidates/toggle-visibility/${objectIdToString(
+                            candidate._id,
+                          )}`,
+                        },
+                      );
+                    }}
+                  />
+                </TableCell>
                 <TableCell>
                   <DeleteUserForm
                     userId={objectIdToString(candidate.userId?._id)}

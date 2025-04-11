@@ -10,19 +10,27 @@ import PersonalDetails from "./PersonalDetails/PersonalDetails";
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
-import { Outlet } from "react-router";
+import { objectIdToString } from "~/lib/objectId";
 import type { CandidateType } from "~/db/models/Candidate";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
-import { objectIdToString } from "~/lib/objectId";
+import type { SkillType } from "~/db/models/Skill";
+import type { ProgramType } from "~/db/models/Program";
+import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 
 export type ViewMode = "public" | "owner";
 
 interface CandidateProfileProps {
-  // Assuming that userId and educationId have been populated on the candidate object
-  candidate: Omit<CandidateType, "userId" | "educationId"> & {
+  // Assuming that userId, educationId, skills, programs, and personalCompetences have been populated on the candidate object
+  candidate: Omit<
+    CandidateType,
+    "userId" | "educationId" | "skills" | "programs" | "personalCompetences"
+  > & {
     userId?: UserType;
     educationId?: EducationType;
+    skills?: SkillType[];
+    programs?: ProgramType[];
+    personalCompetences?: PersonalCompetenceType[];
   };
   viewMode: ViewMode;
 }
@@ -41,26 +49,27 @@ export default function CandidateProfile({
 
   return (
     <>
-      <CoverImage src="https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg" />
+      <div className="relative">
+        <CoverImage src="https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg" />
+      </div>
 
-      <div className="mx-40 grid grid-cols-1 gap-6 p-6 md:grid-cols-[1fr_2fr_1fr]">
-        {/* Left column */}
-        <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 gap-6 p-4 md:mx-8 md:grid-cols-[1fr_1.5fr] lg:mx-40 lg:grid-cols-[1fr_2fr_1fr]">
+        {/* Mobile: PersonalDetails */}
+        <div className="order-1 -mt-20 md:hidden">
           <PersonalDetails
             firstName={candidate?.userId?.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
           />
-
-          {isOwner && <ToggleProfileVisibility />}
-          <Abilities
-            candidateId={objectIdToString(candidate._id)}
-            editable={isOwner}
-          />
         </div>
 
-        {/* Middle column */}
-        <div className="flex flex-col gap-6">
+        {/* Mobile: ToggleProfileVisibility */}
+        <div className="order-2 md:hidden">
+          {isOwner && <ToggleProfileVisibility />}
+        </div>
+
+        {/* Mobile: Internship Search */}
+        <div className="order-3 md:hidden">
           <div className="flex flex-col">
             <h2 className="text-lg font-bold">
               Searching for an internship for fall 2025
@@ -70,37 +79,135 @@ export default function CandidateProfile({
               {formatDate(candidate?.internship?.end)}
             </span>
           </div>
+        </div>
+
+        {/* Mobile: Edit Button */}
+        <div className="order-4 md:hidden">
+          {isOwner && <Button>Edit profile</Button>}
+        </div>
+
+        {/* Mobile: Introduction */}
+        <div className="order-5 md:hidden">
           <IntroductionCard
             editable={isOwner}
             seeking={candidate?.seeking || ""}
             description={candidate?.description || ""}
           />
-          <Timeline editable={isOwner} />
+        </div>
 
+        {/* Mobile: Abilities */}
+        <div className="order-6 md:hidden">
+          <Abilities
+            editable={isOwner}
+            candidateId={objectIdToString(candidate._id)}
+            skills={candidate?.skills || []}
+            programs={candidate?.programs || []}
+            personalCompetences={candidate?.personalCompetences || []}
+          />
+        </div>
+
+        {/* Mobile: Featured Projects */}
+        <div className="order-7 md:hidden">
           <FeaturedProjects
             editable={isOwner}
             projects={candidate.projects || []}
           />
+        </div>
 
+        {/* Mobile: Timeline */}
+        <div className="order-8 md:hidden">
+          <Timeline editable={isOwner} timeline={candidate.timeline || []} />
+        </div>
+
+        {/* Mobile: Personal Video */}
+        <div className="order-9 md:hidden">
           <PersonalVideo editable={isOwner} />
+        </div>
 
+        {/* Mobile: Prompts */}
+        <div className="order-10 md:hidden">
           <div className="h-0.5 w-full bg-gray-400"></div>
-
           <Prompts editable={isOwner} />
         </div>
 
-        {/* Right column */}
-        <div className="flex flex-col gap-6">
-          <div className="flex gap-2">
-            {!isOwner && <Button>Contact me</Button>}
-            {isOwner && <Button>Edit profile</Button>}
-          </div>
-
+        {/* Mobile: Attachments */}
+        <div className="order-11 md:hidden">
           <AttachmentsCard />
+        </div>
 
+        {/* Mobile: Similar Candidates */}
+        <div className="order-12 md:hidden">
           <SimilarCandidates />
         </div>
-        <Outlet />
+
+        {/* Left column (desktop/tablet) */}
+        <div className="hidden md:order-1 md:flex md:flex-col md:gap-6 lg:order-1">
+          <div className="relative -mt-18">
+            <PersonalDetails
+              firstName={candidate?.userId?.firstName}
+              lastName={candidate?.userId?.lastName}
+              education={candidate?.educationId?.title}
+            />
+          </div>
+          {isOwner && <ToggleProfileVisibility />}
+          <Abilities
+            editable={isOwner}
+            candidateId={objectIdToString(candidate._id)}
+            skills={candidate?.skills || []}
+            programs={candidate?.programs || []}
+            personalCompetences={candidate?.personalCompetences || []}
+          />
+          {/* Tablet-only SimilarCandidates */}
+          <div className="md:block lg:hidden">
+            <SimilarCandidates />
+          </div>
+        </div>
+
+        {/* Middle column (desktop/tablet) */}
+        <div className="hidden md:order-2 md:flex md:flex-col md:gap-6 lg:order-2">
+          <div className="flex flex-col">
+            <h2 className="text-lg font-bold">
+              Searching for an internship for fall 2025
+            </h2>
+            <span className="text-sm">
+              {formatDate(candidate?.internship?.start)} -{" "}
+              {formatDate(candidate?.internship?.end)}
+            </span>
+          </div>
+          <div className="hidden md:block lg:hidden">
+            {isOwner && <Button>Edit profile</Button>}
+          </div>
+          <IntroductionCard
+            editable={isOwner}
+            seeking={candidate?.seeking || ""}
+            description={candidate?.description || ""}
+          />
+          <Timeline editable={isOwner} timeline={candidate.timeline || []} />
+          <FeaturedProjects
+            editable={isOwner}
+            projects={candidate.projects || []}
+          />
+          <PersonalVideo editable={isOwner} />
+          <div className="h-0.5 w-full bg-gray-400"></div>
+          <Prompts editable={isOwner} />
+          {/* Tablet-only AttachmentsCard */}
+          <div className="md:block lg:hidden">
+            <AttachmentsCard />
+          </div>
+        </div>
+
+        {/* Right column */}
+        <div className="order-13 flex flex-col gap-6 md:order-3 lg:order-3">
+          <div className="hidden lg:block">
+            {isOwner && <Button>Edit profile</Button>}
+          </div>
+          <div className="hidden lg:block">
+            <AttachmentsCard />
+          </div>
+          <div className="hidden lg:block">
+            <SimilarCandidates />
+          </div>
+        </div>
       </div>
     </>
   );
