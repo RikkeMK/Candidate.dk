@@ -1,4 +1,4 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 
 export const trackingInfoSchema = new mongoose.Schema({
   activeUsers: [
@@ -117,6 +117,8 @@ export const trackingInfoSchema = new mongoose.Schema({
 });
 
 // Infer TypeScript type for the schema
-export type TrackingInfoType = InferSchemaType<typeof trackingInfoSchema>;
+export type TrackingInfoType = InferSchemaType<typeof trackingInfoSchema> & {
+  _id: Types.ObjectId;
+};
 // Export the model
 export default model<TrackingInfoType>("TrackingInfo", trackingInfoSchema);

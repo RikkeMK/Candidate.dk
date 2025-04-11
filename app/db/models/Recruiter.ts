@@ -1,4 +1,4 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 const { Schema } = mongoose;
 
 import {
@@ -10,7 +10,7 @@ import {
 const recruiterSchema = new Schema(
   {
     userId: {
-      type: Schema.Types.ObjectId,
+      type: Types.ObjectId,
       ref: "User",
       required: true,
       index: true,
@@ -220,6 +220,8 @@ recruiterSchema.index({
 });
 
 // Infer TypeScript type for the schema
-export type RecruiterType = InferSchemaType<typeof recruiterSchema>;
+export type RecruiterType = InferSchemaType<typeof recruiterSchema> & {
+  _id: Types.ObjectId;
+};
 // Export the model
 export default model<RecruiterType>("Recruiter", recruiterSchema);

@@ -1,4 +1,4 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 
 // Sub-schema for Projects
 const projectSchema = new mongoose.Schema(
@@ -13,17 +13,18 @@ const projectSchema = new mongoose.Schema(
 );
 
 // Sub-schema for Timeline
-const timelineSchema = new mongoose.Schema(
-  {
-    start: { type: Date },
-    end: { type: Date },
-    eventtype: { type: String },
-    title: { type: String },
-    place: { type: String },
-    description: { type: String },
+const timelineSchema = new mongoose.Schema({
+  start: { type: Date, required: true },
+  end: { type: Date },
+  eventtype: {
+    type: String,
+    enum: ["education", "work", "volunteer"],
+    default: "work",
   },
-  { _id: false },
-);
+  title: { type: String, required: true },
+  place: { type: String, required: true },
+  description: { type: String },
+});
 
 // Sub-schema for Attachments
 const attachmentSchema = new mongoose.Schema(
@@ -60,9 +61,11 @@ const candidateSchema = new mongoose.Schema(
     },
     description: {
       type: String,
+      maxLength: [500, "Description must be at most 500 characters long."],
     },
     seeking: {
       type: String,
+      maxLength: [500, "Seeking must be at most 500 characters long."],
     },
     fullTime: {
       searching: { type: Boolean, default: false },
@@ -137,7 +140,17 @@ const candidateSchema = new mongoose.Schema(
 candidateSchema.index({ userId: 1 });
 
 // Infer TypeScript type for the schema
-export type CandidateType = InferSchemaType<typeof candidateSchema>;
+export type CandidateType = InferSchemaType<typeof candidateSchema> & {
+  _id: Types.ObjectId;
+};
+
+// Infer TypeScript type for the timeline schema
+//There is probably a better way than to declare everything like this?
+export type TimelineItemType = InferSchemaType<typeof timelineSchema> & {
+  _id: Types.ObjectId | string;
+  start: Date | string;
+  end: Date | string | null;
+};
 
 // Export the model
 export default model<CandidateType>("Candidate", candidateSchema);

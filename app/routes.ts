@@ -38,6 +38,7 @@ export default [
     route("/signin", "routes/signin.tsx"),
     route("/signup", "routes/signup.tsx"),
   ]),
+  route("/logout", "routes/logout.tsx"),
   layout("layouts/onboardingLayout.tsx", [
     route("onboarding/role", "routes/onboarding/role.tsx"),
     route("onboarding/recruiter-info", "routes/onboarding/recruiterInfo.tsx"),
@@ -57,6 +58,10 @@ export default [
       "/admin/:listType/delete/:id",
       "routes/endpoints/admin/deleteListItem.tsx",
     ),
+    route(
+      "/admin/candidates/toggle-visibility/:id",
+      "routes/endpoints/admin/toggleVisibility.tsx",
+    ),
     route("/admin/skills", "routes/admin/skills.tsx"),
     route("/admin/deleteuser/:id", "routes/endpoints/admin/deleteUser.tsx"),
     route("/admin/programs", "routes/admin/programs.tsx"),
@@ -71,5 +76,14 @@ export default [
     route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
     route("add-project", "routes/candidate/edit/add-project.tsx"),
     route("edit-project/:slug", "routes/candidate/edit/edit-project.tsx"),
+    route("edit-timeline", "routes/candidate/edit/edit-timeline.tsx", [
+      index("routes/candidate/edit/add-timeline-event.tsx"),
+      route("update/:id", "routes/candidate/edit/edit-timeline-event.tsx"),
+      route(
+        "update/:id/delete",
+        "routes/candidate/edit/delete-timeline-event.tsx",
+      ),
+    ]),
+    route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
   ]),
 ] satisfies RouteConfig;
