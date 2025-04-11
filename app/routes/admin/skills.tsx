@@ -58,6 +58,7 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await verifyAdmin(request);
   const label = "skill";
   try {
     // pull out submitted skill as a string to allow for length checking without type errors

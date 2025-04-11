@@ -5,9 +5,10 @@ import Prompt from "~/db/models/Prompt";
 import Education from "~/db/models/Education";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
 import Language from "~/db/models/Language";
+import { verifyAdmin } from "~/services/auth.server";
 
 export async function action({ request, params }: Route.ActionArgs) {
-  // NEEDS AUTH CHECK
+  await verifyAdmin(request);
   const listType = params.listType;
   const itemId = params.id;
   const formData = await request.formData();

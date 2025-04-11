@@ -6,6 +6,7 @@ import PersonalCompetences from "~/db/models/PersonalCompetences";
 import { toast } from "sonner";
 
 import type { MetaArgs } from "react-router";
+import { verifyAdmin } from "~/services/auth.server";
 
 export function meta({}: MetaArgs) {
   return [
@@ -14,7 +15,9 @@ export function meta({}: MetaArgs) {
   ];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await verifyAdmin(request);
+
   const competences = await PersonalCompetences.find().lean();
   console.log(competences);
   return competences;
@@ -61,6 +64,8 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await verifyAdmin(request);
+
   const label = "competence";
   try {
     // pull out submitted skill as a string to allow for length checking without type errors
