@@ -21,13 +21,11 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
   const user = await getUserFromSession(request);
   if (!user) {
-    console.log("User not found, redirecting to /signin");
     return redirect("/signin");
   }
 
   const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
   if (!recruiter) {
-    console.log("Recruiter not found, redirecting to /recruiter/:id");
     return redirect(`/recruiter/${id}`);
   }
 
@@ -35,9 +33,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     (agent) => agent._id.toString() === matchAgentId,
   );
   if (!currentMatchAgent) {
-    console.log(
-      "Match agent not found, redirecting to /recruiter/:id/matchagents",
-    );
     return redirect(`/recruiter/${id}/matchagents`);
   }
 
