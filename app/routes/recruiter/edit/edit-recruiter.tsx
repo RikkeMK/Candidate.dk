@@ -48,40 +48,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Error("User does not have permission to edit this recruiter");
   }
 
-  const profile = {
-    _id: recruiter._id.toString(),
-    firstName: user.firstName,
-    lastName: user.lastName,
-    avatar: user.avatar || null,
-    jobTitle: recruiter.jobTitle || "",
-    phoneNumber: recruiter.phoneNumber || "",
-    email: user.email,
-    companyName: recruiter.companyName || "",
-    companyWebsiteLink: recruiter.companyWebsiteLink || "",
-    jobPostsLinks: recruiter.jobPostsLinks || [],
-    companyImage: null,
-    address: recruiter.address || {
-      street: "",
-      city: "",
-      postalCode: "",
-    },
-    benefits: recruiter.benefits || [],
-    description: recruiter.description || "",
-    internDescription: recruiter.internDescription || "",
-    matchAgent: recruiter.matchAgent || [],
-    contactPersons:
-      recruiter.contactPersons?.map((person: any) => ({
-        id: person._id.toString(),
-        firstName: person.firstName || "",
-        lastName: person.lastName || "",
-        jobTitle: person.jobTitle || "",
-        email: person.email || "",
-        avatar: person.avatar || null,
-        isPrimary: person.isPrimary || false,
-      })) || [],
-    cover: null,
-    visible: recruiter.visible || false,
-  };
+  const profile = await Recruiter.findById(id)
+    .populate<{ benefits: BenefitType[] }>("benefits")
+    .populate<{ userId: UserType }>("userId")
+    .lean();
 
   // Extract benefit IDs for the SelectComboBox
   const benefitIds =
