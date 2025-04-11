@@ -1,32 +1,55 @@
-import { MoveRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import { Avatar, AvatarImage, AvatarFallback } from "~/components/ui/avatar";
 import { Card, CardContent, CardTitle } from "~/components/ui/card";
+import type { CandidateType } from "~/db/models/Candidate";
+import { objectIdToString } from "~/lib/objectId";
 
-export default function SimilarCandidates() {
+export default function SimilarCandidates({
+  candidates,
+}: {
+  candidates: CandidateType[];
+}) {
+  if (!Array.isArray(candidates)) {
+    return <div>No similar candidates available.</div>;
+  }
+
   return (
     <Card>
       <CardTitle className="ml-6">Similar candidates</CardTitle>
       <CardContent>
-        <Link to={`#`}>
-          <div className="flex justify-between">
-            <div className="flex">
-              <div className="mr-4 h-10 w-10">
-                <Avatar>
-                  <AvatarImage src="https://github.com/shadcn.png" />
-                  <AvatarFallback>CN</AvatarFallback>
+        {candidates.map((candidate) => (
+          <Link
+            to={`/candidates/${objectIdToString(candidate._id)}`}
+            key={objectIdToString(candidate._id)}
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Avatar className="h-10 w-10 border-2">
+                  <AvatarImage
+                    className="object-cover object-center"
+                    src={
+                      candidate.userId.avatar ||
+                      "https://via.placeholder.com/40"
+                    }
+                  />
+                  <AvatarFallback className="text-xs">
+                    {candidate.userId.firstName}
+                  </AvatarFallback>
                 </Avatar>
+                <div className="flex flex-col gap-1">
+                  <h2 className="text-xs font-bold">
+                    {`${candidate.userId.firstName} ${candidate.userId.lastName}`}
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    {candidate.educationId?.title || "Education not available"}
+                  </p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-sm font-bold">Placeholder Person</h2>
-                <span className="text-xs opacity-80">Web development</span>
-              </div>
+              <ArrowRight className="flex-shrink-0 text-xs font-bold dark:text-white" />
             </div>
-            <div className="flex items-center justify-center">
-              <MoveRight className="text-primary text-2xl font-bold dark:text-white" />
-            </div>
-          </div>
-        </Link>
+          </Link>
+        ))}
       </CardContent>
     </Card>
   );

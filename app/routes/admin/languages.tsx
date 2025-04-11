@@ -5,6 +5,7 @@ import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import { toast } from "sonner";
 import Language from "~/db/models/Language";
 import mongoose from "mongoose";
+import { verifyAdmin } from "~/services/auth.server";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -13,7 +14,8 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await verifyAdmin(request);
   const languages = await Language.find().lean();
   return languages;
 }
@@ -57,6 +59,8 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await verifyAdmin(request);
+
   const label = "language";
   try {
     const formData = await request.formData();
