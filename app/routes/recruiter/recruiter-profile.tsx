@@ -4,6 +4,7 @@ import {
   isRouteErrorResponse,
   Link,
   Outlet,
+  redirect,
   useFetcher,
   useLoaderData,
   useRouteError,
@@ -50,6 +51,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   if (!profile) {
     throw new Error("Recruiter not found");
+  }
+
+  // Check if the logged-in user owns this recruiter profile
+  const isOwner =
+    userId &&
+    profile?.userId &&
+    objectIdToString(profile.userId) === userId._id.toString();
+
+  // Redirect to root if the profile is not visible and the user is not the owner
+  if (!profile.visible && !isOwner) {
+    return redirect("/");
   }
 
   const url = new URL(request.url);
