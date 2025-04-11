@@ -73,7 +73,7 @@ export default function EditJobType({
   useEffect(() => {
     if (actionData?.success && navigation.state === "idle") {
       toast.success("Job types updated");
-      redirect(`/recruiter/${id}`);
+      navigate(`/recruiter/${id}`);
     }
     if (actionData?.success === false && navigation.state === "idle") {
       toast.error(
