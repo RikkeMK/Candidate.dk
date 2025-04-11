@@ -306,9 +306,9 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
                         { visible: checked },
                         {
                           method: "post",
-                          action: `/admin/candidates/toggle-visibility/${
-                            objectIdToString(candidate._id)
-                          }`,
+                          action: `/admin/candidates/toggle-visibility/${objectIdToString(
+                            candidate._id,
+                          )}`,
                         },
                       );
                     }}
