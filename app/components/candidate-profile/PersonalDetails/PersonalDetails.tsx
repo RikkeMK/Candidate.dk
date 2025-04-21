@@ -29,7 +29,7 @@ export default function PersonalDetails({
   postalCode,
   portfolioLink,
   externalLinks = [],
-  editable = false,
+  editable,
 }: PersonalDetailsProps) {
   return (
     <div className="relative pt-20">
@@ -38,7 +38,7 @@ export default function PersonalDetails({
           avatar={avatar}
           alt={`${firstName || ""} ${lastName || ""}`}
         />
-        <div className="absolute top-5 right-6 ml-2 flex justify-end">
+        <div className="absolute top-5 right-6 z-10 ml-2 flex justify-end">
           {editable && <EditButton to="general" title="Edit general info" />}
         </div>
 

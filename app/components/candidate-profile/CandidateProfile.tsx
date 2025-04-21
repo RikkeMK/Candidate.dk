@@ -51,14 +51,9 @@ export default function CandidateProfile({
             firstName={candidate?.userId?.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
-            // languages={candidate?.languages?.map((lang) => lang.title)}
-            age={candidate?.age}
-            city={candidate?.city}
-            postalCode={candidate?.postalCode}
-            portfolioLink={candidate?.portfolioLink}
-            externalLinks={candidate?.externalLinks}
             editable={isOwner}
           />
+        </div>
 
         {/* Mobile: ToggleProfileVisibility */}
         <div className="order-2 md:hidden">
@@ -144,6 +139,7 @@ export default function CandidateProfile({
               firstName={candidate?.userId?.firstName}
               lastName={candidate?.userId?.lastName}
               education={candidate?.educationId?.title}
+              editable={isOwner}
             />
           </div>
           {isOwner && <ToggleProfileVisibility />}

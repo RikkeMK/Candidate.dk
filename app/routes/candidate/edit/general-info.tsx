@@ -14,19 +14,12 @@ import { Checkbox } from "~/components/ui/checkbox";
 import { Textarea } from "~/components/ui/textarea";
 import { Label } from "~/components/ui/label";
 import { useState, useEffect } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
-import { format } from "date-fns";
 import User, { type UserType } from "~/db/models/User";
-import Candidate from "~/db/models/Candidate";
+import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import Education, { type EducationType } from "~/db/models/Education";
 import Language, { type LanguageType } from "~/db/models/Language";
 import { getUserFromSession } from "~/services/auth.server";
+import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/general-info";
 import SelectComboBox from "~/components/SelectComboBox";
 
@@ -34,6 +27,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   try {
     // Get the authenticated user from the session
     const sessionUser = await getUserFromSession(request);
+    if (!sessionUser) {
+      return redirect("/signin");
+    }
 
     // Find the candidate with all necessary populated fields
     const candidate = await Candidate.findOne({ userId: sessionUser._id })
@@ -47,10 +43,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     }
 
     // Fetch all available options for selection fields
-    const [educations, languages] = await Promise.all([
-      Education.find().lean(),
-      Language.find().lean(),
-    ]);
+    const allEducations = await Education.find().lean();
+    const allLanguages = await Language.find().lean();
 
     // Format dates for form inputs
     const formattedDates = {
@@ -62,34 +56,43 @@ export async function loader({ request }: Route.LoaderArgs) {
         : "",
     };
 
-    // Convert ObjectIds to strings throughout the data
-    const stringifyIds = (obj: any): any => {
-      if (!obj) return obj;
-
-      if (Array.isArray(obj)) {
-        return obj.map((item) => stringifyIds(item));
-      }
-
-      if (typeof obj === "object" && obj !== null) {
-        if (obj._id) {
-          return { ...obj, _id: obj._id.toString() };
-        }
-
-        const result: Record<string, any> = {};
-        for (const [key, value] of Object.entries(obj)) {
-          result[key] = stringifyIds(value);
-        }
-        return result;
-      }
-
-      return obj;
+    // Convert ObjectIds to strings for easier comparison in frontend
+    const formattedCandidate = {
+      ...candidate,
+      _id: objectIdToString(candidate._id),
+      userId: {
+        ...candidate.userId,
+        _id: objectIdToString(candidate.userId._id),
+      },
+      educationId: candidate.educationId
+        ? {
+            ...candidate.educationId,
+            _id: objectIdToString(candidate.educationId._id),
+          }
+        : null,
+      languages:
+        candidate.languages?.map((lang) => ({
+          ...lang,
+          _id: objectIdToString(lang._id),
+        })) || [],
     };
 
+    // Format education and language lists for SelectComboBox
+    const formattedEducations = allEducations.map((edu) => ({
+      ...edu,
+      _id: objectIdToString(edu._id),
+    }));
+
+    const formattedLanguages = allLanguages.map((lang) => ({
+      id: objectIdToString(lang._id),
+      title: lang.title,
+    }));
+
     return {
-      candidate: stringifyIds(candidate),
+      candidate: formattedCandidate,
       formDates: formattedDates,
-      educations: stringifyIds(educations),
-      languages: stringifyIds(languages),
+      educations: formattedEducations,
+      languages: formattedLanguages,
     };
   } catch (error: any) {
     console.error("Error in loader:", error);
@@ -140,10 +143,6 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
     educations = [],
     languages = [],
   } = loaderData;
-  console.log("Candidate data:", candidate);
-  console.log("Form dates:", formDates);
-  console.log("Educations:", educations);
-  console.log("Languages:", languages);
 
   // Destructure common data for easier access
   const {
@@ -175,6 +174,10 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
       setDateStart(formDates?.internshipStart || "");
     }
   }, [candidate, internship, formDates]);
+
+  // Get selected language IDs for the SelectComboBox
+  const selectedLanguageIds =
+    candidate.languages?.map((lang) => lang._id) || [];
 
   return (
     <Dialog
@@ -269,35 +272,15 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             <legend className="mb-2 text-lg font-bold">Language</legend>
             <div className="flex flex-col gap-2">
               <SelectComboBox
-                items={languages?.map((language) => ({
-                  id: language._id.toString(),
-                  title: language.title,
-                }))}
+                items={languages}
                 placeholder="Select languages..."
                 name="languages"
                 label="Languages"
                 emptyText="No languages found"
-                defaultSelected={
-                  candidate?.languages?.map((lang) => lang._id.toString()) || []
-                }
+                defaultSelected={selectedLanguageIds}
                 badgeVariant="secondary"
                 maxItems={5}
               />
-
-              {/* Debug info for language selection */}
-              <div className="mt-2 text-xs text-gray-500">
-                <p>Selected languages: {candidate.languages?.length || 0}</p>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {candidate.languages?.map((lang) => (
-                    <span
-                      key={lang._id}
-                      className="rounded bg-gray-100 px-2 py-0.5"
-                    >
-                      {lang.title}
-                    </span>
-                  ))}
-                </div>
-              </div>
             </div>
           </fieldset>
 
@@ -307,7 +290,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
               Current education
             </legend>
             <div className="space-y-2">
-              {educations?.map((education) => (
+              {educations.map((education) => (
                 <div
                   key={education._id}
                   className="flex items-center space-x-2"
@@ -318,9 +301,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                     name="educationId"
                     value={education._id}
                     className="mr-1 accent-black"
-                    defaultChecked={
-                      candidate?.educationId?._id === education._id
-                    }
+                    defaultChecked={educationId?._id === education._id}
                   />
                   <label htmlFor={`education-${education._id}`}>
                     {education.title}
@@ -467,6 +448,9 @@ export async function action({ request }: Route.ActionArgs) {
   try {
     // Get the authenticated user from the session
     const sessionUser = await getUserFromSession(request);
+    if (!sessionUser) {
+      return redirect("/signin");
+    }
 
     // Parse the form data
     const formData = await request.formData();
