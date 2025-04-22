@@ -276,7 +276,7 @@ export async function action({ params, request }: Route.ActionArgs) {
       .map((b) => b.toString())
       .filter((id) => id.trim() !== ""); // Filter out empty strings
 
-    console.log("Selected benefits:", selectedBenefits);
+    // Debug log removed to prevent information leakage in production.
 
     const existingRecruiter = await Recruiter.findById(id);
     if (!existingRecruiter) throw new Error("Recruiter profile not found");
