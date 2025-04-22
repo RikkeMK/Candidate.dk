@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import {
   Form,
@@ -6,11 +8,10 @@ import {
   Outlet,
   redirect,
   useFetcher,
-  useLoaderData,
   useRouteError,
   useSubmit,
 } from "react-router";
-import { EyeOff, Eye } from "lucide-react";
+import { EyeOff, Eye, Bookmark } from "lucide-react";
 import { MaxWidth } from "~/components/recruiter/MaxWidth";
 import { CompanyDetails } from "~/components/recruiter/CompanyDetail";
 import { AdditionalDetailsRecruiter } from "~/components/recruiter/AdditionalDetailsRecruiter";
@@ -21,9 +22,9 @@ import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
 import { getUser } from "~/services/auth.server";
-import User, { type UserType } from "~/db/models/User";
+import type { UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
-import { type BenefitType } from "~/db/models/Benefit";
+import type { BenefitType } from "~/db/models/Benefit";
 import type { Route } from "./+types/recruiter-profile";
 import Candidate from "~/db/models/Candidate";
 import type { SkillType } from "~/db/models/Skill";
@@ -67,12 +68,25 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const q = url.searchParams.get("q");
   const matchAgentId = url.searchParams.get("matchAgentId");
+  const showBookmarked = url.searchParams.get("showBookmarked") === "true";
 
   const matchAgentSkills = profile.matchAgent.find(
     (agent) => agent._id.toString() === matchAgentId,
   )?.skills;
   const matchAgentSkillIds = matchAgentSkills?.map((id) => id.toString()) ?? [];
 
+  // Fetch bookmarked candidates
+  let bookmarkedCandidates = [];
+  if (profile.bookmarkedCandidates && profile.bookmarkedCandidates.length > 0) {
+    bookmarkedCandidates = await Candidate.find({
+      _id: { $in: profile.bookmarkedCandidates },
+    })
+      .populate("userId")
+      .populate("educationId")
+      .lean();
+  }
+
+  // Fetch candidates based on match agent skills
   const candidates = await Candidate.aggregate([
     {
       $match: {
@@ -115,6 +129,20 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         as: "skillInfo",
       },
     },
+    {
+      $lookup: {
+        from: "educations",
+        localField: "educationId",
+        foreignField: "_id",
+        as: "educationInfo",
+      },
+    },
+    {
+      $unwind: {
+        path: "$educationInfo",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
   ]);
 
   const matchAgents = profile.matchAgent || [];
@@ -123,10 +151,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     profile,
     q,
     matchAgentId,
+    showBookmarked,
+    bookmarkedCandidates: bookmarkedCandidates.map((candidate) => ({
+      id: candidate._id.toString(),
+      userId: candidate.userId,
+      educationId: candidate.educationId,
+    })),
     candidates: candidates.map((candidate) => ({
       id: candidate._id.toString(),
       userId: candidate.userInfo,
       skills: candidate.skillInfo,
+      educationId: candidate.educationInfo,
       matchingSkillsCount: candidate.matchingSkillsCount,
     })),
     matchAgents: matchAgents.map((agent) => ({
@@ -140,8 +175,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const visibilityFetcher = useFetcher();
-  const { profile, candidates, matchAgents, matchAgentId, userId, id } =
-    loaderData;
+  const bookmarkFetcher = useFetcher();
+  const {
+    profile,
+    candidates,
+    bookmarkedCandidates,
+    matchAgents,
+    matchAgentId,
+    showBookmarked,
+    userId,
+    id,
+  } = loaderData;
   const [activeTab, setActiveTab] = useState("profile");
   const contacts = profile.contactPersons;
   const [isLoading, setIsLoading] = useState(false);
@@ -155,6 +199,16 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
     submit(formData, { method: "get" });
   };
 
+  // Toggle between showing all candidates or bookmarked candidates
+  const toggleBookmarkedView = () => {
+    const formData = new FormData();
+    if (matchAgentId) {
+      formData.set("matchAgentId", matchAgentId);
+    }
+    formData.set("showBookmarked", (!showBookmarked).toString());
+    submit(formData, { method: "get" });
+  };
+
   // Check if the logged-in user owns this recruiter profile
   const isOwner =
     userId &&
@@ -165,6 +219,17 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
     visibilityFetcher.submit(
       {
         intent: enabled ? "show" : "hide",
+      },
+      { method: "POST" },
+    );
+  };
+
+  // Handle bookmark toggle
+  const handleBookmarkToggle = (candidateId: string) => {
+    bookmarkFetcher.submit(
+      {
+        intent: "toggleBookmark",
+        candidateId,
       },
       { method: "POST" },
     );
@@ -300,13 +365,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 
                   {isOwner && (
                     <div className="flex gap-2">
-                      {/* <MatchAgentButton
-                      variant="outline"
-                      matchAgents={matchAgents}
-                      onAddMatchAgent={handleAddMatchAgent}
-                      onDeleteMatchAgent={handleDeleteMatchAgent}
-                      maxAgents={4}
-                    /> */}
                       <Button variant="outline">
                         <Link to={`/recruiter/${id}/matchagents`}>
                           Match Agents
@@ -334,7 +392,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 </TabsContent>
 
                 <TabsContent value="bookmarks">
-                  {/* Select a match agent for filtering */}
+                  {/* Match agent selector */}
                   <Form>
                     <div className="mb-4 flex items-center gap-4">
                       <Select
@@ -387,10 +445,46 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                                     % Match
                                   </Badge>
                                 </div>
+                                {/* Bookmark button */}
+                                <div className="absolute top-2 right-2 z-10">
+                                  <button
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      handleBookmarkToggle(candidate.id);
+                                    }}
+                                    className={`rounded-full p-1 ${
+                                      bookmarkedCandidates.some(
+                                        (bc) => bc.id === candidate.id,
+                                      )
+                                        ? "text-blue-600"
+                                        : "text-gray-400 hover:text-blue-600"
+                                    }`}
+                                    aria-label={
+                                      bookmarkedCandidates.some(
+                                        (bc) => bc.id === candidate.id,
+                                      )
+                                        ? "Remove bookmark"
+                                        : "Add bookmark"
+                                    }
+                                  >
+                                    <Bookmark
+                                      className="h-5 w-5"
+                                      fill={
+                                        bookmarkedCandidates.some(
+                                          (bc) => bc.id === candidate.id,
+                                        )
+                                          ? "currentColor"
+                                          : "none"
+                                      }
+                                    />
+                                  </button>
+                                </div>
                                 <img
                                   src={
                                     candidate.userId.avatar ||
-                                    "/images/company-day.webp"
+                                    "/images/company-day.webp" ||
+                                    "/placeholder.svg"
                                   }
                                   alt={`${candidate.userId.firstName}'s avatar`}
                                   className="top-center mb-4 h-80 w-full object-cover object-top lg:h-96 xl:h-80"
@@ -436,6 +530,64 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                       </div>
                     )}
                   </div>
+                  {/* Bookmarked candidates section */}
+                  {bookmarkedCandidates.length > 0 && (
+                    <Card className="mt-16 mb-8">
+                      <CardContent className="p-6">
+                        <div className="mb-4 flex items-center justify-between">
+                          <h2 className="text-xl font-bold text-[#252887]">
+                            Bookmarked candidates
+                          </h2>
+                        </div>
+                        <div className="space-y-4">
+                          {bookmarkedCandidates.map((candidate) => (
+                            <div
+                              key={candidate.id}
+                              className="flex items-center justify-between rounded-lg bg-gray-50 p-3 hover:bg-gray-100"
+                            >
+                              <Link
+                                to={`/candidates/${candidate.id}`}
+                                className="flex flex-1 items-center gap-3"
+                              >
+                                <div className="h-12 w-12 overflow-hidden rounded-full">
+                                  <img
+                                    src={
+                                      candidate.userId.avatar ||
+                                      "/placeholder-profilepic.jpg"
+                                    }
+                                    alt={`${candidate.userId.firstName}'s profile`}
+                                    className="h-full w-full object-cover"
+                                  />
+                                </div>
+                                <div>
+                                  <h3 className="font-semibold">
+                                    {candidate.userId.firstName}{" "}
+                                    {candidate.userId.lastName}
+                                  </h3>
+                                  <p className="text-sm text-gray-600">
+                                    {candidate.educationId?.title ||
+                                      "No education listed"}
+                                  </p>
+                                </div>
+                              </Link>
+                              <button
+                                onClick={() =>
+                                  handleBookmarkToggle(candidate.id)
+                                }
+                                className="text-blue-600"
+                                aria-label="Remove bookmark"
+                              >
+                                <Bookmark
+                                  className="h-5 w-5"
+                                  fill="currentColor"
+                                />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
                 </TabsContent>
               </Tabs>
             </div>
@@ -460,19 +612,48 @@ export async function action({ request }: Route.ActionArgs) {
 
   const formData = await request.formData();
   const intent = formData.get("intent");
+
   if (intent === "show") {
     recruiter.visible = true;
+    await Recruiter.findOneAndUpdate({ userId }, { $set: { visible: true } });
+    return new Response("Visibility updated", { status: 200 });
   } else if (intent === "hide") {
     recruiter.visible = false;
+    await Recruiter.findOneAndUpdate({ userId }, { $set: { visible: false } });
+    return new Response("Visibility updated", { status: 200 });
+  } else if (intent === "toggleBookmark") {
+    const candidateId = formData.get("candidateId");
+    if (!candidateId) {
+      return new Response("Candidate ID is required", { status: 400 });
+    }
+
+    // Check if candidate exists
+    const candidate = await Candidate.findById(candidateId);
+    if (!candidate) {
+      return new Response("Candidate not found", { status: 404 });
+    }
+
+    // Check if candidate is already bookmarked
+    const isBookmarked = recruiter.bookmarkedCandidates.some(
+      (id) => id.toString() === candidateId,
+    );
+
+    if (isBookmarked) {
+      // Remove bookmark
+      await Recruiter.findByIdAndUpdate(recruiter._id, {
+        $pull: { bookmarkedCandidates: candidateId },
+      });
+    } else {
+      // Add bookmark
+      await Recruiter.findByIdAndUpdate(recruiter._id, {
+        $addToSet: { bookmarkedCandidates: candidateId },
+      });
+    }
+
+    return new Response("Bookmark updated", { status: 200 });
   } else {
     return new Response("Invalid intent", { status: 400 });
   }
-  await Recruiter.findOneAndUpdate(
-    { userId },
-    { $set: { visible: intent === "show" } },
-  );
-
-  return new Response("Visibility updated", { status: 200 });
 }
 
 export function ErrorBoundary() {
