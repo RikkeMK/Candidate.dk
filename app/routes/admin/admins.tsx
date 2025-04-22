@@ -24,7 +24,6 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import { type UserType } from "~/db/models/User";
 import {
   Select,
   SelectContent,
@@ -36,6 +35,7 @@ import User, { type UserType } from "~/db/models/User";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/admins";
 import type { MetaArgs } from "react-router";
+import { Form } from "react-router";
 
 export function meta({}: MetaArgs) {
   return [
@@ -183,17 +183,31 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
                       : "Unknown"}
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-red-500 hover:bg-red-100 hover:text-red-700"
-                      onClick={() => {
-                        // Delete admin
-                        alert(`Remove admin role from ${admin.firstName}`);
-                      }}
-                    >
-                      Delete
-                    </Button>
+                    <Form method="post">
+                      <input
+                        type="hidden"
+                        name="userId"
+                        value={objectIdToString(admin._id)}
+                      />
+                      <input type="hidden" name="intent" value="remove-admin" />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        type="submit"
+                        className="text-red-500 hover:bg-red-100 hover:text-red-700"
+                        onClick={(e) => {
+                          if (
+                            !confirm(
+                              `Are you sure you want to remove admin role from ${admin.firstName}?`,
+                            )
+                          ) {
+                            e.preventDefault();
+                          }
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    </Form>
                   </TableCell>
                 </TableRow>
               ))
@@ -203,4 +217,46 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
       </div>
     </div>
   );
+}
+
+export async function action({ request }) {
+  // Get the form data from the request
+  const formData = await request.formData();
+  const userId = formData.get("userId");
+  const intent = formData.get("intent");
+
+  // Validate the data
+  if (!userId) {
+    return { error: "User ID is required" };
+  }
+
+  try {
+    if (intent === "remove-admin") {
+      // Find the user and update their role
+      const updatedUser = await User.findByIdAndUpdate(
+        userId,
+        { $set: { role: "user" } }, // Change role from admin to user
+        { new: true }, // Return the updated document
+      );
+
+      if (!updatedUser) {
+        return { error: "User not found" };
+      }
+
+      // Return success response
+      return {
+        success: true,
+        message: `Admin role removed from ${updatedUser.firstName} ${updatedUser.lastName}`,
+      };
+    }
+
+    // If intent is not recognized
+    return { error: "Invalid action" };
+  } catch (error) {
+    console.error("Error removing admin role:", error);
+    return {
+      error: "Failed to remove admin role",
+      details: error.message,
+    };
+  }
 }
