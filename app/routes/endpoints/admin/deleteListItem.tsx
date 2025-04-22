@@ -6,6 +6,9 @@ import Education from "~/db/models/Education";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
 import Language from "~/db/models/Language";
 import { verifyAdmin } from "~/services/auth.server";
+import mongoose from "mongoose";
+import Candidate from "~/db/models/Candidate";
+import Recruiter from "~/db/models/Recruiter";
 
 export async function action({ request, params }: Route.ActionArgs) {
   await verifyAdmin(request);
@@ -15,7 +18,41 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   switch (listType) {
     case "skill": {
-      response = await Skill.deleteOne({ _id: itemId });
+      const session = await mongoose.startSession();
+      try {
+        session.startTransaction();
+
+        // Delete the skill from the database
+        response = await Skill.deleteOne({ _id: itemId }).session(session);
+
+        // Remove references to the skill from candidates
+        await Candidate.updateMany(
+          { skills: itemId },
+          { $pull: { skills: itemId } },
+        ).session(session);
+
+        // Remove references to the skills from recruter match agents
+        await Recruiter.updateMany(
+          { "matchAgent.skills": itemId },
+          { $pull: { "matchAgent.$[element].skills": itemId } },
+          { arrayFilters: [{ "element.skills": itemId }] },
+        ).session(session);
+
+        // Commit the transaction if all operations are successful
+        await session.commitTransaction();
+      } catch (error) {
+        // If any operation fails, abort the transaction
+        await session.abortTransaction();
+        console.error("Error during deletion:", error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : String(error),
+        };
+      } finally {
+        // End the session
+        session.endSession();
+      }
+
       break;
     }
     case "program": {
