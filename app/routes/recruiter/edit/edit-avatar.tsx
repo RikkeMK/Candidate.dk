@@ -68,7 +68,8 @@ export default function EditAvatar({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export async function action({ request }: { request: Request }) {
+export async function action({ params, request }: Route.ActionArgs) {
+  const { id } = params;
   // Get the current user ID from the session
   const userId = await getUser(request);
   if (!userId) {
@@ -94,5 +95,5 @@ export async function action({ request }: { request: Request }) {
 
   // Redirect back to the profile page
   // Adjust the redirect path based on your application's routes
-  return redirect(`/recruiter`);
+  return redirect(`/recruiter/${id}`);
 }

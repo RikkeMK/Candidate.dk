@@ -4,7 +4,9 @@ import {
   isRouteErrorResponse,
   Link,
   Outlet,
+  redirect,
   useFetcher,
+  useLoaderData,
   useRouteError,
   useSubmit,
 } from "react-router";
@@ -26,6 +28,7 @@ import type { Route } from "./+types/recruiter-profile";
 import Candidate from "~/db/models/Candidate";
 import type { SkillType } from "~/db/models/Skill";
 import { Badge } from "~/components/ui/badge";
+import { objectIdToString } from "~/lib/objectId";
 import {
   Select,
   SelectContent,
@@ -35,14 +38,11 @@ import {
 } from "~/components/ui/select";
 import mongoose from "mongoose";
 
-export async function loader({ request }: Route.LoaderArgs) {
-  const userId = await getUser(request);
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { id } = params;
+  const userId = await getUser(request); // This will be `null` if the user is not logged in.
 
-  const user = await User.findById(userId);
-  if (!user) {
-    throw new Error("User not found");
-  }
-  const profile = await Recruiter.findOne({ userId: user._id })
+  const profile = await Recruiter.findOne({ _id: id })
     .populate<{
       benefits: BenefitType[];
     }>("benefits")
@@ -53,17 +53,26 @@ export async function loader({ request }: Route.LoaderArgs) {
     throw new Error("Recruiter not found");
   }
 
+  // Check if the logged-in user owns this recruiter profile
+  const isOwner =
+    userId &&
+    profile?.userId &&
+    objectIdToString(profile.userId) === userId._id.toString();
+
+  // Redirect to root if the profile is not visible and the user is not the owner
+  if (!profile.visible && !isOwner) {
+    return redirect("/");
+  }
+
   const url = new URL(request.url);
   const q = url.searchParams.get("q");
   const matchAgentId = url.searchParams.get("matchAgentId");
 
-  // Get the skills of the current match agent and stringify the ids
   const matchAgentSkills = profile.matchAgent.find(
     (agent) => agent._id.toString() === matchAgentId,
   )?.skills;
   const matchAgentSkillIds = matchAgentSkills?.map((id) => id.toString()) ?? [];
 
-  // Filter candidates based on the selected match agent's skills
   const candidates = await Candidate.aggregate([
     {
       $match: {
@@ -74,7 +83,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     },
     {
       $addFields: {
-        // Calculate the number of matching skills
         matchingSkillsCount: {
           $size: {
             $setIntersection: [
@@ -86,10 +94,9 @@ export async function loader({ request }: Route.LoaderArgs) {
       },
     },
     {
-      $sort: { matchingSkillsCount: -1 }, // Sort by number of matching skills (descending)
+      $sort: { matchingSkillsCount: -1 },
     },
     {
-      // Populate userId with user information
       $lookup: {
         from: "users",
         localField: "userId",
@@ -101,7 +108,6 @@ export async function loader({ request }: Route.LoaderArgs) {
       $unwind: "$userInfo",
     },
     {
-      // Populate skills with skill information
       $lookup: {
         from: "skills",
         localField: "skills",
@@ -127,12 +133,15 @@ export async function loader({ request }: Route.LoaderArgs) {
       id: agent._id.toString(),
       ...agent,
     })),
+    userId, // This will be `null` if the user is not logged in.
+    id,
   };
 }
 
 export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const visibilityFetcher = useFetcher();
-  const { profile, candidates, matchAgents, matchAgentId } = loaderData;
+  const { profile, candidates, matchAgents, matchAgentId, userId, id } =
+    loaderData;
   const [activeTab, setActiveTab] = useState("profile");
   const contacts = profile.contactPersons;
   const [isLoading, setIsLoading] = useState(false);
@@ -146,6 +155,12 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
     submit(formData, { method: "get" });
   };
 
+  // Check if the logged-in user owns this recruiter profile
+  const isOwner =
+    userId &&
+    profile?.userId &&
+    objectIdToString(profile.userId) === userId._id.toString();
+
   const handleVisibilityChange = (enabled: boolean) => {
     visibilityFetcher.submit(
       {
@@ -155,11 +170,9 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
     );
   };
 
-  //
-
   return (
     <>
-      <Cover imageUrl={profile.userId.cover || ""} edit={true} />
+      <Cover imageUrl={profile.userId.cover || ""} edit={isOwner} />
       <MaxWidth paddingY={true}>
         <main className="relative grid gap-y-6 md:grid-cols-5 md:gap-x-12 lg:grid-cols-4">
           {/* Sidebar */}
@@ -176,7 +189,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                   companyName={profile.companyName}
                   companyWebsiteLink={profile.companyWebsiteLink || ""}
                   jobPostsLinks={profile.jobPostsLinks}
-                  edit={true}
+                  edit={isOwner}
                   companyImage={profile.companyImage || ""}
                   showContactPerson={false}
                   address={profile.address || {}}
@@ -209,61 +222,63 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 
                 <ContactPersonCard
                   contacts={contacts || []}
-                  edit={true}
-                  isLoading={isLoading}
+                  edit={isOwner}
+                  recruiterId={`${id}`}
+                  // isLoading={isLoading}
                 />
               </>
             )}
+            {isOwner && (
+              <Card>
+                <CardContent className="flex flex-col items-center gap-4 p-6">
+                  <div className="text-center dark:text-slate-200">
+                    <h3 className="font-bold">Profile Visibility</h3>
+                    <p>{profile.visible ? "Visible" : "Hidden"}</p>
+                  </div>
 
-            <Card>
-              <CardContent className="flex flex-col items-center gap-4 p-6">
-                <div className="text-center dark:text-slate-200">
-                  <h3 className="font-bold">Profile Visibility</h3>
-                  <p>{profile.visible ? "Visible" : "Hidden"}</p>
-                </div>
-
-                <visibilityFetcher.Form
-                  method="post"
-                  className="mb-2 flex flex-row items-center gap-2"
-                >
-                  <Button
-                    type="submit"
-                    name="intent"
-                    value="hide"
-                    variant="ghost"
-                    size="icon"
-                    className={
-                      profile.visible
-                        ? "text-gray-400"
-                        : "text-black dark:text-white"
-                    }
+                  <visibilityFetcher.Form
+                    method="post"
+                    className="mb-2 flex flex-row items-center gap-2"
                   >
-                    <EyeOff size={20} />
-                  </Button>
+                    <Button
+                      type="submit"
+                      name="intent"
+                      value="hide"
+                      variant="ghost"
+                      size="icon"
+                      className={
+                        profile.visible
+                          ? "text-gray-400"
+                          : "text-black dark:text-white"
+                      }
+                    >
+                      <EyeOff size={20} />
+                    </Button>
 
-                  <ToggleButton
-                    enabled={profile.visible}
-                    onChange={handleVisibilityChange}
-                    value={String(profile.visible)}
-                  />
+                    <ToggleButton
+                      enabled={profile.visible}
+                      onChange={handleVisibilityChange}
+                      value={String(profile.visible)}
+                    />
 
-                  <Button
-                    type="submit"
-                    name="intent"
-                    value="show"
-                    variant="ghost"
-                    size="icon"
-                    className={
-                      profile.visible
-                        ? "text-black dark:text-white"
-                        : "text-gray-400"
-                    }
-                  >
-                    <Eye size={20} />
-                  </Button>
-                </visibilityFetcher.Form>
-              </CardContent>
-            </Card>
+                    <Button
+                      type="submit"
+                      name="intent"
+                      value="show"
+                      variant="ghost"
+                      size="icon"
+                      className={
+                        profile.visible
+                          ? "text-black dark:text-white"
+                          : "text-gray-400"
+                      }
+                    >
+                      <Eye size={20} />
+                    </Button>
+                  </visibilityFetcher.Form>
+                </CardContent>
+              </Card>
+            )}
           </aside>
 
           {/* Main Content */}
@@ -283,15 +298,25 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                     </TabsTrigger>
                   </TabsList>
 
-                  <div className="flex gap-2">
-                    <Button variant="outline" className="">
-                      <Link to="/recruiter/matchagents">Match Agents</Link>
-                    </Button>
-
-                    <Button asChild>
-                      <Link to="/recruiter/edit">Edit</Link>
-                    </Button>
-                  </div>
+                  {isOwner && (
+                    <div className="flex gap-2">
+                      {/* <MatchAgentButton
+                      variant="outline"
+                      matchAgents={matchAgents}
+                      onAddMatchAgent={handleAddMatchAgent}
+                      onDeleteMatchAgent={handleDeleteMatchAgent}
+                      maxAgents={4}
+                    /> */}
+                      <Button variant="outline">
+                        <Link to={`/recruiter/${id}/matchagents`}>
+                          Match Agents
+                        </Link>
+                      </Button>
+                      <Button asChild>
+                        <Link to={`/recruiter/${id}/edit`}>Edit</Link>
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
                 <TabsContent value="profile">
@@ -424,10 +449,14 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 
 export async function action({ request }: Route.ActionArgs) {
   const userId = await getUser(request);
-  if (!userId) return new Response("Unauthorized", { status: 401 });
+  if (!userId) {
+    return new Response("Unauthorized", { status: 401 });
+  }
 
   const recruiter = await Recruiter.findOne({ userId });
-  if (!recruiter) return new Response("Recruiter not found", { status: 404 });
+  if (!recruiter) {
+    return new Response("Recruiter not found", { status: 404 });
+  }
 
   const formData = await request.formData();
   const intent = formData.get("intent");
@@ -442,7 +471,6 @@ export async function action({ request }: Route.ActionArgs) {
     { userId },
     { $set: { visible: intent === "show" } },
   );
-  console.log("✅ Efter toggle:", recruiter.visible); // Log efter ændring
 
   return new Response("Visibility updated", { status: 200 });
 }

@@ -22,7 +22,9 @@ interface ContactPerson {
   isPrimary: boolean;
 }
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { id } = params;
+
   const benefits = await Benefit.find({});
 
   const mappedBenefits = benefits.map((benefit) => ({
@@ -37,18 +39,17 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!user) {
     throw new Error("User not found");
   }
-  const recruiter = await Recruiter.findOne({ userId: user._id }).populate(
-    "benefits",
-  );
-  // Transform the real data to match the expected format in the component
+  const recruiter = await Recruiter.findById(id).populate("benefits");
   if (!recruiter) {
     throw new Error("Recruiter not found");
   }
 
-  const profile = await Recruiter.findOne({ userId: user._id })
-    .populate<{
-      benefits: BenefitType[];
-    }>("benefits")
+  if (user._id.toString() !== recruiter.userId.toString()) {
+    throw new Error("User does not have permission to edit this recruiter");
+  }
+
+  const profile = await Recruiter.findById(id)
+    .populate<{ benefits: BenefitType[] }>("benefits")
     .populate<{ userId: UserType }>("userId")
     .lean();
 
@@ -58,10 +59,11 @@ export async function loader({ request }: Route.LoaderArgs) {
       benefit._id ? benefit._id.toString() : benefit.toString(),
     ) || [];
 
-  return { profile, mappedBenefits, benefitIds };
+  return { profile, mappedBenefits, benefitIds, id };
 }
 
 export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
+  const { id } = loaderData;
   const navigate = useNavigate();
 
   const { profile, mappedBenefits, benefitIds } = loaderData;
@@ -84,7 +86,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) navigate("/recruiter");
+        if (!open) navigate(`/recruiter/${id}`); // Close the dialog and navigate back to the recruiter profile
       }}
     >
       <DialogContent className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900">
@@ -260,10 +262,13 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export async function action({ request }: Route.ActionArgs) {
+export async function action({ params, request }: Route.ActionArgs) {
+  const { id } = params;
+
   try {
     const currentUser = await getUser(request);
     if (!currentUser) return redirect("/signin");
+    if (!id) throw new Error("Recruiter ID is missing");
 
     const formData = await request.formData();
     const selectedBenefits = formData
@@ -271,10 +276,17 @@ export async function action({ request }: Route.ActionArgs) {
       .map((b) => b.toString())
       .filter((id) => id.trim() !== ""); // Filter out empty strings
 
-    const existingRecruiter = await Recruiter.findOne({
-      userId: currentUser._id,
-    });
+    // Debug log removed to prevent information leakage in production.
+
+    const existingRecruiter = await Recruiter.findById(id);
     if (!existingRecruiter) throw new Error("Recruiter profile not found");
+
+    // Check if the logged-in user is the owner of the recruiter profile
+    if (existingRecruiter.userId.toString() !== currentUser._id.toString()) {
+      throw new Error(
+        "You do not have permission to edit this recruiter profile",
+      );
+    }
 
     // 🔁 Only override if new value is provided
     const updatedRecruiterData = {
@@ -333,7 +345,7 @@ export async function action({ request }: Route.ActionArgs) {
     );
 
     console.log("✅ Recruiter updated:", result);
-    return redirect("/recruiter");
+    return redirect(`/recruiter/${id}`);
   } catch (err) {
     console.error("❌ ACTION ERROR", err);
     throw err;
