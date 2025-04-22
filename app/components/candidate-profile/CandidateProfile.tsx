@@ -208,7 +208,7 @@ export default function CandidateProfile({
             {isOwner && <Button>Edit profile</Button>}
           </div>
           <div className="hidden lg:block">
-            <AttachmentsCard />
+            <AttachmentsCard editable={true} />
           </div>
           <div className="hidden lg:block">
             <SimilarCandidates candidates={similarCandidates} />

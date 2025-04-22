@@ -1,13 +1,14 @@
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { CircleArrowDown } from "lucide-react";
 import { Separator } from "../ui/separator";
+import EditButton from "../EditButton";
 
 interface Attachment {
   title: string;
   file: string;
 }
 
-export default function AttachmentCard() {
+export default function AttachmentCard({ editable }: { editable?: boolean }) {
   //dummydata to check the UI
   const attachments: Attachment[] = [
     { title: "CV", file: "cv.pdf" },
@@ -19,6 +20,7 @@ export default function AttachmentCard() {
     <Card>
       <CardHeader>
         <CardTitle>Attachments</CardTitle>
+        {editable && <EditButton to="edit-attachments" title="Edit skills" />}
       </CardHeader>
 
       <CardContent>
