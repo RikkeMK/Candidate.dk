@@ -1,3 +1,7 @@
+"use client";
+
+import type React from "react";
+
 import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import { Bookmark } from "lucide-react";
@@ -7,12 +11,15 @@ import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { CandidateType } from "~/db/models/Candidate";
+import { useFetcher } from "react-router";
+import { objectIdToString } from "~/lib/objectId";
+import { useState } from "react";
 
 /*===============================================
 =         Candidate Card Component            =
 ===============================================*/
 
-// Update props to expect the raw type
+// Update props to expect the raw type and isBookmarked
 interface CandidateCardProps {
   candidate: Omit<
     CandidateType,
@@ -22,6 +29,7 @@ interface CandidateCardProps {
     educationId?: EducationType;
     skills?: SkillType[];
     programs?: ProgramType[];
+    isBookmarked?: boolean;
   };
   className?: string;
 }
@@ -30,6 +38,12 @@ export default function CandidateCard({
   candidate,
   className,
 }: CandidateCardProps) {
+  const fetcher = useFetcher();
+  // Initialize bookmark state from props or default to false
+  const [isBookmarked, setIsBookmarked] = useState(
+    candidate.isBookmarked || false,
+  );
+
   // --- Transform raw data for display ---
   const candidateName = candidate.userId?.firstName;
   const positionTitle = candidate.educationId?.title;
@@ -51,8 +65,22 @@ export default function CandidateCard({
   const descriptionText = candidate.description;
   const profileImageUrl = candidate.userId?.avatar;
   const category = positionTitle; // Or derive differently if needed
-  const isBookmarked = false; // Placeholder
   // --- End Transformation ---
+
+  // Handle bookmark toggle with optimistic UI update
+  const handleBookmarkToggle = (e: React.MouseEvent) => {
+    e.preventDefault(); // Prevent navigation if inside a link
+    e.stopPropagation(); // Prevent event bubbling
+
+    // Optimistically update UI
+    setIsBookmarked(!isBookmarked);
+
+    // Submit the form
+    const formData = new FormData();
+    formData.append("_action", "toggleSave");
+    formData.append("candidateId", objectIdToString(candidate._id));
+    fetcher.submit(formData, { method: "post" });
+  };
 
   return (
     <Card className={`h-[300px] overflow-hidden py-0 ${className}`}>
@@ -70,11 +98,17 @@ export default function CandidateCard({
         </div>
         <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
           <button
-            className="absolute top-4 right-4 text-gray-400 hover:text-blue-600"
+            type="button"
+            onClick={handleBookmarkToggle}
+            className={`absolute top-4 right-4 ${
+              isBookmarked ? "text-blue-600" : "text-gray-400"
+            } transition-colors hover:text-blue-600`}
             aria-label={isBookmarked ? "Remove bookmark" : "Add bookmark"}
+            disabled={fetcher.state !== "idle"}
           >
             <Bookmark fill={isBookmarked ? "currentColor" : "none"} />
           </button>
+
           <div className="mb-3">
             <h3 className="truncate text-lg font-semibold">{candidateName}</h3>
             <div className="truncate text-sm text-gray-600">
@@ -100,10 +134,15 @@ export default function CandidateCard({
 
       {/* Mobile Layout - Uses transformed variables */}
       <CardContent className="relative flex h-full flex-col p-4 sm:hidden">
-        {/* ... (Bookmark Icon) ... */}
+        {/* Update mobile bookmark button */}
         <button
-          className="absolute top-4 right-4 text-gray-400 hover:text-blue-600"
+          type="button"
+          onClick={handleBookmarkToggle}
+          className={`absolute top-4 right-4 ${
+            isBookmarked ? "text-blue-600" : "text-gray-400"
+          } transition-colors hover:text-blue-600`}
           aria-label={isBookmarked ? "Remove bookmark" : "Add bookmark"}
+          disabled={fetcher.state !== "idle"}
         >
           <Bookmark fill={isBookmarked ? "currentColor" : "none"} />
         </button>

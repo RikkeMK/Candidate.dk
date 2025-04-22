@@ -1,3 +1,5 @@
+"use client";
+
 import type { Route } from "./+types/home";
 import Hero from "~/components/Hero";
 import SearchControls from "~/components/SearchControls";
@@ -13,6 +15,8 @@ import type { ProgramType } from "~/db/models/Program";
 import FilterSidebar from "~/components/FilterSidebar";
 import { Link, useNavigation, useSearchParams } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
+import { getUser } from "~/services/auth.server";
+import Recruiter from "~/db/models/Recruiter";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -39,7 +43,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // Add back employmentType if needed later
 
   // Build query for MongoDB
-  let query: any = {};
+  const query: any = {};
 
   // Add skills filter
   if (skillsParams.length > 0) {
@@ -113,10 +117,25 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     Program.find().lean(),
   ]);
 
-  // Return candidates and filter data
+  // Get current user to check bookmarked status
+  const currentUser = await getUser(request);
+  let bookmarkedCandidates: string[] = [];
+
+  if (currentUser) {
+    const recruiter = await Recruiter.findOne({ userId: currentUser._id });
+    if (recruiter && recruiter.bookmarkedCandidates) {
+      bookmarkedCandidates = recruiter.bookmarkedCandidates.map((id) =>
+        id.toString(),
+      );
+    }
+  }
+
+  // Return candidates and filter data with bookmarked status
   return {
-    // Return raw candidates array
-    candidates: candidates,
+    candidates: candidates.map((candidate) => ({
+      ...candidate,
+      isBookmarked: bookmarkedCandidates.includes(candidate._id.toString()),
+    })),
     educations: educationsData,
     skills: skillsData,
     programs: programsData,
@@ -180,4 +199,63 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </div>
     </main>
   );
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  console.log("Action triggered");
+
+  // Get the current user
+  const currentUser = await getUser(request);
+  if (!currentUser) {
+    return { error: "You must be logged in to bookmark candidates" };
+  }
+
+  const formData = new URLSearchParams(await request.text());
+  const actionType = formData.get("_action");
+
+  // Handle form submission for toggling bookmark
+  if (actionType === "toggleSave") {
+    const candidateId = formData.get("candidateId");
+    if (!candidateId) {
+      return { error: "Candidate ID is required" };
+    }
+
+    try {
+      // Find the candidate to ensure it exists
+      const candidate = await Candidate.findById(candidateId);
+      if (!candidate) {
+        return { error: "Candidate not found" };
+      }
+
+      // Find the recruiter profile for the current user
+      const recruiter = await Recruiter.findOne({ userId: currentUser._id });
+      if (!recruiter) {
+        return { error: "Recruiter profile not found" };
+      }
+
+      // Check if the candidate is already bookmarked
+      const isBookmarked = recruiter.bookmarkedCandidates.some(
+        (id) => id.toString() === candidateId,
+      );
+
+      if (isBookmarked) {
+        // Remove the candidate from bookmarks
+        await Recruiter.findByIdAndUpdate(recruiter._id, {
+          $pull: { bookmarkedCandidates: candidateId },
+        });
+        return { success: true, isBookmarked: false };
+      } else {
+        // Add the candidate to bookmarks
+        await Recruiter.findByIdAndUpdate(recruiter._id, {
+          $addToSet: { bookmarkedCandidates: candidateId },
+        });
+        return { success: true, isBookmarked: true };
+      }
+    } catch (error) {
+      console.error("Error toggling bookmark:", error);
+      return { error: "Failed to update bookmark" };
+    }
+  }
+
+  return null;
 }
