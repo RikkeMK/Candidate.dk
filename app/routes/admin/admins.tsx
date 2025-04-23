@@ -36,6 +36,7 @@ import type { Route } from "./+types/admins";
 import type { ActionFunctionArgs, MetaArgs } from "react-router";
 import { Form } from "react-router";
 import AdminCreationDialog from "~/components/AdminCreationDialog";
+import DeleteUserForm from "~/components/DeleteUserForm";
 
 export function meta({}: MetaArgs) {
   return [
@@ -182,31 +183,10 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
                       : "Unknown"}
                   </TableCell>
                   <TableCell>
-                    <Form method="post">
-                      <input
-                        type="hidden"
-                        name="userId"
-                        value={objectIdToString(admin._id)}
-                      />
-                      <input type="hidden" name="intent" value="remove-admin" />
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        type="submit"
-                        className="text-red-500 hover:bg-red-100 hover:text-red-700"
-                        onClick={(e) => {
-                          if (
-                            !confirm(
-                              `Are you sure you want to remove admin role from ${admin.firstName}?`,
-                            )
-                          ) {
-                            e.preventDefault();
-                          }
-                        }}
-                      >
-                        Delete
-                      </Button>
-                    </Form>
+                    <DeleteUserForm
+                      userId={objectIdToString(admin._id)}
+                      prev={`${admin.firstName} ${admin.lastName}`}
+                    />
                   </TableCell>
                 </TableRow>
               ))
