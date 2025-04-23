@@ -45,7 +45,6 @@ export async function action({ request, params }: Route.ActionArgs) {
         await session.abortTransaction();
         console.error("Error during deletion:", error);
         return {
-          success: false,
           error: error instanceof Error ? error.message : String(error),
         };
       } finally {
@@ -56,7 +55,33 @@ export async function action({ request, params }: Route.ActionArgs) {
       break;
     }
     case "program": {
-      response = await Program.deleteOne({ _id: itemId });
+      const session = await mongoose.startSession();
+      try {
+        session.startTransaction();
+
+        // Delete the program from the database
+        response = await Program.deleteOne({ _id: itemId }).session(session);
+
+        // Remove references to the program from candidates
+        await Candidate.updateMany(
+          { programs: itemId },
+          { $pull: { programs: itemId } },
+        ).session(session);
+
+        // Commit the transaction if all operations are successful
+        await session.commitTransaction();
+      } catch (error) {
+        // If any operation fails, abort the transaction
+        await session.abortTransaction();
+        console.error("Error during deletion:", error);
+        return {
+          error: error instanceof Error ? error.message : String(error),
+        };
+      } finally {
+        // End the session
+        session.endSession();
+      }
+
       break;
     }
     case "prompt": {
