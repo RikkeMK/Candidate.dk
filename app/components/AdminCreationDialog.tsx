@@ -7,18 +7,23 @@ import {
   DialogTrigger,
 } from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
-import { Form } from "react-router";
+import { Form, useActionData } from "react-router";
 import { Input } from "~/components/ui/input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function AdminCreationDialog() {
   const [open, setOpen] = useState(false);
+  const actionData = useActionData();
 
-  // Close dialog after form submission
-  const handleSubmit = (e: React.FormEvent) => {
-    // Form will be submitted normally, this is just to close the dialog
-    // The actual form processing happens in the action function
-  };
+  // Close dialog after successful admin creation
+  useEffect(() => {
+    if (
+      actionData?.success &&
+      actionData?.message?.includes("created successfully")
+    ) {
+      setOpen(false);
+    }
+  }, [actionData]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -33,7 +38,7 @@ export default function AdminCreationDialog() {
           </DialogDescription>
         </DialogHeader>
 
-        <Form method="post" className="space-y-4" onSubmit={handleSubmit}>
+        <Form method="post" className="space-y-4">
           <input type="hidden" name="intent" value="create-admin" />
 
           <div className="space-y-2">
@@ -98,6 +103,10 @@ export default function AdminCreationDialog() {
               required
             />
           </div>
+
+          {actionData?.error && (
+            <div className="text-sm text-red-500">{actionData.error}</div>
+          )}
 
           <div className="flex justify-end space-x-2 pt-4">
             <Button
