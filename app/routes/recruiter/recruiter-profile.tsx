@@ -38,6 +38,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import mongoose from "mongoose";
+import DeleteBookmarkForm from "~/components/DeleteBookmarkForm";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { id } = params;

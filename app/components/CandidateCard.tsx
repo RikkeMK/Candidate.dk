@@ -14,6 +14,7 @@ import type { CandidateType } from "~/db/models/Candidate";
 import { useFetcher } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 import { useState } from "react";
+import DeleteBookmarkForm from "./DeleteBookmarkForm";
 
 /*===============================================
 =         Candidate Card Component            =
@@ -97,17 +98,28 @@ export default function CandidateCard({
           </div>
         </div>
         <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
-          <button
-            type="button"
-            onClick={handleBookmarkToggle}
-            className={`absolute top-4 right-4 ${
-              isBookmarked ? "text-blue-600" : "text-gray-400"
-            } transition-colors hover:text-blue-600`}
-            aria-label={isBookmarked ? "Remove bookmark" : "Add bookmark"}
-            disabled={fetcher.state !== "idle"}
-          >
-            <Bookmark fill={isBookmarked ? "currentColor" : "none"} />
-          </button>
+          {isBookmarked ? (
+            <div
+              className="absolute top-4 right-4 z-10 text-blue-600"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <DeleteBookmarkForm
+                itemId={objectIdToString(candidate._id)}
+                location="candidates"
+                prev={candidateName || "this candidate"}
+              />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleBookmarkToggle}
+              className="absolute top-4 right-4 z-10 text-gray-400 transition-colors hover:text-blue-600"
+              aria-label="Add bookmark"
+              disabled={fetcher.state !== "idle"}
+            >
+              <Bookmark fill="none" />
+            </button>
+          )}
 
           <div className="mb-3">
             <h3 className="truncate text-lg font-semibold">{candidateName}</h3>
@@ -135,17 +147,29 @@ export default function CandidateCard({
       {/* Mobile Layout - Uses transformed variables */}
       <CardContent className="relative flex h-full flex-col p-4 sm:hidden">
         {/* Update mobile bookmark button */}
-        <button
-          type="button"
-          onClick={handleBookmarkToggle}
-          className={`absolute top-4 right-4 ${
-            isBookmarked ? "text-blue-600" : "text-gray-400"
-          } transition-colors hover:text-blue-600`}
-          aria-label={isBookmarked ? "Remove bookmark" : "Add bookmark"}
-          disabled={fetcher.state !== "idle"}
-        >
-          <Bookmark fill={isBookmarked ? "currentColor" : "none"} />
-        </button>
+        {isBookmarked ? (
+          <div
+            className="absolute top-4 right-4 z-10 text-blue-600"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <DeleteBookmarkForm
+              itemId={objectIdToString(candidate._id)}
+              location="candidates"
+              prev={candidateName || "this candidate"}
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={handleBookmarkToggle}
+            className="absolute top-4 right-4 z-10 text-gray-400 transition-colors hover:text-blue-600"
+            aria-label="Add bookmark"
+            disabled={fetcher.state !== "idle"}
+          >
+            <Bookmark fill="none" />
+          </button>
+        )}
+
         <div className="mb-3 flex items-start gap-3">
           <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-full border-2 border-[#252887]">
             <img
