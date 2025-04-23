@@ -13,7 +13,7 @@ import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "../+types/candidate";
 import Candidate from "~/db/models/Candidate";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
-import { uploadAttachment } from "~/services/fileHandler/cloudinary-upload";
+import { uploadAttachment } from "~/services/fileHandler/cloudinary-upload.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserFromSession(request);
@@ -78,6 +78,7 @@ export default function EditAttachments() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  console.log("Action function called");
   const user = await getUserFromSession(request);
   if (!user) {
     return redirect("/signin");
@@ -90,8 +91,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   const uploadHandler = async (fileUpload: FileUpload) => {
     if (fileUpload.fieldName === "attachment") {
-      const stream = fileUpload.stream();
-      const uploadResult = await uploadAttachment(stream, "attachments");
+      const uploadResult = await uploadAttachment(fileUpload, "attachments");
       return uploadResult.secure_url; // Return the uploaded file URL
     }
   };
