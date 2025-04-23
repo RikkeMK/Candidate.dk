@@ -93,7 +93,35 @@ export async function action({ request, params }: Route.ActionArgs) {
       break;
     }
     case "competence": {
-      response = await PersonalCompetences.deleteOne({ _id: itemId });
+      const session = await mongoose.startSession();
+      try {
+        session.startTransaction();
+
+        // Delete the competence from the database
+        response = await PersonalCompetences.deleteOne({ _id: itemId }).session(
+          session,
+        );
+
+        // Remove references to the competence from candidates
+        await Candidate.updateMany(
+          { personalCompetences: itemId },
+          { $pull: { personalCompetences: itemId } },
+        ).session(session);
+
+        // Commit the transaction if all operations are successful
+        await session.commitTransaction();
+      } catch (error) {
+        // If any operation fails, abort the transaction
+        await session.abortTransaction();
+        console.error("Error during deletion:", error);
+        return {
+          error: error instanceof Error ? error.message : String(error),
+        };
+      } finally {
+        // End the session
+        session.endSession();
+      }
+
       break;
     }
     case "language": {
