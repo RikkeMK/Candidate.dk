@@ -221,16 +221,18 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
 export async function action({ request }: ActionFunctionArgs) {
   // Get the form data from the request
   const formData = await request.formData();
-  const userId = formData.get("userId");
   const intent = formData.get("intent");
 
-  // Validate the data
-  if (!userId) {
-    return { error: "User ID is required" };
-  }
+  // Handle admin deletion
+  if (intent === "remove-admin") {
+    const userId = formData.get("userId");
 
-  try {
-    if (intent === "remove-admin") {
+    // Validate the data
+    if (!userId) {
+      return { error: "User ID is required" };
+    }
+
+    try {
       // Find the user and update their role
       const updatedUser = await User.findByIdAndUpdate(
         userId,
@@ -247,15 +249,63 @@ export async function action({ request }: ActionFunctionArgs) {
         success: true,
         message: `Admin role removed from ${updatedUser.firstName} ${updatedUser.lastName}`,
       };
+    } catch (error) {
+      console.error("Error removing admin role:", error);
+      return {
+        error: "Failed to remove admin role",
+        details: error instanceof Error ? error.message : String(error),
+      };
     }
-
-    // If intent is not recognized
-    return { error: "Invalid action" };
-  } catch (error) {
-    console.error("Error removing admin role:", error);
-    return {
-      error: "Failed to remove admin role",
-      details: error.message,
-    };
   }
+
+  // Handle admin creation
+  if (intent === "create-admin") {
+    try {
+      const email = formData.get("email") as string;
+      const password = formData.get("password") as string;
+      const confirmPassword = formData.get("confirmPassword") as string;
+      const firstName = formData.get("firstName") as string;
+      const lastName = formData.get("lastName") as string;
+
+      // Validate required fields
+      if (!email || !password || !firstName || !lastName) {
+        return { error: "All fields are required" };
+      }
+
+      // Validate password match
+      if (password !== confirmPassword) {
+        return { error: "Passwords do not match" };
+      }
+
+      // Check if user with this email already exists
+      const existingUser = await User.findOne({ email });
+      if (existingUser) {
+        return { error: "A user with this email already exists" };
+      }
+
+      // Create new admin user
+      const newAdmin = await User.create({
+        email,
+        password, // Note: In a real app, you'd hash this password
+        firstName,
+        lastName,
+        role: "admin",
+        emailVerified: true, // Admin accounts are pre-verified
+      });
+
+      return {
+        success: true,
+        message: `New admin ${firstName} ${lastName} created successfully`,
+      };
+    } catch (error) {
+      console.error("Error creating admin:", error);
+      return {
+        error: "Failed to create admin",
+        details: error instanceof Error ? error.message : String(error),
+      };
+    }
+  }
+
+  // If intent is not recognized
+  return { error: "Invalid action" };
 }
