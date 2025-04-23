@@ -36,8 +36,8 @@ export default function RecruiterInfo({
   const hasRequired = Boolean(
     recruiter?.companyName &&
       recruiter.address?.city &&
-      recruiter.address.street &&
-      recruiter.address.postalCode,
+      recruiter.address?.street &&
+      recruiter.address?.postalCode,
   );
 
   const title = hasRequired
