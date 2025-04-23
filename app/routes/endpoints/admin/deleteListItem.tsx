@@ -27,15 +27,15 @@ export async function action({ request, params }: Route.ActionArgs) {
 
         // Remove references to the skill from candidates
         await Candidate.updateMany(
-          { skills: itemId },
-          { $pull: { skills: itemId } },
+          { skills: itemId }, // Find candidates with the skill
+          { $pull: { skills: itemId } }, // Remove the skill from the candidates
         ).session(session);
 
-        // Remove references to the skills from recruter match agents
+        // Remove references to the skill from recruiter match agents
         await Recruiter.updateMany(
-          { "matchAgent.skills": itemId },
-          { $pull: { "matchAgent.$[element].skills": itemId } },
-          { arrayFilters: [{ "element.skills": itemId }] },
+          { "matchAgent.skills": itemId }, // Find recruiters with the skill in their match agents
+          { $pull: { "matchAgent.$[element].skills": itemId } }, // Remove the skill from the specific match agents
+          { arrayFilters: [{ "element.skills": itemId }] }, // Filter to only update match agents containing the skill
         ).session(session);
 
         // Commit the transaction if all operations are successful
@@ -84,6 +84,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
       break;
     }
+    // This will be set up later when prompts are implemented. For now just a simple delete without transaction
     case "prompt": {
       response = await Prompt.deleteOne({ _id: itemId });
       break;
@@ -181,5 +182,6 @@ export async function action({ request, params }: Route.ActionArgs) {
       break;
     }
   }
+  // Return the response to the client if the deletion was successful
   return response;
 }
