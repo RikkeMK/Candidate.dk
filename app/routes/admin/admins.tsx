@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-
 import {
   type ColumnDef,
   getCoreRowModel,
@@ -34,7 +33,7 @@ import {
 import User, { type UserType } from "~/db/models/User";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/admins";
-import type { MetaArgs } from "react-router";
+import type { ActionFunctionArgs, MetaArgs } from "react-router";
 import { Form } from "react-router";
 
 export function meta({}: MetaArgs) {
@@ -171,8 +170,8 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
                 </TableCell>
               </TableRow>
             ) : (
-              admins.map((admin: UserType) => (
-                <TableRow key={admin._id}>
+              admins.map((admin) => (
+                <TableRow key={objectIdToString(admin._id)}>
                   <TableCell className="p-4 pl-1 font-medium">
                     {admin.firstName} {admin.lastName}
                   </TableCell>
@@ -219,7 +218,7 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export async function action({ request }) {
+export async function action({ request }: ActionFunctionArgs) {
   // Get the form data from the request
   const formData = await request.formData();
   const userId = formData.get("userId");
