@@ -35,6 +35,7 @@ import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/admins";
 import type { ActionFunctionArgs, MetaArgs } from "react-router";
 import { Form } from "react-router";
+import AdminCreationDialog from "~/components/AdminCreationDialog";
 
 export function meta({}: MetaArgs) {
   return [
@@ -147,10 +148,9 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
       <h1 className="mb-4 text-2xl font-bold text-gray-800">Admins</h1>
 
       <div className="w-full">
-        {/* Add filter input */}
-
+        {/* Replace the Add New Admin button with the Dialog component */}
         <div className="my-4 flex justify-end">
-          <Button variant="outline">Add New Admin</Button>
+          <AdminCreationDialog />
         </div>
 
         <Table>
