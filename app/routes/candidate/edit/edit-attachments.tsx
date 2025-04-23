@@ -91,17 +91,14 @@ export async function action({ request }: Route.ActionArgs) {
   const uploadHandler = async (fileUpload: FileUpload) => {
     if (fileUpload.fieldName === "attachment") {
       const stream = fileUpload.stream();
-      const uploadResult = await uploadAttachment(
-        stream,
-        "candidate_attachments",
-      );
+      const uploadResult = await uploadAttachment(stream, "attachments");
       return uploadResult.secure_url; // Return the uploaded file URL
     }
   };
 
   const formData = await parseFormData(request, uploadHandler);
 
-  const file = formData.get("attachment") as string | null;
+  const file = formData.get("attachment") as File | null;
   const title = formData.get("title") as string | null;
 
   if (!file) {
