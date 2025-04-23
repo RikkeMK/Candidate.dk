@@ -89,7 +89,33 @@ export async function action({ request, params }: Route.ActionArgs) {
       break;
     }
     case "education": {
-      response = await Education.deleteOne({ _id: itemId });
+      const session = await mongoose.startSession();
+      try {
+        session.startTransaction();
+
+        // Delete the education from the database
+        response = await Education.deleteOne({ _id: itemId }).session(session);
+
+        // Remove references to the education from candidates
+        await Candidate.updateMany(
+          { educationId: itemId },
+          { $set: { educationId: null } },
+        ).session(session);
+
+        // Commit the transaction if all operations are successful
+        await session.commitTransaction();
+      } catch (error) {
+        // If any operation fails, abort the transaction
+        await session.abortTransaction();
+        console.error("Error during deletion:", error);
+        return {
+          error: error instanceof Error ? error.message : String(error),
+        };
+      } finally {
+        // End the session
+        session.endSession();
+      }
+
       break;
     }
     case "competence": {
