@@ -534,14 +534,15 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                     )}
                   </div>
                   {/* Bookmarked candidates section */}
-                  {bookmarkedCandidates.length > 0 && (
-                    <Card className="mt-16 mb-8">
-                      <CardContent className="p-6">
-                        <div className="mb-4 flex items-center justify-between">
-                          <h2 className="text-xl font-bold text-[#252887]">
-                            Bookmarked candidates
-                          </h2>
-                        </div>
+                  <Card className="mt-16 mb-8">
+                    <CardContent className="p-6">
+                      <div className="mb-4 flex items-center justify-between">
+                        <h2 className="text-xl font-bold text-[#252887]">
+                          Bookmarked candidates
+                        </h2>
+                      </div>
+
+                      {bookmarkedCandidates.length > 0 ? (
                         <div className="space-y-4">
                           {bookmarkedCandidates.map((candidate) => (
                             <div
@@ -588,9 +589,19 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                             </div>
                           ))}
                         </div>
-                      </CardContent>
-                    </Card>
-                  )}
+                      ) : (
+                        <div className="rounded-lg bg-gray-50 p-6 text-center">
+                          <p className="text-gray-500">
+                            You haven't bookmarked any candidates yet.
+                          </p>
+                          <p className="mt-2 text-sm text-gray-400">
+                            Bookmark candidates that you're interested in to
+                            keep track of them here.
+                          </p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
                 </TabsContent>
               </Tabs>
             </div>
