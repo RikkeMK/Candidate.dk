@@ -350,6 +350,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                         method="post"
                         replace
                         className="space-y-2"
+                      >
                         <input
                           type="hidden"
                           name="intent"
@@ -360,6 +361,17 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                           rows={4}
                           value={descDraft}
                           onChange={(e) => setDescDraft(e.currentTarget.value)}
+                          className="w-full"
+                        />
+                        <div className="flex gap-2">
+                          <Button size="sm" type="submit">
+                            <Check size={16} className="mr-1 inline" /> Save
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setDescDraft(profile.description || "");
                               setIsEditingDesc(false);
                             }}
                           >
@@ -429,6 +441,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                                   candidate.userId.avatar ||
                                   "/images/company-day.webp"
                                 }
+                                alt={`${candidate.userId.firstName}'s avatar`}
                                 className="mb-4 h-80 w-full object-cover object-top lg:h-96 xl:h-80"
                               />
                               <div className="my-4 px-4">
@@ -438,6 +451,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                                 </h3>
                                 <div className="mt-2">
                                   <div className="flex flex-wrap gap-1">
+                                    {candidate.skills.length > 0 ? (
                                       candidate.skills.map(
                                         (skill: SkillType) => (
                                           <Badge
