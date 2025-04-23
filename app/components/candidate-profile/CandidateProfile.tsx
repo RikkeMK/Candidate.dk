@@ -17,18 +17,25 @@ import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
+import type { PromptType } from "~/db/models/Prompt";
 
 export type ViewMode = "public" | "owner";
 
 export type PopulatedCandidateType = Omit<
   CandidateType,
-  "userId" | "educationId" | "skills" | "programs" | "personalCompetences"
+  | "userId"
+  | "educationId"
+  | "skills"
+  | "programs"
+  | "personalCompetences"
+  | "prompts"
 > & {
   userId?: UserType;
   educationId?: EducationType;
   skills?: SkillType[];
   programs?: ProgramType[];
   personalCompetences?: PersonalCompetenceType[];
+  prompts?: PromptType[];
 };
 
 interface CandidateProfileProps {
@@ -133,7 +140,7 @@ export default function CandidateProfile({
         {/* Mobile: Prompts */}
         <div className="order-10 md:hidden">
           <div className="h-0.5 w-full bg-gray-400"></div>
-          <Prompts editable={isOwner} />
+          <Prompts editable={isOwner} prompts={candidate.prompts} />
         </div>
 
         {/* Mobile: Attachments */}

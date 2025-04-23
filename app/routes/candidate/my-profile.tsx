@@ -11,6 +11,8 @@ import type { ProgramType } from "~/db/models/Program";
 import type { UserType } from "~/db/models/User";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { Route } from "./+types/my-profile";
+import Prompt, { type PromptType } from "~/db/models/Prompt";
+import { X } from "lucide-react";
 
 /*===============================================
 =          Profile page for a candidate          =
@@ -23,6 +25,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   const candidate = await Candidate.findOne({ userId: currentUser._id })
+    .populate<{ prompts: PromptType[] }>("prompts")
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")

@@ -78,5 +78,9 @@ export default [
       route("update/:id", "routes/candidate/edit/edit-timeline-event.tsx"),
     ]),
     route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
+    route(
+      "edit-get-to-know-me",
+      "routes/candidate/edit/edit-get-to-know-me.tsx",
+    ),
   ]),
 ] satisfies RouteConfig;
