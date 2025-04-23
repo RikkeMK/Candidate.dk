@@ -83,6 +83,11 @@ export default function CandidateCard({
     fetcher.submit(formData, { method: "post" });
   };
 
+  // Handle bookmark removal from DeleteBookmarkForm
+  const handleBookmarkRemoved = () => {
+    setIsBookmarked(false);
+  };
+
   return (
     <Card className={`h-[300px] overflow-hidden py-0 ${className}`}>
       {/* Desktop Layout - Uses transformed variables */}
@@ -98,28 +103,32 @@ export default function CandidateCard({
           </div>
         </div>
         <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
-          {isBookmarked ? (
-            <div
-              className="absolute top-4 right-4 z-10 text-blue-600"
-              onClick={(e) => e.stopPropagation()}
-            >
+          <div
+            className="absolute top-4 right-4 z-20"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+          >
+            {isBookmarked ? (
               <DeleteBookmarkForm
                 itemId={objectIdToString(candidate._id)}
                 location="candidates"
                 prev={candidateName || "this candidate"}
+                onBookmarkRemoved={handleBookmarkRemoved}
               />
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleBookmarkToggle}
-              className="absolute top-4 right-4 z-10 text-gray-400 transition-colors hover:text-blue-600"
-              aria-label="Add bookmark"
-              disabled={fetcher.state !== "idle"}
-            >
-              <Bookmark fill="none" />
-            </button>
-          )}
+            ) : (
+              <button
+                type="button"
+                onClick={handleBookmarkToggle}
+                className="text-gray-400 transition-colors hover:text-blue-600"
+                aria-label="Add bookmark"
+                disabled={fetcher.state !== "idle"}
+              >
+                <Bookmark fill="none" />
+              </button>
+            )}
+          </div>
 
           <div className="mb-3">
             <h3 className="truncate text-lg font-semibold">{candidateName}</h3>
@@ -147,28 +156,32 @@ export default function CandidateCard({
       {/* Mobile Layout - Uses transformed variables */}
       <CardContent className="relative flex h-full flex-col p-4 sm:hidden">
         {/* Update mobile bookmark button */}
-        {isBookmarked ? (
-          <div
-            className="absolute top-4 right-4 z-10 text-blue-600"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div
+          className="absolute top-4 right-4 z-20"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+        >
+          {isBookmarked ? (
             <DeleteBookmarkForm
               itemId={objectIdToString(candidate._id)}
               location="candidates"
               prev={candidateName || "this candidate"}
+              onBookmarkRemoved={handleBookmarkRemoved}
             />
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={handleBookmarkToggle}
-            className="absolute top-4 right-4 z-10 text-gray-400 transition-colors hover:text-blue-600"
-            aria-label="Add bookmark"
-            disabled={fetcher.state !== "idle"}
-          >
-            <Bookmark fill="none" />
-          </button>
-        )}
+          ) : (
+            <button
+              type="button"
+              onClick={handleBookmarkToggle}
+              className="text-gray-400 transition-colors hover:text-blue-600"
+              aria-label="Add bookmark"
+              disabled={fetcher.state !== "idle"}
+            >
+              <Bookmark fill="none" />
+            </button>
+          )}
+        </div>
 
         <div className="mb-3 flex items-start gap-3">
           <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-full border-2 border-[#252887]">

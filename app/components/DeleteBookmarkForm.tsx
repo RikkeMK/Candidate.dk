@@ -15,15 +15,19 @@ import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+interface DeleteBookmarkFormProps {
+  itemId: string;
+  location: string;
+  prev?: string;
+  onBookmarkRemoved?: () => void;
+}
+
 export default function DeleteBookmarkForm({
   itemId,
   location,
   prev,
-}: {
-  itemId: string;
-  location: string;
-  prev?: string;
-}) {
+  onBookmarkRemoved,
+}: DeleteBookmarkFormProps) {
   const [open, setOpen] = useState(false);
   const fetcher = useFetcher();
   const busy = fetcher.state !== "idle";
@@ -33,13 +37,18 @@ export default function DeleteBookmarkForm({
       if (fetcher.data.success) {
         toast.success("Removed " + prev + " from bookmarks!");
         setOpen(false);
+
+        // Call the callback to update parent component state
+        if (onBookmarkRemoved) {
+          onBookmarkRemoved();
+        }
       } else {
         toast.error("Failed to remove " + prev + " from bookmarks", {
           duration: 5000,
         });
       }
     }
-  }, [fetcher.data, prev]);
+  }, [fetcher.data, prev, onBookmarkRemoved]);
 
   // Handle bookmark click to open dialog
   const handleBookmarkClick = (e: React.MouseEvent) => {
