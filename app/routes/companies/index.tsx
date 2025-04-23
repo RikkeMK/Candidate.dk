@@ -127,12 +127,12 @@ export default function FindCompaniesPage({
   console.log(companies);
 
   return (
-    <main className="mx-auto max-w-6xl">
+    <main className="m-2 max-w-6xl md:mx-auto">
       <h1 className="py-6 text-2xl font-bold">Find Companies</h1>
 
       <Form
         method="get"
-        className="mb-6 grid-cols-2 space-y-4 rounded-lg md:grid md:gap-4 md:space-y-0 lg:grid-cols-4"
+        className="mb-3 grid-cols-2 space-y-4 rounded-lg md:grid md:gap-4 md:space-y-0 lg:grid-cols-4"
       >
         {/* 1) "search" field */}
         <div>
@@ -181,6 +181,10 @@ export default function FindCompaniesPage({
           Apply Filters
         </Button>
       </Form>
+
+      <p className="mb-2 w-full text-center text-sm font-semibold opacity-75">
+        {companies.length} results
+      </p>
 
       {/* Show the found companies */}
       <section className="grid gap-4">

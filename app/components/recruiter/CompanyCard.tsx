@@ -1,4 +1,4 @@
-import { Building, Clock, MapPin } from "lucide-react";
+import { Briefcase, Building, Clock, MapPin } from "lucide-react";
 import type { ObjectId } from "mongoose";
 import type { SkillType } from "~/db/models/Skill";
 import { objectIdToString } from "~/lib/objectId";
@@ -17,17 +17,18 @@ type CompanyType = {
 };
 
 export default function CompanyCard({ company }: { company: CompanyType }) {
+  console.log(company);
   return (
     <div
       key={objectIdToString(company._id)}
       className="hover:bg-accent flex flex-row rounded-lg border"
     >
-      <div className="max-w-18 min-w-18 overflow-hidden p-2">
-        <img
-          src={company.companyImage || "placeholder-profilepic.jpg"}
-          alt=""
-          className="rounded-md"
-        />
+      <div className="max-w-16 min-w-16 overflow-hidden p-2 md:max-w-22 md:min-w-22">
+        {company.companyImage ? (
+          <img src={company.companyImage} alt="" className="rounded-md" />
+        ) : (
+          <Briefcase className="h-14 w-14 opacity-25 md:h-20 md:w-20" />
+        )}
       </div>
       <div className="flex w-full flex-col md:flex-row">
         <div className="flex grow flex-col p-2">
