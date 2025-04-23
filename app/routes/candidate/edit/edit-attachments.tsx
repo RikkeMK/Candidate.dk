@@ -13,7 +13,7 @@ import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "../+types/candidate";
 import Candidate from "~/db/models/Candidate";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
-import { uploadFile } from "~/services/fileHandler/cloudinary-upload";
+import { uploadAttachment } from "~/services/fileHandler/cloudinary-upload";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserFromSession(request);
@@ -78,11 +78,7 @@ export default function EditAttachments() {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const formData = await request.formData();
-  const file = formData.get("attachment") as File | null;
-  const title = formData.get("title") as string | null;
   const user = await getUserFromSession(request);
-
   if (!user) {
     return redirect("/signin");
   }
@@ -92,6 +88,22 @@ export async function action({ request }: Route.ActionArgs) {
     return redirect("/my-profile");
   }
 
+  const uploadHandler = async (fileUpload: FileUpload) => {
+    if (fileUpload.fieldName === "attachment") {
+      const stream = fileUpload.stream();
+      const uploadResult = await uploadAttachment(
+        stream,
+        "candidate_attachments",
+      );
+      return uploadResult.secure_url; // Return the uploaded file URL
+    }
+  };
+
+  const formData = await parseFormData(request, uploadHandler);
+
+  const file = formData.get("attachment") as string | null;
+  const title = formData.get("title") as string | null;
+
   if (!file) {
     throw new Response("No file uploaded", { status: 400 });
   }
@@ -100,26 +112,15 @@ export async function action({ request }: Route.ActionArgs) {
     throw new Response("No title provided", { status: 400 });
   }
 
-  // Convert the file to a readable stream
-  const stream = file.stream();
+  // Add the attachment to the candidate's attachments array
+  candidate.attachments = candidate.attachments || [];
+  candidate.attachments.push({
+    title,
+    file,
+  });
 
-  try {
-    // Upload the file to Cloudinary
-    const uploadResult = await uploadFile(stream, "candidate_attachments");
+  // Save the updated candidate document
+  await candidate.save();
 
-    // Add the attachment to the candidate's attachments array
-    candidate.attachments = candidate.attachments || [];
-    candidate.attachments.push({
-      title, // Use the user-provided title
-      file: uploadResult.secure_url, // Use the secure URL from Cloudinary
-    });
-
-    // Save the updated candidate document
-    await candidate.save();
-
-    return redirect("/my-profile");
-  } catch (error) {
-    console.error("Error uploading file to Cloudinary:", error);
-    throw new Response("File upload failed", { status: 500 });
-  }
+  return redirect("/my-profile");
 }

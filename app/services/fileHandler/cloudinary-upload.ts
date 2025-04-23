@@ -19,7 +19,7 @@ async function pipeAsyncIterableToWritable(
   writable.end();
 }
 
-export async function uploadFile(
+export async function uploadAttachment(
   data: AsyncIterable<Uint8Array>,
   folder: string,
 ) {
