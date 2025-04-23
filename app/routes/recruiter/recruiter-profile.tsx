@@ -356,13 +356,15 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 className="mb-8 w-full"
               >
                 <div className="mb-4 flex items-center justify-between">
-                  <TabsList>
-                    <TabsTrigger value="profile">Your profile</TabsTrigger>
-                    <TabsTrigger value="bookmarks">
-                      Candidates for you
-                    </TabsTrigger>
-                  </TabsList>
+                  {isOwner && (
+                    <TabsList>
+                      <TabsTrigger value="profile">Your profile</TabsTrigger>
 
+                      <TabsTrigger value="bookmarks">
+                        Candidates for you
+                      </TabsTrigger>
+                    </TabsList>
+                  )}
                   {isOwner && (
                     <div className="flex gap-2">
                       <Button variant="outline">
