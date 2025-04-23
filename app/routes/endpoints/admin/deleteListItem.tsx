@@ -49,7 +49,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         };
       } finally {
         // End the session
-        session.endSession();
+        await session.endSession();
       }
 
       break;
@@ -79,7 +79,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         };
       } finally {
         // End the session
-        session.endSession();
+        await session.endSession();
       }
 
       break;
@@ -114,7 +114,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         };
       } finally {
         // End the session
-        session.endSession();
+        await session.endSession();
       }
 
       break;
@@ -146,7 +146,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         };
       } finally {
         // End the session
-        session.endSession();
+        await session.endSession();
       }
 
       break;
@@ -176,7 +176,7 @@ export async function action({ request, params }: Route.ActionArgs) {
         };
       } finally {
         // End the session
-        session.endSession();
+        await session.endSession();
       }
 
       break;
