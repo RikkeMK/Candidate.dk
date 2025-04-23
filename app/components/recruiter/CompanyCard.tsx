@@ -1,3 +1,4 @@
+import { Building, Clock, MapPin } from "lucide-react";
 import type { ObjectId } from "mongoose";
 import type { SkillType } from "~/db/models/Skill";
 import { objectIdToString } from "~/lib/objectId";
@@ -7,6 +8,7 @@ type CompanyType = {
   companyName: string;
   address?: { city?: string; postalCode?: string; street?: string };
   employmentTypes?: string[];
+  companyImage?: string;
   internshipAvailable?: boolean;
   internshipSeason?: string | null;
   workLocation?: string;
@@ -15,40 +17,72 @@ type CompanyType = {
 };
 
 export default function CompanyCard({ company }: { company: CompanyType }) {
-  console.log(company);
   return (
     <div
       key={objectIdToString(company._id)}
-      className="hover:bg-accent rounded-lg border p-4"
+      className="hover:bg-accent flex flex-row rounded-lg border"
     >
-      <h2 className="text-lg font-bold">{company.companyName}</h2>
-      <p className="text-sm font-semibold">
-        {company.address?.city} {company.address?.postalCode}
-      </p>
-      <p className="text-sm">
-        {company.employmentTypes} - {company.workLocation}
-      </p>
-      <p className="text-sm">
-        {company.internshipAvailable
-          ? `Internship ${company.internshipSeason ? `(${company.internshipSeason} Season)` : "Available"}`
-          : ""}
-      </p>
-      <p>{company.description || "No description available."}</p>{" "}
-      {company.skills && company.skills.length > 0 && (
-        <div className="mt-2">
-          <p className="text-sm font-semibold">Skills:</p>
-          <div className="flex flex-wrap gap-2">
-            {company.skills.map((skill, index) => (
-              <span
-                key={index}
-                className="rounded bg-gray-200 px-2 py-1 text-xs"
-              >
-                {skill.title}
-              </span>
-            ))}
-          </div>
+      <div className="max-w-18 min-w-18 overflow-hidden p-2">
+        <img
+          src={company.companyImage || "placeholder-profilepic.jpg"}
+          alt=""
+          className="rounded-md"
+        />
+      </div>
+      <div className="flex w-full flex-col md:flex-row">
+        <div className="flex grow flex-col p-2">
+          <h2 className="text-lg font-bold">{company.companyName}</h2>
+          <p className="mb-4 text-sm opacity-75">
+            {company.internshipAvailable
+              ? `Internship ${company.internshipSeason ? `(${company.internshipSeason} Season)` : "Available"}`
+              : "No positions specified"}
+          </p>
+          <p>{company.description || "No description available."}</p>{" "}
+          {company.skills && company.skills.length > 0 && (
+            <div className="mt-2">
+              <p className="text-sm font-semibold">Skills:</p>
+              <div className="flex flex-wrap gap-2">
+                {company.skills.map((skill, index) => (
+                  <span
+                    key={index}
+                    className="rounded bg-gray-200 px-2 py-1 text-xs"
+                  >
+                    {skill.title}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-      )}
+        <div className="mb-2 flex w-fit flex-col gap-x-4 gap-y-2 p-2">
+          <div className="flex flex-row md:flex-row-reverse">
+            <MapPin className="h-4 opacity-50" />
+            <p className="text-sm capitalize">
+              {company.address?.city} {company.address?.postalCode}
+            </p>
+          </div>
+
+          {company.employmentTypes && company.employmentTypes.length > 0 ? (
+            <div className="flex flex-row md:flex-row-reverse">
+              <Clock className="h-4 opacity-50" />
+              {company.employmentTypes.map((type) => {
+                return <p className="pr-2 text-sm">{type}</p>;
+              })}
+            </div>
+          ) : (
+            ""
+          )}
+
+          {company.workLocation && company.workLocation.length > 0 ? (
+            <div className="flex flex-row md:flex-row-reverse">
+              <Building className="h-4 opacity-50" />
+              <p className="text-sm capitalize">{company.workLocation}</p>
+            </div>
+          ) : (
+            ""
+          )}
+        </div>
+      </div>
     </div>
   );
 }

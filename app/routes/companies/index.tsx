@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import type { SkillType } from "~/db/models/Skill";
 import CompanyCard from "~/components/recruiter/CompanyCard";
 import type { Route } from "../admin/+types/companies";
 
@@ -107,6 +106,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     return {
       _id: company._id,
       companyName: company.companyName,
+      companyImage: company.companyImage,
       address: company.address,
       employmentTypes,
       internshipAvailable,
@@ -124,6 +124,7 @@ export default function FindCompaniesPage({
   loaderData,
 }: Route.ComponentProps) {
   const { companies } = loaderData;
+  console.log(companies);
 
   return (
     <main className="mx-auto max-w-6xl">
