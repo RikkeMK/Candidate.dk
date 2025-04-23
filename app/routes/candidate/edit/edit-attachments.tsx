@@ -12,6 +12,8 @@ import { Input } from "~/components/ui/input";
 import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "../+types/candidate";
 import Candidate from "~/db/models/Candidate";
+import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
+import { uploadFile } from "~/services/fileHandler/cloudinary-upload";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserFromSession(request);
@@ -41,12 +43,23 @@ export default function EditAttachments() {
           <DialogTitle>Edit Introduction</DialogTitle>
         </DialogHeader>
 
-        <Form method="post" className="flex flex-col gap-4">
+        <Form
+          method="post"
+          encType="multipart/form-data"
+          className="flex flex-col gap-4"
+        >
           <Input
             type="file"
-            id="cv"
-            name="cv"
-            accept=".pdf, .doc, .docx"
+            id="attachment"
+            name="attachment"
+            accept=".pdf"
+            required
+          />
+          <Input
+            type="text"
+            id="title"
+            name="title"
+            placeholder="Enter a title for the file"
             required
           />
 
@@ -56,7 +69,7 @@ export default function EditAttachments() {
                 Close
               </Button>
             </DialogClose>
-            <Button type="submit">Save</Button>´{" "}
+            <Button type="submit">Save</Button>
           </DialogFooter>
         </Form>
       </DialogContent>
@@ -66,7 +79,8 @@ export default function EditAttachments() {
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
-  const file = formData.get("cv") as File | null;
+  const file = formData.get("attachment") as File | null;
+  const title = formData.get("title") as string | null;
   const user = await getUserFromSession(request);
 
   if (!user) {
@@ -82,20 +96,30 @@ export async function action({ request }: Route.ActionArgs) {
     throw new Response("No file uploaded", { status: 400 });
   }
 
-  console.log(file);
+  if (!title) {
+    throw new Response("No title provided", { status: 400 });
+  }
 
-  // Simulate file upload (replace this with actual file storage logic)
-  const filePath = `/uploads/${file}`;
+  // Convert the file to a readable stream
+  const stream = file.stream();
 
-  // Add the attachment to the candidate's attachments array
-  candidate.attachments = candidate.attachments || [];
-  candidate.attachments.push({
-    title: "CV", // You can customize this based on the form or file metadata
-    file: filePath,
-  });
+  try {
+    // Upload the file to Cloudinary
+    const uploadResult = await uploadFile(stream, "candidate_attachments");
 
-  // Save the updated candidate document
-  await candidate.save();
+    // Add the attachment to the candidate's attachments array
+    candidate.attachments = candidate.attachments || [];
+    candidate.attachments.push({
+      title, // Use the user-provided title
+      file: uploadResult.secure_url, // Use the secure URL from Cloudinary
+    });
 
-  return redirect("/my-profile");
+    // Save the updated candidate document
+    await candidate.save();
+
+    return redirect("/my-profile");
+  } catch (error) {
+    console.error("Error uploading file to Cloudinary:", error);
+    throw new Response("File upload failed", { status: 500 });
+  }
 }
