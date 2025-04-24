@@ -111,7 +111,7 @@ export const AdditionalDetailsRecruiter: React.FC<
               </div>
             </descFetcher.Form>
           ) : (
-            <p className="+ + + + max-w-prose text-lg break-words whitespace-pre-line text-gray-600 dark:text-slate-300">
+            <p className="max-w-prose text-lg break-words whitespace-pre-line text-gray-600 dark:text-slate-300">
               {draft || `${companyName} hasn't added any description yet.`}
             </p>
           )}
