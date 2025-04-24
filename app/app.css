@@ -41,6 +41,8 @@ body {
 }
 
 :root {
+  --navbar-height: 4rem;
+
   --background: #f8fafc;
   --foreground: #1e293b;
   --blue: #242887;
@@ -171,8 +173,12 @@ body {
 
 .screen-height {
   /* This allows for the admin dashboard to fill the screen, but still have space for the navbar at the top */
-  --navbar-height: 5rem;
+
   height: calc(100svh - var(--navbar-height));
+  margin-top: var(--navbar-height);
+}
+
+main {
   margin-top: var(--navbar-height);
 }
 
