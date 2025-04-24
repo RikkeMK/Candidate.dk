@@ -165,7 +165,6 @@ export default function EditContactPerson({
 export async function action({ request }: Route.ActionArgs) {
   try {
     const currentUser = await requireRecruiter(request);
-    if (!currentUser) return redirect("/signin");
 
     const formData = await request.formData();
     const existingRecruiter = await Recruiter.findOne({

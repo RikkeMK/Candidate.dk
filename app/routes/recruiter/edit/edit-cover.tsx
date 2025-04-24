@@ -57,22 +57,21 @@ export async function action({ params, request }: Route.ActionArgs) {
   // Get the current user ID from the session
   const user = await requireRecruiter(request);
 
-  // Find the user by ID
-  const currentUser = await User.findById(user._id);
-  if (!currentUser) {
-    throw new Response("User not found", { status: 404 });
-  }
-
   // Get form data from the request
   const formData = await request.formData();
   const cover = formData.get("cover") as string | null;
   console.log("Form data:", { cover });
 
-  // Update the user's cover
-  currentUser.cover = cover || undefined;
+  // Update the user's cover image in the database
+  const updatedUser = await User.findByIdAndUpdate(
+    user._id,
+    { cover: cover || undefined },
+    { new: true },
+  );
 
-  // Save the updated user document
-  await currentUser.save();
+  if (!updatedUser) {
+    throw new Error("Failed to update cover image");
+  }
 
   // Redirect back to the profile page
   // Adjust the redirect path based on your application's routes

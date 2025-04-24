@@ -145,10 +145,6 @@ export async function action({ request }: Route.ActionArgs) {
   // Get the authenticated user from the session
   const user = await requireCandidate(request);
 
-  if (!user) {
-    return new Response("Unauthorized", { status: 401 });
-  }
-
   try {
     // Find the candidate associated with the user
     const candidate = await Candidate.findOne({ userId: user._id });

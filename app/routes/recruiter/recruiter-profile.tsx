@@ -454,14 +454,10 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const userId = await requireUser(request);
-
-  if (!userId) {
-    return new Response("Unauthorized", { status: 401 });
-  }
+  const user = await requireUser(request);
 
   // 2. Find the recruiter document for this user
-  const recruiter = await Recruiter.findOne({ userId });
+  const recruiter = await Recruiter.findOne({ userId: user._id });
   if (!recruiter) {
     return new Response("Recruiter not found", { status: 404 });
   }
@@ -483,7 +479,10 @@ export async function action({ request }: Route.ActionArgs) {
   // 4b. Toggle visibility on show/hide
   if (intent === "show" || intent === "hide") {
     const visible = intent === "show";
-    await Recruiter.findOneAndUpdate({ userId }, { $set: { visible } });
+    await Recruiter.findOneAndUpdate(
+      { userId: user._id },
+      { $set: { visible } },
+    );
     return new Response("Visibility updated", { status: 200 });
   }
 

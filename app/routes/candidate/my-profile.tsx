@@ -18,9 +18,6 @@ import type { Route } from "./+types/my-profile";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await requireCandidate(request);
-  if (!currentUser) {
-    return redirect("/signin");
-  }
 
   const candidate = await Candidate.findOne({ userId: currentUser._id })
     .populate<{ educationId: EducationType }>("educationId")

@@ -219,8 +219,8 @@ export async function getUserData(request: Request) {
 
 // __________________________ REQUIRE FUNCTIONS __________________________
 
-export async function requireUser(requst: Request) {
-  const user = await getUserData(requst);
+export async function requireUser(request: Request) {
+  const user = await getUserData(request);
   if (!user) {
     throw redirect("/signin");
   }

@@ -34,8 +34,6 @@ export async function loader({
 }: Route.LoaderArgs): Promise<EditJobTypeLoaderData> {
   const { id } = params;
   const user = await requireRecruiter(request);
-  const currentUser = await User.findById(user._id);
-  if (!currentUser) throw new Error("User not found");
 
   const recruiter = await Recruiter.findOne({ userId: user._id });
   if (!recruiter) throw new Error("Recruiter not found");
@@ -177,7 +175,6 @@ export default function EditJobType({
 export async function action({ request }: Route.ActionArgs) {
   try {
     const currentUser = await requireRecruiter(request);
-    if (!currentUser) return redirect("/signin");
 
     const formData = await request.formData();
 

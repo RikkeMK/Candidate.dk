@@ -82,9 +82,6 @@ export default function AddProject() {
 export async function action({ request }: { request: Request }) {
   // Get the current user from the session
   const currentUser = await requireCandidate(request);
-  if (!currentUser) {
-    return redirect("/signin");
-  }
 
   // Find the candidate using the current user's ID
   const candidate = await Candidate.findOne({ userId: currentUser._id });

@@ -96,10 +96,6 @@ export async function action({ request }: Route.ActionArgs) {
     const seeking = formData.get("seeking");
     const user = await requireCandidate(request);
 
-    if (!user) {
-      return redirect("/signin");
-    }
-
     const candidate = await Candidate.findOne({ userId: user._id });
     if (!candidate) {
       return redirect("/my-profile");
