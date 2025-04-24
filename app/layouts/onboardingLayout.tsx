@@ -1,10 +1,10 @@
-import { getUserFromSession } from "~/services/auth.server";
+import { requireUser } from "~/services/auth.server";
 import type { Route } from "./+types/onboardingLayout";
 import { Outlet, redirect } from "react-router";
 import User from "~/db/models/User";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const session = await getUserFromSession(request);
+  const session = await requireUser(request);
   if (!session) {
     return redirect("/signin");
   }
