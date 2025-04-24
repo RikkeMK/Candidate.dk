@@ -34,7 +34,6 @@ import User, { type UserType } from "~/db/models/User";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/admins";
 import type { ActionFunctionArgs, MetaArgs } from "react-router";
-import type { Route } from "./+types/admins";
 import { verifyAdmin } from "~/services/auth.server";
 import { Form } from "react-router";
 import AdminCreationDialog from "~/components/AdminCreationDialog";
@@ -49,10 +48,6 @@ export function meta({}: MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   await verifyAdmin(request);
-}
-
-export async function loader() {
-  // Find users with admin role
   const adminUsers = await User.find({ role: "admin" }).lean();
   return adminUsers;
 }
