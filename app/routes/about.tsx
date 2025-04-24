@@ -30,7 +30,10 @@ export default function About() {
       <p className="text-xl">
         We value your feedback and suggestions to enhance our platform. Feel
         free to reach out to us at{" "}
-        <a className="hover:text-primaryHover underline" href="mailto:dob@eaaa.dk">
+        <a
+          className="hover:text-primaryHover underline"
+          href="mailto:dob@eaaa.dk"
+        >
           {" "}
           dob@eaaa.dk
         </a>{" "}
@@ -41,7 +44,10 @@ export default function About() {
         Additionally, you can meet our talented candidates at various internship
         events hosted by the Academy. For more details about the portal or
         upcoming events, please contact Line Skjødt at{" "}
-        <a className="hover:text-primaryHover underline" href="mailto:lskj@eaaa.dk">
+        <a
+          className="hover:text-primaryHover underline"
+          href="mailto:lskj@eaaa.dk"
+        >
           lskj@eaaa.dk.
         </a>
       </p>
