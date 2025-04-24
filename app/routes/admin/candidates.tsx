@@ -41,7 +41,7 @@ import DeleteUserForm from "~/components/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/candidates";
 import type { MetaArgs } from "react-router";
-import { verifyAdmin } from "~/services/auth.server";
+import { requireAdmin } from "~/services/auth.server";
 import { Switch } from "~/components/ui/switch";
 
 export function meta({}: MetaArgs) {
@@ -52,7 +52,7 @@ export function meta({}: MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
 
   const candidates = await Candidate.find()
     .populate<{ educationId: EducationType }>("educationId")
