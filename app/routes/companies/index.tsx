@@ -124,8 +124,6 @@ export default function FindCompaniesPage({
   loaderData,
 }: Route.ComponentProps) {
   const { companies } = loaderData;
-  console.log(companies);
-
   return (
     <main className="m-2 max-w-6xl md:mx-auto">
       <h1 className="py-6 text-2xl font-bold">Find Companies</h1>

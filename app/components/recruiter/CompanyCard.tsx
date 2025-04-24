@@ -19,7 +19,6 @@ type CompanyType = {
 export default function CompanyCard({ company }: { company: CompanyType }) {
   const separatedEmploymentTypes =
     company.employmentTypes?.join(", ") || company.employmentTypes || "";
-  console.log(separatedEmploymentTypes);
   return (
     <div
       key={objectIdToString(company._id)}
