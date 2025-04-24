@@ -37,7 +37,10 @@ export default function DeleteBookmarkForm1({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Bookmark className="text-blue h-5 cursor-pointer" />
+        <Bookmark
+          className="text-blue h-5 cursor-pointer"
+          fill="currentColor"
+        />
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -47,7 +50,7 @@ export default function DeleteBookmarkForm1({
               : "Are you sure you want to delete this item?"}
           </DialogTitle>
           <DialogDescription className="mb-4">
-            This will permanently delete this entry!!!!!!!!!
+            This will permanently delete this entry.
           </DialogDescription>
           <fetcher.Form
             method="post"
