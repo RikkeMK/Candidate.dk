@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Form,
   isRouteErrorResponse,
@@ -9,6 +9,7 @@ import {
   useLoaderData,
   useRouteError,
   useSubmit,
+  type FetcherWithComponents,
 } from "react-router";
 import { EyeOff, Eye } from "lucide-react";
 import { MaxWidth } from "~/components/recruiter/MaxWidth";
@@ -37,6 +38,8 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import mongoose from "mongoose";
+import { Edit2, Check, X } from "lucide-react";
+import { Textarea } from "~/components/ui/textarea";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { id } = params;
@@ -161,6 +164,10 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
     profile?.userId &&
     objectIdToString(profile.userId) === userId._id.toString();
 
+  const [isEditingDesc, setIsEditingDesc] = useState(false);
+  const [descDraft, setDescDraft] = useState(profile.description || "");
+  const descFetcher = useFetcher();
+
   const handleVisibilityChange = (enabled: boolean) => {
     visibilityFetcher.submit(
       {
@@ -169,6 +176,16 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
       { method: "POST" },
     );
   };
+
+  useEffect(() => {
+    if (
+      descFetcher.state === "idle" &&
+      typeof descFetcher.data?.updatedDescription === "string"
+    ) {
+      setDescDraft(descFetcher.data.updatedDescription);
+      setIsEditingDesc(false);
+    }
+  }, [descFetcher.state, descFetcher.data]);
 
   return (
     <>
@@ -228,6 +245,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 />
               </>
             )}
+
             {isOwner && (
               <Card>
                 <CardContent className="flex flex-col items-center gap-4 p-6">
@@ -300,13 +318,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 
                   {isOwner && (
                     <div className="flex gap-2">
-                      {/* <MatchAgentButton
-                      variant="outline"
-                      matchAgents={matchAgents}
-                      onAddMatchAgent={handleAddMatchAgent}
-                      onDeleteMatchAgent={handleDeleteMatchAgent}
-                      maxAgents={4}
-                    /> */}
                       <Button variant="outline">
                         <Link to={`/recruiter/${id}/matchagents`}>
                           Match Agents
@@ -320,17 +331,15 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 </div>
 
                 <TabsContent value="profile">
-                  {profile && (
-                    <AdditionalDetailsRecruiter
-                      description={profile.description || ""}
-                      edit={true}
-                      internDescription={profile.internDescription || ""}
-                      jobPostsLink={profile.jobPostsLinks?.[0]}
-                      matchAgent={profile.matchAgent}
-                      benefits={profile.benefits || []}
-                      companyName={profile.companyName}
-                    />
-                  )}
+                  <AdditionalDetailsRecruiter
+                    description={profile.description || ""}
+                    edit={isOwner}
+                    internDescription={profile.internDescription}
+                    jobPostsLink={profile.jobPostsLinks?.[0]}
+                    matchAgent={profile.matchAgent}
+                    benefits={profile.benefits}
+                    companyName={profile.companyName}
+                  />
                 </TabsContent>
 
                 <TabsContent value="bookmarks">
@@ -364,69 +373,66 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6 xl:grid-cols-3 xl:gap-8">
                     {candidates.length > 0 ? (
                       candidates.map((candidate) => (
-                        <div className="" key={candidate.id}>
-                          <Link
-                            to={`/candidates/${candidate.id}`}
-                            className="flex h-full"
-                          >
-                            <Card className="relative flex w-9/12 flex-col justify-between overflow-hidden p-0 lg:w-auto">
-                              <CardContent className="p-0">
-                                {/* Match percentage badge */}
-                                <div className="absolute top-2 left-2 z-10">
-                                  <Badge
-                                    variant="secondary"
-                                    className="bg-blue text-white"
-                                  >
-                                    {Math.round(
-                                      (candidate.matchingSkillsCount /
-                                        (matchAgents.find(
-                                          (a) => a.id === matchAgentId,
-                                        )?.skills?.length || 1)) *
-                                        100,
+                        <Link
+                          to={`/candidates/${candidate.id}`}
+                          key={candidate.id}
+                          className="flex h-full"
+                        >
+                          <Card className="relative flex w-9/12 flex-col justify-between overflow-hidden p-0 lg:w-auto">
+                            <CardContent className="p-0">
+                              <div className="absolute top-2 left-2 z-10">
+                                <Badge
+                                  variant="secondary"
+                                  className="bg-blue text-white"
+                                >
+                                  {Math.round(
+                                    (candidate.matchingSkillsCount /
+                                      (matchAgents.find(
+                                        (a) => a.id === matchAgentId,
+                                      )?.skills?.length || 1)) *
+                                      100,
+                                  )}
+                                  % Match
+                                </Badge>
+                              </div>
+                              <img
+                                src={
+                                  candidate.userId.avatar ||
+                                  "/images/company-day.webp"
+                                }
+                                alt={`${candidate.userId.firstName}'s avatar`}
+                                className="mb-4 h-80 w-full object-cover object-top lg:h-96 xl:h-80"
+                              />
+                              <div className="my-4 px-4">
+                                <h3 className="text-lg font-semibold">
+                                  {candidate.userId.firstName}{" "}
+                                  {candidate.userId.lastName}
+                                </h3>
+                                <div className="mt-2">
+                                  <div className="flex flex-wrap gap-1">
+                                    {candidate.skills.length > 0 ? (
+                                      candidate.skills.map(
+                                        (skill: SkillType) => (
+                                          <Badge
+                                            key={skill.title}
+                                            variant="outline"
+                                            className="text-xs"
+                                          >
+                                            {skill.title}
+                                          </Badge>
+                                        ),
+                                      )
+                                    ) : (
+                                      <p className="text-sm text-gray-500">
+                                        No skills listed
+                                      </p>
                                     )}
-                                    % Match
-                                  </Badge>
-                                </div>
-                                <img
-                                  src={
-                                    candidate.userId.avatar ||
-                                    "/images/company-day.webp"
-                                  }
-                                  alt={`${candidate.userId.firstName}'s avatar`}
-                                  className="top-center mb-4 h-80 w-full object-cover object-top lg:h-96 xl:h-80"
-                                />
-                                <div className="my-4 px-4">
-                                  <h3 className="text-lg font-semibold">
-                                    {candidate.userId.firstName}{" "}
-                                    {candidate.userId.lastName}
-                                  </h3>
-                                  <div className="mt-2">
-                                    <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
-                                      {candidate.skills &&
-                                      candidate.skills.length > 0 ? (
-                                        candidate.skills.map(
-                                          (skill: SkillType) => (
-                                            <Badge
-                                              key={skill.title}
-                                              variant="outline"
-                                              className="text-xs"
-                                            >
-                                              {skill.title}
-                                            </Badge>
-                                          ),
-                                        )
-                                      ) : (
-                                        <p className="text-sm text-gray-500">
-                                          No skills listed
-                                        </p>
-                                      )}
-                                    </div>
                                   </div>
                                 </div>
-                              </CardContent>
-                            </Card>
-                          </Link>
-                        </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </Link>
                       ))
                     ) : (
                       <div className="col-span-full text-center">
@@ -448,31 +454,41 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  // 1. Ensure the user is logged in
   const userId = await getUser(request);
   if (!userId) {
     return new Response("Unauthorized", { status: 401 });
   }
 
+  // 2. Find the recruiter document for this user
   const recruiter = await Recruiter.findOne({ userId });
   if (!recruiter) {
     return new Response("Recruiter not found", { status: 404 });
   }
 
+  // 3. Grab the form data
   const formData = await request.formData();
   const intent = formData.get("intent");
-  if (intent === "show") {
-    recruiter.visible = true;
-  } else if (intent === "hide") {
-    recruiter.visible = false;
-  } else {
-    return new Response("Invalid intent", { status: 400 });
-  }
-  await Recruiter.findOneAndUpdate(
-    { userId },
-    { $set: { visible: intent === "show" } },
-  );
 
-  return new Response("Visibility updated", { status: 200 });
+  // 4a. Patching just the description
+  if (intent === "patch-description") {
+    const newDesc = (formData.get("description") as string) || "";
+    await Recruiter.findByIdAndUpdate(recruiter._id, {
+      $set: { description: newDesc },
+    });
+    // Return the updated description so useFetcher can pick it up
+    return { updatedDescription: newDesc };
+  }
+
+  // 4b. Toggle visibility on show/hide
+  if (intent === "show" || intent === "hide") {
+    const visible = intent === "show";
+    await Recruiter.findOneAndUpdate({ userId }, { $set: { visible } });
+    return new Response("Visibility updated", { status: 200 });
+  }
+
+  // 4c. Unknown intent
+  return new Response("Invalid intent", { status: 400 });
 }
 
 export function ErrorBoundary() {
