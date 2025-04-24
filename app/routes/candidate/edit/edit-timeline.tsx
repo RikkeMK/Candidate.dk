@@ -11,17 +11,14 @@ import {
   useNavigate,
 } from "react-router";
 import Candidate from "~/db/models/Candidate";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 import type { Route } from "./+types/add-timeline-event";
 import type { TimelineItemType } from "~/db/models/Candidate";
 import { sortTimelineEvents } from "~/utils/sortTimelineEvents";
 import { objectIdToString } from "~/lib/objectId";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const currentUser = await getUserFromSession(request);
-  if (!currentUser) {
-    return redirect("/signin");
-  }
+  const currentUser = await requireCandidate(request);
 
   // Get the candidate, including the timeline array
   const candidate = await Candidate.findOne(

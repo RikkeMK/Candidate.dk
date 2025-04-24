@@ -224,25 +224,29 @@ export async function requireUser(requst: Request) {
   if (!user) {
     throw redirect("/signin");
   }
+  return user;
 }
 
 export async function requireAdmin(request: Request) {
   const user = await getUserData(request);
   if (!user || user.role !== "admin") {
-    throw redirect("/");
+    throw redirect("/signin");
   }
+  return user;
 }
 
 export async function requireCandidate(request: Request) {
   const user = await getUserData(request);
   if (!user || user.role !== "candidate") {
-    throw redirect("/");
+    throw redirect("/signin");
   }
+  return user;
 }
 
 export async function requireRecruiter(request: Request) {
   const user = await getUserData(request);
   if (!user || user.role !== "recruiter") {
-    throw redirect("/");
+    throw redirect("/signin");
   }
+  return user;
 }

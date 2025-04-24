@@ -9,7 +9,7 @@ import { Form, redirect, useNavigate } from "react-router";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import Candidate from "~/db/models/Candidate";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 
 export default function AddProject() {
   const navigate = useNavigate();
@@ -81,7 +81,7 @@ export default function AddProject() {
 
 export async function action({ request }: { request: Request }) {
   // Get the current user from the session
-  const currentUser = await getUserFromSession(request);
+  const currentUser = await requireCandidate(request);
   if (!currentUser) {
     return redirect("/signin");
   }

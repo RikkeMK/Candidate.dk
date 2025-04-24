@@ -13,17 +13,14 @@ import type { Route } from "./+types/edit-skills";
 import SelectComboBox from "~/components/SelectComboBox";
 import Program from "~/db/models/Program";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const skills = await Skill.find().lean();
   const programs = await Program.find().lean();
   const competences = await PersonalCompetences.find().lean();
-  const user = await getUserFromSession(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireCandidate(request);
 
   const candidate = await Candidate.findOne({ userId: user._id }).lean();
 
@@ -146,7 +143,7 @@ export async function action({ request }: Route.ActionArgs) {
   const competences = formData.getAll("competences");
 
   // Get the authenticated user from the session
-  const user = await getUserFromSession(request);
+  const user = await requireCandidate(request);
 
   if (!user) {
     return new Response("Unauthorized", { status: 401 });
