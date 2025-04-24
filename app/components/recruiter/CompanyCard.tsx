@@ -2,6 +2,7 @@ import { Briefcase, Building, Clock, MapPin } from "lucide-react";
 import type { ObjectId } from "mongoose";
 import type { SkillType } from "~/db/models/Skill";
 import { objectIdToString } from "~/lib/objectId";
+import { Badge } from "../ui/badge";
 
 type CompanyType = {
   _id: ObjectId;
@@ -39,18 +40,15 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
               ? `Internship ${company.internshipSeason ? `(${company.internshipSeason} Season)` : "Available"}`
               : "No positions specified"}
           </p>
-          <p>{company.description || "No description available."}</p>{" "}
+          <p className="text-wrap break-all">
+            {company.description || "No description available."}
+          </p>{" "}
           {company.skills && company.skills.length > 0 && (
             <div className="mt-2">
               <p className="text-sm font-semibold">Skills:</p>
               <div className="flex flex-wrap gap-2">
                 {company.skills.map((skill, index) => (
-                  <span
-                    key={index}
-                    className="rounded bg-gray-200 px-2 py-1 text-xs"
-                  >
-                    {skill.title}
-                  </span>
+                  <Badge key={index}>{skill.title}</Badge>
                 ))}
               </div>
             </div>
