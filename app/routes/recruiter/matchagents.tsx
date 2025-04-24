@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import type { Route } from "./+types/matchagents";
 import Recruiter from "~/db/models/Recruiter";
 import { data, Form, Link, redirect } from "react-router";
@@ -24,10 +24,7 @@ import {
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { id } = params;
 
-  const user = await getUserFromSession(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireRecruiter(request);
 
   const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
 
@@ -143,10 +140,7 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
 
 export async function action({ params, request }: Route.ActionArgs) {
   const { id } = params;
-  const user = await getUserFromSession(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireRecruiter(request);
 
   try {
     const recruiter = await Recruiter.findOne({ userId: user._id }).lean();

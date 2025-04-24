@@ -20,7 +20,7 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
-import { getUser } from "~/services/auth.server";
+import { requireUser } from "~/services/auth.server";
 import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { type BenefitType } from "~/db/models/Benefit";
@@ -40,7 +40,7 @@ import mongoose from "mongoose";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { id } = params;
-  const userId = await getUser(request); // This will be `null` if the user is not logged in.
+  const userId = await requireUser(request); // This will be `null` if the user is not logged in.
 
   const profile = await Recruiter.findOne({ _id: id })
     .populate<{
@@ -159,7 +159,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const isOwner =
     userId &&
     profile?.userId &&
-    objectIdToString(profile.userId) === userId._id.toString();
+    objectIdToString(profile.userId) === objectIdToString(userId._id);
 
   const handleVisibilityChange = (enabled: boolean) => {
     visibilityFetcher.submit(
@@ -448,7 +448,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const userId = await getUser(request);
+  const userId = await requireUser(request);
   if (!userId) {
     return new Response("Unauthorized", { status: 401 });
   }

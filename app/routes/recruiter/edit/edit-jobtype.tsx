@@ -12,7 +12,7 @@ import { Input } from "~/components/ui/input";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
-import { getUser } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import type { Route } from "./+types/edit-jobtype";
@@ -33,9 +33,9 @@ export async function loader({
   request,
 }: Route.LoaderArgs): Promise<EditJobTypeLoaderData> {
   const { id } = params;
-  const userId = await getUser(request);
-  const user = await User.findById(userId);
-  if (!user) throw new Error("User not found");
+  const user = await requireRecruiter(request);
+  const currentUser = await User.findById(user._id);
+  if (!currentUser) throw new Error("User not found");
 
   const recruiter = await Recruiter.findOne({ userId: user._id });
   if (!recruiter) throw new Error("Recruiter not found");
@@ -176,7 +176,7 @@ export default function EditJobType({
 
 export async function action({ request }: Route.ActionArgs) {
   try {
-    const currentUser = await getUser(request);
+    const currentUser = await requireRecruiter(request);
     if (!currentUser) return redirect("/signin");
 
     const formData = await request.formData();
