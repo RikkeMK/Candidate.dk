@@ -103,6 +103,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     .populate<{ programs: ProgramType[] }>("programs")
     .lean();
 
+  // If anonymous is set in the URL, shuffle the candidates:
+  const isAnonymous = url.searchParams.has("anonymous");
+
+  if (isAnonymous && candidates.length > 1) {
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+  }
   /*===============================================
   =          Fetch Filter Data            =
   ===============================================*/
