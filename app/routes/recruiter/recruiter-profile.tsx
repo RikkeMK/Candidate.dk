@@ -331,56 +331,15 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 </div>
 
                 <TabsContent value="profile">
-                  <div className="space-y-4">
-                    <h2 className="flex items-center gap-2 text-xl font-semibold">
-                      About
-                      {isOwner && !isEditingDesc && (
-                        <Edit2
-                          size={20}
-                          className="cursor-pointer text-gray-500 hover:text-gray-800"
-                          onClick={() => setIsEditingDesc(true)}
-                        />
-                      )}
-                    </h2>
-
-                    {!isEditingDesc ? (
-                      <p className="whitespace-pre-line">{descDraft}</p>
-                    ) : (
-                      <descFetcher.Form
-                        method="post"
-                        replace
-                        className="space-y-2"
-                      >
-                        <input
-                          type="hidden"
-                          name="intent"
-                          value="patch-description"
-                        />
-                        <Textarea
-                          name="description"
-                          rows={4}
-                          value={descDraft}
-                          onChange={(e) => setDescDraft(e.currentTarget.value)}
-                          className="w-full"
-                        />
-                        <div className="flex gap-2">
-                          <Button size="sm" type="submit">
-                            <Check size={16} className="mr-1 inline" /> Save
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setDescDraft(profile.description || "");
-                              setIsEditingDesc(false);
-                            }}
-                          >
-                            <X size={16} className="mr-1 inline" /> Cancel
-                          </Button>
-                        </div>
-                      </descFetcher.Form>
-                    )}
-                  </div>
+                  <AdditionalDetailsRecruiter
+                    description={profile.description || ""}
+                    edit={isOwner}
+                    internDescription={profile.internDescription}
+                    jobPostsLink={profile.jobPostsLinks?.[0]}
+                    matchAgent={profile.matchAgent}
+                    benefits={profile.benefits}
+                    companyName={profile.companyName}
+                  />
                 </TabsContent>
 
                 <TabsContent value="bookmarks">
