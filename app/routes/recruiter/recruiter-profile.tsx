@@ -39,6 +39,7 @@ import {
 } from "~/components/ui/select";
 import mongoose from "mongoose";
 import DeleteBookmarkForm from "~/components/DeleteBookmarkForm";
+import RecruiterCandidateCard from "~/components/RecruiterCandidateCard";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { id } = params;
@@ -545,48 +546,11 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                       {bookmarkedCandidates.length > 0 ? (
                         <div className="space-y-4">
                           {bookmarkedCandidates.map((candidate) => (
-                            <div
+                            <RecruiterCandidateCard
                               key={candidate.id}
-                              className="flex items-center justify-between rounded-lg bg-gray-50 p-3 hover:bg-gray-100"
-                            >
-                              <Link
-                                to={`/candidates/${candidate.id}`}
-                                className="flex flex-1 items-center gap-3"
-                              >
-                                <div className="h-12 w-12 overflow-hidden rounded-full">
-                                  <img
-                                    src={
-                                      candidate.userId.avatar ||
-                                      "/placeholder-profilepic.jpg"
-                                    }
-                                    alt={`${candidate.userId.firstName}'s profile`}
-                                    className="h-full w-full object-cover"
-                                  />
-                                </div>
-                                <div>
-                                  <h3 className="font-semibold">
-                                    {candidate.userId.firstName}{" "}
-                                    {candidate.userId.lastName}
-                                  </h3>
-                                  <p className="text-sm text-gray-600">
-                                    {candidate.educationId?.title ||
-                                      "No education listed"}
-                                  </p>
-                                </div>
-                              </Link>
-                              <button
-                                onClick={() =>
-                                  handleBookmarkToggle(candidate.id)
-                                }
-                                className="text-blue-600"
-                                aria-label="Remove bookmark"
-                              >
-                                <Bookmark
-                                  className="h-5 w-5"
-                                  fill="currentColor"
-                                />
-                              </button>
-                            </div>
+                              candidate={{ ...candidate, isBookmarked: true }}
+                              recruiterId={id}
+                            />
                           ))}
                         </div>
                       ) : (

@@ -59,6 +59,10 @@ export default [
       "/admin/candidates/toggle-visibility/:id",
       "routes/endpoints/admin/toggleVisibility.tsx",
     ),
+    route(
+      "/bookmarks/delete/:id",
+      "routes/endpoints/recruiter/deleteBookmark.tsx",
+    ),
     route("/admin/skills", "routes/admin/skills.tsx"),
     route("/admin/deleteuser/:id", "routes/endpoints/admin/deleteUser.tsx"),
     route("/admin/programs", "routes/admin/programs.tsx"),
