@@ -41,7 +41,7 @@ export default function About() {
         Additionally, you can meet our talented candidates at various internship
         events hosted by the Academy. For more details about the portal or
         upcoming events, please contact Line Skjødt at{" "}
-        <a className="hover:text-primaryHover underline" href="lskj@eaaa.dk">
+        <a className="hover:text-primaryHover underline" href="mailto:lskj@eaaa.dk">
           lskj@eaaa.dk.
         </a>
       </p>
