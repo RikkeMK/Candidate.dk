@@ -201,14 +201,6 @@ export async function getUser(request: Request) {
   return session.get("user");
 }
 
-export async function getUserFromSession(request: Request) {
-  const user = await getUser(request);
-  if (!user) {
-    return redirect("/signin");
-  }
-  return user;
-}
-
 export async function getUserData(request: Request) {
   const _id = await getUser(request);
   const user = await User.findOne({ _id })
