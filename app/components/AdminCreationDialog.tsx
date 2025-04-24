@@ -28,7 +28,7 @@ export default function AdminCreationDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">Add New Admin</Button>
+        <Button variant="default">Add New Admin</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

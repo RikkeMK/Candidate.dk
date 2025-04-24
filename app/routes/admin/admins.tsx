@@ -137,21 +137,12 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
     },
   ];
 
-  const table = useReactTable({
-    data: loaderData,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-  });
-
   return (
     <div className="h-full w-full p-6">
-      <h1 className="mb-4 text-2xl font-bold text-gray-800">Admins</h1>
-
       <div className="w-full">
         {/* Replace the Add New Admin button with the Dialog component */}
-        <div className="my-4 flex justify-end">
+        <div className="mb-4 flex flex-row place-content-between items-center">
+          <h1 className="text-2xl font-bold text-gray-800">Admins</h1>
           <AdminCreationDialog />
         </div>
 
