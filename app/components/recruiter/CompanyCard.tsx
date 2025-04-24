@@ -21,7 +21,7 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
   return (
     <div
       key={objectIdToString(company._id)}
-      className="hover:bg-accent flex flex-row rounded-lg border"
+      className="bg-gray flex flex-row rounded-lg border shadow-sm"
     >
       <div className="max-w-16 min-w-16 overflow-hidden p-2 md:max-w-22 md:min-w-22">
         {company.companyImage ? (
@@ -55,7 +55,7 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
             </div>
           )}
         </div>
-        <div className="mb-2 flex w-fit flex-col gap-x-4 gap-y-2 p-2">
+        <div className="my-2 flex w-fit flex-col gap-x-4 gap-y-2 p-2">
           <div className="flex flex-row md:flex-row-reverse">
             <MapPin className="h-4 opacity-50" />
             <p className="text-sm capitalize">
