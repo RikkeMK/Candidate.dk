@@ -1,8 +1,7 @@
 import Candidate from "~/db/models/Candidate";
-import type { Route } from "./+types/deleteBookmark";
-import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
-import { Types } from "mongoose";
+import { getUserData } from "~/services/auth.server";
+import type { Route } from "./+types/deleteBookmark";
 
 export async function action({ request, params }: Route.ActionArgs) {
   const candidateId = params.id;
@@ -30,17 +29,19 @@ export async function action({ request, params }: Route.ActionArgs) {
     return { error: "Recruiter profile not found" };
   }
 
-  console.log("Recruiter profile found:", recruiterExist);
+  recruiterExist.bookmarkedCandidates =
+    recruiterExist.bookmarkedCandidates.filter((bookmarkedCandidateId) => {
+      return bookmarkedCandidateId.toString() !== candidateId;
+    });
 
-  // Remove the candidate from bookmarks
-  const response = await Recruiter.updateOne(
-    { _id: recruiter._id },
-    {
-      $pull: { bookmarkedCandidates: new Types.ObjectId(candidateId) },
-    },
-    { new: true },
-  );
-  console.log("Bookmark removed:", response);
+  // Save the updated recruiter profile
+  await recruiterExist.save();
 
-  return response;
+  return {
+    success: true,
+    message: "Candidate removed from bookmarks",
+    recruiterId: recruiter._id,
+    candidateId: candidateId,
+    deletedCount: 1,
+  };
 }
