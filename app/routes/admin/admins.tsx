@@ -28,7 +28,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 // Main Admin Component
-export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
+export default function Admins({ loaderData }: Route.ComponentProps) {
   const admins = loaderData;
 
   return (
@@ -42,10 +42,10 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="pl-1">Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Created At</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead className="pl-2">Name</TableHead>
+              <TableHead className="pl-4">Email</TableHead>
+              <TableHead className="pl-4">Created At</TableHead>
+              <TableHead className="pl-2">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -58,7 +58,7 @@ export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
             ) : (
               admins.map((admin) => (
                 <TableRow key={objectIdToString(admin._id)}>
-                  <TableCell className="p-4 pl-1 font-medium">
+                  <TableCell className="p-4 pl-4 font-medium">
                     {admin.firstName} {admin.lastName}
                   </TableCell>
                   <TableCell>{admin.email}</TableCell>
@@ -99,18 +99,21 @@ export async function action({ request }: ActionFunctionArgs) {
 
       // Validate required fields
       if (!email || !password || !firstName || !lastName) {
-        return { error: "All fields are required" };
+        return { error: "All fields are required", intent: "create-admin" };
       }
 
       // Validate password match
       if (password !== confirmPassword) {
-        return { error: "Passwords do not match" };
+        return { error: "Passwords do not match", intent: "create-admin" };
       }
 
       // Check if user with this email already exists
       const existingUser = await User.findOne({ email });
       if (existingUser) {
-        return { error: "A user with this email already exists" };
+        return {
+          error: "A user with this email already exists",
+          intent: "create-admin",
+        };
       }
 
       // Create new admin user
@@ -125,12 +128,14 @@ export async function action({ request }: ActionFunctionArgs) {
 
       return {
         success: true,
+        intent: "create-admin", // Add intent to response
         message: `New admin ${firstName} ${lastName} created successfully`,
       };
     } catch (error) {
       console.error("Error creating admin:", error);
       return {
         error: "Failed to create admin",
+        intent: "create-admin",
         details: error instanceof Error ? error.message : String(error),
       };
     }

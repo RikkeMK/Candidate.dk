@@ -17,10 +17,8 @@ export default function AdminCreationDialog() {
 
   // Close dialog after successful admin creation
   useEffect(() => {
-    if (
-      actionData?.success &&
-      actionData?.message?.includes("created successfully")
-    ) {
+    // Only check for success flag and intent
+    if (actionData?.success && actionData?.intent === "create-admin") {
       setOpen(false);
     }
   }, [actionData]);
