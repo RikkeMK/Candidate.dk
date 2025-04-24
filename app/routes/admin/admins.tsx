@@ -1,20 +1,3 @@
-import { useEffect, useState } from "react";
-import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
-import {
-  type ColumnDef,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
-import { MoreHorizontal } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -23,19 +6,11 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
 import User, { type UserType } from "~/db/models/User";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/admins";
 import type { ActionFunctionArgs, MetaArgs } from "react-router";
 import { verifyAdmin } from "~/services/auth.server";
-import { Form } from "react-router";
 import AdminCreationDialog from "~/components/AdminCreationDialog";
 import DeleteUserForm from "~/components/DeleteUserForm";
 
@@ -56,91 +31,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function AdminDashboard({ loaderData }: Route.ComponentProps) {
   const admins = loaderData;
 
-  // Column definitions
-  const columns: ColumnDef<any>[] = [
-    {
-      accessorKey: "firstName",
-      header: "First Name",
-      cell: ({ row }) => (
-        <div className="text-left">{row.getValue("firstName")}</div>
-      ),
-      size: 150,
-    },
-    {
-      accessorKey: "lastName",
-      header: "Last Name",
-      cell: ({ row }) => (
-        <div className="text-left">{row.getValue("lastName")}</div>
-      ),
-      size: 150,
-    },
-    {
-      accessorKey: "email",
-      header: "Email",
-      cell: ({ row }) => (
-        <div className="text-left">{row.getValue("email")}</div>
-      ),
-      size: 250,
-    },
-    {
-      accessorKey: "permissions",
-      header: "Permissions",
-      cell: ({ row }) => (
-        <div className="text-left">{row.getValue("permissions")}</div>
-      ),
-      size: 200,
-    },
-    {
-      accessorKey: "actions",
-      header: "Actions",
-      cell: ({ row }) => {
-        const email = row.getValue("email") as string;
-
-        return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem
-                onClick={() => {
-                  // View admin details
-                  alert("View admin details");
-                }}
-              >
-                View Details
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => {
-                  // Edit admin permissions
-                  alert("Edit permissions");
-                }}
-              >
-                Edit Permissions
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-red-500"
-                onClick={() => {
-                  // Delete admin
-                  alert("Delete admin");
-                }}
-              >
-                Remove Admin
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        );
-      },
-      size: 150,
-    },
-  ];
-
   return (
     <div className="h-full w-full p-6">
       <div className="w-full">
-        {/* Replace the Add New Admin button with the Dialog component */}
         <div className="mb-4 flex flex-row place-content-between items-center">
           <h1 className="text-2xl font-bold text-gray-800">Admins</h1>
           <AdminCreationDialog />
@@ -194,41 +87,6 @@ export async function action({ request }: ActionFunctionArgs) {
   // Get the form data from the request
   const formData = await request.formData();
   const intent = formData.get("intent");
-
-  // Handle admin deletion
-  if (intent === "remove-admin") {
-    const userId = formData.get("userId");
-
-    // Validate the data
-    if (!userId) {
-      return { error: "User ID is required" };
-    }
-
-    try {
-      // Find the user and update their role
-      const updatedUser = await User.findByIdAndUpdate(
-        userId,
-        { $set: { role: "user" } }, // Change role from admin to user
-        { new: true }, // Return the updated document
-      );
-
-      if (!updatedUser) {
-        return { error: "User not found" };
-      }
-
-      // Return success response
-      return {
-        success: true,
-        message: `Admin role removed from ${updatedUser.firstName} ${updatedUser.lastName}`,
-      };
-    } catch (error) {
-      console.error("Error removing admin role:", error);
-      return {
-        error: "Failed to remove admin role",
-        details: error instanceof Error ? error.message : String(error),
-      };
-    }
-  }
 
   // Handle admin creation
   if (intent === "create-admin") {
