@@ -71,14 +71,14 @@ export const AdditionalDetailsRecruiter: React.FC<
       <div className="flex flex-col gap-8">
         {/* ABOUT */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center">
             <h3 className="text-primary text-2xl font-bold dark:text-slate-200">
               About
             </h3>
             {edit && !isEditing && (
               <Pencil
                 size={20}
-                className="cursor-pointer text-gray-500 hover:text-gray-800"
+                className="ml-2 cursor-pointer text-gray-500 hover:text-gray-800"
                 onClick={() => setIsEditing(true)}
               />
             )}
@@ -111,7 +111,7 @@ export const AdditionalDetailsRecruiter: React.FC<
               </div>
             </descFetcher.Form>
           ) : (
-            <p className="text-lg whitespace-pre-line text-gray-600 dark:text-slate-300">
+            <p className="+ + + + max-w-prose text-lg break-words whitespace-pre-line text-gray-600 dark:text-slate-300">
               {draft || `${companyName} hasn't added any description yet.`}
             </p>
           )}
