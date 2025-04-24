@@ -264,7 +264,7 @@ export async function action({ request }: ActionFunctionArgs) {
       }
 
       // Create new admin user
-      const newAdmin = await User.create({
+      await User.create({
         email,
         password, // Note: In a real app, you'd hash this password
         firstName,
