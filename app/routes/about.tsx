@@ -30,7 +30,7 @@ export default function About() {
       <p className="text-xl">
         We value your feedback and suggestions to enhance our platform. Feel
         free to reach out to us at{" "}
-        <a className="hover:text-primaryHover underline" href="dob@eaaa.dk">
+        <a className="hover:text-primaryHover underline" href="mailto:dob@eaaa.dk">
           {" "}
           dob@eaaa.dk
         </a>{" "}
