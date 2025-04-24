@@ -17,7 +17,9 @@ type CompanyType = {
 };
 
 export default function CompanyCard({ company }: { company: CompanyType }) {
-  console.log(company);
+  const separatedEmploymentTypes =
+    company.employmentTypes?.join(", ") || company.employmentTypes || "";
+  console.log(separatedEmploymentTypes);
   return (
     <div
       key={objectIdToString(company._id)}
@@ -66,9 +68,7 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
           {company.employmentTypes && company.employmentTypes.length > 0 ? (
             <div className="flex flex-row md:flex-row-reverse">
               <Clock className="h-4 opacity-50" />
-              {company.employmentTypes.map((type) => {
-                return <p className="pr-2 text-sm">{type}</p>;
-              })}
+              <p className="text-sm">{separatedEmploymentTypes}</p>
             </div>
           ) : (
             ""
