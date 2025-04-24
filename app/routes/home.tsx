@@ -140,6 +140,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const navigation = useNavigation();
   // Reintroduce useSearchParams to pass to children for controlled state
   const [searchParams] = useSearchParams();
+  const isAnonymous = searchParams.has("anonymous");
 
   const isLoading = navigation.state === "loading"; // Use navigation state
 
@@ -179,7 +180,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                     key={objectIdToString(candidateItem._id)}
                     to={`/candidates/${objectIdToString(candidateItem._id)}`}
                   >
-                    <CandidateCard candidate={candidateItem} />
+                    <CandidateCard
+                      candidate={candidateItem}
+                      isAnonymous={isAnonymous}
+                    />
                   </Link>
                 ))}
               </div>
