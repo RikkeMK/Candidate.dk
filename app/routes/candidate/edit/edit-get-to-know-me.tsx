@@ -45,14 +45,18 @@ export default function EditGetToKnowMeDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Introduction</DialogTitle>
+          <DialogTitle>Answer get to know me questions</DialogTitle>
         </DialogHeader>
 
         <Form method="post" preventScrollReset>
           <section className="mb-6">
-            <h3 className="mb-1 font-semibold">Get to know me</h3>
-            <p className="mb-2 text-sm text-gray-500">
-              Answer the following questions to help us get to know you better.
+            <p className="mb-2 text-sm leading-5 text-gray-500">
+              Here you can add your answer to the following "get to know me"
+              questions. Only the ones you add an answer to will be shown on
+              your profile. If you wish to remove an answer from a "get to know
+              me" question, simply leave the input empty. Please only fill out
+              the ones you feel are <strong>relevant</strong> to you or your
+              search.
             </p>
             <ul className="space-y-4">
               {prompts.map((prompt) => (

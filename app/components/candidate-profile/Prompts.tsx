@@ -1,59 +1,59 @@
-import { Card, CardContent, CardTitle } from "~/components/ui/card";
+import { Card, CardTitle } from "~/components/ui/card";
 import { CirclePlus } from "lucide-react";
 import EditButton from "~/components/EditButton";
 import type { PromptType } from "~/db/models/Prompt";
 import { objectIdToString } from "~/lib/objectId";
-import type { CandidateType } from "~/db/models/Candidate";
+import { ScrollArea } from "../ui/scroll-area";
 
 export default function Prompts({
   editable = false,
-  candidate,
+  prompts,
 }: {
   editable?: boolean;
-  candidate?: CandidateType;
+  prompts?: PromptType[];
 }) {
   return (
     <>
-      <Card className="p-6">
+      <Card className="mx-auto w-full rounded-xl bg-gray-50 p-6 shadow-md">
         {/* Header with edit icon */}
-        <div className="mb-2 flex items-center justify-between text-lg font-bold">
-          <CardTitle>Get to know me even better!</CardTitle>
+        <div className="mb-4 flex items-center justify-between">
+          <CardTitle className="text-xl font-bold">
+            Get to know me even better!
+          </CardTitle>
           {editable && (
             <EditButton to="edit-get-to-know-me" title="Edit prompts" />
           )}
         </div>
 
-        {/* List of questions and answers */}
-        <div className="flex-col gap-4 space-y-4">
-          {candidate?.prompts?.map((prompt) => (
+        {/* List of questions and answers in separate bubbles */}
+        <ScrollArea className="flex h-96 w-full">
+          {prompts?.map((prompt) => (
             <div
-              key={objectIdToString(prompt._id)}
-              className="mb-6 flex flex-col gap-2"
+              key={objectIdToString(prompt.question._id)}
+              className="mb-4 flex flex-col gap-4"
             >
-              <div className="mb-4 w-fit rounded-2xl bg-[var(--background)] px-4 py-2 text-sm text-black">
-                {candidate?.prompts?.find(
-                  (answer) =>
-                    objectIdToString(answer.question) ===
-                    objectIdToString(prompt._id),
-                )?.question?.title || "No question provided"}
+              {/* Question bubble - aligned left */}
+              <div className="max-w-[80%] self-start rounded-xl bg-white px-4 py-3 shadow-sm">
+                <h3 className="text-base font-bold text-gray-900">
+                  {prompt.question.title}
+                </h3>
               </div>
 
-              <div className="mb-4 ml-auto w-fit rounded-2xl bg-[var(--blue)] px-4 py-2 text-sm text-white">
-                {candidate?.prompts?.find(
-                  (answer) =>
-                    objectIdToString(answer.question) ===
-                    objectIdToString(prompt._id),
-                )?.answer || "No answer provided"}
+              {/* Answer bubble - aligned right */}
+              <div className="max-w-[80%] self-end rounded-xl bg-blue-600 px-4 py-3 text-white">
+                <p>{prompt.answer}</p>
               </div>
             </div>
-          )) || <p>No prompts available</p>}
-        </div>
+          ))}
+        </ScrollArea>
 
         {/* Button to add more questions */}
         {editable && (
-          <button className="flex cursor-pointer gap-1 p-1 text-gray-400 hover:text-black">
+          <button className="mt-6 flex items-center gap-2 text-gray-400 hover:text-black">
             <CirclePlus />
-            <p>Answer more get to know me questions</p>
+            <p className="text-sm font-medium">
+              Answer more get to know me questions
+            </p>
           </button>
         )}
       </Card>

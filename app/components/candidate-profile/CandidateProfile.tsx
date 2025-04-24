@@ -59,7 +59,6 @@ export default function CandidateProfile({
     if (!dateString) return "";
     return new Date(dateString).toLocaleDateString("en-GB");
   };
-
   return (
     <>
       <div className="relative">
@@ -202,7 +201,7 @@ export default function CandidateProfile({
           />
           <PersonalVideo editable={isOwner} />
           <div className="h-0.5 w-full bg-gray-400"></div>
-          <Prompts editable={isOwner} />
+          <Prompts editable={isOwner} prompts={candidate.prompts} />
           {/* Tablet-only AttachmentsCard */}
           <div className="md:block lg:hidden">
             <AttachmentsCard />
