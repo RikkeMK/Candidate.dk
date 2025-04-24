@@ -35,7 +35,7 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
       <div className="flex w-full flex-col md:flex-row">
         <div className="flex grow flex-col p-2">
           <h2 className="text-lg font-bold">{company.companyName}</h2>
-          <p className="mb-4 text-sm opacity-75">
+          <p className="mb-4 text-sm text-nowrap opacity-75">
             {company.internshipAvailable
               ? `Internship ${company.internshipSeason ? `(${company.internshipSeason} Season)` : "Available"}`
               : "No positions specified"}
@@ -60,7 +60,7 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
         <div className="my-2 flex w-fit flex-col gap-x-4 gap-y-2 p-2">
           <div className="flex flex-row md:flex-row-reverse">
             <MapPin className="h-4 opacity-50" />
-            <p className="text-sm capitalize">
+            <p className="text-sm capitalize sm:text-nowrap">
               {company.address?.city} {company.address?.postalCode}
             </p>
           </div>
@@ -68,7 +68,9 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
           {company.employmentTypes && company.employmentTypes.length > 0 ? (
             <div className="flex flex-row md:flex-row-reverse">
               <Clock className="h-4 opacity-50" />
-              <p className="text-sm">{separatedEmploymentTypes}</p>
+              <p className="text-sm sm:text-nowrap">
+                {separatedEmploymentTypes}
+              </p>
             </div>
           ) : (
             ""
@@ -77,7 +79,9 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
           {company.workLocation && company.workLocation.length > 0 ? (
             <div className="flex flex-row md:flex-row-reverse">
               <Building className="h-4 opacity-50" />
-              <p className="text-sm capitalize">{company.workLocation}</p>
+              <p className="text-sm capitalize sm:text-nowrap">
+                {company.workLocation}
+              </p>
             </div>
           ) : (
             ""
