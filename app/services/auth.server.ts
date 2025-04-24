@@ -217,9 +217,32 @@ export async function getUserData(request: Request) {
   return user;
 }
 
-export async function verifyAdmin(request: Request) {
+// __________________________ REQUIRE FUNCTIONS __________________________
+
+export async function requireUser(requst: Request) {
+  const user = await getUserData(requst);
+  if (!user) {
+    throw redirect("/signin");
+  }
+}
+
+export async function requireAdmin(request: Request) {
   const user = await getUserData(request);
   if (!user || user.role !== "admin") {
+    throw redirect("/");
+  }
+}
+
+export async function requireCandidate(request: Request) {
+  const user = await getUserData(request);
+  if (!user || user.role !== "candidate") {
+    throw redirect("/");
+  }
+}
+
+export async function requireRecruiter(request: Request) {
+  const user = await getUserData(request);
+  if (!user || user.role !== "recruiter") {
     throw redirect("/");
   }
 }
