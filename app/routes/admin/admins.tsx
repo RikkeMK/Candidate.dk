@@ -34,6 +34,8 @@ import User, { type UserType } from "~/db/models/User";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/admins";
 import type { ActionFunctionArgs, MetaArgs } from "react-router";
+import type { Route } from "./+types/admins";
+import { verifyAdmin } from "~/services/auth.server";
 import { Form } from "react-router";
 import AdminCreationDialog from "~/components/AdminCreationDialog";
 import DeleteUserForm from "~/components/DeleteUserForm";
@@ -43,6 +45,10 @@ export function meta({}: MetaArgs) {
     { title: "Dashboard | Admins" },
     { name: "description", content: "Admins Dashboard Page" },
   ];
+}
+
+export async function loader({ request }: Route.LoaderArgs) {
+  await verifyAdmin(request);
 }
 
 export async function loader() {

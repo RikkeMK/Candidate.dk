@@ -1,4 +1,4 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 
 export const postSchema = new mongoose.Schema(
   {
@@ -40,5 +40,7 @@ export const postSchema = new mongoose.Schema(
   { timestamps: true },
 );
 // Infer TypeScript type for the schema
-export type PostType = InferSchemaType<typeof postSchema>;
+export type PostType = InferSchemaType<typeof postSchema> & {
+  _id: Types.ObjectId;
+};
 export default model<PostType>("Post", postSchema);

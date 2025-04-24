@@ -208,3 +208,18 @@ export async function getUserFromSession(request: Request) {
   }
   return user;
 }
+
+export async function getUserData(request: Request) {
+  const _id = await getUser(request);
+  const user = await User.findOne({ _id })
+    .select("_id firstName lastName email avatar role")
+    .lean();
+  return user;
+}
+
+export async function verifyAdmin(request: Request) {
+  const user = await getUserData(request);
+  if (!user || user.role !== "admin") {
+    throw redirect("/");
+  }
+}

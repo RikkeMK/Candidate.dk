@@ -16,31 +16,29 @@ import { Input } from "~/components/ui/input";
 import { Checkbox } from "~/components/ui/checkbox";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
+  const { id, matchAgentId } = params;
+
   const user = await getUserFromSession(request);
   if (!user) {
     return redirect("/signin");
   }
 
-  // Find the recruiter profile for the user
   const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
   if (!recruiter) {
-    return redirect("/recruiter");
+    return redirect(`/recruiter/${id}`);
   }
 
-  // Find the match agent by the id from the params
   const currentMatchAgent = recruiter.matchAgent.find(
-    (agent) => agent._id.toString() === params.id,
+    (agent) => agent._id.toString() === matchAgentId,
   );
   if (!currentMatchAgent) {
-    return redirect("/recruiter/matchagents");
+    return redirect(`/recruiter/${id}/matchagents`);
   }
 
-  // Get all skills from the database
   const skills = await Skill.find();
-
-  // Get the skills of the current match agent and stringify the ids
-  const matchAgentSkills = currentMatchAgent.skills || [];
-  const matchAgentSkillIds = matchAgentSkills.map((id) => id.toString());
+  const matchAgentSkillIds = currentMatchAgent.skills.map((id) =>
+    id.toString(),
+  );
 
   return {
     matchAgent: {
@@ -52,6 +50,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       title: skill.title,
       id: skill._id.toString(),
     })),
+    id,
   };
 }
 
@@ -59,7 +58,7 @@ export default function EditMatchAgent({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { matchAgent, skills } = loaderData;
+  const { matchAgent, skills, id } = loaderData;
 
   return (
     <>
@@ -112,7 +111,7 @@ export default function EditMatchAgent({
 
             <CardFooter className="mt-4 flex gap-4 p-0">
               <Button type="submit">Update</Button>
-              <Link to="/recruiter">
+              <Link to={`/recruiter/${id}`}>
                 <Button variant="destructive">Cancel</Button>
               </Link>
             </CardFooter>
@@ -124,6 +123,7 @@ export default function EditMatchAgent({
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
+  const { id, matchAgentId } = params;
   const user = await getUserFromSession(request);
   if (!user) {
     return redirect("/signin");
@@ -151,26 +151,25 @@ export async function action({ request, params }: Route.ActionArgs) {
     const recruiter = await Recruiter.findOne({ userId: user._id });
 
     if (!recruiter) {
-      return redirect("/recruiter");
+      return redirect(`/recruiter/${id}`);
     }
 
     await Recruiter.findOneAndUpdate(
       {
         _id: recruiter._id, // recruiter id
-        "matchAgent._id": params.id, // match agent id should match the id in params
+        "matchAgent._id": params.matchAgentId, // match agent id should match the id in params
       },
       {
         $set: {
           "matchAgent.$": {
-            // Update the specific match agent
             ...updatedMatchAgent,
-            _id: params.id,
+            _id: params.matchAgentId,
           },
         },
       },
     );
 
-    return redirect("/recruiter");
+    return redirect(`/recruiter/${id}`);
   } catch (error) {
     if (error instanceof Error) {
       return data({ error: error.message });

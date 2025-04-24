@@ -5,6 +5,8 @@ import { SkillBadge } from "./SkillBadge";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Link } from "react-router";
 import { Button } from "~/components/ui/button";
+import type { BenefitType } from "~/db/models/Benefit";
+import { objectIdToString } from "~/lib/objectId";
 
 interface AdditionalDetailsRecruiterProps {
   description?: string;
@@ -12,7 +14,7 @@ interface AdditionalDetailsRecruiterProps {
   jobPostsLink?: string;
   edit?: boolean;
   matchAgent?: { _id: string; title: string; skills?: any[] }[];
-  benefits?: { _id: string; icon: string; title: string }[];
+  benefits?: BenefitType[];
   companyName?: string;
   className?: string;
 }
@@ -132,11 +134,11 @@ export const AdditionalDetailsRecruiter: React.FC<
           </h3>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {benefits.map((benefit, index) => (
+            {benefits.map((benefit) => (
               <PerksAndBenefitsCard
-                key={benefit._id || index}
+                key={objectIdToString(benefit._id)}
                 icon={benefit.icon}
-                title={benefit.title}
+                title={benefit.title || ""}
               />
             ))}
           </div>
@@ -168,18 +170,19 @@ export const AdditionalDetailsRecruiter: React.FC<
             <p>Follow the link below and check our most recent job postings.</p>
           </div>
 
-          <Card className="shadow-md">
-            <CardContent className="p-0">
-              <a
-                href={jobPostsLink}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:bg-secondary-100 flex items-center justify-center rounded-xl bg-gray-200 p-24 text-center font-semibold transition-all duration-200 hover:text-slate-900 hover:opacity-70 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-              >
-                <LinkIcon size={40} className="fill-slate-700" />
-              </a>
-            </CardContent>
-          </Card>
+          <Button
+            asChild
+            size="default"
+            variant="default"
+            className="w-[240px] rounded-full text-white"
+          >
+            <a href={jobPostsLink} target="_blank" rel="noreferrer">
+              <span className="flex items-center gap-2 whitespace-nowrap">
+                <LinkIcon size={16} />
+                {jobPostsLink.replace(/^https?:\/\//i, "") || "Unknown"}
+              </span>
+            </a>
+          </Button>
         </div>
       )}
     </section>

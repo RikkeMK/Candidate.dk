@@ -1,15 +1,16 @@
 import { useState } from "react";
 import {
+  Form,
   isRouteErrorResponse,
   Link,
   Outlet,
+  redirect,
   useFetcher,
   useLoaderData,
   useRouteError,
+  useSubmit,
 } from "react-router";
-import { EyeOff } from "lucide-react";
-import { v4 as uuidv4 } from "uuid";
-
+import { EyeOff, Eye } from "lucide-react";
 import { MaxWidth } from "~/components/recruiter/MaxWidth";
 import { CompanyDetails } from "~/components/recruiter/CompanyDetail";
 import { AdditionalDetailsRecruiter } from "~/components/recruiter/AdditionalDetailsRecruiter";
@@ -19,130 +20,146 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
-import {
-  addContactPerson,
-  updateContactPerson,
-  removeContactPerson,
-} from "../..//actions/recruiter-actions";
 import { getUser } from "~/services/auth.server";
-import { MatchAgentButton } from "~/components/recruiter/matchagent/MatchAgentButton";
-import { type MatchAgent } from "~/components/recruiter/matchagent/MatchAgentModal";
-import type { Route } from "../+types/home";
-import User from "~/db/models/User";
+import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
+import { type BenefitType } from "~/db/models/Benefit";
+import type { Route } from "./+types/recruiter-profile";
+import Candidate from "~/db/models/Candidate";
+import type { SkillType } from "~/db/models/Skill";
+import { Badge } from "~/components/ui/badge";
+import { objectIdToString } from "~/lib/objectId";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import mongoose from "mongoose";
 
-interface ContactPerson {
-  id: string;
-  firstName: string;
-  lastName: string;
-  jobTitle: string;
-  email: string;
-  avatar: string | null;
-  isPrimary: boolean;
-}
+export async function loader({ params, request }: Route.LoaderArgs) {
+  const { id } = params;
+  const userId = await getUser(request); // This will be `null` if the user is not logged in.
 
-// Get bookmarked candidates (empty for now as we don't have that data)
-interface Candidate {
-  id: string;
-  name: string;
-  email: string;
-  skills: string[];
-  experience: number;
-}
+  const profile = await Recruiter.findOne({ _id: id })
+    .populate<{
+      benefits: BenefitType[];
+    }>("benefits")
+    .populate<{ userId: UserType }>("userId")
+    .lean();
 
-interface MatchAgentData {
-  _id: string;
-  title: string;
-  skills?: Array<{ _id: string; title: string }>;
-  sendEmail?: boolean;
-}
-
-export async function loader({ request }: Route.LoaderArgs) {
-  const userId = await getUser(request);
-
-  const user = await User.findById(userId);
-  if (!user) {
-    throw new Error("User not found");
-  }
-  const recruiter = await Recruiter.findOne({ userId: user._id });
-
-  // Transform the real data to match the expected format in the component
-  if (!recruiter) {
+  if (!profile) {
     throw new Error("Recruiter not found");
   }
 
-  const profile = {
-    _id: recruiter._id.toString(),
-    firstName: user.firstName,
-    lastName: user.lastName,
-    avatar: null, // No avatar in the provided data
-    jobTitle: "", // No job title in the provided data
-    phoneNumber: "", // No phone number in the provided data
-    email: user.email,
-    companyName: recruiter.companyName || "",
-    companyWebsiteLink: "", // No website link in the provided data
-    jobPostsLinks: recruiter.jobPostsLinks || [],
-    companyImage: null,
-    address: recruiter.address || {
-      street: "",
-      city: "",
-      postalCode: "",
-    },
-    benefits: recruiter.benefits || [],
-    description: "", // No description in the provided data
-    internDescription: "", // No intern description in the provided data
-    matchAgent: recruiter.matchAgent || [],
-    contactPersons:
-      recruiter.contactPersons?.map((person: any) => ({
-        id: person._id.toString(),
-        firstName: person.firstName || "",
-        lastName: person.lastName || "",
-        jobTitle: person.jobTitle || "",
-        email: person.email || "",
-        avatar: person.avatar || null,
-        isPrimary: person.isPrimary || false,
-      })) || [],
-    cover: null,
-    visible: recruiter.visible || false,
-  };
+  // Check if the logged-in user owns this recruiter profile
+  const isOwner =
+    userId &&
+    profile?.userId &&
+    objectIdToString(profile.userId) === userId._id.toString();
 
-  // If no contact persons are defined, create a default one based on the user
-  if (!profile.contactPersons || profile.contactPersons.length === 0) {
-    profile.contactPersons = [
-      {
-        id: "default",
-        firstName: user.firstName,
-        lastName: user.lastName,
-        jobTitle: "",
-        email: user.email,
-        avatar: null,
-        isPrimary: true,
-      },
-    ];
+  // Redirect to root if the profile is not visible and the user is not the owner
+  if (!profile.visible && !isOwner) {
+    return redirect("/");
   }
 
-  const bookmarkedCandidates: Candidate[] = [];
+  const url = new URL(request.url);
+  const q = url.searchParams.get("q");
+  const matchAgentId = url.searchParams.get("matchAgentId");
 
-  return { profile, candidates: bookmarkedCandidates };
+  const matchAgentSkills = profile.matchAgent.find(
+    (agent) => agent._id.toString() === matchAgentId,
+  )?.skills;
+  const matchAgentSkillIds = matchAgentSkills?.map((id) => id.toString()) ?? [];
+
+  const candidates = await Candidate.aggregate([
+    {
+      $match: {
+        skills: {
+          $in: matchAgentSkillIds.map((id) => new mongoose.Types.ObjectId(id)),
+        },
+      },
+    },
+    {
+      $addFields: {
+        matchingSkillsCount: {
+          $size: {
+            $setIntersection: [
+              "$skills",
+              matchAgentSkillIds.map((id) => new mongoose.Types.ObjectId(id)),
+            ],
+          },
+        },
+      },
+    },
+    {
+      $sort: { matchingSkillsCount: -1 },
+    },
+    {
+      $lookup: {
+        from: "users",
+        localField: "userId",
+        foreignField: "_id",
+        as: "userInfo",
+      },
+    },
+    {
+      $unwind: "$userInfo",
+    },
+    {
+      $lookup: {
+        from: "skills",
+        localField: "skills",
+        foreignField: "_id",
+        as: "skillInfo",
+      },
+    },
+  ]);
+
+  const matchAgents = profile.matchAgent || [];
+
+  return {
+    profile,
+    q,
+    matchAgentId,
+    candidates: candidates.map((candidate) => ({
+      id: candidate._id.toString(),
+      userId: candidate.userInfo,
+      skills: candidate.skillInfo,
+      matchingSkillsCount: candidate.matchingSkillsCount,
+    })),
+    matchAgents: matchAgents.map((agent) => ({
+      id: agent._id.toString(),
+      ...agent,
+    })),
+    userId, // This will be `null` if the user is not logged in.
+    id,
+  };
 }
 
-export default function ProfilePage() {
+export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const visibilityFetcher = useFetcher();
-  const { profile, candidates } = useLoaderData();
+  const { profile, candidates, matchAgents, matchAgentId, userId, id } =
+    loaderData;
   const [activeTab, setActiveTab] = useState("profile");
-  const [contacts, setContacts] = useState(profile.contactPersons || []);
+  const contacts = profile.contactPersons;
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [matchAgents, setMatchAgents] = useState<MatchAgent[]>(
-    profile.matchAgent
-      ? profile.matchAgent.map((agent: MatchAgentData) => ({
-          _id: agent._id,
-          title: agent.title,
-          skills: agent.skills || [],
-          sendEmail: Boolean(agent.sendEmail),
-        }))
-      : [],
-  );
+  const submit = useSubmit();
+
+  // submit change of match agent for filtering candidates
+  const handleSelectChange = (value: string) => {
+    const formData = new FormData();
+    formData.set("matchAgentId", value);
+    submit(formData, { method: "get" });
+  };
+
+  // Check if the logged-in user owns this recruiter profile
+  const isOwner =
+    userId &&
+    profile?.userId &&
+    objectIdToString(profile.userId) === userId._id.toString();
 
   const handleVisibilityChange = (enabled: boolean) => {
     visibilityFetcher.submit(
@@ -153,125 +170,9 @@ export default function ProfilePage() {
     );
   };
 
-  const handleAddContact = async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
-    try {
-      // Create a new contact with default values
-      const newContact = {
-        firstName: "",
-        lastName: "",
-        jobTitle: "",
-        email: "",
-        avatar: null,
-        isPrimary: false,
-      };
-
-      // In a real app, this would call the server action
-      const result = await addContactPerson(profile._id, newContact);
-
-      if (result.success) {
-        // Optimistically update the UI
-        setContacts([
-          ...contacts,
-          { ...newContact, id: result.contactId || uuidv4() },
-        ]);
-      } else {
-        setErrorMessage(result.error || "Failed to add contact person");
-      }
-    } catch (error) {
-      setErrorMessage(
-        (error as Error).message || "An unexpected error occurred",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleRemoveContact = async (id: string) => {
-    try {
-      // In a real app, this would call the server action
-      const result = await removeContactPerson(profile._id, id);
-
-      if (result.success) {
-        // If removing the primary contact, make the first remaining contact primary
-        const removingPrimary = contacts.find(
-          (c: ContactPerson) => c.id === id,
-        )?.isPrimary;
-        let updatedContacts = contacts.filter(
-          (contact: ContactPerson) => contact.id !== id,
-        );
-
-        if (removingPrimary && updatedContacts.length > 0) {
-          updatedContacts = updatedContacts.map(
-            (contact: ContactPerson, index: Number) =>
-              index === 0 ? { ...contact, isPrimary: true } : contact,
-          );
-        }
-
-        setContacts(updatedContacts);
-        return { success: true };
-      } else {
-        return { success: false, error: result.error };
-      }
-    } catch (error) {
-      return { success: false, error: (error as Error).message };
-    }
-  };
-
-  const handleUpdateContact = async (
-    id: string,
-    field: string,
-    value: string | boolean,
-  ) => {
-    try {
-      // In a real app, this would call the server action
-      const result = await updateContactPerson(profile._id, id, field, value);
-
-      if (result.success) {
-        // If setting a contact as primary, unset primary for all others
-        if (field === "isPrimary" && value === true) {
-          setContacts(
-            contacts.map((contact: ContactPerson) =>
-              contact.id === id
-                ? { ...contact, [field]: value }
-                : { ...contact, isPrimary: false },
-            ),
-          );
-        } else {
-          setContacts(
-            contacts.map((contact: ContactPerson) =>
-              contact.id === id ? { ...contact, [field]: value } : contact,
-            ),
-          );
-        }
-        return { success: true };
-      } else {
-        return { success: false, error: result.error };
-      }
-    } catch (error) {
-      return { success: false, error: (error as Error).message };
-    }
-  };
-
-  const handleAddMatchAgent = (newAgent: Omit<MatchAgent, "_id">) => {
-    // In a real app, you'd make an API call here
-    const agentWithId: MatchAgent = {
-      ...newAgent,
-      _id: `new-${Date.now()}`, // Temporary ID for demo, your API would provide a real one
-    };
-
-    setMatchAgents([...matchAgents, agentWithId]);
-  };
-
-  const handleDeleteMatchAgent = (id: string) => {
-    // In a real app, you'd make an API call here
-    setMatchAgents(matchAgents.filter((agent) => agent._id !== id));
-  };
-
   return (
     <>
-      <Cover imageUrl={profile.cover} edit={true} />
+      <Cover imageUrl={profile.userId.cover || ""} edit={isOwner} />
       <MaxWidth paddingY={true}>
         <main className="relative grid gap-y-6 md:grid-cols-5 md:gap-x-12 lg:grid-cols-4">
           {/* Sidebar */}
@@ -279,20 +180,21 @@ export default function ProfilePage() {
             {(activeTab === "profile" || activeTab === "bookmarks") && (
               <>
                 <CompanyDetails
-                  firstName={profile.firstName}
-                  lastName={profile.lastName}
-                  avatar={profile.avatar}
-                  jobTitle={profile.jobTitle}
-                  phoneNumber={profile.phoneNumber}
-                  email={profile.email}
+                  firstName={profile.userId.firstName}
+                  lastName={profile.userId.lastName}
+                  avatar={profile.userId.avatar || ""}
+                  jobTitle={profile.jobTitle || ""}
+                  phoneNumber={profile.phoneNumber || ""}
+                  email={profile.userId.email || ""}
                   companyName={profile.companyName}
-                  companyWebsiteLink={profile.companyWebsiteLink}
+                  companyWebsiteLink={profile.companyWebsiteLink || ""}
                   jobPostsLinks={profile.jobPostsLinks}
-                  edit={false}
-                  companyImage={profile.companyImage}
+                  edit={isOwner}
+                  companyImage={profile.companyImage || ""}
                   showContactPerson={false}
-                  address={profile.address}
-                  benefits={profile.benefits}
+                  address={profile.address || {}}
+                  benefits={profile.benefits || []}
+                  key={profile.userId.avatar} // forces re-render
                 />
 
                 {errorMessage && (
@@ -319,65 +221,64 @@ export default function ProfilePage() {
                 )}
 
                 <ContactPersonCard
-                  contacts={contacts}
-                  onAddContact={handleAddContact}
-                  onRemoveContact={handleRemoveContact}
-                  onUpdateContact={handleUpdateContact}
-                  edit={true}
-                  isLoading={isLoading}
+                  contacts={contacts || []}
+                  edit={isOwner}
+                  recruiterId={`${id}`}
+                  // isLoading={isLoading}
                 />
               </>
             )}
+            {isOwner && (
+              <Card>
+                <CardContent className="flex flex-col items-center gap-4 p-6">
+                  <div className="text-center dark:text-slate-200">
+                    <h3 className="font-bold">Profile Visibility</h3>
+                    <p>{profile.visible ? "Visible" : "Hidden"}</p>
+                  </div>
 
-            <Card>
-              <CardContent className="flex flex-col items-center gap-4 p-6">
-                <div className="text-center dark:text-slate-200">
-                  <h3 className="font-bold">Profile Visibility</h3>
-                  <p>{profile.visible ? "Visible" : "Hidden"}</p>
-                </div>
-
-                <visibilityFetcher.Form
-                  method="post"
-                  className="mb-2 flex flex-row items-center gap-2"
-                >
-                  <Button
-                    type="submit"
-                    name="intent"
-                    value="hide"
-                    variant="ghost"
-                    size="icon"
-                    className={
-                      profile.visible
-                        ? "text-gray-400"
-                        : "text-black dark:text-white"
-                    }
+                  <visibilityFetcher.Form
+                    method="post"
+                    className="mb-2 flex flex-row items-center gap-2"
                   >
-                    <EyeOff size={20} />
-                  </Button>
+                    <Button
+                      type="submit"
+                      name="intent"
+                      value="hide"
+                      variant="ghost"
+                      size="icon"
+                      className={
+                        profile.visible
+                          ? "text-gray-400"
+                          : "text-black dark:text-white"
+                      }
+                    >
+                      <EyeOff size={20} />
+                    </Button>
 
-                  <ToggleButton
-                    enabled={profile.visible}
-                    onChange={handleVisibilityChange}
-                    value={String(profile.visible)}
-                  />
+                    <ToggleButton
+                      enabled={profile.visible}
+                      onChange={handleVisibilityChange}
+                      value={String(profile.visible)}
+                    />
 
-                  <Button
-                    type="submit"
-                    name="intent"
-                    value="show"
-                    variant="ghost"
-                    size="icon"
-                    className={
-                      profile.visible
-                        ? "text-black dark:text-white"
-                        : "text-gray-400"
-                    }
-                  >
-                    <EyeOff size={20} />
-                  </Button>
-                </visibilityFetcher.Form>
-              </CardContent>
-            </Card>
+                    <Button
+                      type="submit"
+                      name="intent"
+                      value="show"
+                      variant="ghost"
+                      size="icon"
+                      className={
+                        profile.visible
+                          ? "text-black dark:text-white"
+                          : "text-gray-400"
+                      }
+                    >
+                      <Eye size={20} />
+                    </Button>
+                  </visibilityFetcher.Form>
+                </CardContent>
+              </Card>
+            )}
           </aside>
 
           {/* Main Content */}
@@ -397,49 +298,143 @@ export default function ProfilePage() {
                     </TabsTrigger>
                   </TabsList>
 
-                  <div className="flex gap-2">
-                    {/* <MatchAgentButton
+                  {isOwner && (
+                    <div className="flex gap-2">
+                      {/* <MatchAgentButton
                       variant="outline"
                       matchAgents={matchAgents}
                       onAddMatchAgent={handleAddMatchAgent}
                       onDeleteMatchAgent={handleDeleteMatchAgent}
                       maxAgents={4}
                     /> */}
-                    <Button variant="outline" className="">
-                      <Link to="/recruiter/matchagents">Match Agents</Link>
-                    </Button>
-
-                    <Button asChild>
-                      <Link to="/recruiter-profile/edit/general-details">
-                        Edit
-                      </Link>
-                    </Button>
-                  </div>
+                      <Button variant="outline">
+                        <Link to={`/recruiter/${id}/matchagents`}>
+                          Match Agents
+                        </Link>
+                      </Button>
+                      <Button asChild>
+                        <Link to={`/recruiter/${id}/edit`}>Edit</Link>
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
                 <TabsContent value="profile">
                   {profile && (
                     <AdditionalDetailsRecruiter
-                      description={profile.description}
+                      description={profile.description || ""}
                       edit={true}
-                      internDescription={profile.internDescription}
+                      internDescription={profile.internDescription || ""}
                       jobPostsLink={profile.jobPostsLinks?.[0]}
                       matchAgent={profile.matchAgent}
-                      benefits={profile.benefits}
+                      benefits={profile.benefits || []}
                       companyName={profile.companyName}
                     />
                   )}
                 </TabsContent>
 
                 <TabsContent value="bookmarks">
-                  <div className="grid gap-4">
-                    <h2 className="text-2xl font-bold">
-                      Bookmarked Candidates
-                    </h2>
-                    {/* BookmarkedCandidates component would go here */}
-                    <p>
-                      You have {candidates?.length || 0} bookmarked candidates.
-                    </p>
+                  {/* Select a match agent for filtering */}
+                  <Form>
+                    <div className="mb-4 flex items-center gap-4">
+                      <Select
+                        onValueChange={handleSelectChange}
+                        defaultValue={matchAgentId || ""}
+                      >
+                        <SelectTrigger className="w-[180px]">
+                          <SelectValue placeholder="Match Agents" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {matchAgents.map((agent) => (
+                            <SelectItem
+                              key={agent.id}
+                              value={agent.id}
+                              className="text-sm"
+                            >
+                              {agent.title}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p>Select a match agent to filter candidates</p>
+                    </div>
+                  </Form>
+
+                  {/* Display candidates */}
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6 xl:grid-cols-3 xl:gap-8">
+                    {candidates.length > 0 ? (
+                      candidates.map((candidate) => (
+                        <div className="" key={candidate.id}>
+                          <Link
+                            to={`/candidates/${candidate.id}`}
+                            className="flex h-full"
+                          >
+                            <Card className="relative flex w-9/12 flex-col justify-between overflow-hidden p-0 lg:w-auto">
+                              <CardContent className="p-0">
+                                {/* Match percentage badge */}
+                                <div className="absolute top-2 left-2 z-10">
+                                  <Badge
+                                    variant="secondary"
+                                    className="bg-blue text-white"
+                                  >
+                                    {Math.round(
+                                      (candidate.matchingSkillsCount /
+                                        (matchAgents.find(
+                                          (a) => a.id === matchAgentId,
+                                        )?.skills?.length || 1)) *
+                                        100,
+                                    )}
+                                    % Match
+                                  </Badge>
+                                </div>
+                                <img
+                                  src={
+                                    candidate.userId.avatar ||
+                                    "/images/company-day.webp"
+                                  }
+                                  alt={`${candidate.userId.firstName}'s avatar`}
+                                  className="top-center mb-4 h-80 w-full object-cover object-top lg:h-96 xl:h-80"
+                                />
+                                <div className="my-4 px-4">
+                                  <h3 className="text-lg font-semibold">
+                                    {candidate.userId.firstName}{" "}
+                                    {candidate.userId.lastName}
+                                  </h3>
+                                  <div className="mt-2">
+                                    <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
+                                      {candidate.skills &&
+                                      candidate.skills.length > 0 ? (
+                                        candidate.skills.map(
+                                          (skill: SkillType) => (
+                                            <Badge
+                                              key={skill.title}
+                                              variant="outline"
+                                              className="text-xs"
+                                            >
+                                              {skill.title}
+                                            </Badge>
+                                          ),
+                                        )
+                                      ) : (
+                                        <p className="text-sm text-gray-500">
+                                          No skills listed
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          </Link>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="col-span-full text-center">
+                        <p className="text-gray-500">
+                          No candidates found matching your criteria
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </TabsContent>
               </Tabs>
@@ -450,6 +445,34 @@ export default function ProfilePage() {
       <Outlet />
     </>
   );
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const userId = await getUser(request);
+  if (!userId) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  const recruiter = await Recruiter.findOne({ userId });
+  if (!recruiter) {
+    return new Response("Recruiter not found", { status: 404 });
+  }
+
+  const formData = await request.formData();
+  const intent = formData.get("intent");
+  if (intent === "show") {
+    recruiter.visible = true;
+  } else if (intent === "hide") {
+    recruiter.visible = false;
+  } else {
+    return new Response("Invalid intent", { status: 400 });
+  }
+  await Recruiter.findOneAndUpdate(
+    { userId },
+    { $set: { visible: intent === "show" } },
+  );
+
+  return new Response("Visibility updated", { status: 200 });
 }
 
 export function ErrorBoundary() {
