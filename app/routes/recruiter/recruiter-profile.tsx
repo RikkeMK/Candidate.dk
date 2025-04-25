@@ -25,9 +25,9 @@ import { getUser } from "~/services/auth.server";
 import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { type BenefitType } from "~/db/models/Benefit";
+import type { SkillType } from "~/db/models/Skill";
 import type { Route } from "./+types/recruiter-profile";
 import Candidate from "~/db/models/Candidate";
-import type { SkillType } from "~/db/models/Skill";
 import { Badge } from "~/components/ui/badge";
 import { objectIdToString } from "~/lib/objectId";
 import {
@@ -49,6 +49,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     .populate<{
       benefits: BenefitType[];
     }>("benefits")
+    .populate<{
+      skills: SkillType[];
+    }>("skills")
     .populate<{ userId: UserType }>("userId")
     .lean();
 
@@ -211,6 +214,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                   showContactPerson={false}
                   address={profile.address || {}}
                   benefits={profile.benefits || []}
+                  skills={profile.skills || []}
                   key={profile.userId.avatar} // forces re-render
                 />
 
@@ -338,6 +342,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                     jobPostsLink={profile.jobPostsLinks?.[0]}
                     matchAgent={profile.matchAgent}
                     benefits={profile.benefits}
+                    skills={profile.skills}
                     companyName={profile.companyName}
                   />
                 </TabsContent>
