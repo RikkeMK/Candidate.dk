@@ -11,7 +11,7 @@ import {
 } from "~/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import Candidate from "~/db/models/Candidate";
-import { StatCard } from "~/components/ui/stat-card";
+import { StatCard } from "~/components/admin/StatCard";
 import { UsersIcon, EyeIcon, EyeOffIcon } from "lucide-react";
 
 // Define the specific props type for this component
@@ -66,28 +66,28 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function Admin({ loaderData }: AdminComponentProps) {
-  const {totalCandidates, publicCandidates, privateCandidates} = loaderData;
-  
+  const { totalCandidates, publicCandidates, privateCandidates } = loaderData;
+
   return (
     <div className="p-6">
       <h1 className="mb-4 text-2xl font-bold text-gray-800">Admin Dashboard</h1>
-      
-      <div className="grid gap-4 md:grid-cols-3 mb-6">
-        <StatCard 
-          title="Total Candidates" 
-          value={totalCandidates} 
+
+      <div className="mb-6 grid gap-4 md:grid-cols-3">
+        <StatCard
+          title="Total Candidates"
+          value={totalCandidates}
           description="All registered candidates"
           icon={<UsersIcon className="h-4 w-4" />}
         />
-        <StatCard 
-          title="Public Profiles" 
-          value={publicCandidates} 
+        <StatCard
+          title="Public Profiles"
+          value={publicCandidates}
           description="Candidates with visible profiles"
           icon={<EyeIcon className="h-4 w-4" />}
         />
-        <StatCard 
-          title="Private Profiles" 
-          value={privateCandidates} 
+        <StatCard
+          title="Private Profiles"
+          value={privateCandidates}
           description="Candidates with hidden profiles"
           icon={<EyeOffIcon className="h-4 w-4" />}
         />

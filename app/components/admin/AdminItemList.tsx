@@ -6,7 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import DeleteItemForm from "./DeleteItemForm";
+import DeleteItemForm from "../DeleteItemForm";
 import EditItemForm from "./EditItemForm";
 import { objectIdToString } from "~/lib/objectId";
 import { toast } from "sonner";
