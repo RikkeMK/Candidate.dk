@@ -91,7 +91,10 @@ export async function action({ request }: Route.ActionArgs) {
 
   const uploadHandler = async (fileUpload: FileUpload) => {
     if (fileUpload.fieldName === "attachment") {
-      const uploadResult = await uploadAttachment(fileUpload, "attachments");
+      const uploadResult = (await uploadAttachment(
+        fileUpload,
+        "attachments",
+      )) as { secure_url: string };
       return uploadResult.secure_url; // Return the uploaded file URL
     }
   };
