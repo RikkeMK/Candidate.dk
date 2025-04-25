@@ -214,8 +214,13 @@ export async function action({ request }: Route.ActionArgs) {
     await deleteFile(publicId, "attachments");
 
     // Remove the attachment from the database
-    candidate.attachments = candidate.attachments.filter(
+    const filteredAttachments = candidate.attachments.filter(
       (att) => att.file !== file,
+    );
+    candidate.attachments.splice(
+      0,
+      candidate.attachments.length,
+      ...filteredAttachments,
     );
   } else {
     const file = parsedFormData.get("attachment") as File;
