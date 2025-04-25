@@ -4,7 +4,7 @@ import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import { toast } from "sonner";
 import Skill from "~/db/models/Skill";
-import { verifyAdmin } from "~/services/auth.server";
+import { requireAdmin } from "~/services/auth.server";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -14,7 +14,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
   const skills = await Skill.find().lean();
   return skills;
 }
@@ -58,7 +58,7 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
   const label = "skill";
   try {
     // pull out submitted skill as a string to allow for length checking without type errors

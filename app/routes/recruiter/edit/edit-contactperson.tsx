@@ -6,9 +6,9 @@ import { Label } from "~/components/ui/label";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
-import { getUser } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import { toast } from "sonner";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { Route } from "./+types/edit-contactperson";
 
 type EditContactPersonLoaderData = {
@@ -28,10 +28,8 @@ type EditContactPersonActionData =
   | { success: false; message: string };
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  const user = await requireRecruiter(request);
   const { id } = params;
-  const userId = await getUser(request);
-  const user = await User.findById(userId);
-  if (!user) throw new Error("User not found");
 
   const recruiter = await Recruiter.findOne({ userId: user._id });
   if (!recruiter) throw new Error("Recruiter not found");
@@ -165,10 +163,8 @@ export default function EditContactPerson({
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  const currentUser = await requireRecruiter(request);
   try {
-    const currentUser = await getUser(request);
-    if (!currentUser) return redirect("/signin");
-
     const formData = await request.formData();
     const existingRecruiter = await Recruiter.findOne({
       userId: currentUser._id,

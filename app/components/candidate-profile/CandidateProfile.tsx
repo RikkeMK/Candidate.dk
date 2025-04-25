@@ -119,11 +119,8 @@ export default function CandidateProfile({
         </div>
 
         {/* Mobile: Featured Projects */}
-        <div className="order-7 md:hidden">
-          <FeaturedProjects
-            editable={isOwner}
-            projects={candidate.projects || []}
-          />
+        <div className="order-9 md:hidden">
+          <PersonalVideo editable={isOwner} video={candidate.video} />
         </div>
 
         {/* Mobile: Timeline */}
@@ -194,7 +191,7 @@ export default function CandidateProfile({
             seeking={candidate?.seeking || ""}
             description={candidate?.description || ""}
           />
-          <Timeline editable={isOwner} timeline={candidate.timeline || []} />
+          <PersonalVideo editable={isOwner} video={candidate.video} />{" "}
           <FeaturedProjects
             editable={isOwner}
             projects={candidate.projects || []}

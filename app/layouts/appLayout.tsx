@@ -5,17 +5,17 @@ import User from "~/db/models/User";
 import Footer from "~/components/Footer";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const session = await getUser(request);
-  if (!session) {
-    return;
-  }
-
-  const user = await User.findById(session._id);
+  const user = await getUser(request);
   if (!user) {
     return;
   }
 
-  if (!user.onboarded && user.role !== "admin") {
+  const currentUser = await User.findById(user._id);
+  if (!currentUser) {
+    return;
+  }
+
+  if (!currentUser.onboarded && currentUser.role !== "admin") {
     return redirect("/onboarding/role");
   }
 }

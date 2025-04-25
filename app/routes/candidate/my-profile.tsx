@@ -1,6 +1,10 @@
 import Candidate from "~/db/models/Candidate";
-import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import { getUserFromSession } from "~/services/auth.server";
+import type { CandidateType } from "~/db/models/Candidate";
+import CandidateProfile, {
+  type ViewMode,
+} from "~/components/candidate-profile/CandidateProfile";
+import { requireCandidate } from "~/services/auth.server";
 import { Outlet, redirect } from "react-router";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
@@ -15,10 +19,7 @@ import { type PromptType } from "~/db/models/Prompt";
 ===============================================*/
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const currentUser = await getUserFromSession(request);
-  if (!currentUser) {
-    return redirect("/signin");
-  }
+  const currentUser = await requireCandidate(request);
 
   const candidate = await Candidate.findOne({ userId: currentUser._id })
     .populate<{ prompts: PromptType[] }>("prompts.question")
