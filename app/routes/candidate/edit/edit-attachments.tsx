@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Form, redirect, useNavigate, useFetcher } from "react-router";
+import { redirect, useNavigate, useFetcher } from "react-router";
 import { Button } from "~/components/ui/button";
 import { LoaderCircle } from "lucide-react";
 import {
@@ -99,14 +99,6 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                         "Save"
                       )}
                     </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => setEditingIndex(null)}
-                      disabled={isSubmitting}
-                    >
-                      Cancel
-                    </Button>
                     <fetcher.Form
                       method="post"
                       onSubmit={() => setLoading(true)}
@@ -117,11 +109,17 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                         value={attachment.file}
                       />
                       <Button
-                        type="submit"
+                        type="button"
                         name="action"
                         value="delete"
                         variant="destructive"
                         disabled={isSubmitting}
+                        onClick={() => {
+                          const formData = new FormData();
+                          formData.set("action", "delete");
+                          formData.set("file", attachment.file);
+                          fetcher.submit(formData, { method: "post" });
+                        }}
                       >
                         {isSubmitting ? (
                           <LoaderCircle className="animate-spin" />
@@ -130,6 +128,14 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                         )}
                       </Button>
                     </fetcher.Form>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setEditingIndex(null)}
+                      disabled={isSubmitting}
+                    >
+                      Cancel
+                    </Button>
                   </fetcher.Form>
                 ) : (
                   <div className="flex w-full items-center justify-between">
