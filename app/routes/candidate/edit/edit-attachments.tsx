@@ -204,14 +204,14 @@ export async function action({ request }: Route.ActionArgs) {
       throw new Response("Invalid data", { status: 400 });
     }
 
-    // Extract the Cloudinary public ID from the file URL
-    const publicId = file.split("/").pop()?.split(".")[0];
-    if (!publicId) {
+    // Extract the Cloudinary file ID from the file URL
+    const fileId = file.split("/").pop()?.split(".")[0];
+    if (!fileId) {
       throw new Response("Invalid file URL", { status: 400 });
     }
 
     // Delete the file from Cloudinary
-    await deleteFile(publicId, "attachments");
+    await deleteFile(fileId, "attachments");
 
     // Remove the attachment from the database
     const filteredAttachments = candidate.attachments.filter(
