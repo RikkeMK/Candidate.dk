@@ -2,8 +2,8 @@ import { NavLink } from "react-router";
 
 export const links = [
   { title: "Companies", link: "/companies" },
-  { title: "Candidates", link: "/candidates" },
-  { title: "About", link: "/about" },
+  { title: "Candidates", link: "/" },
+  { title: "About", link: "/" },
 ];
 
 export default function NavLinks() {

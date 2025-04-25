@@ -1,29 +1,25 @@
-import { getUserFromSession } from "~/services/auth.server";
+import { requireUser } from "~/services/auth.server";
 import type { Route } from "./+types/role";
 import User from "~/db/models/User";
 import { data, Form, redirect } from "react-router";
-import { Input } from "~/components/ui/input";
 import { UserPen, UserSearch } from "lucide-react";
 import { useState } from "react";
 import { Button } from "~/components/ui/button";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await getUserFromSession(request);
-  const userId = await User.findById(user._id);
-  if (!userId) {
-    return redirect("/signin");
-  }
-  if (userId.role === "recruiter") {
+  const user = await requireUser(request);
+
+  if (user.role === "recruiter") {
     return redirect("/onboarding/recruiter-info");
-  } else if (userId.role === "candidate") {
+  } else if (user.role === "candidate") {
     return redirect("/onboarding/candidate-info");
   }
 
   return {
     user: {
-      firstName: userId.firstName,
-      lastName: userId.lastName,
-      role: userId.role,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: user.role,
     },
   };
 }
@@ -115,10 +111,7 @@ export default function Role({ loaderData, actionData }: Route.ComponentProps) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const user = await getUserFromSession(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireUser(request);
 
   try {
     // Get the role from the form data

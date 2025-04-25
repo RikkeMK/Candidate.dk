@@ -46,7 +46,7 @@ const radioGroupItemVariants = cva(
           "rounded-md border bg-blue  hover:bg-accent dark:bg-input/30 dark:hover:bg-input/50 data-[state=checked]:border-primary data-[state=checked]:ring-2 data-[state=checked]:ring-primary/20",
 
         activefilter:
-          "rounded-none bg-blue border-0 shadow-xs bg-transparent hover:bg-accent/30 data-[state=checked]:bg-blue border-none data-[state=checked]:text-primary-foreground data-[state=checked]:ring-0 data-[state=checked]:hover:bg-primary border-none",
+          "text-lg rounded-none bg-blue border-0 shadow-xs bg-transparent hover:bg-accent/30 data-[state=checked]:bg-blue border-none data-[state=checked]:text-primary-foreground data-[state=checked]:ring-0 data-[state=checked]:hover:bg-primary border-none",
       },
       size: {
         default: "h-9 px-4 py-2",
