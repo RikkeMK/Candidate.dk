@@ -14,6 +14,7 @@ import type { Route } from "../+types/candidate";
 import Candidate from "~/db/models/Candidate";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
 import { uploadAttachment } from "~/services/fileHandler/cloudinary-upload.server";
+// import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserFromSession(request);
