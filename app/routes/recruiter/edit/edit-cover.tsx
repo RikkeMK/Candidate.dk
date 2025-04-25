@@ -53,9 +53,9 @@ export default function EditCover() {
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
+  const user = await requireRecruiter(request);
   const { id } = params;
   // Get the current user ID from the session
-  const user = await requireRecruiter(request);
 
   // Get form data from the request
   const formData = await request.formData();

@@ -23,6 +23,7 @@ interface ContactPerson {
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  const user = await requireRecruiter(request);
   const { id } = params;
 
   const benefits = await Benefit.find({});
@@ -31,8 +32,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     id: benefit._id.toString(),
     title: benefit.title || "", // Provide default empty string for null/undefined titles
   }));
-
-  const user = await requireRecruiter(request);
   const currentUser = await User.findById(user._id);
 
   if (!currentUser) {
@@ -262,10 +261,10 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
+  const currentUser = await requireRecruiter(request);
   const { id } = params;
 
   try {
-    const currentUser = await requireRecruiter(request);
     if (!id) throw new Error("Recruiter ID is missing");
 
     const formData = await request.formData();

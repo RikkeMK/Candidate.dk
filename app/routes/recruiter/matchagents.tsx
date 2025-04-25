@@ -22,9 +22,8 @@ import {
 } from "~/components/ui/dialog";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const { id } = params;
-
   const user = await requireRecruiter(request);
+  const { id } = params;
 
   const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
 
@@ -139,8 +138,8 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
-  const { id } = params;
   const user = await requireRecruiter(request);
+  const { id } = params;
 
   try {
     const recruiter = await Recruiter.findOne({ userId: user._id }).lean();

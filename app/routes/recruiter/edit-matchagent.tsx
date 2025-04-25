@@ -16,9 +16,9 @@ import { Input } from "~/components/ui/input";
 import { Checkbox } from "~/components/ui/checkbox";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
+  const user = await requireRecruiter(request);
   const { id, matchAgentId } = params;
 
-  const user = await requireRecruiter(request);
   const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
   if (!recruiter) {
     return redirect(`/recruiter/${id}`);
@@ -119,8 +119,8 @@ export default function EditMatchAgent({
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
-  const { id } = params;
   const user = await requireRecruiter(request);
+  const { id } = params;
 
   try {
     // Get the form data

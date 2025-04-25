@@ -90,11 +90,11 @@ export default function EditIntroductionDialog({
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  const user = await requireCandidate(request);
   try {
     const formData = await request.formData();
     const description = formData.get("description");
     const seeking = formData.get("seeking");
-    const user = await requireCandidate(request);
 
     const candidate = await Candidate.findOne({ userId: user._id });
     if (!candidate) {

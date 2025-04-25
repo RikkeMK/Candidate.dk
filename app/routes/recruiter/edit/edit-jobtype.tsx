@@ -32,8 +32,8 @@ export async function loader({
   params,
   request,
 }: Route.LoaderArgs): Promise<EditJobTypeLoaderData> {
-  const { id } = params;
   const user = await requireRecruiter(request);
+  const { id } = params;
 
   const recruiter = await Recruiter.findOne({ userId: user._id });
   if (!recruiter) throw new Error("Recruiter not found");

@@ -4,17 +4,14 @@ import { Outlet, redirect } from "react-router";
 import User from "~/db/models/User";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const session = await requireUser(request);
-  if (!session) {
+  const user = await requireUser(request);
+
+  const CurrentUser = await User.findById(user._id);
+  if (!CurrentUser) {
     return redirect("/signin");
   }
 
-  const user = await User.findById(session._id);
-  if (!user) {
-    return redirect("/signin");
-  }
-
-  if (user.onboarded) {
+  if (CurrentUser.onboarded) {
     return redirect("/");
   }
 }

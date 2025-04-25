@@ -42,8 +42,8 @@ import { Edit2, Check, X } from "lucide-react";
 import { Textarea } from "~/components/ui/textarea";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  const userId = await requireUser(request);
   const { id } = params;
-  const userId = await requireUser(request); // This will be `null` if the user is not logged in.
 
   const profile = await Recruiter.findOne({ _id: id })
     .populate<{

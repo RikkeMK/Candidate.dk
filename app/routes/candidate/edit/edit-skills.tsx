@@ -135,15 +135,15 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  // Get the authenticated user from the session
+  const user = await requireCandidate(request);
+
   const formData = await request.formData();
 
   // Extract selected data from the form
   const skills = formData.getAll("skills");
   const programs = formData.getAll("programs");
   const competences = formData.getAll("competences");
-
-  // Get the authenticated user from the session
-  const user = await requireCandidate(request);
 
   try {
     // Find the candidate associated with the user

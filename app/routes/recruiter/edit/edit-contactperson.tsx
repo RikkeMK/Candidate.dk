@@ -28,8 +28,8 @@ type EditContactPersonActionData =
   | { success: false; message: string };
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const { id } = params;
   const user = await requireRecruiter(request);
+  const { id } = params;
 
   const recruiter = await Recruiter.findOne({ userId: user._id });
   if (!recruiter) throw new Error("Recruiter not found");
@@ -163,9 +163,8 @@ export default function EditContactPerson({
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  const currentUser = await requireRecruiter(request);
   try {
-    const currentUser = await requireRecruiter(request);
-
     const formData = await request.formData();
     const existingRecruiter = await Recruiter.findOne({
       userId: currentUser._id,

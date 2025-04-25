@@ -4,10 +4,10 @@ import { data } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 
 export async function action({ request, params }: Route.ActionArgs) {
-  try {
-    // Get the current user from the session. If not admin, redirect
-    await requireAdmin(request);
+  // Get the current user from the session. If not admin, redirect
+  await requireAdmin(request);
 
+  try {
     // Proceed with the visibility toggle
     const candidateId = params.id;
     const formData = await request.formData();
