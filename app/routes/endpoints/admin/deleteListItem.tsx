@@ -5,13 +5,13 @@ import Prompt from "~/db/models/Prompt";
 import Education from "~/db/models/Education";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
 import Language from "~/db/models/Language";
-import { verifyAdmin } from "~/services/auth.server";
+import { requireAdmin } from "~/services/auth.server";
 import mongoose from "mongoose";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 
 export async function action({ request, params }: Route.ActionArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
   const listType = params.listType;
   const itemId = params.id;
   let response;

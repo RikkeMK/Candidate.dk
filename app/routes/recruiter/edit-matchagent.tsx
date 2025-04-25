@@ -1,4 +1,4 @@
-import { getUserFromSession } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import type { Route } from "./+types/edit-matchagent";
 import { data, Form, Link, redirect } from "react-router";
 import Recruiter from "~/db/models/Recruiter";
@@ -16,12 +16,8 @@ import { Input } from "~/components/ui/input";
 import { Checkbox } from "~/components/ui/checkbox";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
+  const user = await requireRecruiter(request);
   const { id, matchAgentId } = params;
-
-  const user = await getUserFromSession(request);
-  if (!user) {
-    return redirect("/signin");
-  }
 
   const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
   if (!recruiter) {
@@ -123,11 +119,8 @@ export default function EditMatchAgent({
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
-  const { id, matchAgentId } = params;
-  const user = await getUserFromSession(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireRecruiter(request);
+  const { id } = params;
 
   try {
     // Get the form data

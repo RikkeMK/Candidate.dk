@@ -21,7 +21,7 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
-import { getUser } from "~/services/auth.server";
+import { requireUser } from "~/services/auth.server";
 import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { type BenefitType } from "~/db/models/Benefit";
@@ -42,8 +42,8 @@ import { Edit2, Check, X } from "lucide-react";
 import { Textarea } from "~/components/ui/textarea";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  const userId = await requireUser(request);
   const { id } = params;
-  const userId = await getUser(request); // This will be `null` if the user is not logged in.
 
   const profile = await Recruiter.findOne({ _id: id })
     .populate<{
@@ -162,7 +162,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const isOwner =
     userId &&
     profile?.userId &&
-    objectIdToString(profile.userId) === userId._id.toString();
+    objectIdToString(profile.userId) === objectIdToString(userId._id);
 
   const [isEditingDesc, setIsEditingDesc] = useState(false);
   const [descDraft, setDescDraft] = useState(profile.description || "");
@@ -454,14 +454,10 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  // 1. Ensure the user is logged in
-  const userId = await getUser(request);
-  if (!userId) {
-    return new Response("Unauthorized", { status: 401 });
-  }
+  const user = await requireUser(request);
 
   // 2. Find the recruiter document for this user
-  const recruiter = await Recruiter.findOne({ userId });
+  const recruiter = await Recruiter.findOne({ userId: user._id });
   if (!recruiter) {
     return new Response("Recruiter not found", { status: 404 });
   }
@@ -483,7 +479,10 @@ export async function action({ request }: Route.ActionArgs) {
   // 4b. Toggle visibility on show/hide
   if (intent === "show" || intent === "hide") {
     const visible = intent === "show";
-    await Recruiter.findOneAndUpdate({ userId }, { $set: { visible } });
+    await Recruiter.findOneAndUpdate(
+      { userId: user._id },
+      { $set: { visible } },
+    );
     return new Response("Visibility updated", { status: 200 });
   }
 

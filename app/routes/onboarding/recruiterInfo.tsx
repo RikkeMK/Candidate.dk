@@ -1,4 +1,4 @@
-import { getUserFromSession } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import type { Route } from "./+types/recruiterInfo";
 import { data, Form, redirect } from "react-router";
 import Recruiter from "~/db/models/Recruiter";
@@ -9,17 +9,17 @@ import { Button } from "~/components/ui/button";
 import User from "~/db/models/User";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await getUserFromSession(request);
-  const userRecord = await User.findById(user._id);
-  if (!userRecord) {
-    return redirect("/signin");
-  }
+  const user = await requireRecruiter(request);
 
-  if (userRecord.role !== "recruiter") {
+  // Redirect the user if they are not a recruiter
+  if (user.role !== "recruiter") {
     return redirect("/onboarding/role");
   }
 
+  // Find the recruiter document for the user in the database (if there is one)
   const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
+
+  // Return the recruiter document if it exists, otherwise return null
   return {
     recruiter: recruiter
       ? { ...recruiter, id: recruiter._id.toString() }
@@ -151,10 +151,7 @@ export default function RecruiterInfo({
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const user = await getUserFromSession(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireRecruiter(request);
 
   try {
     const formData = await request.formData();

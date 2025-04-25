@@ -9,7 +9,7 @@ import {
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import type { CandidateType } from "~/db/models/Candidate";
 import type { LoaderFunctionArgs, ActionFunctionArgs } from "react-router";
@@ -21,10 +21,7 @@ import { existsSync } from "node:fs";
 import { Trash } from "lucide-react";
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const user = await getUserFromSession(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireCandidate(request);
 
   const candidate = await Candidate.findOne({ userId: user._id }).lean();
 
@@ -219,11 +216,7 @@ export default function EditVideoModal({ loaderData }: ComponentProps) {
 }
 
 export async function action({ request }: ActionFunctionArgs) {
-  const user = await getUserFromSession(request);
-
-  if (!user) {
-    return new Response("Unauthorized", { status: 401 });
-  }
+  const user = await requireCandidate(request);
 
   try {
     // Get the candidate associated with the user

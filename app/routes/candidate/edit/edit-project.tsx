@@ -10,14 +10,11 @@ import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import Candidate from "~/db/models/Candidate";
 import type { Route } from "./+types/edit-project";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   // Get the current user from the session
-  const currentUser = await getUserFromSession(request);
-  if (!currentUser) {
-    return redirect("/signin");
-  }
+  const currentUser = await requireCandidate(request);
 
   // Fetch the candidate from the database
   const candidate = await Candidate.findOne({ userId: currentUser._id }).lean();
@@ -115,10 +112,7 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ request }: { request: Request }) {
-  const currentUser = await getUserFromSession(request);
-  if (!currentUser) {
-    return redirect("/signin");
-  }
+  const currentUser = await requireCandidate(request);
 
   const formData = await request.formData();
 
