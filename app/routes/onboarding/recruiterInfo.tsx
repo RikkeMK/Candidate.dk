@@ -36,8 +36,8 @@ export default function RecruiterInfo({
   const hasRequired = Boolean(
     recruiter?.companyName &&
       recruiter.address?.city &&
-      recruiter.address?.street &&
-      recruiter.address?.postalCode,
+      recruiter.address.street &&
+      recruiter.address.postalCode,
   );
 
   const title = hasRequired
@@ -163,21 +163,20 @@ export async function action({ request }: Route.ActionArgs) {
       formValues;
     const visible = formValues.visible === "on";
 
-    const existing = await Recruiter.findOne({ userId: user._id });
+    const existingRecruiter = await Recruiter.findOne({ userId: user._id });
 
-    // If existing and has address object and all required, reuse them
+    // If recruiter already has all required fields, reuse them
     if (
-      existing &&
-      existing.companyName &&
-      existing.address &&
-      existing.address.city &&
-      existing.address.street &&
-      existing.address.postalCode
+      existingRecruiter &&
+      existingRecruiter.companyName &&
+      existingRecruiter.address?.city &&
+      existingRecruiter.address?.street &&
+      existingRecruiter.address?.postalCode
     ) {
-      companyName = existing.companyName;
-      city = existing.address.city;
-      street = existing.address.street;
-      postalCode = existing.address.postalCode;
+      companyName = existingRecruiter.companyName;
+      city = existingRecruiter.address.city;
+      street = existingRecruiter.address.street;
+      postalCode = existingRecruiter.address.postalCode;
     } else {
       if (!companyName || !city || !street || !postalCode) {
         throw new Error("Please fill out all required fields");
@@ -188,16 +187,16 @@ export async function action({ request }: Route.ActionArgs) {
       userId: user._id,
       adminVerified: false,
       companyName,
-      phoneNumber: formValues.phoneNumber || "",
-      description: formValues.description || "",
+      phoneNumber: phoneNumber || "",
+      description: description || "",
       visible,
       address: { city, street, postalCode },
     };
 
-    if (!existing) {
+    if (!existingRecruiter) {
       await Recruiter.create(recruiterData);
     } else {
-      await Recruiter.findByIdAndUpdate(existing._id, recruiterData);
+      await Recruiter.findByIdAndUpdate(existingRecruiter._id, recruiterData);
     }
 
     await User.findByIdAndUpdate(user._id, { onboarded: true });
