@@ -6,12 +6,12 @@ import User from "~/db/models/User";
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireUser(request);
 
-  const CurrentUser = await User.findById(user._id);
-  if (!CurrentUser) {
+  const currentUser = await User.findById(user._id);
+  if (!currentUser) {
     return redirect("/signin");
   }
 
-  if (CurrentUser.onboarded) {
+  if (currentUser.onboarded) {
     return redirect("/");
   }
 }
