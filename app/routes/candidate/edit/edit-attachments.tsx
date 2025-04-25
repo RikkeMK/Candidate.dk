@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Form, redirect, useNavigate } from "react-router";
 import { Button } from "~/components/ui/button";
+import { LoaderCircle } from "lucide-react";
 import {
   Dialog,
   DialogClose,
@@ -36,6 +37,7 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
   const { candidate } = loaderData;
 
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false); // Add loading state
 
   return (
     <Dialog
@@ -58,6 +60,7 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                   <Form
                     method="post"
                     className="flex w-full items-center gap-2"
+                    onSubmit={() => setLoading(true)} // Set loading on submit
                   >
                     <Input
                       type="text"
@@ -72,13 +75,19 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                       name="action"
                       value="edit"
                       variant="secondary"
+                      disabled={loading} // Disable button when loading
                     >
-                      Save
+                      {loading ? (
+                        <LoaderCircle className="animate-spin" />
+                      ) : (
+                        "Save"
+                      )}
                     </Button>
                     <Button
                       type="button"
                       variant="ghost"
                       onClick={() => setEditingIndex(null)}
+                      disabled={loading} // Disable button when loading
                     >
                       Cancel
                     </Button>
@@ -98,10 +107,14 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                         type="button"
                         variant="secondary"
                         onClick={() => setEditingIndex(index)}
+                        disabled={loading} // Disable button when loading
                       >
                         Edit
                       </Button>
-                      <Form method="post">
+                      <Form
+                        method="post"
+                        onSubmit={() => setLoading(true)} // Set loading on submit
+                      >
                         <input
                           type="hidden"
                           name="file"
@@ -112,8 +125,13 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                           name="action"
                           value="delete"
                           variant="destructive"
+                          disabled={loading} // Disable button when loading
                         >
-                          Delete
+                          {loading ? (
+                            <LoaderCircle className="animate-spin" />
+                          ) : (
+                            "Delete"
+                          )}
                         </Button>
                       </Form>
                     </div>
@@ -131,6 +149,7 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
           method="post"
           encType="multipart/form-data"
           className="mt-6 flex flex-col gap-4"
+          onSubmit={() => setLoading(true)} // Set loading on submit
         >
           <Input
             type="file"
@@ -149,18 +168,19 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
 
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="secondary" type="button">
+              <Button variant="secondary" type="button" disabled={loading}>
                 Close
               </Button>
             </DialogClose>
-            <Button type="submit">Upload</Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? <LoaderCircle className="animate-spin" /> : "Upload"}
+            </Button>
           </DialogFooter>
         </Form>
       </DialogContent>
     </Dialog>
   );
 }
-
 export async function action({ request }: Route.ActionArgs) {
   const user = await getUserFromSession(request);
   if (!user) {
