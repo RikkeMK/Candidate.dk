@@ -48,7 +48,9 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
               <p className="text-sm font-semibold">Skills:</p>
               <div className="flex flex-wrap gap-2">
                 {company.skills.map((skill, index) => (
-                  <Badge key={index}>{skill.title}</Badge>
+                  <Badge variant="outline" key={index}>
+                    {skill.title}
+                  </Badge>
                 ))}
               </div>
             </div>
