@@ -15,7 +15,7 @@ cloudinary.v2.config({
  * Uploads a file to Cloudinary.
  *
  * @param data - The file data as an async iterable (e.g., from a file upload stream).
- * @param folder - The Cloudinary folder where the file will be stored.
+ * @param folder - The Cloudinary folder where the file will be stored. "attachments".
  * @returns A promise that resolves with the Cloudinary upload result.
  *
  * Example usage in an action function:
@@ -84,7 +84,7 @@ export async function uploadAttachment(data: FileUpload, folder: string) {
  * Uploads an image to Cloudinary.
  *
  * @param data - The file data as an async iterable (e.g., from a file upload stream).
- * @param folder - The Cloudinary folder where the file will be stored.
+ * @param folder - The Cloudinary folder where the file will be stored. "avatars", "covers", "projects", "companyImages" - if confused ask DOB, RACE, or Tomme (or look at the old BAU project)
  * @returns A promise that resolves with the Cloudinary upload result.
  *
  * Example usage in an action function:
@@ -153,7 +153,7 @@ export async function uploadImage(data: FileUpload, folder: string) {
  * Uploads a video to Cloudinary.
  *
  * @param data - The file data as an async iterable (e.g., from a file upload stream).
- * @param folder - The Cloudinary folder where the file will be stored.
+ * @param folder - The Cloudinary folder where the file will be stored. "videos".
  * @returns A promise that resolves with the Cloudinary upload result.
  *
  * Example usage in an action function:
@@ -162,7 +162,6 @@ export async function uploadImage(data: FileUpload, folder: string) {
  *    ```
  *    <Form method="post" encType="multipart/form-data">
  *      <input type="file" name="video" />
- *      <input type="text" name="title" placeholder="Enter a title for the video" />
  *      <button type="submit">Upload</button>
  *    </Form>
  *    ```
@@ -182,24 +181,15 @@ export async function uploadImage(data: FileUpload, folder: string) {
  *    const formData = await parseFormData(request, uploadHandler);
  *    ```
  *
- * 4. Retrieve the uploaded file URL and other form data:
+ * 4. Retrieve the uploaded file URL and other form data (if any):
  *    ```
  *    const file = formData.get("video") as File | null;
- *    const title = formData.get("title") as string | null;
  *    if (!file) {
  *      throw new Response("No file uploaded", { status: 400 });
  *    }
- *    if (!title) {
- *      throw new Response("No title provided", { status: 400 });
- *    }
  *    ```
  *
- * 5. Save the file URL and title to the database:
- *    ```
- *    candidate.videos = candidate.videos || [];
- *    candidate.videos.push({ title, file });
- *    await candidate.save();
- *    ```
+ * 5. Save the file URL and title to the database
  */
 export async function uploadVideo(data: FileUpload, folder: string) {
   return new Promise((resolve, reject) => {
