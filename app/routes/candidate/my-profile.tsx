@@ -8,8 +8,7 @@ import type { ProgramType } from "~/db/models/Program";
 import type { UserType } from "~/db/models/User";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { Route } from "./+types/my-profile";
-import Prompt, { type PromptType } from "~/db/models/Prompt";
-import { X } from "lucide-react";
+import { type PromptType } from "~/db/models/Prompt";
 
 /*===============================================
 =          Profile page for a candidate          =
