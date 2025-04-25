@@ -10,7 +10,6 @@ export default function AttachmentCard({
   editable?: boolean;
   attachments: any[];
 }) {
-  console.log("Attachments:", attachments);
   return (
     <Card>
       <CardHeader>
