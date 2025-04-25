@@ -204,18 +204,18 @@ export const AdditionalDetailsRecruiter: React.FC<
       {jobPostsLink && (
         <div className="flex flex-col gap-8">
           <h3 className="text-primary mb-2 text-xl font-bold dark:text-slate-100">
-            Apply with us
+            Job Posts
           </h3>
           <Button
             asChild
             size="default"
             variant="default"
-            className="w-[240px] rounded-full text-white"
+            className="w-[290px] rounded-full text-white"
           >
             <a href={jobPostsLink} target="_blank" rel="noreferrer">
-              <span className="flex items-center gap-2 whitespace-nowrap">
+              <span className="flex items-center gap-2">
                 <LinkIcon size={16} />
-                {jobPostsLink.replace(/^https?:\/\//i, "") || "Unknown"}
+                Apply with us
               </span>
             </a>
           </Button>
