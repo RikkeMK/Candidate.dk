@@ -24,14 +24,16 @@ interface CandidateCardProps {
     programs?: ProgramType[];
   };
   className?: string;
+  isAnonymous?: boolean;
 }
 
 export default function CandidateCard({
   candidate,
   className,
+  isAnonymous,
 }: CandidateCardProps) {
   // --- Transform raw data for display ---
-  const candidateName = candidate.userId?.firstName;
+  const candidateName = isAnonymous ? "Anonymous" : candidate.userId?.firstName;
   const positionTitle = candidate.educationId?.title;
 
   // Safely compute the date range string
@@ -48,8 +50,13 @@ export default function CandidateCard({
   const programTitles =
     Array.isArray(candidate.programs) &&
     candidate.programs.map((program) => program?.title || "").filter(Boolean);
-  const descriptionText = candidate.description;
+  const descriptionText = isAnonymous ? null : candidate.description;
+
   const profileImageUrl = candidate.userId?.avatar;
+  const imageSrc = isAnonymous
+    ? "/placeholder-profilepic.jpg"
+    : profileImageUrl || "/placeholder-profilepic.jpg";
+
   const category = positionTitle; // Or derive differently if needed
   const isBookmarked = false; // Placeholder
   // --- End Transformation ---
@@ -60,7 +67,7 @@ export default function CandidateCard({
       <div className="hidden h-full sm:flex">
         <div className="relative w-[180px] flex-shrink-0">
           <img
-            src={profileImageUrl || "/placeholder-profilepic.jpg"}
+            src={imageSrc}
             alt={`Profile of ${candidateName}`}
             className="absolute inset-0 h-full w-full object-cover"
           />
@@ -86,15 +93,29 @@ export default function CandidateCard({
           </div>
           <div className="mb-3">
             <h4 className="mb-1.5 text-sm font-medium">Skills</h4>
-            <BadgeContainer items={skillTitles || []} />
+            {skillTitles && skillTitles.length > 0 ? (
+              <BadgeContainer items={skillTitles} />
+            ) : (
+              <p className="text-sm text-gray-500 italic">No skills listed.</p>
+            )}
           </div>
+
           <div className="mb-3">
             <h4 className="mb-1.5 text-sm font-medium">Tools & Programs</h4>
-            <BadgeContainer items={programTitles || []} />
+            {programTitles && programTitles.length > 0 ? (
+              <BadgeContainer items={programTitles} />
+            ) : (
+              <p className="text-sm text-gray-500 italic">
+                No programs listed.
+              </p>
+            )}
           </div>
-          <p className="mt-auto line-clamp-3 overflow-hidden text-sm text-gray-700">
-            {descriptionText || "No description provided."}
-          </p>
+          {/* Only show description if not anonymous */}
+          {!isAnonymous && (
+            <p className="mt-auto line-clamp-3 overflow-hidden border-t border-gray-300 pt-2 text-sm text-gray-700">
+              {descriptionText || "No description provided."}
+            </p>
+          )}
         </CardContent>
       </div>
 
@@ -110,7 +131,7 @@ export default function CandidateCard({
         <div className="mb-3 flex items-start gap-3">
           <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-full border-2 border-[#252887]">
             <img
-              src={profileImageUrl || "/placeholder-profilepic.jpg"}
+              src={imageSrc}
               alt={`Profile of ${candidateName}`}
               className="h-full w-full object-cover"
             />
@@ -133,15 +154,26 @@ export default function CandidateCard({
         </div>
         <div className="mb-3">
           <h4 className="mb-1.5 text-sm font-medium">Skills</h4>
-          <BadgeContainer items={skillTitles || []} />
+          {skillTitles && skillTitles.length > 0 ? (
+            <BadgeContainer items={skillTitles} />
+          ) : (
+            <p className="text-sm text-gray-500 italic">No skills listed.</p>
+          )}
         </div>
         <div className="mb-3">
           <h4 className="mb-1.5 text-sm font-medium">Tools & Programs</h4>
-          <BadgeContainer items={programTitles || []} />
+          {programTitles && programTitles.length > 0 ? (
+            <BadgeContainer items={programTitles} />
+          ) : (
+            <p className="text-sm text-gray-500 italic">No programs listed.</p>
+          )}
         </div>
-        <p className="mt-auto line-clamp-2 overflow-hidden text-sm text-gray-700">
-          {descriptionText || "No description provided."}
-        </p>
+        {/* Only show description if not anonymous */}
+        {!isAnonymous && (
+          <p className="mt-auto line-clamp-2 overflow-hidden text-sm text-gray-700">
+            {descriptionText || "No description provided."}
+          </p>
+        )}
       </CardContent>
     </Card>
   );
