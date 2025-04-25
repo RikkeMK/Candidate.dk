@@ -1,8 +1,5 @@
 import Candidate from "~/db/models/Candidate";
-import type { CandidateType } from "~/db/models/Candidate";
-import CandidateProfile, {
-  type ViewMode,
-} from "~/components/candidate-profile/CandidateProfile";
+import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import { getUserFromSession } from "~/services/auth.server";
 import { Outlet, redirect } from "react-router";
 import type { EducationType } from "~/db/models/Education";

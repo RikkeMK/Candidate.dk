@@ -1,4 +1,4 @@
-import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import mongoose, { model, type InferSchemaType } from "mongoose";
 
 export const promptsSchema = new mongoose.Schema(
   {
