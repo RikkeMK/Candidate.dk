@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Form, redirect, useNavigate } from "react-router";
+import { Form, redirect, useNavigate, useFetcher } from "react-router";
 import { Button } from "~/components/ui/button";
 import { LoaderCircle } from "lucide-react";
 import {
@@ -36,8 +36,24 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
   const { candidate } = loaderData;
 
+  const fetcher = useFetcher();
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [loading, setLoading] = useState(false); // Add loading state
+  const [loading, setLoading] = useState(false);
+  const [hasReset, setHasReset] = useState(false); // Prevent infinite re-renders
+
+  const isSubmitting = fetcher.state === "submitting";
+
+  // Reset states when fetcher completes an action
+  if (fetcher.state === "idle" && fetcher.data && !hasReset) {
+    setEditingIndex(null);
+    setLoading(false);
+    setHasReset(true); // Ensure this block runs only once per fetcher completion
+  }
+
+  // Reset the `hasReset` flag when a new submission starts
+  if (fetcher.state === "submitting" && hasReset) {
+    setHasReset(false);
+  }
 
   return (
     <Dialog
@@ -57,10 +73,10 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
             candidate.attachments.map((attachment, index) => (
               <div key={index} className="flex items-center gap-4">
                 {editingIndex === index ? (
-                  <Form
+                  <fetcher.Form
                     method="post"
                     className="flex w-full items-center gap-2"
-                    onSubmit={() => setLoading(true)} // Set loading on submit
+                    onSubmit={() => setLoading(true)}
                   >
                     <Input
                       type="text"
@@ -75,9 +91,9 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                       name="action"
                       value="edit"
                       variant="secondary"
-                      disabled={loading} // Disable button when loading
+                      disabled={isSubmitting}
                     >
-                      {loading ? (
+                      {isSubmitting ? (
                         <LoaderCircle className="animate-spin" />
                       ) : (
                         "Save"
@@ -87,11 +103,34 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                       type="button"
                       variant="ghost"
                       onClick={() => setEditingIndex(null)}
-                      disabled={loading} // Disable button when loading
+                      disabled={isSubmitting}
                     >
                       Cancel
                     </Button>
-                  </Form>
+                    <fetcher.Form
+                      method="post"
+                      onSubmit={() => setLoading(true)}
+                    >
+                      <input
+                        type="hidden"
+                        name="file"
+                        value={attachment.file}
+                      />
+                      <Button
+                        type="submit"
+                        name="action"
+                        value="delete"
+                        variant="destructive"
+                        disabled={isSubmitting}
+                      >
+                        {isSubmitting ? (
+                          <LoaderCircle className="animate-spin" />
+                        ) : (
+                          "Delete"
+                        )}
+                      </Button>
+                    </fetcher.Form>
+                  </fetcher.Form>
                 ) : (
                   <div className="flex w-full items-center justify-between">
                     <a
@@ -107,33 +146,10 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                         type="button"
                         variant="secondary"
                         onClick={() => setEditingIndex(index)}
-                        disabled={loading} // Disable button when loading
+                        disabled={isSubmitting}
                       >
                         Edit
                       </Button>
-                      <Form
-                        method="post"
-                        onSubmit={() => setLoading(true)} // Set loading on submit
-                      >
-                        <input
-                          type="hidden"
-                          name="file"
-                          value={attachment.file}
-                        />
-                        <Button
-                          type="submit"
-                          name="action"
-                          value="delete"
-                          variant="destructive"
-                          disabled={loading} // Disable button when loading
-                        >
-                          {loading ? (
-                            <LoaderCircle className="animate-spin" />
-                          ) : (
-                            "Delete"
-                          )}
-                        </Button>
-                      </Form>
                     </div>
                   </div>
                 )}
@@ -145,11 +161,11 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
         </div>
 
         {/* Form to upload new attachments */}
-        <Form
+        <fetcher.Form
           method="post"
           encType="multipart/form-data"
           className="mt-6 flex flex-col gap-4"
-          onSubmit={() => setLoading(true)} // Set loading on submit
+          onSubmit={() => setLoading(true)}
         >
           <Input
             type="file"
@@ -168,19 +184,24 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
 
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="secondary" type="button" disabled={loading}>
+              <Button variant="secondary" type="button" disabled={isSubmitting}>
                 Close
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={loading}>
-              {loading ? <LoaderCircle className="animate-spin" /> : "Upload"}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <LoaderCircle className="animate-spin" />
+              ) : (
+                "Upload"
+              )}
             </Button>
           </DialogFooter>
-        </Form>
+        </fetcher.Form>
       </DialogContent>
     </Dialog>
   );
 }
+
 export async function action({ request }: Route.ActionArgs) {
   const user = await getUserFromSession(request);
   if (!user) {
@@ -224,16 +245,13 @@ export async function action({ request }: Route.ActionArgs) {
       throw new Response("Invalid data", { status: 400 });
     }
 
-    // Extract the Cloudinary file ID from the file URL
     const fileId = file.split("/").pop()?.split(".")[0];
     if (!fileId) {
       throw new Response("Invalid file URL", { status: 400 });
     }
 
-    // Delete the file from Cloudinary
     await deleteFile(fileId, "attachments");
 
-    // Remove the attachment from the database
     const filteredAttachments = candidate.attachments.filter(
       (att) => att.file !== file,
     );
@@ -254,5 +272,7 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   await candidate.save();
-  return redirect("/my-profile");
+
+  // Return updated candidate data
+  return { candidate };
 }
