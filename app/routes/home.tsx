@@ -185,12 +185,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             ) : (
               <div className="flex flex-col gap-10">
                 {candidates.map((candidateItem: any) => (
-                  <Link
+                  <CandidateCard
+                    candidate={candidateItem}
                     key={objectIdToString(candidateItem._id)}
-                    to={`/candidates/${objectIdToString(candidateItem._id)}`}
-                  >
-                    <CandidateCard candidate={candidateItem} />
-                  </Link>
+                  />
                 ))}
               </div>
             )}

@@ -9,33 +9,46 @@ import {
   DialogTrigger,
 } from "./ui/dialog";
 import { Button } from "./ui/button";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+
+interface DeleteBookmarkForm1Props {
+  itemId: string;
+  prev?: string;
+  onBookmarkRemoved?: () => void; // Add callback prop
+}
 
 export default function DeleteBookmarkForm1({
   itemId,
   prev,
-}: {
-  itemId: string;
-  prev?: string;
-}) {
+  onBookmarkRemoved, // Destructure the new prop
+}: DeleteBookmarkForm1Props) {
   let fetcher = useFetcher();
   let busy = fetcher.state !== "idle";
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (fetcher.data) {
-      if (fetcher.data.deletedCount === 1) {
-        toast.success("Deleted " + prev + " successfully!");
+      if (fetcher.data.deletedCount === 1 || fetcher.data.success) {
+        toast.success("Removed " + prev + " from bookmarks!");
+
+        // Close dialog
+        setOpen(false);
+
+        // Call the callback function if provided
+        if (onBookmarkRemoved) {
+          onBookmarkRemoved();
+        }
       } else {
-        toast.error("failed to delete " + prev, {
-          duration: Infinity,
+        toast.error("Failed to remove " + prev + " from bookmarks", {
+          duration: 5000,
         });
       }
     }
-  }, [fetcher.data]);
+  }, [fetcher.data, prev, onBookmarkRemoved]);
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Bookmark
           className="text-blue h-5 cursor-pointer"
@@ -45,12 +58,10 @@ export default function DeleteBookmarkForm1({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {prev
-              ? `Are you sure you want to delete ${prev}?`
-              : "Are you sure you want to delete this item?"}
+            {prev ? `Remove ${prev} from bookmarks?` : "Remove from bookmarks?"}
           </DialogTitle>
           <DialogDescription className="mb-4">
-            This will permanently delete this entry.
+            This will remove this candidate from your bookmarks.
           </DialogDescription>
           <fetcher.Form
             method="post"
@@ -58,23 +69,22 @@ export default function DeleteBookmarkForm1({
             className="flex flex-col gap-4"
           >
             <div className="flex w-full flex-row gap-4">
-              <DialogTrigger className="w-full" asChild>
-                <Button type="reset" className="w-full" variant="outline">
-                  Cancel
-                </Button>
-              </DialogTrigger>
-              <DialogTrigger className="w-full" asChild>
-                <Button
-                  type="submit"
-                  className="w-full"
-                  variant="destructive"
-                  onSubmit={() => {
-                    console.log("Deleting bookmark");
-                  }}
-                >
-                  Delete
-                </Button>
-              </DialogTrigger>
+              <Button
+                type="button"
+                className="w-full"
+                variant="outline"
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="w-full"
+                variant="destructive"
+                disabled={busy}
+              >
+                Remove
+              </Button>
             </div>
           </fetcher.Form>
         </DialogHeader>
