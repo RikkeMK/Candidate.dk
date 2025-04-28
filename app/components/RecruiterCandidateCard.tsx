@@ -1,7 +1,5 @@
 
-import { useState } from "react";
-import { Link, useFetcher } from "react-router";
-import { Bookmark } from "lucide-react";
+import { Link } from "react-router";
 import { Badge } from "~/components/ui/badge";
 import { objectIdToString } from "~/lib/objectId";
 import type { UserType } from "~/db/models/User";
