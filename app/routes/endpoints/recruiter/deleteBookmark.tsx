@@ -16,7 +16,6 @@ export async function action({ request, params }: Route.ActionArgs) {
   // Find the candidate to ensure it exists
   const candidate = await Candidate.findById(candidateId);
   if (!candidate) {
-    console.log("Candidate not found");
     return { error: "Candidate not found" };
   }
 
