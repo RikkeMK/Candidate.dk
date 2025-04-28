@@ -36,14 +36,6 @@ export default function PersonalDetails({
   // Determine if the current user is the owner of the profile
   const isOwner = viewMode === "owner";
 
-  // For debugging - remove in production
-  console.log("PersonalDetails props:", {
-    editable,
-    viewMode,
-    isOwner,
-    avatar,
-  });
-
   return (
     <div className="relative pt-20">
       <Card className="relative px-6 pt-20 pb-6 text-center">

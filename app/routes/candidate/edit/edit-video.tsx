@@ -18,7 +18,6 @@ import { writeFile, mkdir, unlink } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { v4 as uuidv4 } from "uuid";
 import { existsSync } from "node:fs";
-import { Trash } from "lucide-react";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const user = await requireCandidate(request);

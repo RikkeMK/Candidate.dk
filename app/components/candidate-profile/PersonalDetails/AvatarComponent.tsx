@@ -27,6 +27,7 @@ export default function AvatarComponent({
           )}
         >
           {avatar ? <AvatarImage avatar={avatar} alt={alt} /> : null}
+
           <AvatarFallback className="bg-gray-200">
             <UserIcon className="h-12 w-12 text-gray-400" />
           </AvatarFallback>

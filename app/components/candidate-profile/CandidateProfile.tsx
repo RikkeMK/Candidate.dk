@@ -66,7 +66,7 @@ export default function CandidateProfile({
             firstName={candidate?.userId?.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
-            avatar={candidate?.userId?.avatar}
+            avatar={candidate?.userId?.avatar ?? undefined}
             viewMode={viewMode}
             editable={isOwner}
           />
