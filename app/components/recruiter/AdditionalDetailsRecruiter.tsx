@@ -13,7 +13,7 @@ import { objectIdToString } from "~/lib/objectId";
 
 interface AdditionalDetailsRecruiterProps {
   description?: string;
-  internDescription?: string;
+  internDescription?: string | null;
   jobPostsLink?: string;
   edit?: boolean;
   matchAgent?: { _id: string; title: string; skills?: any[] }[];
@@ -85,7 +85,7 @@ export const AdditionalDetailsRecruiter: React.FC<
           </div>
 
           {isEditing ? (
-            <descFetcher.Form method="post" replace className="space-y-2">
+            <descFetcher.Form method="post" className="space-y-2">
               <input type="hidden" name="intent" value="patch-description" />
               <Textarea
                 name="description"

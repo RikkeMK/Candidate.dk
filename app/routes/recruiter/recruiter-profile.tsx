@@ -24,7 +24,7 @@ import type { UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import type { BenefitType } from "~/db/models/Benefit";
 import type { Route } from "./+types/recruiter-profile";
-import Candidate from "~/db/models/Candidate";
+import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import type { SkillType } from "~/db/models/Skill";
 import { Badge } from "~/components/ui/badge";
 import { objectIdToString } from "~/lib/objectId";
@@ -37,10 +37,8 @@ import {
 } from "~/components/ui/select";
 import { requireUser } from "~/services/auth.server";
 import mongoose from "mongoose";
-import DeleteBookmarkForm from "~/components/DeleteBookmarkForm";
 import RecruiterCandidateCard from "~/components/RecruiterCandidateCard";
-import { Edit2, Check, X } from "lucide-react";
-import { Textarea } from "~/components/ui/textarea";
+import type { EducationType } from "~/db/models/Education";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const userId = await requireUser(request);
@@ -51,6 +49,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       benefits: BenefitType[];
     }>("benefits")
     .populate<{ userId: UserType }>("userId")
+    .populate<{
+      bookmarkedCandidates: Array<
+        CandidateType & {
+          userId: UserType;
+          educationId: EducationType;
+        }
+      >;
+    }>({
+      path: "bookmarkedCandidates",
+      populate: [{ path: "userId" }, { path: "educationId" }],
+    })
     .lean();
 
   if (!profile) {
@@ -77,17 +86,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     (agent) => agent._id.toString() === matchAgentId,
   )?.skills;
   const matchAgentSkillIds = matchAgentSkills?.map((id) => id.toString()) ?? [];
-
-  // Fetch bookmarked candidates
-  let bookmarkedCandidates = [];
-  if (profile.bookmarkedCandidates && profile.bookmarkedCandidates.length > 0) {
-    bookmarkedCandidates = await Candidate.find({
-      _id: { $in: profile.bookmarkedCandidates },
-    })
-      .populate("userId")
-      .populate("educationId")
-      .lean();
-  }
 
   // Fetch candidates based on match agent skills
   const candidates = await Candidate.aggregate([
@@ -155,7 +153,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     q,
     matchAgentId,
     showBookmarked,
-    bookmarkedCandidates: bookmarkedCandidates.map((candidate) => ({
+    bookmarkedCandidates: profile.bookmarkedCandidates.map((candidate) => ({
       id: candidate._id.toString(),
       userId: candidate.userId,
       educationId: candidate.educationId,
@@ -404,7 +402,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                     internDescription={profile.internDescription}
                     jobPostsLink={profile.jobPostsLinks?.[0]}
                     matchAgent={profile.matchAgent}
-                    benefits={profile.benefits}
+                    benefits={profile?.benefits}
                     companyName={profile.companyName}
                   />
                 </TabsContent>
@@ -638,13 +636,26 @@ export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const intent = formData.get("intent");
 
-  if (intent === "show") {
+  if (intent === "patch-description") {
+    const newDesc = (formData.get("description") as string) || "";
+    await Recruiter.findByIdAndUpdate(recruiter._id, {
+      $set: { description: newDesc },
+    });
+    // Return the updated description so useFetcher can pick it up
+    return { updatedDescription: newDesc };
+  } else if (intent === "show") {
     recruiter.visible = true;
-    await Recruiter.findOneAndUpdate({ userId }, { $set: { visible: true } });
+    await Recruiter.findOneAndUpdate(
+      { userId: user._id },
+      { $set: { visible: true } },
+    );
     return new Response("Visibility updated", { status: 200 });
   } else if (intent === "hide") {
     recruiter.visible = false;
-    await Recruiter.findOneAndUpdate({ userId }, { $set: { visible: false } });
+    await Recruiter.findOneAndUpdate(
+      { userId: user._id },
+      { $set: { visible: false } },
+    );
     return new Response("Visibility updated", { status: 200 });
   } else if (intent === "toggleBookmark") {
     const candidateId = formData.get("candidateId");
@@ -676,30 +687,9 @@ export async function action({ request }: Route.ActionArgs) {
     }
 
     return new Response("Bookmark updated", { status: 200 });
-  } else {
-    return new Response("Invalid intent", { status: 400 });
-  }
-  // 4a. Patching just the description
-  if (intent === "patch-description") {
-    const newDesc = (formData.get("description") as string) || "";
-    await Recruiter.findByIdAndUpdate(recruiter._id, {
-      $set: { description: newDesc },
-    });
-    // Return the updated description so useFetcher can pick it up
-    return { updatedDescription: newDesc };
   }
 
-  // 4b. Toggle visibility on show/hide
-  if (intent === "show" || intent === "hide") {
-    const visible = intent === "show";
-    await Recruiter.findOneAndUpdate(
-      { userId: user._id },
-      { $set: { visible } },
-    );
-    return new Response("Visibility updated", { status: 200 });
-  }
-
-  // 4c. Unknown intent
+  // Unknown intent
   return new Response("Invalid intent", { status: 400 });
 }
 
