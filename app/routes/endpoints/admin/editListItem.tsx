@@ -1,11 +1,11 @@
 import Skill from "~/db/models/Skill";
-import type { Route } from "../../admin/+types/skills";
 import Program from "~/db/models/Program";
 import Prompt from "~/db/models/Prompt";
 import Education from "~/db/models/Education";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
 import Language from "~/db/models/Language";
 import { requireAdmin } from "~/services/auth.server";
+import type { Route } from "./+types/editListItem";
 
 export async function action({ request, params }: Route.ActionArgs) {
   await requireAdmin(request);
@@ -14,59 +14,25 @@ export async function action({ request, params }: Route.ActionArgs) {
   const formData = await request.formData();
   const newTitle = formData.get("newtitle") as string;
   try {
-    let response;
-    switch (listType) {
-      case "skill": {
-        response = await Skill.updateOne(
-          { _id: itemId },
-          { title: newTitle },
-          { runValidators: true },
-        );
-        break;
-      }
-      case "program": {
-        response = await Program.updateOne(
-          { _id: itemId },
-          { title: newTitle },
-          {
-            runValidators: true,
-          },
-        );
-        break;
-      }
-      case "prompt": {
-        response = await Prompt.updateOne(
-          { _id: itemId },
-          { title: newTitle },
-          { runValidators: true },
-        );
-        break;
-      }
-      case "education": {
-        response = await Education.updateOne(
-          { _id: itemId },
-          { title: newTitle },
-          { runValidators: true },
-        );
-        break;
-      }
-      case "competence": {
-        response = await PersonalCompetences.updateOne(
-          { _id: itemId },
-          { title: newTitle },
-          { runValidators: true },
-        );
-        break;
-      }
-      case "language": {
-        response = await Language.updateOne(
-          { _id: itemId },
-          { title: newTitle },
-          { runValidators: true },
-        );
-        break;
-      }
+    // Map list types to their corresponding models
+    const modelMap = {
+      skill: Skill,
+      program: Program,
+      prompt: Prompt,
+      education: Education,
+      competence: PersonalCompetences,
+      language: Language,
+    };
+
+    // Check if the list type is valid
+    if (!listType || !(listType in modelMap)) {
+      throw new Error(`Invalid list type: ${listType}`);
     }
+
+    // Perform the update on the appropriate model
+    const response = await modelMap[
+      listType as keyof typeof modelMap
+    ].updateOne({ _id: itemId }, { title: newTitle }, { runValidators: true });
 
     return response;
   } catch (error) {
