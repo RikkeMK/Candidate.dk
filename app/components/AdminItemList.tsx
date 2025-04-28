@@ -16,11 +16,13 @@ export default function AdminItemList({
   location,
   title,
   disableCapitalize = false,
+  maxLength,
 }: {
   list: Array<any>;
   location: string;
   title: string;
   disableCapitalize?: boolean;
+  maxLength?: number;
 }) {
   return (
     <Table>
@@ -43,6 +45,7 @@ export default function AdminItemList({
                   itemId={objectIdToString(item._id)}
                   location={location}
                   prev={item.title}
+                  maxLength={maxLength}
                 ></EditItemForm>
                 <DeleteItemForm
                   itemId={objectIdToString(item._id)}
