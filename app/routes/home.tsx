@@ -1,4 +1,3 @@
-
 import type { Route } from "./+types/home";
 import Hero from "~/components/Hero";
 import SearchControls from "~/components/SearchControls";
@@ -197,14 +196,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   <CandidateCard
                     candidate={candidateItem}
                     key={objectIdToString(candidateItem._id)}
+                    isAnonymous={isAnonymous}
                   />
-                    to={`/candidates/${objectIdToString(candidateItem._id)}`}
-                  >
-                    <CandidateCard
-                      candidate={candidateItem}
-                      isAnonymous={isAnonymous}
-                    />
-                  </Link>
                 ))}
               </div>
             )}

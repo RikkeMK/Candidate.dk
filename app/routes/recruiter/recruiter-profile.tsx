@@ -20,7 +20,6 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
-import { getUser } from "~/services/auth.server";
 import type { UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import type { BenefitType } from "~/db/models/Benefit";
@@ -36,6 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { requireUser } from "~/services/auth.server";
 import mongoose from "mongoose";
 import DeleteBookmarkForm from "~/components/DeleteBookmarkForm";
 import RecruiterCandidateCard from "~/components/RecruiterCandidateCard";
@@ -231,7 +231,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
     );
   };
 
-
   // Handle bookmark toggle
   const handleBookmarkToggle = (candidateId: string) => {
     bookmarkFetcher.submit(
@@ -252,7 +251,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
       setIsEditingDesc(false);
     }
   }, [descFetcher.state, descFetcher.data]);
-
 
   return (
     <>
@@ -496,9 +494,8 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                                         No skills listed
                                       </p>
                                     )}
-
                                     % Match
-                                  </Badge>
+                                  </div>
                                 </div>
                                 {/* Bookmark button */}
                                 <div className="absolute top-2 right-2 z-10">
@@ -640,7 +637,6 @@ export async function action({ request }: Route.ActionArgs) {
   // 3. Grab the form data
   const formData = await request.formData();
   const intent = formData.get("intent");
-
 
   if (intent === "show") {
     recruiter.visible = true;
