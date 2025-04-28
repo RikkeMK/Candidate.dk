@@ -2,13 +2,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { CircleArrowDown } from "lucide-react";
 import { Separator } from "../ui/separator";
 import EditButton from "../EditButton";
+import type { AttachmentType } from "~/db/models/Candidate";
 
 export default function AttachmentCard({
   editable,
   attachments = [],
 }: {
   editable?: boolean;
-  attachments: any[];
+  attachments: AttachmentType[];
 }) {
   return (
     <Card>
