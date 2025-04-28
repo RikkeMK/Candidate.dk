@@ -45,6 +45,7 @@ export default function Admin({
           label="prompt"
           dialogTitle="Add a new prompt for candidates"
           dialogDesc="Enter a title for the new prompt"
+          maxLength={null}
         ></AdminItemListAddButton>
       </div>
 
@@ -52,6 +53,7 @@ export default function Admin({
         list={prompts}
         location="prompt"
         title="Prompt Name"
+        disableCapitalize={true}
       ></AdminItemList>
     </div>
   );
@@ -62,17 +64,11 @@ export async function action({ request }: Route.ActionArgs) {
 
   const label = "prompt";
   try {
-    // pull out submitted skill as a string to allow for length checking without type errors
+    // pull out submitted prompt as a string
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
 
-    // temporary: can be done on the database model instead
-    if (newItem && newItem.length > 50) {
-      return { error: `${label} name too long` };
-    }
-
     // submit to database and inform frontend of success
-    // EDIT MODEL HERE PER PAGE
     const response = await Prompt.create({ title: newItem });
     if (response) {
       return { success: `${label} submitted` };
