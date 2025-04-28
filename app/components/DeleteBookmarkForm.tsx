@@ -23,7 +23,6 @@ interface DeleteBookmarkFormProps {
 
 export default function DeleteBookmarkForm({
   itemId,
-  location,
   prev,
   onBookmarkRemoved,
 }: DeleteBookmarkFormProps) {
