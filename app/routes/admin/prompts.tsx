@@ -58,6 +58,7 @@ export default function Admin({
         location="prompt"
         title="Prompt Name"
         disableCapitalize={true}
+        maxLength={maxLength}
       ></AdminItemList>
     </div>
   );
