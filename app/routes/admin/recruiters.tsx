@@ -1,4 +1,4 @@
-import { useFetcher, type MetaArgs } from "react-router";
+import { Form, useFetcher, useSubmit, type MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import type { Route } from "./+types/recruiters.tsx";
 import Recruiter from "~/db/models/Recruiter";
@@ -15,8 +15,10 @@ import {
 import { Switch } from "~/components/ui/switch";
 import { Checkbox } from "~/components/ui/checkbox.js";
 import { objectIdToString } from "~/lib/objectId.js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button.js";
+import { Input } from "~/components/ui/input.js";
+import { Search } from "lucide-react";
 
 export function meta({}: MetaArgs) {
   return [
@@ -28,18 +30,35 @@ export function meta({}: MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 
-  const recruiters = await Recruiter.find()
+  const url = new URL(request.url);
+  const q = url.searchParams.get("q");
+
+  let recruiters = await Recruiter.find()
     .populate<{ userId: UserType }>("userId")
     .lean();
-  return recruiters;
+
+  if (q) {
+    recruiters = recruiters.filter(
+      (recruiter) =>
+        recruiter.userId.firstName.toLowerCase().includes(q.toLowerCase()) ||
+        recruiter.userId.lastName.toLowerCase().includes(q.toLowerCase()) ||
+        recruiter.userId.email.toLowerCase().includes(q.toLowerCase()) ||
+        recruiter.companyName.toLowerCase().includes(q.toLowerCase()),
+    );
+  }
+
+  return { recruiters, q };
 }
 
 export default function Admin({ loaderData }: Route.ComponentProps) {
-  const recruiters = loaderData;
+  const { recruiters, q } = loaderData;
   const visibilityFetcher = useFetcher();
   const [emailsCopied, setEmailsCopied] = useState<boolean>(false);
   const [checkboxesCopied, setCheckboxesCopied] = useState<boolean>(false);
   const [checkedEmails, setCheckedEmails] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState(q || "");
+  const [showResults, setShowResults] = useState(!!q);
+  const submit = useSubmit();
 
   const handleCheck = (email: string, checked: boolean) => {
     if (checked) {
@@ -76,9 +95,35 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       .catch((err) => console.error("Could not copy checked emails: ", err));
   };
 
+  // SEARCH FUNCTIONALITY
+
+  // useEffect to update the search bar value when the url's query parameter changes
+  useEffect(() => {
+    const searchBar = document.getElementById("q");
+    if (searchBar instanceof HTMLInputElement) {
+      searchBar.value = q || "";
+    }
+  }, [q]);
+
+  // useEffect to update the search query and show results when the query or filtered status changes
+  useEffect(() => {
+    setSearchQuery(q || "");
+    setShowResults(!!q);
+  }, [q]);
+
+  // Function to handle the text search form submission
+  const handleTextSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    const isFirstSearch = q === null; // Check if this is the first search
+    const formData = new FormData(event.currentTarget);
+    // Submit the form data, replacing search history if this is not the first search
+    submit(formData, {
+      replace: !isFirstSearch,
+    });
+  };
+
   return (
     <div className="h-full w-full p-6">
-      <div className="mb-4 flex flex-row place-content-between items-center">
+      <div className="mb-4 space-y-4">
         <h1 className="mb-4 text-2xl font-bold text-gray-800">Recruiters</h1>
         <div className="flex gap-2">
           <Button onClick={gatherCheckedBoxes}>
@@ -90,14 +135,32 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
           </Button>
         </div>
+        <div className="">
+          <Form onChange={handleTextSearch} className="w-4/8">
+            <div className="relative w-full">
+              <Input
+                type="text"
+                name="q"
+                id="q"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by name, company name or email"
+                className="w-full"
+              />
+              <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-2">
+                <Search size={20} className="text-gray-500" />
+              </div>
+            </div>
+          </Form>
+        </div>
       </div>
 
       <Table>
         <TableHeader>
           <TableRow>
             <TableHead className="text-left">Select</TableHead>
-            <TableHead className="pl-1">Name</TableHead>
-            <TableHead>Company</TableHead>
+            <TableHead className="pl-1">Contact Person</TableHead>
+            <TableHead>Company Name</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Visible</TableHead>
             <TableHead>Actions</TableHead>
