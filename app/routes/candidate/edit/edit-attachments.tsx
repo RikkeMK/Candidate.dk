@@ -101,35 +101,26 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                         "Save"
                       )}
                     </Button>
-                    <fetcher.Form
-                      method="post"
-                      onSubmit={() => setLoading(true)}
+                    <input type="hidden" name="file" value={attachment.file} />
+                    <Button
+                      type="button"
+                      name="action"
+                      value="delete"
+                      variant="destructive"
+                      disabled={isSubmitting}
+                      onClick={() => {
+                        const formData = new FormData();
+                        formData.set("action", "delete");
+                        formData.set("file", attachment.file);
+                        fetcher.submit(formData, { method: "post" });
+                      }}
                     >
-                      <input
-                        type="hidden"
-                        name="file"
-                        value={attachment.file}
-                      />
-                      <Button
-                        type="button"
-                        name="action"
-                        value="delete"
-                        variant="destructive"
-                        disabled={isSubmitting}
-                        onClick={() => {
-                          const formData = new FormData();
-                          formData.set("action", "delete");
-                          formData.set("file", attachment.file);
-                          fetcher.submit(formData, { method: "post" });
-                        }}
-                      >
-                        {isSubmitting ? (
-                          <LoaderCircle className="animate-spin" />
-                        ) : (
-                          "Delete"
-                        )}
-                      </Button>
-                    </fetcher.Form>
+                      {isSubmitting ? (
+                        <LoaderCircle className="animate-spin" />
+                      ) : (
+                        "Delete"
+                      )}
+                    </Button>
                     <Button
                       type="button"
                       variant="ghost"
