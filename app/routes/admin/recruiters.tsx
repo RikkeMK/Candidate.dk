@@ -19,6 +19,13 @@ import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button.js";
 import { Input } from "~/components/ui/input.js";
 import { Search } from "lucide-react";
+import {
+  Select,
+  SelectItem,
+  SelectTrigger,
+  SelectContent,
+  SelectValue,
+} from "~/components/ui/select.js";
 
 export function meta({}: MetaArgs) {
   return [
@@ -32,10 +39,19 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const url = new URL(request.url);
   const q = url.searchParams.get("q");
+  const visible = url.searchParams.get("visible");
 
   let recruiters = await Recruiter.find()
     .populate<{ userId: UserType }>("userId")
     .lean();
+
+  if (visible) {
+    if (visible === "true") {
+      recruiters = recruiters.filter((recruiter) => recruiter.visible);
+    } else if (visible === "false") {
+      recruiters = recruiters.filter((recruiter) => !recruiter.visible);
+    }
+  }
 
   if (q) {
     recruiters = recruiters.filter(
@@ -47,16 +63,17 @@ export async function loader({ request }: Route.LoaderArgs) {
     );
   }
 
-  return { recruiters, q };
+  return { recruiters, q, visible };
 }
 
 export default function Admin({ loaderData }: Route.ComponentProps) {
-  const { recruiters, q } = loaderData;
+  const { recruiters, q, visible } = loaderData;
   const visibilityFetcher = useFetcher();
   const [emailsCopied, setEmailsCopied] = useState<boolean>(false);
   const [checkboxesCopied, setCheckboxesCopied] = useState<boolean>(false);
   const [checkedEmails, setCheckedEmails] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState(q || "");
+  const [visibleFilter, setVisibleFilter] = useState(visible || "all");
   const [showResults, setShowResults] = useState(!!q);
   const submit = useSubmit();
 
@@ -93,6 +110,15 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         setTimeout(() => setCheckboxesCopied(false), 2500);
       })
       .catch((err) => console.error("Could not copy checked emails: ", err));
+  };
+
+  // VISIBILITY TOGGLE HANDLER
+  const handleVisibility = (value: string) => {
+    setVisibleFilter(value);
+    const formData = new FormData();
+    if (q) formData.append("q", q);
+    if (value !== "all") formData.append("visible", value);
+    submit(formData, { replace: true }); // Replace the current URL to avoid adding to history
   };
 
   // SEARCH FUNCTIONALITY
@@ -136,19 +162,36 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           </Button>
         </div>
         <div className="">
-          <Form onChange={handleTextSearch} className="w-4/8">
-            <div className="relative w-full">
-              <Input
-                type="text"
-                name="q"
-                id="q"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by name, company name or email"
-                className="w-full"
-              />
-              <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-2">
-                <Search size={20} className="text-gray-500" />
+          <Form onChange={handleTextSearch} className="w-full">
+            <div className="flex items-center justify-between gap-10">
+              <div className="relative w-full">
+                <Input
+                  type="text"
+                  name="q"
+                  id="q"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search by name, company name or email"
+                  className="w-full"
+                />
+                <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-2">
+                  <Search size={20} className="text-gray-500" />
+                </div>
+              </div>
+              <div className="my-4 flex justify-between gap-4">
+                <Select
+                  onValueChange={handleVisibility}
+                  defaultValue={visibleFilter}
+                >
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Visibility" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Recruiters</SelectItem>
+                    <SelectItem value="true">Visible</SelectItem>
+                    <SelectItem value="false">Not Visible</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </Form>
