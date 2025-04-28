@@ -1,17 +1,7 @@
 import type { MetaArgs } from "react-router";
 import type { Route } from "../+types/home";
 import { verifyAdmin } from "~/services/auth.server";
-import type { ChartConfig } from "~/components/ui/chart";
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "~/components/ui/chart";
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import Candidate from "~/db/models/Candidate";
-import Education from "~/db/models/Education";
 import Recruiter from "~/db/models/Recruiter";
 import { StatCard } from "~/components/admin/StatCard";
 import {
@@ -107,25 +97,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   };
 }
 
-const chartData = [
-  { month: "January", desktop: 186, mobile: 80 },
-  { month: "February", desktop: 305, mobile: 200 },
-  { month: "March", desktop: 237, mobile: 120 },
-  { month: "April", desktop: 73, mobile: 190 },
-  { month: "May", desktop: 209, mobile: 130 },
-  { month: "June", desktop: 214, mobile: 140 },
-];
-
-const chartConfig = {
-  desktop: {
-    label: "Desktop",
-    color: "#2563eb",
-  },
-  mobile: {
-    label: "Mobile",
-    color: "#60a5fa",
-  },
-} satisfies ChartConfig;
 
 export default function Admin({ loaderData }: AdminComponentProps) {
   const {
@@ -201,26 +172,6 @@ export default function Admin({ loaderData }: AdminComponentProps) {
           icon={<BuildingIcon className="h-4 w-4" />}
         />
       </div>
-
-      {/* Job Preference Statistics */}
-
-      <h2 className="mb-3 text-xl font-bold">Visitor Statistics</h2>
-      <ChartContainer config={chartConfig} className="h-[200px] w-full">
-        <BarChart accessibilityLayer data={chartData}>
-          <CartesianGrid vertical={false} />
-          <XAxis
-            dataKey="month"
-            tickLine={false}
-            tickMargin={10}
-            axisLine={false}
-            tickFormatter={(value) => value.slice(0, 3)}
-          />
-          <ChartTooltip content={<ChartTooltipContent />} />
-          <ChartLegend content={<ChartLegendContent />} />
-          <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
-          <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
-        </BarChart>
-      </ChartContainer>
-    </div>
+      </div>
   );
 }
