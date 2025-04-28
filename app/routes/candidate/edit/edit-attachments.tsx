@@ -244,9 +244,10 @@ export async function action({ request }: Route.ActionArgs) {
       throw new Response("Invalid data", { status: 400 });
     }
 
-    const fileId = file.split("/").pop()?.split(".")[0];
+    const fileIdMatch = file.match(/\/([^\/]+)\.[^\/]+$/);
+    const fileId = fileIdMatch ? fileIdMatch[1] : null;
     if (!fileId) {
-      throw new Response("Invalid file URL", { status: 400 });
+      throw new Response("Invalid file URL format", { status: 400 });
     }
 
     await deleteFile(fileId, "attachments");
