@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { redirect, useNavigate, useFetcher } from "react-router";
 import { Button } from "~/components/ui/button";
 import { LoaderCircle } from "lucide-react";
@@ -43,17 +43,19 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
 
   const isSubmitting = fetcher.state === "submitting";
 
-  // Reset states when fetcher completes an action
-  if (fetcher.state === "idle" && fetcher.data && !hasReset) {
-    setEditingIndex(null);
-    setLoading(false);
-    setHasReset(true); // Ensure this block runs only once per fetcher completion
-  }
+  useEffect(() => {
+    if (fetcher.state === "idle" && fetcher.data && !hasReset) {
+      setEditingIndex(null);
+      setLoading(false);
+      setHasReset(true); // Ensure this block runs only once per fetcher completion
+    }
+  }, [fetcher.state, fetcher.data, hasReset]);
 
-  // Reset the `hasReset` flag when a new submission starts
-  if (fetcher.state === "submitting" && hasReset) {
-    setHasReset(false);
-  }
+  useEffect(() => {
+    if (fetcher.state === "submitting" && hasReset) {
+      setHasReset(false);
+    }
+  }, [fetcher.state, hasReset]);
 
   return (
     <Dialog
