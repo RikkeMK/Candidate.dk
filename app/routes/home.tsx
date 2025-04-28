@@ -1,4 +1,3 @@
-"use client";
 
 import type { Route } from "./+types/home";
 import Hero from "~/components/Hero";
