@@ -112,13 +112,13 @@ export default function Admin({ loaderData }: AdminComponentProps) {
 
   return (
     <div className="p-6">
-      <h1 className="text-3xl font-bold">Admin dashboard</h1>
+      <h1>Admin Dashboard</h1>
       <p className="my-4">
         Welcome to the admin dashboard. Here you can find an overview of the
         platform's statistics.
       </p>
       {/* Candidate Statistics */}
-      <h2 className="mb-3 text-xl font-bold">Candidates</h2>
+      <h2 className="mb-4">Candidates</h2>
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         <StatCard
           title="Candidate profiles"
@@ -164,8 +164,8 @@ export default function Admin({ loaderData }: AdminComponentProps) {
       </div>
 
       {/* Company Statistics */}
-      <h2 className="mb-3 text-xl font-bold">Companies</h2>
-      <div className="mb-6 grid gap-4 md:grid-cols-1">
+      <h2 className="mb-4">Companies</h2>
+      <div className="mb-6 grid gap-4 md:grid-cols-3">
         <StatCard
           title="Total Companies"
           value={totalCompanies}
