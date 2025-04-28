@@ -12,8 +12,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     return { error: "You must be logged in to bookmark candidates" };
   }
 
-  console.log("Candidate ID:", candidateId);
-  console.log("Recruiter ID:", recruiter._id);
 
   // Find the candidate to ensure it exists
   const candidate = await Candidate.findById(candidateId);
