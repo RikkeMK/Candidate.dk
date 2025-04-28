@@ -73,14 +73,6 @@ export async function action({ request }: Route.ActionArgs) {
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
 
-    // Get the maxlength from the Prompt schema
-    const maxLength = Prompt.schema.path("title").options.maxlength[0] || 100;
-
-    // Validate input length
-    if (newItem.length > maxLength) {
-      return { error: `Prompt cannot be longer than ${maxLength} characters` };
-    }
-
     // submit to database and inform frontend of success
     const response = await Prompt.create({ title: newItem });
     if (response) {
