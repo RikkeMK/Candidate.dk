@@ -247,7 +247,6 @@ export async function action({ request }: Route.ActionArgs) {
         return { success: true, isBookmarked: true };
       }
     } catch (error) {
-      console.error("Error toggling bookmark:", error);
       return { error: "Failed to update bookmark" };
     }
   }
