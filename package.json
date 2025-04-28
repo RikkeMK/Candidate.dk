@@ -49,6 +49,7 @@
     "remix-auth-form": "^3.0.0",
     "remix-auth-linkedin-next": "^3.0.0",
     "remix-auth-oauth2": "^3.4.0",
+    "resend": "^4.4.1",
     "sonner": "^2.0.3",
     "tailwind-merge": "^3.0.2",
     "tailwindcss-animate": "^1.0.7",
