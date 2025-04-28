@@ -1,20 +1,20 @@
 import { Resend } from "resend";
 
-async function sendEmail({
+export async function sendEmail({
+  recepients,
   title,
   bodyComponent,
-  recepients,
 }: {
-  title: string;
-  bodyComponent: React.ReactNode;
   recepients: string[];
+  title: string;
+  bodyComponent?: React.ReactNode;
 }) {
   const resend = new Resend(process.env.RESEND_API_KEY);
   const { data, error } = await resend.emails.send({
     from: "John Admin <contact@candidate.dk>",
     to: recepients,
     subject: title,
-    react: bodyComponent,
+    react: bodyComponent || "no body specified",
   });
 
   if (error) {

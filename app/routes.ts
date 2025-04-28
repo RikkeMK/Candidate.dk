@@ -69,7 +69,7 @@ export default [
     route("/admin/posts", "routes/admin/posts.tsx"),
   ]),
 
-  route("/api/email/send", "routes/endpoints/email/sendEmail.tsx"),
+  route("/email/send", "routes/admin/testEmail.tsx"),
 
   route("/my-profile/", "routes/candidate/my-profile.tsx", [
     route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
