@@ -35,7 +35,6 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
 
   const fetcher = useFetcher();
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [loading, setLoading] = useState(false);
   const [hasReset, setHasReset] = useState(false); // Prevent infinite re-renders
 
   const isSubmitting = fetcher.state === "submitting";
@@ -43,7 +42,6 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
   useEffect(() => {
     if (fetcher.state === "idle" && fetcher.data && !hasReset) {
       setEditingIndex(null);
-      setLoading(false);
       setHasReset(true); // Ensure this block runs only once per fetcher completion
     }
   }, [fetcher.state, fetcher.data, hasReset]);
@@ -75,7 +73,6 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                   <fetcher.Form
                     method="post"
                     className="flex w-full items-center gap-2"
-                    onSubmit={() => setLoading(true)}
                   >
                     <Input
                       type="text"
@@ -161,7 +158,6 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
           method="post"
           encType="multipart/form-data"
           className="mt-6 flex flex-col gap-4"
-          onSubmit={() => setLoading(true)}
         >
           <Input
             type="file"
