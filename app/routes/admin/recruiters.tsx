@@ -90,7 +90,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   // Function to gather all recruiter emails and copy them to the clipboard
   const gatherAllEmails = () => {
     const emails = recruiters
-      .map((recruiter) => recruiter.userId?.email)
+      .map((recruiter) => recruiter.userId.email)
       .filter((email: string | undefined) => email !== undefined);
     navigator.clipboard
       .writeText(emails.join(", "))
@@ -141,6 +141,12 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   const handleTextSearch = (event: React.FormEvent<HTMLFormElement>) => {
     const isFirstSearch = q === null; // Check if this is the first search
     const formData = new FormData(event.currentTarget);
+
+    // Keep visible toggle value when searching
+    if (visibleFilter !== "all") {
+      formData.append("visible", visibleFilter);
+    }
+
     // Submit the form data, replacing search history if this is not the first search
     submit(formData, {
       replace: !isFirstSearch,
@@ -214,9 +220,9 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             <TableRow>
               <TableCell className="w-[50px]">
                 <Checkbox
-                  checked={checkedEmails.includes(recruiter.userId?.email)}
+                  checked={checkedEmails.includes(recruiter.userId.email)}
                   onCheckedChange={(checked) =>
-                    handleCheck(recruiter.userId?.email, Boolean(checked))
+                    handleCheck(recruiter.userId.email, Boolean(checked))
                   }
                 />
               </TableCell>
