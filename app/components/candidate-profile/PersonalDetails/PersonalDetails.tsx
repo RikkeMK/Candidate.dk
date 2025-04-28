@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import AvatarComponent from "./AvatarComponent";
 import ExternalLinks from "./ExternalLinks";
-import { PencilIcon } from "lucide-react";
+import EditButton from "~/components/EditButton";
 
 interface PersonalDetailsProps {
   avatar?: string;
@@ -16,6 +16,7 @@ interface PersonalDetailsProps {
   portfolioLink?: string;
   externalLinks?: string[];
   editable?: boolean;
+  viewMode?: "public" | "owner";
 }
 
 export default function PersonalDetails({
@@ -30,20 +31,32 @@ export default function PersonalDetails({
   portfolioLink,
   externalLinks = [],
   editable = false,
+  viewMode = "public", // Default to public if not specified
 }: PersonalDetailsProps) {
+  // Determine if the current user is the owner of the profile
+  const isOwner = viewMode === "owner";
+
+  // For debugging - remove in production
+  console.log("PersonalDetails props:", {
+    editable,
+    viewMode,
+    isOwner,
+    avatar,
+  });
+
   return (
     <div className="relative pt-20">
       <Card className="relative px-6 pt-20 pb-6 text-center">
-        {editable && (
-          <button className="absolute top-4 right-4">
-            <PencilIcon className="h-4 w-4" />
-          </button>
-        )}
+        {/* Main edit button for card */}
 
-        <AvatarComponent
-          avatar={avatar}
-          alt={`${firstName || ""} ${lastName || ""}`}
-        />
+        {/* Avatar section with edit button */}
+        <div className="relative overflow-visible">
+          <AvatarComponent
+            avatar={avatar}
+            alt={`${firstName || ""} ${lastName || ""}'s avatar`}
+            isOwner={isOwner} // Pass isOwner explicitly
+          />
+        </div>
 
         <CardHeader className="mt-8">
           <CardTitle>

@@ -66,6 +66,9 @@ export default function CandidateProfile({
             firstName={candidate?.userId?.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
+            avatar={candidate?.userId?.avatar}
+            viewMode={viewMode}
+            editable={isOwner}
           />
         </div>
 
@@ -150,6 +153,9 @@ export default function CandidateProfile({
               firstName={candidate?.userId?.firstName}
               lastName={candidate?.userId?.lastName}
               education={candidate?.educationId?.title}
+              avatar={candidate?.userId?.avatar}
+              viewMode={viewMode}
+              editable={isOwner}
             />
           </div>
           {isOwner && <ToggleProfileVisibility />}
@@ -162,7 +168,7 @@ export default function CandidateProfile({
           />
           {/* Tablet-only SimilarCandidates */}
           <div className="md:block lg:hidden">
-            <SimilarCandidates />
+            <SimilarCandidates candidates={similarCandidates} />
           </div>
         </div>
 

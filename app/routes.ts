@@ -79,5 +79,6 @@ export default [
     ]),
     route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
     route("edit-video", "routes/candidate/edit/edit-video.tsx"),
+    route("edit-avatarimage", "routes/candidate/edit/edit-avatarimage.tsx"),
   ]),
 ] satisfies RouteConfig;
