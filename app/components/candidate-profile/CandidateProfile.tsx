@@ -71,7 +71,12 @@ export default function CandidateProfile({
 
         {/* Mobile: ToggleProfileVisibility */}
         <div className="order-2 md:hidden">
-          {isOwner && <ToggleProfileVisibility />}
+          {isOwner && (
+            <ToggleProfileVisibility
+              candidateId={objectIdToString(candidate._id)}
+              visible={candidate.visible}
+            />
+          )}
         </div>
 
         {/* Mobile: Internship Search */}
@@ -152,7 +157,12 @@ export default function CandidateProfile({
               education={candidate?.educationId?.title}
             />
           </div>
-          {isOwner && <ToggleProfileVisibility />}
+          {isOwner && (
+            <ToggleProfileVisibility
+              candidateId={objectIdToString(candidate._id)}
+              visible={candidate.visible}
+            />
+          )}
           <Abilities
             editable={isOwner}
             candidateId={objectIdToString(candidate._id)}
