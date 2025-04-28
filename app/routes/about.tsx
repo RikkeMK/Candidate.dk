@@ -1,9 +1,6 @@
-import Footer from "~/components/Footer";
-import Navbar from "~/components/Navbar";
-
 export default function About() {
   return (
-    <div>
+    <main>
       <div className="relative">
         <div className="h-[600px] w-full">
           <img
@@ -14,7 +11,7 @@ export default function About() {
         </div>
         <div className="absolute inset-0 bg-black opacity-35"></div>
       </div>
-      <div className="mx-auto flex min-h-screen max-w-2xl flex-grow flex-col px-6 py-24">
+      <div className="mx-auto flex max-w-2xl flex-grow flex-col px-6 py-24">
         <h1 className="mb-4 text-4xl font-bold">About Candidate.dk</h1>
         <p className="text-xl">
           Welcome to our collaborative platform developed by students from the
@@ -58,6 +55,6 @@ export default function About() {
           </a>
         </p>
       </div>
-    </div>
+    </main>
   );
 }
