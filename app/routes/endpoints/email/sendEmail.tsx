@@ -4,10 +4,10 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function loader() {
   const { data, error } = await resend.emails.send({
-    from: "John Admin <john@test.com>",
-    to: ["eaaa24simi@students.eaaa.dk"],
-    subject: "Hello world",
-    html: "<strong>It works!</strong>",
+    from: "John Admin <contact@candidate.dk>",
+    to: ["eaa24simi@students.eaaa.dk", "eaa24carp@students.eaaa.dk"],
+    subject: "Test email fra candidate systemet",
+    html: "<strong>dette er en email, håber jeg... med hilsner fra John Admin</strong>",
   });
 
   if (error) {
