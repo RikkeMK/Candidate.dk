@@ -13,60 +13,65 @@ export async function action({ request, params }: Route.ActionArgs) {
   const itemId = params.id;
   const formData = await request.formData();
   const newTitle = formData.get("newtitle") as string;
+  try {
+    let response;
+    switch (listType) {
+      case "skill": {
+        response = await Skill.updateOne(
+          { _id: itemId },
+          { title: newTitle },
+          { runValidators: true },
+        );
+        break;
+      }
+      case "program": {
+        response = await Program.updateOne(
+          { _id: itemId },
+          { title: newTitle },
+          {
+            runValidators: true,
+          },
+        );
+        break;
+      }
+      case "prompt": {
+        response = await Prompt.updateOne(
+          { _id: itemId },
+          { title: newTitle },
+          { runValidators: true },
+        );
+        break;
+      }
+      case "education": {
+        response = await Education.updateOne(
+          { _id: itemId },
+          { title: newTitle },
+          { runValidators: true },
+        );
+        break;
+      }
+      case "competence": {
+        response = await PersonalCompetences.updateOne(
+          { _id: itemId },
+          { title: newTitle },
+          { runValidators: true },
+        );
+        break;
+      }
+      case "language": {
+        response = await Language.updateOne(
+          { _id: itemId },
+          { title: newTitle },
+          { runValidators: true },
+        );
+        break;
+      }
+    }
 
-  let response;
-  switch (listType) {
-    case "skill": {
-      response = await Skill.updateOne(
-        { _id: itemId },
-        { title: newTitle },
-        { runValidators: true },
-      );
-      break;
-    }
-    case "program": {
-      response = await Program.updateOne(
-        { _id: itemId },
-        { title: newTitle },
-        {
-          runValidators: true,
-        },
-      );
-      break;
-    }
-    case "prompt": {
-      response = await Prompt.updateOne(
-        { _id: itemId },
-        { title: newTitle },
-        { runValidators: true },
-      );
-      break;
-    }
-    case "education": {
-      response = await Education.updateOne(
-        { _id: itemId },
-        { title: newTitle },
-        { runValidators: true },
-      );
-      break;
-    }
-    case "competence": {
-      response = await PersonalCompetences.updateOne(
-        { _id: itemId },
-        { title: newTitle },
-        { runValidators: true },
-      );
-      break;
-    }
-    case "language": {
-      response = await Language.updateOne(
-        { _id: itemId },
-        { title: newTitle },
-        { runValidators: true },
-      );
-      break;
+    return response;
+  } catch (error) {
+    if (error instanceof Error) {
+      return { error: error.message };
     }
   }
-
-  return response;
 }
