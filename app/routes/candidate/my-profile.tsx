@@ -1,6 +1,4 @@
 import Candidate from "~/db/models/Candidate";
-import { getUserFromSession } from "~/services/auth.server";
-import type { CandidateType } from "~/db/models/Candidate";
 import CandidateProfile, {
   type ViewMode,
 } from "~/components/candidate-profile/CandidateProfile";
