@@ -18,11 +18,13 @@ export function StatCard({
   return (
     <Card className={className}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <CardTitle className="text-sm md:text-base font-medium">{title}</CardTitle>
+        <CardTitle className="text-sm font-medium md:text-base">
+          {title}
+        </CardTitle>
         {icon && <div className="text-muted-foreground h-4 w-4">{icon}</div>}
       </CardHeader>
       <CardContent>
-        <div className="text-2xl md:text-3xl font-bold text-blue">{value}</div>
+        <div className="text-blue text-2xl font-bold md:text-3xl">{value}</div>
         {description && (
           <p className="text-muted-foreground text-xs">{description}</p>
         )}

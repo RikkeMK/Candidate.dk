@@ -97,7 +97,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   };
 }
 
-
 export default function Admin({ loaderData }: AdminComponentProps) {
   const {
     totalCandidates,
@@ -172,6 +171,6 @@ export default function Admin({ loaderData }: AdminComponentProps) {
           icon={<BuildingIcon className="h-4 w-4" />}
         />
       </div>
-      </div>
+    </div>
   );
 }
