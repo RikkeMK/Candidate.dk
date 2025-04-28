@@ -167,7 +167,7 @@ export default function Admin({ loaderData }: AdminComponentProps) {
       <h2 className="mb-4">Companies</h2>
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         <StatCard
-          title="Total Companies"
+          title="Company profiles"
           value={totalCompanies}
           icon={<BuildingIcon className="h-4 w-4" />}
         />
