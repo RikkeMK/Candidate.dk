@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
-import { getUser } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
 import { uploadAttachment } from "~/services/fileHandler/cloudinary-upload.server";
@@ -19,10 +19,7 @@ import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
 import type { Route } from "./+types/edit-attachments";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await getUser(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireCandidate(request);
 
   const candidate = await Candidate.findOne({ userId: user._id }).lean();
 
@@ -202,10 +199,7 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const user = await getUser(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireCandidate(request);
 
   const candidate = await Candidate.findOne({ userId: user._id });
   if (!candidate) {
