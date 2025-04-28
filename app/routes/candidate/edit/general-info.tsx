@@ -47,54 +47,57 @@ export async function loader({ request }: Route.LoaderArgs) {
     const allLanguages = await Language.find().lean();
 
     // Format dates for form inputs
-    const formattedDates = {
-      internshipStart: candidate.internship?.start
-        ? new Date(candidate.internship.start).toISOString().split("T")[0]
-        : "",
-      internshipEnd: candidate.internship?.end
-        ? new Date(candidate.internship.end).toISOString().split("T")[0]
-        : "",
-    };
+    const internshipStart = candidate.internship?.start
+      ? new Date(candidate.internship.start).toISOString().split("T")[0]
+      : "";
+    const internshipEnd = candidate.internship?.end
+      ? new Date(candidate.internship.end).toISOString().split("T")[0]
+      : "";
 
-    // Convert ObjectIds to strings for easier comparison in frontend
-    const formattedCandidate = {
-      ...candidate,
-      _id: objectIdToString(candidate._id),
-      userId: {
-        ...candidate.userId,
-        _id: objectIdToString(candidate.userId._id),
-      },
-      educationId: candidate.educationId
-        ? {
-            ...candidate.educationId,
-            _id: objectIdToString(candidate.educationId._id),
-          }
-        : null,
-      languages:
-        candidate.languages?.map((lang) => ({
-          ...lang,
-          _id: objectIdToString(lang._id),
-        })) || [],
-    };
-
-    // Format education and language lists for SelectComboBox
-    const formattedEducations = allEducations.map((edu) => ({
-      ...edu,
-      _id: objectIdToString(edu._id),
-    }));
-
-    const formattedLanguages = allLanguages.map((lang) => ({
-      id: objectIdToString(lang._id),
-      title: lang.title,
-    }));
-
+    // Instead of returning nested objects, flatten the structure
     return {
-      candidate: formattedCandidate,
-      formDates: formattedDates,
-      educations: formattedEducations,
-      languages: formattedLanguages,
+      // Basic candidate info
+      id: objectIdToString(candidate._id),
+      firstName: candidate.userId?.firstName || "",
+      lastName: candidate.userId?.lastName || "",
+      age: candidate.age,
+      city: candidate.city || "",
+      postalCode: candidate.postalCode || "",
+      portfolioLink: candidate.portfolioLink || "",
+
+      // Education
+      educationId: candidate.educationId
+        ? objectIdToString(candidate.educationId._id)
+        : "",
+      educationTitle: candidate.educationId?.title || "",
+
+      // Jobs
+      fullTimeSearching: candidate.fullTime?.searching || false,
+      partTimeSearching: candidate.partTime?.searching || false,
+      internshipSearching: candidate.internship?.searching || false,
+      internshipStart,
+      internshipEnd,
+
+      // Links
+      externalLinks: candidate.externalLinks || [],
+
+      // Languages as string IDs
+      selectedLanguages: candidate.languages
+        ? candidate.languages.map((lang) => objectIdToString(lang._id))
+        : [],
+
+      // Options for dropdowns/selects
+      educations: allEducations.map((edu) => ({
+        id: objectIdToString(edu._id),
+        title: edu.title,
+      })),
+
+      languages: allLanguages.map((lang) => ({
+        id: objectIdToString(lang._id),
+        title: lang.title,
+      })),
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error in loader:", error);
 
     // If the error is a redirect (from getUserFromSession), throw it
@@ -102,9 +105,9 @@ export async function loader({ request }: Route.LoaderArgs) {
       throw error;
     }
 
-    return {
-      error: error.message || "Error loading candidate data",
-    };
+    const errorMessage =
+      error instanceof Error ? error.message : "Error loading candidate data";
+    return { error: errorMessage };
   }
 }
 
@@ -112,7 +115,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
 
   // If there's an error, just display it
-  if (loaderData.error) {
+  if ("error" in loaderData) {
     return (
       <Dialog
         open
@@ -137,30 +140,31 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
     );
   }
 
+  // With flat data structure, we can directly destructure without TypeScript issues
   const {
-    candidate,
-    formDates = {},
-    educations = [],
-    languages = [],
-  } = loaderData;
-
-  // Destructure common data for easier access
-  const {
-    userId,
+    id,
+    firstName,
+    lastName,
     age,
     city,
     postalCode,
     portfolioLink,
     educationId,
+    fullTimeSearching,
+    partTimeSearching,
+    internshipSearching,
+    internshipStart,
+    internshipEnd,
     externalLinks,
-  } = candidate;
-  const { fullTime, partTime, internship } = candidate;
+    selectedLanguages,
+    educations,
+    languages,
+  } = loaderData;
 
-  const [internshipChecked, setInternshipChecked] = useState(
-    internship?.searching || false,
-  );
-
-  const [dateStart, setDateStart] = useState(formDates?.internshipStart || "");
+  // State for internship checkbox and date
+  const [internshipChecked, setInternshipChecked] =
+    useState(internshipSearching);
+  const [dateStart, setDateStart] = useState(internshipStart || "");
 
   // Handle date change
   const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -169,15 +173,9 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
 
   // Initialize with data from the database
   useEffect(() => {
-    if (candidate) {
-      setInternshipChecked(internship?.searching || false);
-      setDateStart(formDates?.internshipStart || "");
-    }
-  }, [candidate, internship, formDates]);
-
-  // Get selected language IDs for the SelectComboBox
-  const selectedLanguageIds =
-    candidate.languages?.map((lang) => lang._id) || [];
+    setInternshipChecked(internshipSearching);
+    setDateStart(internshipStart || "");
+  }, [internshipSearching, internshipStart]);
 
   return (
     <Dialog
@@ -206,7 +204,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                   id="firstName"
                   name="firstName"
                   placeholder="First name"
-                  defaultValue={userId?.firstName}
+                  defaultValue={firstName}
                 />
               </div>
               <div>
@@ -217,7 +215,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                   id="lastName"
                   name="lastName"
                   placeholder="Last name"
-                  defaultValue={userId?.lastName}
+                  defaultValue={lastName}
                 />
               </div>
             </div>
@@ -277,7 +275,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 name="languages"
                 label="Languages"
                 emptyText="No languages found"
-                defaultSelected={selectedLanguageIds}
+                defaultSelected={selectedLanguages}
                 badgeVariant="secondary"
                 maxItems={5}
               />
@@ -291,19 +289,16 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             </legend>
             <div className="space-y-2">
               {educations.map((education) => (
-                <div
-                  key={education._id}
-                  className="flex items-center space-x-2"
-                >
+                <div key={education.id} className="flex items-center space-x-2">
                   <input
                     type="radio"
-                    id={`education-${education._id}`}
+                    id={`education-${education.id}`}
                     name="educationId"
-                    value={education._id}
+                    value={education.id}
                     className="mr-1 accent-black"
-                    defaultChecked={educationId?._id === education._id}
+                    defaultChecked={educationId === education.id}
                   />
-                  <label htmlFor={`education-${education._id}`}>
+                  <label htmlFor={`education-${education.id}`}>
                     {education.title}
                   </label>
                 </div>
@@ -324,7 +319,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 checked={internshipChecked}
                 onCheckedChange={() => setInternshipChecked(!internshipChecked)}
                 className="mr-1"
-                defaultChecked={internship?.searching}
+                defaultChecked={internshipSearching}
               />
               <Label htmlFor="internship" className="cursor-pointer">
                 Internship
@@ -342,7 +337,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                       id="start"
                       name="start"
                       type="date"
-                      defaultValue={formDates?.internshipStart || ""}
+                      defaultValue={internshipStart}
                       onChange={handleStartDateChange}
                     />
                   </div>
@@ -355,7 +350,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                       name="end"
                       type="date"
                       min={dateStart}
-                      defaultValue={formDates?.internshipEnd || ""}
+                      defaultValue={internshipEnd}
                       max={
                         dateStart
                           ? new Date(
@@ -379,7 +374,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 id="partTime"
                 name="partTime"
                 className="mr-1"
-                defaultChecked={partTime?.searching}
+                defaultChecked={partTimeSearching}
               />
               <Label htmlFor="partTime" className="cursor-pointer">
                 Part time job
@@ -391,7 +386,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 id="fullTime"
                 name="fullTime"
                 className="mr-1"
-                defaultChecked={fullTime?.searching}
+                defaultChecked={fullTimeSearching}
               />
               <Label htmlFor="fullTime" className="cursor-pointer">
                 Full time job
@@ -425,7 +420,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 placeholder="Example: https://www.linkedin.com/in/username/"
                 rows={4}
                 className="min-h-[100px]"
-                defaultValue={externalLinks?.join("\n")}
+                defaultValue={externalLinks.join("\n")}
               />
             </div>
           </fieldset>
@@ -516,7 +511,7 @@ export async function action({ request }: Route.ActionArgs) {
 
     // Redirect back to the profile page
     return redirect("/my-profile");
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error in action:", error);
 
     // If the error is a redirect (from getUserFromSession), throw it
@@ -525,9 +520,11 @@ export async function action({ request }: Route.ActionArgs) {
     }
 
     // Otherwise return the error message
+    const errorMessage =
+      error instanceof Error ? error.message : "Error updating candidate data";
     return {
       ok: false,
-      error: error.message || "Error updating candidate data",
+      error: errorMessage,
     };
   }
 }
