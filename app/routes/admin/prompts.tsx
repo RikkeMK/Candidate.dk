@@ -18,7 +18,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const prompts = await Prompt.find().lean();
 
   // Get the maxlength from the Prompt schema
-  const maxLength = Prompt.schema.path('title').options.maxlength[0] || 100;
+  const maxLength = Prompt.schema.path("title").options.maxlength[0] || 100;
 
   return { prompts, maxLength };
 }
@@ -73,7 +73,7 @@ export async function action({ request }: Route.ActionArgs) {
     const newItem = formData.get(`new${label}`) as string;
 
     // Get the maxlength from the Prompt schema
-    const maxLength = Prompt.schema.path('title').options.maxlength[0] || 100;
+    const maxLength = Prompt.schema.path("title").options.maxlength[0] || 100;
 
     // Validate input length
     if (newItem.length > maxLength) {
