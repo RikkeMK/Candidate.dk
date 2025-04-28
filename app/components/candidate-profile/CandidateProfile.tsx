@@ -7,6 +7,8 @@ import PersonalVideo from "./PersonalVideo";
 import Prompts from "./Prompts";
 import Timeline from "./Timeline";
 import PersonalDetails from "./PersonalDetails/PersonalDetails";
+import InternshipPeriod from "./InternshipPeriod";
+
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
@@ -77,13 +79,10 @@ export default function CandidateProfile({
         {/* Mobile: Internship Search */}
         <div className="order-3 md:hidden">
           <div className="flex flex-col">
-            <h2 className="text-lg font-bold">
-              Searching for an internship for fall 2025
-            </h2>
-            <span className="text-sm">
-              {formatDate(candidate?.internship?.start)} -{" "}
-              {formatDate(candidate?.internship?.end)}
-            </span>
+            <InternshipPeriod
+              start={candidate?.internship?.start}
+              end={candidate?.internship?.end}
+            />
           </div>
         </div>
 
@@ -169,13 +168,11 @@ export default function CandidateProfile({
         {/* Middle column (desktop/tablet) */}
         <div className="hidden md:order-2 md:flex md:flex-col md:gap-6 lg:order-2">
           <div className="flex flex-col">
-            <h2 className="text-lg font-bold">
-              Searching for an internship for fall 2025
-            </h2>
-            <span className="text-sm">
-              {formatDate(candidate?.internship?.start)} -{" "}
-              {formatDate(candidate?.internship?.end)}
-            </span>
+            <InternshipPeriod
+              start={candidate?.internship?.start}
+              end={candidate?.internship?.end}
+              editable={isOwner}
+            />
           </div>
           <div className="hidden md:block lg:hidden">
             {isOwner && <Button>Edit profile</Button>}
