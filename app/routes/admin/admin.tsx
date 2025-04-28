@@ -1,6 +1,6 @@
 import type { MetaArgs } from "react-router";
 import type { Route } from "../+types/home";
-import { verifyAdmin } from "~/services/auth.server";
+import { requireAdmin } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 import { StatCard } from "~/components/admin/StatCard";
@@ -39,7 +39,7 @@ export function meta({}: MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
 
   // Fetch candidate statistics
   const totalCandidates = await Candidate.countDocuments();

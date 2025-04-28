@@ -13,7 +13,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
 
   return (
-    <div className="flex flex-col items-center">
+    <main className="flex flex-col items-center pt-4">
       {/* Section to choose a user role */}
       <h1 className="mb-6 text-2xl font-bold">Sign Up</h1>
       <h2 className="mb-6 text-xl font-semibold">Choose a role</h2>
@@ -257,7 +257,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
           </div>
         </div>
       )}
-    </div>
+    </main>
   );
 }
 

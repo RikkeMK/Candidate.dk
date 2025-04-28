@@ -10,15 +10,12 @@ import {
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
 import type { Route } from "../+types/candidate";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import mongoose from "mongoose";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await getUserFromSession(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireCandidate(request);
 
   const candidate = await Candidate.findOne({ userId: user._id }).lean();
 
@@ -93,15 +90,11 @@ export default function EditIntroductionDialog({
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  const user = await requireCandidate(request);
   try {
     const formData = await request.formData();
     const description = formData.get("description");
     const seeking = formData.get("seeking");
-    const user = await getUserFromSession(request);
-
-    if (!user) {
-      return redirect("/signin");
-    }
 
     const candidate = await Candidate.findOne({ userId: user._id });
     if (!candidate) {

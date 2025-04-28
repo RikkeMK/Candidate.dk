@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import type { Route } from "./+types/edit-recruiter";
 import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
-import { getUser } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import Benefit, { type BenefitType } from "~/db/models/Benefit";
 import SelectComboBox from "~/components/SelectComboBox";
 
@@ -23,6 +23,7 @@ interface ContactPerson {
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  const user = await requireRecruiter(request);
   const { id } = params;
 
   const benefits = await Benefit.find({});
@@ -31,12 +32,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     id: benefit._id.toString(),
     title: benefit.title || "", // Provide default empty string for null/undefined titles
   }));
+  const currentUser = await User.findById(user._id);
 
-  const userId = await getUser(request);
-
-  const user = await User.findById(userId);
-
-  if (!user) {
+  if (!currentUser) {
     throw new Error("User not found");
   }
   const recruiter = await Recruiter.findById(id).populate("benefits");
@@ -44,7 +42,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Error("Recruiter not found");
   }
 
-  if (user._id.toString() !== recruiter.userId.toString()) {
+  if (currentUser._id.toString() !== recruiter.userId.toString()) {
     throw new Error("User does not have permission to edit this recruiter");
   }
 
@@ -263,11 +261,10 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
+  const currentUser = await requireRecruiter(request);
   const { id } = params;
 
   try {
-    const currentUser = await getUser(request);
-    if (!currentUser) return redirect("/signin");
     if (!id) throw new Error("Recruiter ID is missing");
 
     const formData = await request.formData();

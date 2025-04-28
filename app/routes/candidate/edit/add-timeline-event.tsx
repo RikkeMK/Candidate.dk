@@ -1,7 +1,7 @@
 import { redirect } from "react-router";
 import TimelineForm from "~/components/candidate-profile/TimelineForm";
 import Candidate from "~/db/models/Candidate";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 import type { Route } from "./+types/add-timeline-event";
 
 export default function AddTimelineEvent() {
@@ -10,10 +10,7 @@ export default function AddTimelineEvent() {
 
 export async function action({ request }: Route.ActionArgs) {
   // Verify user
-  const currentUser = await getUserFromSession(request);
-  if (!currentUser) {
-    return redirect("/signin");
-  }
+  const currentUser = await requireCandidate(request);
 
   // Find candidate
   const candidate = await Candidate.findOne({ userId: currentUser._id });
