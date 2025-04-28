@@ -64,7 +64,7 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
 
   const label = "competence";
   try {
