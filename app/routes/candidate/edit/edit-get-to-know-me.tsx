@@ -1,4 +1,3 @@
-import { getUserFromSession } from "~/services/auth.server";
 import type { Route } from "./+types/edit-get-to-know-me";
 import { data, Form, redirect, useNavigate } from "react-router";
 import Candidate from "~/db/models/Candidate";
@@ -15,9 +14,10 @@ import { Input } from "~/components/ui/input";
 import Prompt from "~/db/models/Prompt";
 import { objectIdToString } from "~/lib/objectId";
 import mongoose from "mongoose";
+import { requireCandidate } from "~/services/auth.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await getUserFromSession(request);
+  const user = await requireCandidate(request);
   if (!user) {
     return redirect("/signin");
   }
