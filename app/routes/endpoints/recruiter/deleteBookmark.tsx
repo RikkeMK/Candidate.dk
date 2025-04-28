@@ -22,7 +22,6 @@ export async function action({ request, params }: Route.ActionArgs) {
   // Find the recruiter profile for the current user
   const recruiterExist = await Recruiter.findOne({ userId: recruiter._id });
   if (!recruiterExist) {
-    console.log("Recruiter profile not found");
     return { error: "Recruiter profile not found" };
   }
 
