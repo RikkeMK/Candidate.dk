@@ -46,7 +46,6 @@ export default [
     route("/admin/candidates", "routes/admin/candidates.tsx"),
     route("/admin/admins", "routes/admin/admins.tsx"),
     route("/admin/recruiters", "routes/admin/recruiters.tsx"),
-    route("/admin/companies", "routes/admin/companies.tsx"),
     route(
       "/admin/:listType/edit/:id",
       "routes/endpoints/admin/editListItem.tsx",

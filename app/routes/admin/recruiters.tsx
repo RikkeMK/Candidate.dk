@@ -54,7 +54,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   // Function to gather all recruiter emails and copy them to the clipboard
   const gatherAllEmails = () => {
     const emails = recruiters
-      .map((recruiter: any) => recruiter.userId?.email)
+      .map((recruiter) => recruiter.userId?.email)
       .filter((email: string | undefined) => email !== undefined);
     navigator.clipboard
       .writeText(emails.join(", "))
