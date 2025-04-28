@@ -199,8 +199,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  console.log("Action triggered");
-
   // Get the current user
   const currentUser = await getUser(request);
   if (!currentUser) {
