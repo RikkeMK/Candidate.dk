@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { Route } from "./+types/skills";
+import type { Route } from "./+types/prompts";
 import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import Prompt from "~/db/models/Prompt";
@@ -16,14 +16,18 @@ export function meta({}: MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const prompts = await Prompt.find().lean();
-  return prompts;
+
+  // Get the maxlength from the Prompt schema
+  const maxLength = Prompt.schema.path('title').options.maxlength[0] || 100;
+
+  return { prompts, maxLength };
 }
 
 export default function Admin({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const prompts = loaderData;
+  const { prompts, maxLength } = loaderData;
 
   useEffect(() => {
     if (actionData?.success) {
@@ -39,13 +43,13 @@ export default function Admin({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">Prompts</h1>
+        <h1 className="mb-4">Prompts</h1>
 
         <AdminItemListAddButton
           label="prompt"
           dialogTitle="Add a new prompt for candidates"
           dialogDesc="Enter a title for the new prompt"
-          maxLength={null}
+          maxLength={maxLength}
         ></AdminItemListAddButton>
       </div>
 
@@ -67,6 +71,14 @@ export async function action({ request }: Route.ActionArgs) {
     // pull out submitted prompt as a string
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
+
+    // Get the maxlength from the Prompt schema
+    const maxLength = Prompt.schema.path('title').options.maxlength[0] || 100;
+
+    // Validate input length
+    if (newItem.length > maxLength) {
+      return { error: `Prompt cannot be longer than ${maxLength} characters` };
+    }
 
     // submit to database and inform frontend of success
     const response = await Prompt.create({ title: newItem });
