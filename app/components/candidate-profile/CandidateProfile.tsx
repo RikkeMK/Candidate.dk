@@ -157,9 +157,11 @@ export default function CandidateProfile({
         </div>
 
         {/* Mobile: Similar Candidates */}
-        <div className="order-12 md:hidden">
-          <SimilarCandidates candidates={similarCandidates} />
-        </div>
+        {!isMyProfilePage && (
+          <div className="order-12 md:hidden">
+            <SimilarCandidates candidates={similarCandidates} />
+          </div>
+        )}
 
         {/* Left column (desktop/tablet) */}
         <div className="hidden md:order-1 md:flex md:flex-col md:gap-6 lg:order-1">
@@ -179,9 +181,11 @@ export default function CandidateProfile({
             personalCompetences={candidate?.personalCompetences || []}
           />
           {/* Tablet-only SimilarCandidates */}
-          <div className="md:block lg:hidden">
-            <SimilarCandidates />
-          </div>
+          {!isMyProfilePage && (
+            <div className="md:block lg:hidden">
+              <SimilarCandidates />
+            </div>
+          )}
         </div>
 
         {/* Middle column (desktop/tablet) */}
@@ -243,9 +247,11 @@ export default function CandidateProfile({
           <div className="hidden lg:block">
             <AttachmentsCard />
           </div>
-          <div className="hidden lg:block">
-            <SimilarCandidates candidates={similarCandidates} />
-          </div>
+          {!isMyProfilePage && (
+            <div className="hidden lg:block">
+              <SimilarCandidates candidates={similarCandidates} />
+            </div>
+          )}
         </div>
       </div>
     </>
