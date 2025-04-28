@@ -17,6 +17,7 @@ import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
+import { Link, useLocation } from "react-router";
 
 export type ViewMode = "public" | "owner";
 
@@ -38,15 +39,23 @@ interface CandidateProfileProps {
     PopulatedCandidateType,
     "_id" | "userId" | "educationId"
   >[];
+  currentUser;
 }
 
 export default function CandidateProfile({
   candidate,
   viewMode,
   similarCandidates,
+  currentUser,
 }: CandidateProfileProps) {
-  // Determine if the current user is the owner of the profile
-  const isOwner = viewMode === "owner";
+  const isOwner =
+    viewMode === "owner" ||
+    (currentUser &&
+      objectIdToString(candidate.userId?._id) ===
+        objectIdToString(currentUser._id));
+
+  const location = useLocation();
+  const isMyProfilePage = location.pathname === "/my-profile";
 
   const formatDate = (dateString?: Date | string | null): string => {
     if (!dateString) return "";
@@ -89,7 +98,16 @@ export default function CandidateProfile({
 
         {/* Mobile: Edit Button */}
         <div className="order-4 md:hidden">
-          {isOwner && <Button>Edit profile</Button>}
+          {isOwner &&
+            (isMyProfilePage ? (
+              <Link to={`/candidates/${objectIdToString(candidate._id)}`}>
+                <Button>Preview profile</Button>
+              </Link>
+            ) : (
+              <Link to="/my-profile">
+                <Button>Edit profile</Button>
+              </Link>
+            ))}
         </div>
 
         {/* Mobile: Introduction */}
@@ -178,7 +196,16 @@ export default function CandidateProfile({
             </span>
           </div>
           <div className="hidden md:block lg:hidden">
-            {isOwner && <Button>Edit profile</Button>}
+            {isOwner &&
+              (isMyProfilePage ? (
+                <Link to={`/candidates/${objectIdToString(candidate._id)}`}>
+                  <Button>Preview profile</Button>
+                </Link>
+              ) : (
+                <Link to="/my-profile">
+                  <Button>Edit profile</Button>
+                </Link>
+              ))}
           </div>
           <IntroductionCard
             editable={isOwner}
@@ -202,7 +229,16 @@ export default function CandidateProfile({
         {/* Right column */}
         <div className="order-13 flex flex-col gap-6 md:order-3 lg:order-3">
           <div className="hidden lg:block">
-            {isOwner && <Button>Edit profile</Button>}
+            {isOwner &&
+              (isMyProfilePage ? (
+                <Link to={`/candidates/${objectIdToString(candidate._id)}`}>
+                  <Button>Preview profile</Button>
+                </Link>
+              ) : (
+                <Link to="/my-profile">
+                  <Button>Edit profile</Button>
+                </Link>
+              ))}
           </div>
           <div className="hidden lg:block">
             <AttachmentsCard />
