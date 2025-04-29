@@ -6,8 +6,15 @@ import {
   Head,
   Img,
 } from "@react-email/components";
+import type { UserType } from "~/db/models/User";
 
-export function UserVerification({ token, firstname }) {
+export function UserVerification({
+  token,
+  firstname,
+}: {
+  token: string;
+  firstname: string;
+}) {
   return (
     <Html lang="en" dir="ltr">
       <Head>
@@ -36,7 +43,17 @@ export function UserVerification({ token, firstname }) {
   );
 }
 
-export function AdminVerification({ token, adminUser, firstName, userEmail }) {
+export function AdminVerification({
+  token,
+  adminUser,
+  firstName,
+  userEmail,
+}: {
+  token: string;
+  adminUser: UserType;
+  firstName: string;
+  userEmail: string;
+}) {
   return (
     <Html lang="en" dir="ltr">
       <Head>

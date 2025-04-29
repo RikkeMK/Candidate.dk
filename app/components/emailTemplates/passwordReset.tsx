@@ -7,7 +7,13 @@ import {
   Img,
 } from "@react-email/components";
 
-export function PasswordReset({ resetToken, firstName }) {
+export function PasswordReset({
+  resetToken,
+  firstName,
+}: {
+  resetToken: string;
+  firstName: string;
+}) {
   return (
     <Html lang="en" dir="ltr">
       <Head>
@@ -38,7 +44,13 @@ export function PasswordReset({ resetToken, firstName }) {
   );
 }
 
-export function AdminResetPassword({ resetToken, firstName }) {
+export function AdminResetPassword({
+  resetToken,
+  firstName,
+}: {
+  resetToken: string;
+  firstName: string;
+}) {
   return (
     <Html lang="en" dir="ltr">
       <Head>
