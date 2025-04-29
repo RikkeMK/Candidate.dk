@@ -135,7 +135,10 @@ export default function CandidateProfile({
 
         {/* Mobile: Attachments */}
         <div className="order-11 md:hidden">
-          <AttachmentsCard />
+          <AttachmentsCard
+            editable={isOwner}
+            attachments={candidate.attachments || []}
+          />
         </div>
 
         {/* Mobile: Similar Candidates */}
@@ -195,7 +198,10 @@ export default function CandidateProfile({
           <Prompts editable={isOwner} />
           {/* Tablet-only AttachmentsCard */}
           <div className="md:block lg:hidden">
-            <AttachmentsCard />
+            <AttachmentsCard
+              editable={isOwner}
+              attachments={candidate.attachments || []}
+            />
           </div>
         </div>
 
@@ -205,7 +211,10 @@ export default function CandidateProfile({
             {isOwner && <Button>Edit profile</Button>}
           </div>
           <div className="hidden lg:block">
-            <AttachmentsCard />
+            <AttachmentsCard
+              editable={isOwner}
+              attachments={candidate.attachments || []}
+            />
           </div>
           <div className="hidden lg:block">
             <SimilarCandidates candidates={similarCandidates} />
