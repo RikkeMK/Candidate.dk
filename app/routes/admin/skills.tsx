@@ -72,7 +72,7 @@ export async function action({ request }: Route.ActionArgs) {
     // Submit to database and let the model handle duplicate validation
     const response = await Skill.create({ title: newItem });
     if (response) {
-      return { success: `${label} submitted` };
+      return { success: `New ${label} added succesfully` };
     }
   } catch (error) {
     // Let Mongoose validation errors pass through directly

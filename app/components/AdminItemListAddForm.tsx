@@ -7,8 +7,9 @@ import {
   DialogTrigger,
 } from "~/components/ui/dialog";
 import { Button } from "./ui/button";
-import { Form, useActionData } from "react-router";
+import { Form, useActionData, useNavigate, useLocation } from "react-router";
 import { Input } from "./ui/input";
+import { useState, useRef } from "react";
 
 export default function AdminItemListAddButton({
   label,
@@ -23,9 +24,29 @@ export default function AdminItemListAddButton({
 }) {
   // Get action data which may contain errors
   const actionData = useActionData<{ error?: string }>();
+  // Add state to track dialog open state
+  const [open, setOpen] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // When dialog closes, navigate to the same location to clear action data
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    
+    if (!isOpen) {
+      // Reset form
+      if (formRef.current) {
+        formRef.current.reset();
+      }
+      
+      // Navigate to the same URL to clear action data
+      navigate(location.pathname, { replace: true });
+    }
+  };
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button type="button" className="capitalize">
           add {label}
@@ -35,7 +56,7 @@ export default function AdminItemListAddButton({
         <DialogHeader>
           <DialogTitle>{dialogTitle}</DialogTitle>
           <DialogDescription className="mb-4">{dialogDesc}</DialogDescription>
-          <Form className="flex w-full flex-col gap-2" method="post">
+          <Form className="flex w-full flex-col gap-2" method="post" ref={formRef}>
             <div className="space-y-1">
               <Input
                 type="text"
@@ -44,10 +65,10 @@ export default function AdminItemListAddButton({
                 placeholder={`${label} name`}
                 maxLength={maxLength === null ? undefined : maxLength}
                 className="w-full"
-                aria-invalid={actionData?.error ? true : undefined}
-                aria-errormessage={actionData?.error ? "name-error" : undefined}
+                aria-invalid={open && actionData?.error ? true : undefined}
+                aria-errormessage={open && actionData?.error ? "name-error" : undefined}
               />
-              {actionData?.error && (
+              {open && actionData?.error && (
                 <div id="name-error" className="text-sm text-destructive">
                   {actionData.error}
                 </div>
