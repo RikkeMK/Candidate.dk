@@ -24,12 +24,12 @@ export default function AdminItemList({
   // Add pagination state
   const [currentPage, setCurrentPage] = useState(0);
   const pageSize = 10; // Items per page
-  
+
   // Calculate pagination variables
   const pageCount = Math.ceil(list.length / pageSize);
   const paginatedItems = list.slice(
     currentPage * pageSize,
-    (currentPage + 1) * pageSize
+    (currentPage + 1) * pageSize,
   );
 
   return (
