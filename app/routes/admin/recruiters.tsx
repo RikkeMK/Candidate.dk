@@ -50,6 +50,17 @@ export async function loader({ request }: Route.LoaderArgs) {
         { "userId.lastName": { $regex: q, $options: "i" } },
         { "userId.email": { $regex: q, $options: "i" } },
         { companyName: { $regex: q, $options: "i" } },
+        {
+          $expr: {
+            $regexMatch: {
+              input: {
+                $concat: ["$userId.firstName", " ", "$userId.lastName"],
+              },
+              regex: q,
+              options: "i",
+            },
+          },
+        },
       ],
     };
   }
@@ -93,7 +104,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   const [checkedEmails, setCheckedEmails] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState(q || "");
   const [visibleFilter, setVisibleFilter] = useState(visible || "all");
-  const [showResults, setShowResults] = useState(!!q);
+
   const submit = useSubmit();
 
   const handleCheck = (email: string, checked: boolean) => {
@@ -148,12 +159,6 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     if (searchBar instanceof HTMLInputElement) {
       searchBar.value = q || "";
     }
-  }, [q]);
-
-  // useEffect to update the search query and show results when the query or filtered status changes
-  useEffect(() => {
-    setSearchQuery(q || "");
-    setShowResults(!!q);
   }, [q]);
 
   // Function to handle the text search form submission
