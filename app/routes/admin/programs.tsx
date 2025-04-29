@@ -21,7 +21,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return programs;
 }
 
-export default function Admin({
+export default function AdminProgramsDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {

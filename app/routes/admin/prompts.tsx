@@ -24,7 +24,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { prompts, maxLength };
 }
 
-export default function Admin({
+export default function AdminPromptsDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {

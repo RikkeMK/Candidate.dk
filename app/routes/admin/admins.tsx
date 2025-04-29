@@ -13,7 +13,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 }
 
-export default function Admin() {
+export default function AdminUsersDashboard() {
   return (
     <div>
       <h1>Hello there</h1>
