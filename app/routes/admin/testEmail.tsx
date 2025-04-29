@@ -8,8 +8,11 @@ export default function TestEmail() {
     <main>
       <h1>SEND AN EMAIL :)</h1>
       <Form method="post">
+        <label htmlFor="to">To:</label>
         <input type="email" name="to" className="border" />
+        <label htmlFor="title">Title:</label>
         <input type="text" name="title" className="border"></input>
+        <label htmlFor="message">Message:</label>
         <input type="text" name="message" className="border"></input>
         <Button>Send</Button>
       </Form>
