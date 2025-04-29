@@ -403,12 +403,9 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         </Pagination>
 
         {/* Showing pagination info */}
-        <div className="mt-2 text-sm text-center">
-          Showing{" "}
-          {Math.min(
-            (currentPage + 1) * pageSize,
-            filteredCandidates.length,
-          )}{" "}
+        <div className="mt-2 text-center text-sm">
+          Showing {currentPage * pageSize + 1} to{" "}
+          {Math.min((currentPage + 1) * pageSize, filteredCandidates.length)}{" "}
           out of {filteredCandidates.length} candidates
         </div>
       </div>
