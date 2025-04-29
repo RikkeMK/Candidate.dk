@@ -1,9 +1,21 @@
+import { toast } from "sonner";
 import { Form } from "react-router";
 import { Button } from "~/components/ui/button";
-import type { Route } from "./+types/admin";
+import type { Route } from "./+types/testEmail";
 import { sendEmail } from "~/services/email/email.server";
+import { useEffect } from "react";
 
-export default function TestEmail() {
+export default function TestEmail({ actionData }: Route.ComponentProps) {
+  useEffect(() => {
+    if (actionData?.success) {
+      toast.success(actionData.success);
+    }
+    if (actionData?.error) {
+      toast.error(actionData.error, {
+        duration: Infinity,
+      });
+    }
+  }, [actionData]);
   return (
     <main>
       <h1>SEND AN EMAIL :)</h1>
@@ -30,7 +42,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   if (!title || to.length === 0 || !message) {
     console.error("Missing required fields");
-    return;
+    return { error: "Missing required fields" };
   }
 
   const messageComponent: React.ReactNode = (
@@ -40,9 +52,13 @@ export async function action({ request }: Route.ActionArgs) {
   );
 
   try {
-    await sendEmail({ recepients: to, title, bodyComponent: messageComponent });
-    console.log("Email sent successfully to", to);
+    await sendEmail({ to: to, title, bodyComponent: messageComponent });
+    console.log("E-mail sent successfully to", to);
+    return { success: `E-mail sent successfully to ${to}` };
   } catch (error) {
-    console.error("Failed to send email:", error);
+    if (error instanceof Error) {
+      console.error("Failed to send email:", error);
+      return { error: error.message };
+    }
   }
 }
