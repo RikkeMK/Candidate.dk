@@ -95,7 +95,6 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                         "Save"
                       )}
                     </Button>
-                    <input type="hidden" name="file" value={attachment.file} />
                     <Button
                       type="button"
                       name="action"
@@ -242,13 +241,8 @@ export async function action({ request }: Route.ActionArgs) {
 
     await deleteFile(fileId, "attachments");
 
-    const filteredAttachments = candidate.attachments.filter(
+    candidate.attachments = candidate.attachments.filter(
       (att) => att.file !== file,
-    );
-    candidate.attachments.splice(
-      0,
-      candidate.attachments.length,
-      ...filteredAttachments,
     );
   } else {
     const file = parsedFormData.get("attachment") as File;

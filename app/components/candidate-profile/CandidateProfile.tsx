@@ -199,7 +199,7 @@ export default function CandidateProfile({
           {/* Tablet-only AttachmentsCard */}
           <div className="md:block lg:hidden">
             <AttachmentsCard
-              editable={true}
+              editable={isOwner}
               attachments={candidate.attachments || []}
             />
           </div>
@@ -212,7 +212,7 @@ export default function CandidateProfile({
           </div>
           <div className="hidden lg:block">
             <AttachmentsCard
-              editable={true}
+              editable={isOwner}
               attachments={candidate.attachments || []}
             />
           </div>

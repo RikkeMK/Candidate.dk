@@ -4,7 +4,7 @@ import { Separator } from "../ui/separator";
 import EditButton from "../EditButton";
 import type { AttachmentType } from "~/db/models/Candidate";
 
-export default function AttachmentCard({
+export default function AttachmentsCard({
   editable,
   attachments = [],
 }: {
@@ -13,7 +13,7 @@ export default function AttachmentCard({
 }) {
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="mb-2 flex justify-between">
         <CardTitle>Attachments</CardTitle>
         {editable && (
           <EditButton to="edit-attachments" title="Edit attachments" />
