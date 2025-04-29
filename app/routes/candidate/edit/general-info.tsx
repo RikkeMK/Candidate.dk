@@ -125,7 +125,6 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
 
   // With flat data structure, we can directly destructure without TypeScript issues
   const {
-    id,
     firstName,
     lastName,
     age,
@@ -194,7 +193,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
               max="120"
               placeholder="Age"
               className="w-24" // Limit width to be appropriate for age values
-              defaultValue={age}
+              defaultValue={age ?? undefined}
             />
           </fieldset>
 
