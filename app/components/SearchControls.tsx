@@ -49,7 +49,10 @@ export default function SearchControls({
   const handleImmediateChange = (event: React.FormEvent<HTMLFormElement>) => {
     const element = event.target as HTMLElement;
     if (element.getAttribute("name") !== "q") {
-      submit(event.currentTarget, { replace: true });
+      submit(event.currentTarget, {
+        replace: true,
+        preventScrollReset: true, // Prevent scroll reset when changing filters
+      });
     }
   };
 
@@ -77,7 +80,7 @@ export default function SearchControls({
         <RadioGroup
           defaultValue={currentFilters.get("employmentType") || "interns"}
           layout="filter"
-          className="h-10"
+          className="h-12"
           name="employmentType"
         >
           <RadioGroupItem value="interns" variant="activefilter">

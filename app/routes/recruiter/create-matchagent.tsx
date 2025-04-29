@@ -11,12 +11,13 @@ import { Input } from "~/components/ui/input";
 import Skill from "~/db/models/Skill";
 import type { Route } from "./+types/create-matchagent";
 import { redirect } from "react-router";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
 import { Checkbox } from "~/components/ui/checkbox";
 import SelectComboBox from "~/components/SelectComboBox";
 
-export async function loader({ params }: Route.LoaderArgs) {
+export async function loader({ params, request }: Route.LoaderArgs) {
+  await requireRecruiter(request);
   const { id } = params;
   // Get the skills from the database
   const skills = await Skill.find();
@@ -98,10 +99,7 @@ export default function CreateMatchAgent({
 
 export async function action({ params, request }: Route.ActionArgs) {
   const { id } = params;
-  const user = await getUserFromSession(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireRecruiter(request);
 
   try {
     // Get the form data

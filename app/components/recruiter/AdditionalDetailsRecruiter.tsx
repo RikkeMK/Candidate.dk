@@ -24,14 +24,6 @@ interface AdditionalDetailsRecruiterProps {
   className?: string;
 }
 
-const dummySkills = [
-  { _id: "1", title: "JavaScript" },
-  { _id: "2", title: "React" },
-  { _id: "3", title: "TypeScript" },
-  { _id: "4", title: "Node.js" },
-  { _id: "5", title: "CSS" },
-];
-
 export const AdditionalDetailsRecruiter: React.FC<
   AdditionalDetailsRecruiterProps
 > = ({
@@ -64,11 +56,6 @@ export const AdditionalDetailsRecruiter: React.FC<
     }
   }, [descFetcher.state, descFetcher.data]);
 
-  // Skills from matchAgent (temporary, will be replaced with actual from skills directly)
-  const uniqueSkills = removeArrayDuplicatesById(
-    [{ skills: dummySkills }], // Wrap dummySkills in an array of DataItem objects
-  );
-
   return (
     <section className={`flex flex-col gap-16 ${className}`}>
       <div className="flex flex-col gap-8">
@@ -88,7 +75,7 @@ export const AdditionalDetailsRecruiter: React.FC<
           </div>
 
           {isEditing ? (
-            <descFetcher.Form method="post" replace className="space-y-2">
+            <descFetcher.Form method="post" className="space-y-2">
               <input type="hidden" name="intent" value="patch-description" />
               <Textarea
                 name="description"
@@ -124,7 +111,7 @@ export const AdditionalDetailsRecruiter: React.FC<
         {skills && skills.length > 0 && (
           <div className="flex flex-col">
             <h3 className="text-primary mb-2 text-xl font-bold dark:text-slate-100">
-              Skills
+              Looking for skills
             </h3>
 
             <div className="flex flex-wrap gap-1">

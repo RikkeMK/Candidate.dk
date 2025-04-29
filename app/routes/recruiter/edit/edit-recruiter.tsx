@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import type { Route } from "./+types/edit-recruiter";
 import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
-import { getUser } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import Benefit, { type BenefitType } from "~/db/models/Benefit";
 import Skill, { type SkillType } from "~/db/models/Skill";
 import SelectComboBox from "~/components/SelectComboBox";
@@ -24,6 +24,7 @@ interface ContactPerson {
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  const user = await requireRecruiter(request);
   const { id } = params;
 
   const benefits = await Benefit.find({});
@@ -39,13 +40,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     title: skill.title || "", // Provide default empty string for null/undefined titles
   }));
 
-  const userId = await getUser(request);
-
-  const user = await User.findById(userId);
-
-  if (!user) {
-    throw new Error("User not found");
-  }
+  const userId = await requireRecruiter(request);
 
   const profile = await Recruiter.findById(id)
     .populate<{ benefits: BenefitType[] }>("benefits")
@@ -290,11 +285,10 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
+  const currentUser = await requireRecruiter(request);
   const { id } = params;
 
   try {
-    const currentUser = await getUser(request);
-    if (!currentUser) return redirect("/signin");
     if (!id) throw new Error("Recruiter ID is missing");
 
     const formData = await request.formData();

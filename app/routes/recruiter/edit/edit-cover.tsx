@@ -8,7 +8,7 @@ import { Button } from "../../../components/ui/button";
 import { Form, redirect, useNavigate } from "react-router";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
-import { getUser } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import User from "~/db/models/User"; // Assuming you have a User model
 import type { Route } from "./+types/edit-cover";
 
@@ -53,29 +53,25 @@ export default function EditCover() {
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
+  const user = await requireRecruiter(request);
   const { id } = params;
   // Get the current user ID from the session
-  const userId = await getUser(request);
-  if (!userId) {
-    return redirect("/signin");
-  }
-
-  // Find the user by ID
-  const user = await User.findById(userId);
-  if (!user) {
-    throw new Response("User not found", { status: 404 });
-  }
 
   // Get form data from the request
   const formData = await request.formData();
   const cover = formData.get("cover") as string | null;
   console.log("Form data:", { cover });
 
-  // Update the user's cover
-  user.cover = cover || undefined;
+  // Update the user's cover image in the database
+  const updatedUser = await User.findByIdAndUpdate(
+    user._id,
+    { cover: cover || undefined },
+    { new: true },
+  );
 
-  // Save the updated user document
-  await user.save();
+  if (!updatedUser) {
+    throw new Error("Failed to update cover image");
+  }
 
   // Redirect back to the profile page
   // Adjust the redirect path based on your application's routes
