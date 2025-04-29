@@ -10,10 +10,8 @@ import {
 } from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { Checkbox } from "~/components/ui/checkbox";
 import { Textarea } from "~/components/ui/textarea";
 import { Label } from "~/components/ui/label";
-import { useState, useEffect } from "react";
 import User, { type UserType } from "~/db/models/User";
 import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import Education, { type EducationType } from "~/db/models/Education";
@@ -46,14 +44,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     const allEducations = await Education.find().lean();
     const allLanguages = await Language.find().lean();
 
-    // Format dates for form inputs
-    const internshipStart = candidate.internship?.start
-      ? new Date(candidate.internship.start).toISOString().split("T")[0]
-      : "";
-    const internshipEnd = candidate.internship?.end
-      ? new Date(candidate.internship.end).toISOString().split("T")[0]
-      : "";
-
     // Instead of returning nested objects, flatten the structure
     return {
       // Basic candidate info
@@ -70,13 +60,6 @@ export async function loader({ request }: Route.LoaderArgs) {
         ? objectIdToString(candidate.educationId._id)
         : "",
       educationTitle: candidate.educationId?.title || "",
-
-      // Jobs
-      fullTimeSearching: candidate.fullTime?.searching || false,
-      partTimeSearching: candidate.partTime?.searching || false,
-      internshipSearching: candidate.internship?.searching || false,
-      internshipStart,
-      internshipEnd,
 
       // Links
       externalLinks: candidate.externalLinks || [],
@@ -150,32 +133,11 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
     postalCode,
     portfolioLink,
     educationId,
-    fullTimeSearching,
-    partTimeSearching,
-    internshipSearching,
-    internshipStart,
-    internshipEnd,
     externalLinks,
     selectedLanguages,
     educations,
     languages,
   } = loaderData;
-
-  // State for internship checkbox and date
-  const [internshipChecked, setInternshipChecked] =
-    useState(internshipSearching);
-  const [dateStart, setDateStart] = useState(internshipStart || "");
-
-  // Handle date change
-  const handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setDateStart(e.target.value);
-  };
-
-  // Initialize with data from the database
-  useEffect(() => {
-    setInternshipChecked(internshipSearching);
-    setDateStart(internshipStart || "");
-  }, [internshipSearching, internshipStart]);
 
   return (
     <Dialog
@@ -306,94 +268,6 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             </div>
           </fieldset>
 
-          {/* Currently looking for */}
-          <fieldset className="space-y-3">
-            <legend className="mb-2 text-lg font-bold">
-              Currently looking for
-            </legend>
-
-            <div className="my-1 flex items-center space-x-2">
-              <Checkbox
-                id="internship"
-                name="internship"
-                checked={internshipChecked}
-                onCheckedChange={() => setInternshipChecked(!internshipChecked)}
-                className="mr-1"
-                defaultChecked={internshipSearching}
-              />
-              <Label htmlFor="internship" className="cursor-pointer">
-                Internship
-              </Label>
-            </div>
-
-            {internshipChecked && (
-              <div className="space-y-3 pl-6">
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div>
-                    <Label htmlFor="start" className="mb-1 block">
-                      From:
-                    </Label>
-                    <Input
-                      id="start"
-                      name="start"
-                      type="date"
-                      defaultValue={internshipStart}
-                      onChange={handleStartDateChange}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="end" className="mb-1 block">
-                      To:
-                    </Label>
-                    <Input
-                      id="end"
-                      name="end"
-                      type="date"
-                      min={dateStart}
-                      defaultValue={internshipEnd}
-                      max={
-                        dateStart
-                          ? new Date(
-                              new Date(dateStart).setDate(
-                                new Date(dateStart).getDate() + 20 * 7,
-                              ),
-                            )
-                              .toISOString()
-                              .split("T")[0]
-                          : undefined
-                      }
-                    />
-                  </div>
-                </div>
-                <p className="text-xs text-gray-500">Maximum 20 weeks</p>
-              </div>
-            )}
-
-            <div className="my-1 flex items-center space-x-2">
-              <Checkbox
-                id="partTime"
-                name="partTime"
-                className="mr-1"
-                defaultChecked={partTimeSearching}
-              />
-              <Label htmlFor="partTime" className="cursor-pointer">
-                Part time job
-              </Label>
-            </div>
-
-            <div className="my-1 flex items-center space-x-2">
-              <Checkbox
-                id="fullTime"
-                name="fullTime"
-                className="mr-1"
-                defaultChecked={fullTimeSearching}
-              />
-              <Label htmlFor="fullTime" className="cursor-pointer">
-                Full time job
-              </Label>
-            </div>
-          </fieldset>
-
           {/* Links */}
           <fieldset className="space-y-3">
             <legend className="mb-2 text-lg font-bold">Links</legend>
@@ -470,19 +344,6 @@ export async function action({ request }: Route.ActionArgs) {
     // Handle language selection - SelectComboBox returns multiple values with the same name
     const languageIds = formData.getAll("languages") as string[];
 
-    // Handle job preferences
-    const internshipChecked = formData.has("internship");
-    const partTimeChecked = formData.has("partTime");
-    const fullTimeChecked = formData.has("fullTime");
-
-    // Get internship dates if applicable
-    const internshipStart = internshipChecked
-      ? (formData.get("start") as string)
-      : undefined;
-    const internshipEnd = internshipChecked
-      ? (formData.get("end") as string)
-      : undefined;
-
     // Update user information (first name and last name)
     await User.findByIdAndUpdate(sessionUser._id, {
       firstName,
@@ -500,11 +361,6 @@ export async function action({ request }: Route.ActionArgs) {
         portfolioLink,
         externalLinks,
         languages: languageIds,
-        "fullTime.searching": fullTimeChecked,
-        "partTime.searching": partTimeChecked,
-        "internship.searching": internshipChecked,
-        "internship.start": internshipStart || null,
-        "internship.end": internshipEnd || null,
       },
       { new: true }, // Return the updated document
     );
