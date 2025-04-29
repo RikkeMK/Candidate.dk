@@ -1,22 +1,28 @@
 import type { EducationType } from "~/db/models/Education";
 import type { UserType } from "~/db/models/User";
+import type { SkillType } from "~/db/models/Skill";
 import type { Route } from "./+types/candidate";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import Candidate from "~/db/models/Candidate";
-import { getUserFromSession } from "~/services/auth.server";
-import { redirect } from "react-router";
+import { requireUser } from "~/services/auth.server";
+import SimilarCandidates from "~/components/candidate-profile/SimilarCandidates";
+import type { ProgramType } from "~/db/models/Program";
+import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 
 /*===============================================
 =          Profile page for a candidate          =
 ===============================================*/
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const currentUser = await getUserFromSession(request);
-  if (!currentUser) {
-    return redirect("/signin");
-  }
+  const currentUser = await requireUser(request);
+
   const candidate = await Candidate.findById(params.id)
     .populate<{ educationId: EducationType }>("educationId")
+    .populate<{ skills: SkillType[] }>("skills")
+    .populate<{ programs: ProgramType[] }>("programs")
+    .populate<{
+      personalCompetences: PersonalCompetenceType[];
+    }>("personalCompetences")
     .populate<{ userId: UserType }>("userId")
     .lean();
 
@@ -27,15 +33,36 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const isOwner =
     currentUser._id === (candidate.userId as any)?._id?.toString();
 
-  return { candidate };
+  const similarCandidates = await Candidate.find({
+    _id: { $ne: candidate._id },
+    skills: { $in: candidate.skills },
+  })
+    .select("_id")
+    .populate<{ userId: UserType }>("userId")
+    .populate<{ educationId: EducationType }>("educationId")
+    .limit(5)
+    .lean();
+
+  const shuffledSimilarCandidates = similarCandidates.sort(
+    () => Math.random() - 0.5,
+  );
+
+  return { candidate, similarCandidates: shuffledSimilarCandidates };
 }
 
 export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
-  const { candidate } = loaderData;
-
+  const { candidate, similarCandidates } = loaderData;
   return (
     <>
-      <CandidateProfile candidate={candidate} viewMode="public" />
+      <CandidateProfile
+        candidate={candidate}
+        similarCandidates={similarCandidates}
+        skills={candidate.skills}
+        programs={candidate.programs}
+        personalCompetences={candidate.personalCompetences}
+        education={candidate.educationId}
+        viewMode="public"
+      />
     </>
   );
 }

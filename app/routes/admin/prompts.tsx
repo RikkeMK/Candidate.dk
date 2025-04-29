@@ -5,6 +5,7 @@ import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import Prompt from "~/db/models/Prompt";
 import type { MetaArgs } from "react-router";
 import { toast } from "sonner";
+import { requireAdmin } from "~/services/auth.server";
 
 export function meta({}: MetaArgs) {
   return [
@@ -12,7 +13,8 @@ export function meta({}: MetaArgs) {
     { name: "description", content: "Prompts Dashboard Page" },
   ];
 }
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const prompts = await Prompt.find().lean();
   return prompts;
 }
@@ -56,6 +58,8 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
+
   const label = "prompt";
   try {
     // pull out submitted skill as a string to allow for length checking without type errors

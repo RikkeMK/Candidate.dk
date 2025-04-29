@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import type { MetaArgs } from "react-router";
+import { requireAdmin } from "~/services/auth.server";
 
 export function meta({}: MetaArgs) {
   return [
@@ -14,7 +15,8 @@ export function meta({}: MetaArgs) {
   ];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const programs = await Program.find().lean();
   return programs;
 }
@@ -64,6 +66,8 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
+
   const label = "program";
   try {
     // pull out submitted skill as a string to allow for length checking without type errors

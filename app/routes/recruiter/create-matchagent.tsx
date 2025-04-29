@@ -11,12 +11,14 @@ import { Input } from "~/components/ui/input";
 import Skill from "~/db/models/Skill";
 import type { Route } from "./+types/create-matchagent";
 import { redirect } from "react-router";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
 import { Checkbox } from "~/components/ui/checkbox";
 import SelectComboBox from "~/components/SelectComboBox";
 
-export async function loader() {
+export async function loader({ params, request }: Route.LoaderArgs) {
+  await requireRecruiter(request);
+  const { id } = params;
   // Get the skills from the database
   const skills = await Skill.find();
 
@@ -25,6 +27,7 @@ export async function loader() {
       title: skill.title,
       id: skill._id.toString(),
     })),
+    id,
   };
 }
 
@@ -32,7 +35,7 @@ export default function CreateMatchAgent({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const { skills } = loaderData;
+  const { skills, id } = loaderData;
 
   return (
     <>
@@ -83,7 +86,7 @@ export default function CreateMatchAgent({
 
             <CardFooter className="mt-4 flex gap-4 p-0">
               <Button type="submit">Create</Button>
-              <Link to="/recruiter">
+              <Link to={`/recruiter/${id}`}>
                 <Button variant="outline">Cancel</Button>
               </Link>
             </CardFooter>
@@ -94,11 +97,9 @@ export default function CreateMatchAgent({
   );
 }
 
-export async function action({ request }: Route.ActionArgs) {
-  const user = await getUserFromSession(request);
-  if (!user) {
-    return redirect("/signin");
-  }
+export async function action({ params, request }: Route.ActionArgs) {
+  const { id } = params;
+  const user = await requireRecruiter(request);
 
   try {
     // Get the form data
@@ -122,7 +123,7 @@ export async function action({ request }: Route.ActionArgs) {
     const recruiter = await Recruiter.findOne({ userId: user._id });
 
     if (!recruiter) {
-      return redirect("/recruiter");
+      return redirect(`/recruiter/${id}`);
     }
 
     if (recruiter.matchAgent.length >= 4) {
@@ -133,7 +134,7 @@ export async function action({ request }: Route.ActionArgs) {
       $push: { matchAgent: newMatchAgent },
     });
 
-    return redirect("/recruiter");
+    return redirect(`/recruiter/${id}`);
   } catch (error) {
     if (error instanceof Error) {
       return data({ error: error.message });

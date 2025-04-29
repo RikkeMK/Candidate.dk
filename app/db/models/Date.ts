@@ -1,4 +1,4 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 
 export const datesSchema = new mongoose.Schema(
   {
@@ -12,6 +12,8 @@ export const datesSchema = new mongoose.Schema(
 );
 
 // Infer TypeScript type for the schema
-export type DateType = InferSchemaType<typeof datesSchema>;
+export type DateType = InferSchemaType<typeof datesSchema> & {
+  _id: Types.ObjectId;
+};
 
 export default model<DateType>("Date", datesSchema);

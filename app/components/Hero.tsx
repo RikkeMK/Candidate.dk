@@ -35,11 +35,11 @@ export default function Hero() {
 
         {/* Enhanced paragraph text with better readability */}
         <p className="mx-auto mb-8 max-w-2xl text-lg text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] md:text-xl">
-          Candidate er din genvej til at finde ambitiøse og kreative
-          praktikanter inden for webudvikling, multimediedesign og
-          digitalkonceptudvikling. Her møder virksomheder fremtidens digitale
-          talenter – klar til at bidrage med friske ideer, teknisk kunnen og et
-          drive for innovation.
+          Candidate is your shortcut to finding ambitious and creative interns
+          in web development, multimedia design, and digital concept
+          development. Here, companies meet the digital talents of the future –
+          ready to contribute fresh ideas, technical skills, and a drive for
+          innovation.
         </p>
 
         <div className="space-y-4">

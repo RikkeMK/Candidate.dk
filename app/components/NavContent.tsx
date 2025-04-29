@@ -1,28 +1,25 @@
-import { NavLink } from "react-router";
+import { Link, Form } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { Button } from "./ui/button";
 import { LogOut, Moon, Sun, User } from "lucide-react";
+import NavLinks from "./NavLinks";
 
-export default function NavContent() {
+export default function NavContent({ userData }: { userData: any }) {
+  const user = userData;
+  let initials = "??";
+  if (user.firstName && user.lastName) {
+    initials = user.firstName.charAt(0) + user.lastName.charAt(0);
+  }
   return (
-    <div className="flex flex-row items-center gap-4">
-      <ul className="flex flex-row gap-4">
-        <li>
-          <NavLink to="/">Companies</NavLink>
-        </li>
-        <li>
-          <NavLink to="/">Candidates</NavLink>
-        </li>
-        <li>
-          <NavLink to="/">About</NavLink>
-        </li>
-      </ul>
+    <div className="mt-4 flex flex-col-reverse items-center gap-4 sm:mt-0 sm:flex-row">
+      <NavLinks />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon">
@@ -36,23 +33,54 @@ export default function NavContent() {
           <DropdownMenuItem>Dark</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Avatar>
-            <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-            <AvatarFallback>CN</AvatarFallback>
-          </Avatar>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem>
-            <User /> <p>Profile</p>
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <LogOut /> <p>Log out</p>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {user._id ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Avatar>
+              <AvatarImage
+                src={user.avatar}
+                alt={`Avatar for ${user.firstName} ${user.lastName}`}
+              />
+              <AvatarFallback>{initials}</AvatarFallback>
+            </Avatar>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <Link to="/my-profile">
+              <DropdownMenuLabel className="flex flex-col place-content-center">
+                <p className="w-full text-center font-semibold">
+                  {user.firstName + " " + user.lastName}
+                </p>
+                <p className="w-full text-center opacity-50">{user.email}</p>
+              </DropdownMenuLabel>
+            </Link>
+            <Link to="/my-profile">
+              <DropdownMenuItem>
+                <User /> <p>Profile</p>
+              </DropdownMenuItem>
+            </Link>
+            <Form method="post" action="/logout" reloadDocument>
+              <DropdownMenuItem asChild>
+                <button className="flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden">
+                  <LogOut /> <p>Log out</p>
+                </button>
+              </DropdownMenuItem>
+            </Form>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        <>
+          <Link to="/signup">
+            <Button className="gap-2 px-4 py-1" variant={"outline"}>
+              <p>Sign up</p>
+            </Button>
+          </Link>
+          <Link to="/signin">
+            <Button className="gap-2 px-4 py-1">
+              <p>Log in</p>
+            </Button>
+          </Link>
+        </>
+      )}
     </div>
   );
 }

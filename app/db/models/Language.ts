@@ -1,4 +1,4 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 
 const languageSchema = new mongoose.Schema(
   {
@@ -16,7 +16,7 @@ const languageSchema = new mongoose.Schema(
 
 // Infer TypeScript type for the schema
 export type LanguageType = InferSchemaType<typeof languageSchema> & {
-  _id: mongoose.Types.ObjectId;
+  _id: Types.ObjectId;
 };
 // Export the model
 export default model<LanguageType>("Language", languageSchema);

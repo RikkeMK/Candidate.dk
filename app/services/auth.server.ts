@@ -201,10 +201,44 @@ export async function getUser(request: Request) {
   return session.get("user");
 }
 
-export async function getUserFromSession(request: Request) {
-  const user = await getUser(request);
+export async function getUserData(request: Request) {
+  const _id = await getUser(request);
+  const user = await User.findOne({ _id })
+    .select("_id firstName lastName email avatar role")
+    .lean();
+  return user;
+}
+
+// __________________________ REQUIRE FUNCTIONS __________________________
+
+export async function requireUser(request: Request) {
+  const user = await getUserData(request);
   if (!user) {
-    return redirect("/signin");
+    throw redirect("/signin");
+  }
+  return user;
+}
+
+export async function requireAdmin(request: Request) {
+  const user = await getUserData(request);
+  if (!user || user.role !== "admin") {
+    throw redirect("/signin");
+  }
+  return user;
+}
+
+export async function requireCandidate(request: Request) {
+  const user = await getUserData(request);
+  if (!user || user.role !== "candidate") {
+    throw redirect("/signin");
+  }
+  return user;
+}
+
+export async function requireRecruiter(request: Request) {
+  const user = await getUserData(request);
+  if (!user || user.role !== "recruiter") {
+    throw redirect("/signin");
   }
   return user;
 }

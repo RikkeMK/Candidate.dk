@@ -14,21 +14,36 @@ import { objectIdToString } from "~/lib/objectId";
 import type { CandidateType } from "~/db/models/Candidate";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
+import type { SkillType } from "~/db/models/Skill";
+import type { ProgramType } from "~/db/models/Program";
+import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 
 export type ViewMode = "public" | "owner";
 
+export type PopulatedCandidateType = Omit<
+  CandidateType,
+  "userId" | "educationId" | "skills" | "programs" | "personalCompetences"
+> & {
+  userId?: UserType;
+  educationId?: EducationType;
+  skills?: SkillType[];
+  programs?: ProgramType[];
+  personalCompetences?: PersonalCompetenceType[];
+};
+
 interface CandidateProfileProps {
-  // Assuming that userId and educationId have been populated on the candidate object
-  candidate: Omit<CandidateType, "userId" | "educationId"> & {
-    userId?: UserType;
-    educationId?: EducationType;
-  };
+  candidate: PopulatedCandidateType;
   viewMode: ViewMode;
+  similarCandidates: Pick<
+    PopulatedCandidateType,
+    "_id" | "userId" | "educationId"
+  >[];
 }
 
 export default function CandidateProfile({
   candidate,
   viewMode,
+  similarCandidates,
 }: CandidateProfileProps) {
   // Determine if the current user is the owner of the profile
   const isOwner = viewMode === "owner";
@@ -99,16 +114,13 @@ export default function CandidateProfile({
         </div>
 
         {/* Mobile: Featured Projects */}
-        <div className="order-7 md:hidden">
-          <FeaturedProjects
-            editable={isOwner}
-            projects={candidate.projects || []}
-          />
+        <div className="order-9 md:hidden">
+          <PersonalVideo editable={isOwner} video={candidate.video} />
         </div>
 
         {/* Mobile: Timeline */}
         <div className="order-8 md:hidden">
-          <Timeline editable={isOwner} />
+          <Timeline editable={isOwner} timeline={candidate.timeline || []} />
         </div>
 
         {/* Mobile: Personal Video */}
@@ -129,7 +141,7 @@ export default function CandidateProfile({
 
         {/* Mobile: Similar Candidates */}
         <div className="order-12 md:hidden">
-          <SimilarCandidates />
+          <SimilarCandidates candidates={similarCandidates} />
         </div>
 
         {/* Left column (desktop/tablet) */}
@@ -175,7 +187,7 @@ export default function CandidateProfile({
             seeking={candidate?.seeking || ""}
             description={candidate?.description || ""}
           />
-          <Timeline editable={isOwner} />
+          <PersonalVideo editable={isOwner} video={candidate.video} />{" "}
           <FeaturedProjects
             editable={isOwner}
             projects={candidate.projects || []}
@@ -198,7 +210,7 @@ export default function CandidateProfile({
             <AttachmentsCard />
           </div>
           <div className="hidden lg:block">
-            <SimilarCandidates />
+            <SimilarCandidates candidates={similarCandidates} />
           </div>
         </div>
       </div>

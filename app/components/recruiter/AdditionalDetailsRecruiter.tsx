@@ -1,10 +1,15 @@
+import { useState, useEffect } from "react";
+import { useFetcher } from "react-router";
+import { Link as LinkIcon, Pencil, Plus, Check, X } from "lucide-react";
+import { Textarea } from "~/components/ui/textarea";
+import { Button } from "~/components/ui/button";
 import PerksAndBenefitsCard from "./PerksAndBenefitsCard";
 import { removeArrayDuplicatesById } from "./removeArrayDuplicatesById";
-import { Link as LinkIcon, Pencil, Plus } from "lucide-react";
 import { SkillBadge } from "./SkillBadge";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Card, CardContent } from "~/components/ui/card";
 import { Link } from "react-router";
-import { Button } from "~/components/ui/button";
+import type { BenefitType } from "~/db/models/Benefit";
+import { objectIdToString } from "~/lib/objectId";
 
 interface AdditionalDetailsRecruiterProps {
   description?: string;
@@ -12,7 +17,7 @@ interface AdditionalDetailsRecruiterProps {
   jobPostsLink?: string;
   edit?: boolean;
   matchAgent?: { _id: string; title: string; skills?: any[] }[];
-  benefits?: { _id: string; icon: string; title: string }[];
+  benefits?: BenefitType[];
   companyName?: string;
   className?: string;
 }
@@ -28,17 +33,35 @@ const dummySkills = [
 export const AdditionalDetailsRecruiter: React.FC<
   AdditionalDetailsRecruiterProps
 > = ({
-  description,
-  internDescription,
+  description = "",
+  internDescription = "",
   jobPostsLink = "",
   edit = false,
-  matchAgent,
-  benefits,
-  companyName,
-  className,
+  matchAgent = [],
+  benefits = [],
+  companyName = "",
+  className = "",
 }) => {
+  // Local state for inline editing
+  const descFetcher = useFetcher();
+  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState(description);
+
   // Get skills from matchAgent and remove duplicates
   // Todo: limit to one responsive line -> limit + show hover tooltip for hidden skills
+
+  // Sync draft and exit edit mode when save returns
+  useEffect(() => {
+    if (
+      descFetcher.state === "idle" &&
+      typeof descFetcher.data?.updatedDescription === "string"
+    ) {
+      setDraft(descFetcher.data.updatedDescription);
+      setIsEditing(false);
+    }
+  }, [descFetcher.state, descFetcher.data]);
+
+  // Skills from matchAgent (temporary, will be replaced with actual from skills directly)
   const uniqueSkills = removeArrayDuplicatesById(
     [{ skills: dummySkills }], // Wrap dummySkills in an array of DataItem objects
   );
@@ -48,30 +71,49 @@ export const AdditionalDetailsRecruiter: React.FC<
       <div className="flex flex-col gap-8">
         {/* ABOUT */}
         <div className="flex flex-col gap-2">
-          <h3 className="text-primary text-2xl font-bold dark:text-slate-200">
-            About
-          </h3>
-          {description ? (
-            <p className="text-lg text-gray-600 dark:text-slate-300">
-              {description}
-            </p>
-          ) : edit ? (
-            <div className="flex flex-wrap gap-1">
-              <p>You haven't added any description yet.</p>
-              <Link
-                to="/recruiter-profile/edit/general-details"
-                className="text-primary"
-              >
-                <div className="flex items-center gap-1">
-                  <Pencil size={16} />
-                  Edit description
-                </div>
-              </Link>
-            </div>
+          <div className="flex items-center">
+            <h3 className="text-primary text-2xl font-bold dark:text-slate-200">
+              About
+            </h3>
+            {edit && !isEditing && (
+              <Pencil
+                size={20}
+                className="ml-2 cursor-pointer text-gray-500 hover:text-gray-800"
+                onClick={() => setIsEditing(true)}
+              />
+            )}
+          </div>
+
+          {isEditing ? (
+            <descFetcher.Form method="post" replace className="space-y-2">
+              <input type="hidden" name="intent" value="patch-description" />
+              <Textarea
+                name="description"
+                rows={4}
+                value={draft}
+                onChange={(e) => setDraft(e.currentTarget.value)}
+                className="w-full"
+              />
+              <div className="flex gap-2">
+                <Button size="sm" type="submit">
+                  <Check size={16} className="mr-1 inline" /> Save
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setDraft(description);
+                    setIsEditing(false);
+                  }}
+                >
+                  <X size={16} className="mr-1 inline" /> Cancel
+                </Button>
+              </div>
+            </descFetcher.Form>
           ) : (
-            <div className="flex flex-wrap gap-1">
-              <p>{companyName + " hasn't added any description yet."}</p>
-            </div>
+            <p className="max-w-prose text-lg break-words whitespace-pre-line text-gray-600 dark:text-slate-300">
+              {draft || `${companyName} hasn't added any description yet.`}
+            </p>
           )}
         </div>
 
@@ -132,11 +174,11 @@ export const AdditionalDetailsRecruiter: React.FC<
           </h3>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {benefits.map((benefit, index) => (
+            {benefits.map((benefit) => (
               <PerksAndBenefitsCard
-                key={benefit._id || index}
+                key={objectIdToString(benefit._id)}
                 icon={benefit.icon}
-                title={benefit.title}
+                title={benefit.title || ""}
               />
             ))}
           </div>
@@ -161,25 +203,22 @@ export const AdditionalDetailsRecruiter: React.FC<
       {/* APPLY WITH US */}
       {jobPostsLink && (
         <div className="flex flex-col gap-8">
-          <div className="flex flex-col gap-1">
-            <h3 className="text-primary mb-2 text-xl font-bold dark:text-slate-100">
-              Apply with us
-            </h3>
-            <p>Follow the link below and check our most recent job postings.</p>
-          </div>
-
-          <Card className="shadow-md">
-            <CardContent className="p-0">
-              <a
-                href={jobPostsLink}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:bg-secondary-100 flex items-center justify-center rounded-xl bg-gray-200 p-24 text-center font-semibold transition-all duration-200 hover:text-slate-900 hover:opacity-70 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-              >
-                <LinkIcon size={40} className="fill-slate-700" />
-              </a>
-            </CardContent>
-          </Card>
+          <h3 className="text-primary mb-2 text-xl font-bold dark:text-slate-100">
+            Job Posts
+          </h3>
+          <Button
+            asChild
+            size="default"
+            variant="default"
+            className="w-[290px] rounded-full text-white"
+          >
+            <a href={jobPostsLink} target="_blank" rel="noreferrer">
+              <span className="flex items-center gap-2">
+                <LinkIcon size={16} />
+                Apply with us
+              </span>
+            </a>
+          </Button>
         </div>
       )}
     </section>
