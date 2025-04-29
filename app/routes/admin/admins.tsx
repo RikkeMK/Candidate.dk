@@ -6,7 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import User, { type UserType } from "~/db/models/User";
+import User from "~/db/models/User";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/admins";
 import type { ActionFunctionArgs, MetaArgs } from "react-router";
