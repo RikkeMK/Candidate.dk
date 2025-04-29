@@ -40,7 +40,7 @@ interface CandidateProfileProps {
     PopulatedCandidateType,
     "_id" | "userId" | "educationId"
   >[];
-  currentUser;
+  currentUser?: UserType;
 }
 
 export default function CandidateProfile({
