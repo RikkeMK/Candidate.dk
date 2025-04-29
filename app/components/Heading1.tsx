@@ -7,7 +7,7 @@ interface Heading1Props {
 
 /**
  * Simple H1 heading component that accepts a title prop
- * 
+ *
  * @example
  * ```tsx
  * <Heading1 title="Page Title" />
@@ -16,7 +16,12 @@ interface Heading1Props {
  */
 export default function Heading1({ title, className }: Heading1Props) {
   return (
-    <h1 className={cn("text-xl md:text-2xl font-semibold tracking-tight mb-4", className)}>
+    <h1
+      className={cn(
+        "mb-4 text-xl font-semibold tracking-tight md:text-2xl",
+        className,
+      )}
+    >
       {title}
     </h1>
   );
