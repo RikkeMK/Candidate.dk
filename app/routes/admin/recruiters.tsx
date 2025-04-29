@@ -96,7 +96,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { recruiters, q, visible };
 }
 
-export default function Admin({ loaderData }: Route.ComponentProps) {
+export default function AdminRecruitersDashboard({
+  loaderData,
+}: Route.ComponentProps) {
   const { recruiters, q, visible } = loaderData;
   const visibilityFetcher = useFetcher();
   const [emailsCopied, setEmailsCopied] = useState<boolean>(false);

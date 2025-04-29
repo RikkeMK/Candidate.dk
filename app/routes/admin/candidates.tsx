@@ -62,7 +62,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 // Main Admin Component
-export default function Admin({ loaderData }: Route.ComponentProps) {
+export default function AdminCandidatesDashboard({
+  loaderData,
+}: Route.ComponentProps) {
   const candidates = loaderData;
   const [nameFilter, setNameFilter] = useState("");
   const [isLoading, setIsLoading] = useState(false);

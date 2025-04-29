@@ -19,7 +19,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return prompts;
 }
 
-export default function Admin({
+export default function AdminPromptsDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
