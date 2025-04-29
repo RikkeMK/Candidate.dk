@@ -179,6 +179,12 @@ const recruiterSchema = new Schema(
         ref: "Benefit",
       },
     ],
+    skills: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Skill",
+      },
+    ],
     companyWebsiteLink: {
       type: String,
       trim: true,
