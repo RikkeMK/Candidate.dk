@@ -7,6 +7,7 @@ const languageSchema = new mongoose.Schema(
       required: [true, "Title is required"],
       trim: true,
       maxLength: [50, "Language name cannot be more than 50 characters"],
+      unique: [true, "A language with this name already exists"],
     },
   },
   {
