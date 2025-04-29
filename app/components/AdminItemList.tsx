@@ -14,13 +14,11 @@ export default function AdminItemList({
   list,
   location,
   title,
-  disableCapitalize = false,
   maxLength,
 }: {
   list: Array<any>;
   location: string;
   title: string;
-  disableCapitalize?: boolean;
   maxLength?: number;
 }) {
   return (
@@ -38,7 +36,7 @@ export default function AdminItemList({
           >
             <TableCell className="flex flex-row place-content-between">
               {/* item.question can be removed once db uses only the new format */}
-              <p className={disableCapitalize ? "" : "capitalize"}>
+              <p>
                 {item.title || item.question}
               </p>
               <div className="flex flex-row gap-2">
