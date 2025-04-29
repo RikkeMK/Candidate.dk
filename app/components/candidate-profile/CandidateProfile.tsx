@@ -171,6 +171,8 @@ export default function CandidateProfile({
             <InternshipPeriod
               start={candidate?.internship?.start}
               end={candidate?.internship?.end}
+              fullTime={candidate?.fullTime?.searching}
+              partTime={candidate?.partTime?.searching}
               editable={isOwner}
             />
           </div>

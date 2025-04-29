@@ -1,10 +1,14 @@
 import EditButton from "../EditButton";
 
 export default function InternshipPeriod({
+  fullTime,
+  partTime,
   start,
   end,
   editable = false,
 }: {
+  fullTime?: boolean;
+  partTime?: boolean;
   start?: string | Date | null;
   end?: string | Date | null;
   editable?: boolean;
@@ -21,13 +25,17 @@ export default function InternshipPeriod({
           Searching for an internship for fall 2025
         </h2>
         {editable && (
-          <EditButton to="edit-internship-period" title="Edit skills" x />
+          <EditButton to="edit-internship-period" title="Edit skills" />
         )}
       </div>
 
-      <p className="my-2 text-sm">
-        Internship Period: {formatDate(start)} - {formatDate(end)}
-      </p>
+      <div className="my-2 text-sm">
+        <p>
+          Internship Period: {formatDate(start)} - {formatDate(end)}
+        </p>
+        <p>Full time: {fullTime ? "Yes" : "No"}</p>
+        <p>Part time: {partTime ? "Yes" : "No"}</p>
+      </div>
     </div>
   );
 }

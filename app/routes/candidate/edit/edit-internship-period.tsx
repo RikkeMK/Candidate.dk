@@ -9,10 +9,12 @@ import {
   DialogClose,
 } from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
-import { data, Form, useNavigate } from "react-router";
+import { data, Form, redirect, useNavigate } from "react-router";
 import { Input } from "~/components/ui/input";
 import mongoose from "mongoose";
 import Candidate from "~/db/models/Candidate";
+import { useState } from "react";
+import { Checkbox } from "~/components/ui/checkbox";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
@@ -27,6 +29,18 @@ export default function EditInternshipPeriod({
 }: Route.ComponentProps) {
   const candidate = loaderData;
   const navigate = useNavigate();
+
+  // State for checkboxes
+  const [isInternshipChecked, setIsInternshipChecked] = useState(
+    candidate?.internship?.searching || false,
+  );
+  const [isPartTimeChecked, setIsPartTimeChecked] = useState(
+    candidate?.partTime?.searching || false,
+  );
+  const [isFullTimeChecked, setIsFullTimeChecked] = useState(
+    candidate?.fullTime?.searching || false,
+  );
+
   return (
     <Dialog
       open
@@ -42,36 +56,75 @@ export default function EditInternshipPeriod({
         <Form method="post" preventScrollReset>
           <section className="mb-6">
             <label className="mb-2 block text-sm font-medium text-gray-700">
-              Start Date
+              <Checkbox
+                name="internship"
+                className="mr-2"
+                checked={isInternshipChecked}
+                onCheckedChange={(checked) =>
+                  setIsInternshipChecked(Boolean(checked))
+                }
+              />
+              Internship
             </label>
-            <Input
-              type="date"
-              name="start"
-              className="w-full rounded border border-gray-300 p-2"
-              defaultValue={
-                candidate?.internship?.start
-                  ? new Date(candidate.internship.start)
-                      .toISOString()
-                      .split("T")[0]
-                  : ""
-              }
-            />
+            {isInternshipChecked && (
+              <>
+                <label className="mb-2 block text-sm font-medium text-gray-700">
+                  Start Date
+                </label>
+                <Input
+                  type="date"
+                  name="start"
+                  className="w-full rounded border border-gray-300 p-2"
+                  defaultValue={
+                    candidate?.internship?.start
+                      ? new Date(candidate.internship.start)
+                          .toISOString()
+                          .split("T")[0]
+                      : ""
+                  }
+                />
+
+                <label className="mt-4 mb-2 block text-sm font-medium text-gray-700">
+                  End Date
+                </label>
+                <Input
+                  type="date"
+                  name="end"
+                  className="w-full rounded border border-gray-300 p-2"
+                  defaultValue={
+                    candidate?.internship?.end
+                      ? new Date(candidate.internship.end)
+                          .toISOString()
+                          .split("T")[0]
+                      : ""
+                  }
+                />
+              </>
+            )}
 
             <label className="mt-4 mb-2 block text-sm font-medium text-gray-700">
-              End Date
+              <Checkbox
+                name="partTime"
+                className="mr-2"
+                checked={isPartTimeChecked}
+                onCheckedChange={(checked) =>
+                  setIsPartTimeChecked(Boolean(checked))
+                }
+              />
+              Part Time
             </label>
-            <Input
-              type="date"
-              name="end"
-              className="w-full rounded border border-gray-300 p-2"
-              defaultValue={
-                candidate?.internship?.end
-                  ? new Date(candidate.internship.end)
-                      .toISOString()
-                      .split("T")[0]
-                  : ""
-              }
-            />
+
+            <label className="mt-4 mb-2 block text-sm font-medium text-gray-700">
+              <Checkbox
+                name="fullTime"
+                className="mr-2"
+                checked={isFullTimeChecked}
+                onCheckedChange={(checked) =>
+                  setIsFullTimeChecked(Boolean(checked))
+                }
+              />
+              Full Time
+            </label>
           </section>
           <DialogFooter>
             <DialogClose asChild>
@@ -89,29 +142,35 @@ export default function EditInternshipPeriod({
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
+  const internship = formData.get("internship") === "on";
   const start = formData.get("start");
   const end = formData.get("end");
-
-  if (!start) {
-    return { error: "Start date is required." };
-  }
+  const partTime = formData.get("partTime") === "on";
+  const fullTime = formData.get("fullTime") === "on";
 
   const user = await requireCandidate(request);
 
   try {
-    await Candidate.updateOne(
-      { userId: user._id },
-      {
-        $set: {
-          "internship.start":
-            typeof start === "string" ? new Date(start) : null,
-          "internship.end": typeof end === "string" ? new Date(end) : null,
-        },
-      },
-    );
+    const updateData: any = {
+      "partTime.searching": partTime,
+      "fullTime.searching": fullTime,
+      "internship.searching": internship,
+    };
 
-    return { success: true };
+    if (internship) {
+      updateData["internship.start"] =
+        typeof start === "string" ? new Date(start) : null;
+      updateData["internship.end"] =
+        typeof end === "string" ? new Date(end) : null;
+    } else {
+      updateData["internship.start"] = null;
+      updateData["internship.end"] = null;
+    }
+
+    await Candidate.updateOne({ userId: user._id }, { $set: updateData });
+    return redirect("/my-profile");
   } catch (error) {
+    console.log(error);
     if (error instanceof mongoose.Error.ValidationError) {
       return data({ errors: error.errors }, { status: 400 });
     }
