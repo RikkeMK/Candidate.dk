@@ -52,7 +52,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     throw new Error("Recruiter not found");
   }
 
-  if (user._id.toString() !== profile.userId.toString()) {
+  if (userId.toString() !== profile.userId.toString()) {
     throw new Error("User does not have permission to edit this recruiter");
   }
 
