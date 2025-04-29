@@ -6,6 +6,7 @@ import Prompt from "~/db/models/Prompt";
 import type { MetaArgs } from "react-router";
 import { toast } from "sonner";
 import { requireAdmin } from "~/services/auth.server";
+import Heading1 from "~/components/Heading1";
 
 export function meta({}: MetaArgs) {
   return [
@@ -43,7 +44,7 @@ export default function Admin({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
-        <h1 className="mb-4">Prompts</h1>
+        <Heading1 title="Prompts" />
 
         <AdminItemListAddButton
           label="prompt"
