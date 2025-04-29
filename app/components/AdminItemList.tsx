@@ -21,6 +21,13 @@ export default function AdminItemList({
   title: string;
   maxLength?: number;
 }) {
+  // Sort the list alphabetically by title
+  const sortedList = [...list].sort((a, b) => {
+    const titleA = (a.title || "").toLowerCase();
+    const titleB = (b.title || "").toLowerCase();
+    return titleA.localeCompare(titleB);
+  });
+
   return (
     <Table>
       <TableHeader>
@@ -29,7 +36,7 @@ export default function AdminItemList({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {list.map((item) => (
+        {sortedList.map((item) => (
           <TableRow
             // needed for correct ID handling
             key={objectIdToString(item._id)}
