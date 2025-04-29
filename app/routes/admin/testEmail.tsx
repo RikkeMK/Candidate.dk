@@ -21,17 +21,25 @@ export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
 
   const toRaw = formData.get("to")?.toString();
-  const to = [toRaw];
+  const to = toRaw ? [toRaw] : [];
   const title = formData.get("title")?.toString();
-  const message = formData.get("message");
+  const message = formData.get("message")?.toString();
 
-  if (!title || !to) {
+  if (!title || to.length === 0 || !message) {
+    console.error("Missing required fields");
     return;
   }
 
-  const messageComponent: React.ReactNode = <div>hello</div>;
+  const messageComponent: React.ReactNode = (
+    <div>
+      <p>{message}</p>
+    </div>
+  );
 
-  sendEmail({ to, title });
-
-  console.log(to);
+  try {
+    await sendEmail({ recepients: to, title, bodyComponent: messageComponent });
+    console.log("Email sent successfully to", to);
+  } catch (error) {
+    console.error("Failed to send email:", error);
+  }
 }
