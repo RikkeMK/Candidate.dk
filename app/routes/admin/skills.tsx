@@ -29,11 +29,6 @@ export default function Admin({
     if (actionData?.success) {
       toast.success(actionData.success);
     }
-    if (actionData?.error) {
-      toast.error(actionData.error, {
-        duration: Infinity,
-      });
-    }
   }, [actionData]);
 
   return (
@@ -65,19 +60,22 @@ export async function action({ request }: Route.ActionArgs) {
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
 
+    if (!newItem || newItem.trim() === "") {
+      return { error: `${label} name cannot be empty` };
+    }
+
     // temporary: can be done on the database model instead
     if (newItem && newItem.length > 50) {
       return { error: `${label} name too long` };
     }
 
-    // submit to database and inform frontend of success
-    // EDIT MODEL HERE PER PAGE
+    // Submit to database and let the model handle duplicate validation
     const response = await Skill.create({ title: newItem });
     if (response) {
       return { success: `${label} submitted` };
     }
   } catch (error) {
-    // this should also handle errors from the database model
+    // Let Mongoose validation errors pass through directly
     if (error instanceof Error) {
       return { error: error.message };
     }
