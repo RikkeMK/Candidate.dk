@@ -14,7 +14,6 @@ import {
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
-import type { LoaderFunctionArgs, ActionFunctionArgs } from "react-router";
 import { useState } from "react";
 import { requireCandidate } from "~/services/auth.server";
 import { UserIcon } from "lucide-react";
@@ -22,15 +21,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { v4 as uuidv4 } from "uuid";
 import User from "~/db/models/User";
+import type { Route } from "./+types/edit-avatarimage";
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
   if (!user) return redirect("/signin");
   return { user };
 }
 
-export default function EditAvatarImage() {
-  const { user } = useLoaderData<{ user: { avatar?: string } }>();
+export default function EditAvatarImage({ loaderData }: Route.ComponentProps) {
+  const { user } = loaderData;
   const navigate = useNavigate();
   const [fileName, setFileName] = useState<string | null>(null);
   const actionData = useActionData<{ errors?: { message?: string } }>();
@@ -125,7 +125,7 @@ export default function EditAvatarImage() {
   );
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request }: Route.ActionArgs) {
   const user = await requireCandidate(request);
   if (!user) return new Response("Unauthorized", { status: 401 });
 
