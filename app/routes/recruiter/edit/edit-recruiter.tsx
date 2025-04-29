@@ -46,16 +46,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!user) {
     throw new Error("User not found");
   }
-  const recruiter = await Recruiter.findById(id)
-    .populate("benefits")
-    .populate("skills");
-  if (!recruiter) {
-    throw new Error("Recruiter not found");
-  }
-
-  if (user._id.toString() !== recruiter.userId.toString()) {
-    throw new Error("User does not have permission to edit this recruiter");
-  }
 
   const profile = await Recruiter.findById(id)
     .populate<{ benefits: BenefitType[] }>("benefits")
@@ -63,14 +53,22 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     .populate<{ userId: UserType }>("userId")
     .lean();
 
+  if (!profile) {
+    throw new Error("Recruiter not found");
+  }
+
+  if (user._id.toString() !== profile.userId.toString()) {
+    throw new Error("User does not have permission to edit this recruiter");
+  }
+
   // Extract benefit IDs for the SelectComboBox
   const benefitIds =
-    recruiter.benefits?.map((benefit: any) =>
+    profile.benefits?.map((benefit: any) =>
       benefit._id ? benefit._id.toString() : benefit.toString(),
     ) || [];
 
   const skillIds =
-    recruiter.skills?.map((skill: any) =>
+    profile.skills?.map((skill: any) =>
       skill._id ? skill._id.toString() : skill.toString(),
     ) || [];
 
