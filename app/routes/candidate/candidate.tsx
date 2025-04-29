@@ -8,6 +8,7 @@ import { requireUser } from "~/services/auth.server";
 import SimilarCandidates from "~/components/candidate-profile/SimilarCandidates";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
+import type { LanguageType } from "~/db/models/Language";
 
 /*===============================================
 =          Profile page for a candidate          =
@@ -24,6 +25,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       personalCompetences: PersonalCompetenceType[];
     }>("personalCompetences")
     .populate<{ userId: UserType }>("userId")
+    .populate<{ languages: LanguageType[] }>("languages")
     .lean();
 
   if (!candidate) {
