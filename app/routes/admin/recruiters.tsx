@@ -89,7 +89,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       $match: dbQuery,
     },
     {
-      $sort: { createdAt: -1 },
+      $sort: { companyName: 1 },
     },
   ]);
 
@@ -234,8 +234,8 @@ export default function AdminRecruitersDashboard({
         <TableHeader>
           <TableRow>
             <TableHead className="text-left">Select</TableHead>
-            <TableHead className="pl-1">Contact Person</TableHead>
-            <TableHead>Company Name</TableHead>
+            <TableHead className="pl-1">Company Name</TableHead>
+            <TableHead>Contact Person</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Visible</TableHead>
             <TableHead>Actions</TableHead>
@@ -252,10 +252,10 @@ export default function AdminRecruitersDashboard({
                   }
                 />
               </TableCell>
-              <TableCell className="pl-1">
+              <TableCell className="pl-1">{recruiter.companyName}</TableCell>
+              <TableCell>
                 {`${recruiter.userId.firstName} ${recruiter.userId.lastName}`}
               </TableCell>
-              <TableCell>{recruiter.companyName}</TableCell>
               <TableCell>{recruiter.userId.email}</TableCell>
               <TableCell>
                 <Switch
