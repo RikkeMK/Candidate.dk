@@ -42,15 +42,7 @@ import type { Route } from "./+types/candidates";
 import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import { Switch } from "~/components/ui/switch";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "../../components/ui/pagination";
+import { CustomPagination } from "~/components/Pagination";
 
 export function meta({}: MetaArgs) {
   return [
@@ -86,11 +78,11 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   }, []);
 
   // Column definitions
-  const columns: ColumnDef<typeof User>[] = [
+  const columns = [
     {
       accessorKey: "firstName",
       header: "First Name",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("firstName")}</div>
       ),
       size: 150,
@@ -98,7 +90,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     {
       accessorKey: "lastName",
       header: "Last Name",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("lastName")}</div>
       ),
       size: 150,
@@ -106,7 +98,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     {
       accessorKey: "education",
       header: "Education",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("education")}</div>
       ),
       size: 200,
@@ -114,7 +106,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     {
       accessorKey: "email",
       header: "Email",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("email")}</div>
       ),
       size: 250,
@@ -122,7 +114,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     {
       accessorKey: "actions",
       header: "Actions",
-      cell: ({ row }) => {
+      cell: ({ row }: any) => {
         const email = row.getValue("email") as string;
 
         return (
@@ -358,56 +350,13 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           </TableBody>
         </Table>
 
-        <Pagination className="mt-4">
-          <PaginationContent>
-            <PaginationItem>
-              <PaginationPrevious
-                onClick={() => setCurrentPage((page) => Math.max(0, page - 1))}
-                className={
-                  currentPage === 0 ? "pointer-events-none opacity-50" : ""
-                }
-              />
-            </PaginationItem>
-
-            {/* Generate page links based on the number of pages */}
-            {Array.from({ length: Math.min(pageCount, 5) }).map((_, i) => (
-              <PaginationItem key={i}>
-                <PaginationLink
-                  onClick={() => setCurrentPage(i)}
-                  isActive={currentPage === i}
-                >
-                  {i + 1}
-                </PaginationLink>
-              </PaginationItem>
-            ))}
-
-            {pageCount > 5 && (
-              <PaginationItem>
-                <PaginationEllipsis />
-              </PaginationItem>
-            )}
-
-            <PaginationItem>
-              <PaginationNext
-                onClick={() =>
-                  setCurrentPage((page) => Math.min(pageCount - 1, page + 1))
-                }
-                className={
-                  currentPage >= pageCount - 1
-                    ? "pointer-events-none opacity-50"
-                    : ""
-                }
-              />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-
-        {/* Showing pagination info */}
-        <div className="mt-2 text-center text-sm">
-          Showing {currentPage * pageSize + 1} to{" "}
-          {Math.min((currentPage + 1) * pageSize, filteredCandidates.length)}{" "}
-          out of {filteredCandidates.length} candidates
-        </div>
+        <CustomPagination
+          currentPage={currentPage}
+          pageCount={pageCount}
+          totalItems={filteredCandidates.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+        />
       </div>
     </div>
   );
