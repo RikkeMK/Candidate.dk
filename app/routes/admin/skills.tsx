@@ -75,7 +75,6 @@ export async function action({ request }: Route.ActionArgs) {
       return { success: `New ${label} added succesfully` };
     }
   } catch (error) {
-    // Let Mongoose validation errors pass through directly
     if (error instanceof Error) {
       return { error: error.message };
     }
