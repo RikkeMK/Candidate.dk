@@ -16,7 +16,7 @@ import User, { type UserType } from "~/db/models/User";
 import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import Education, { type EducationType } from "~/db/models/Education";
 import Language, { type LanguageType } from "~/db/models/Language";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/general-info";
 import SelectComboBox from "~/components/SelectComboBox";
@@ -24,7 +24,7 @@ import SelectComboBox from "~/components/SelectComboBox";
 export async function loader({ request }: Route.LoaderArgs) {
   try {
     // Get the authenticated user from the session
-    const sessionUser = await getUserFromSession(request);
+    const sessionUser = await requireCandidate(request);
     if (!sessionUser) {
       return redirect("/signin");
     }
@@ -315,7 +315,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
 export async function action({ request }: Route.ActionArgs) {
   try {
     // Get the authenticated user from the session
-    const sessionUser = await getUserFromSession(request);
+    const sessionUser = await requireCandidate(request);
     if (!sessionUser) {
       return redirect("/signin");
     }
