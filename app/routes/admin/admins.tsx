@@ -10,9 +10,9 @@ import User from "~/db/models/User";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/admins";
 import type { ActionFunctionArgs, MetaArgs } from "react-router";
-import { verifyAdmin } from "~/services/auth.server";
 import AdminCreationDialog from "~/components/AdminCreationDialog";
 import DeleteUserForm from "~/components/DeleteUserForm";
+import { requireAdmin } from "~/services/auth.server";
 
 export function meta({}: MetaArgs) {
   return [
@@ -22,9 +22,7 @@ export function meta({}: MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await verifyAdmin(request);
-  const adminUsers = await User.find({ role: "admin" }).lean();
-  return adminUsers;
+  await requireAdmin(request);
 }
 
 // Main Admin Component

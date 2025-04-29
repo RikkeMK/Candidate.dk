@@ -6,7 +6,7 @@ import PersonalCompetences from "~/db/models/PersonalCompetences";
 import { toast } from "sonner";
 
 import type { MetaArgs } from "react-router";
-import { verifyAdmin } from "~/services/auth.server";
+import { requireAdmin } from "~/services/auth.server";
 
 export function meta({}: MetaArgs) {
   return [
@@ -16,7 +16,7 @@ export function meta({}: MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
 
   const competences = await PersonalCompetences.find().lean();
   console.log(competences);

@@ -1,6 +1,6 @@
 import { redirect, useLoaderData } from "react-router";
 import type { TimelineItemType } from "~/db/models/Candidate";
-import { getUserFromSession } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import TimelineForm from "~/components/candidate-profile/TimelineForm";
 import type { Route } from "../+types/candidate";
@@ -17,8 +17,7 @@ import { useState } from "react";
 import { objectIdToString } from "~/lib/objectId";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
-  const currentUser = await getUserFromSession(request);
-  if (!currentUser) return redirect("/signin");
+  const currentUser = await requireCandidate(request);
 
   const candidate = await Candidate.findOne({ userId: currentUser._id });
   if (!candidate) throw new Response("Candidate not found", { status: 404 });
@@ -81,10 +80,7 @@ export default function EditTimelineEvent() {
 }
 
 export async function action({ request }: { request: Request }) {
-  const currentUser = await getUserFromSession(request);
-  if (!currentUser) {
-    return redirect("/signin");
-  }
+  const currentUser = await requireCandidate(request);
 
   const formData = await request.formData();
   const id = formData.get("id");

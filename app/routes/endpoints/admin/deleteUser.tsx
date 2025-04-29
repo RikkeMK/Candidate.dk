@@ -2,11 +2,11 @@ import User from "~/db/models/User";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 import type { Route } from "../../admin/+types/candidates";
-import { verifyAdmin } from "~/services/auth.server";
+import { requireAdmin } from "~/services/auth.server";
 import mongoose from "mongoose";
 
 export async function action({ request, params }: Route.ActionArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
   const userId = params.id;
   console.log("Deleting user and profile for userId:", userId);
 

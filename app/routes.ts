@@ -78,5 +78,6 @@ export default [
       route("update/:id", "routes/candidate/edit/edit-timeline-event.tsx"),
     ]),
     route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
+    route("edit-video", "routes/candidate/edit/edit-video.tsx"),
   ]),
 ] satisfies RouteConfig;
