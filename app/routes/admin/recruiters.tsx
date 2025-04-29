@@ -41,27 +41,46 @@ export async function loader({ request }: Route.LoaderArgs) {
   const q = url.searchParams.get("q");
   const visible = url.searchParams.get("visible");
 
-  let recruiters = await Recruiter.find()
-    .populate<{ userId: UserType }>("userId")
-    .lean();
+  let dbQuery = {};
+
+  if (q) {
+    dbQuery = {
+      $or: [
+        { "userId.firstName": { $regex: q, $options: "i" } },
+        { "userId.lastName": { $regex: q, $options: "i" } },
+        { "userId.email": { $regex: q, $options: "i" } },
+        { companyName: { $regex: q, $options: "i" } },
+      ],
+    };
+  }
 
   if (visible) {
     if (visible === "true") {
-      recruiters = recruiters.filter((recruiter) => recruiter.visible);
+      dbQuery = { ...dbQuery, visible: true };
     } else if (visible === "false") {
-      recruiters = recruiters.filter((recruiter) => !recruiter.visible);
+      dbQuery = { ...dbQuery, visible: false };
     }
   }
 
-  if (q) {
-    recruiters = recruiters.filter(
-      (recruiter) =>
-        recruiter.userId.firstName.toLowerCase().includes(q.toLowerCase()) ||
-        recruiter.userId.lastName.toLowerCase().includes(q.toLowerCase()) ||
-        recruiter.userId.email.toLowerCase().includes(q.toLowerCase()) ||
-        recruiter.companyName.toLowerCase().includes(q.toLowerCase()),
-    );
-  }
+  const recruiters = await Recruiter.aggregate([
+    {
+      $lookup: {
+        from: "users",
+        localField: "userId",
+        foreignField: "_id",
+        as: "userId",
+      },
+    },
+    {
+      $unwind: "$userId",
+    },
+    {
+      $match: dbQuery,
+    },
+    {
+      $sort: { createdAt: -1 },
+    },
+  ]);
 
   return { recruiters, q, visible };
 }
