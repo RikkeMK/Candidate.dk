@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { toast } from "sonner";
 import { useFetcher } from "react-router";
 
 import {
@@ -43,6 +42,15 @@ import type { Route } from "./+types/candidates";
 import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import { Switch } from "~/components/ui/switch";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "../../components/ui/pagination";
 
 export function meta({}: MetaArgs) {
   return [
@@ -67,6 +75,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   const [nameFilter, setNameFilter] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const visibilityFetcher = useFetcher();
+  const [currentPage, setCurrentPage] = useState(0);
+  const pageSize = 10; // Limit to 10 items per page
 
   // Simulate loading for demonstration purposes
   useEffect(() => {
@@ -164,11 +174,24 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     getPaginationRowModel: getPaginationRowModel(),
     state: {
       globalFilter: nameFilter,
+      pagination: {
+        pageIndex: currentPage,
+        pageSize: pageSize,
+      },
     },
     onGlobalFilterChange: setNameFilter,
     globalFilterFn: (row, columnId, filterValue) => {
       const value = row.getValue(columnId) as string;
       return value.toLowerCase().includes(filterValue.toLowerCase());
+    },
+    onPaginationChange: (updater) => {
+      if (typeof updater === "function") {
+        const newPaginationState = updater({
+          pageIndex: currentPage,
+          pageSize,
+        });
+        setCurrentPage(newPaginationState.pageIndex);
+      }
     },
   });
 
@@ -211,6 +234,13 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       setCheckedEmails(checkedEmails.filter((e) => e !== email));
     }
   };
+
+  // Get the filtered candidates for the current page
+  const filteredCandidates = table.getFilteredRowModel().rows;
+  const pageCount = Math.ceil(filteredCandidates.length / pageSize);
+  // Get the current page's candidates
+  const paginatedCandidates = table.getRowModel().rows;
+  const candidatesToDisplay = paginatedCandidates.map((row) => row.original);
 
   return (
     <div className="h-full w-full p-6">
@@ -281,7 +311,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {candidates.map((candidate: any) => (
+            {candidatesToDisplay.map((candidate: any) => (
               <TableRow key={candidate._id}>
                 <TableCell>
                   <Checkbox
@@ -327,6 +357,60 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             ))}
           </TableBody>
         </Table>
+
+        <Pagination className="mt-4">
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious
+                onClick={() => setCurrentPage((page) => Math.max(0, page - 1))}
+                className={
+                  currentPage === 0 ? "pointer-events-none opacity-50" : ""
+                }
+              />
+            </PaginationItem>
+
+            {/* Generate page links based on the number of pages */}
+            {Array.from({ length: Math.min(pageCount, 5) }).map((_, i) => (
+              <PaginationItem key={i}>
+                <PaginationLink
+                  onClick={() => setCurrentPage(i)}
+                  isActive={currentPage === i}
+                >
+                  {i + 1}
+                </PaginationLink>
+              </PaginationItem>
+            ))}
+
+            {pageCount > 5 && (
+              <PaginationItem>
+                <PaginationEllipsis />
+              </PaginationItem>
+            )}
+
+            <PaginationItem>
+              <PaginationNext
+                onClick={() =>
+                  setCurrentPage((page) => Math.min(pageCount - 1, page + 1))
+                }
+                className={
+                  currentPage >= pageCount - 1
+                    ? "pointer-events-none opacity-50"
+                    : ""
+                }
+              />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+
+        {/* Showing pagination info */}
+        <div className="mt-2 text-sm text-center">
+          Showing{" "}
+          {Math.min(
+            (currentPage + 1) * pageSize,
+            filteredCandidates.length,
+          )}{" "}
+          out of {filteredCandidates.length} candidates
+        </div>
       </div>
     </div>
   );
