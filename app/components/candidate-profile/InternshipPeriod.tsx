@@ -31,10 +31,17 @@ export default function InternshipPeriod({
 
       <div className="my-2 text-sm">
         <p>
-          Internship Period: {formatDate(start)} - {formatDate(end)}
+          <span className="font-medium">Internship Period: </span>
+          {formatDate(start)} - {formatDate(end)}
         </p>
-        <p>Full time: {fullTime ? "Yes" : "No"}</p>
-        <p>Part time: {partTime ? "Yes" : "No"}</p>
+        {(fullTime || partTime) && (
+          <p>
+            <span className="font-medium">Also looking for: </span>{" "}
+            {fullTime && "full time job"}
+            {fullTime && partTime && ", "}
+            {partTime && "part time job"}
+          </p>
+        )}
       </div>
     </div>
   );
