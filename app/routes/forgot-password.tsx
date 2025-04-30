@@ -6,6 +6,8 @@ import User from "~/db/models/User";
 import ResetToken from "~/db/models/ResetToken";
 import { useEffect, useState } from "react";
 import type { Route } from "./+types/forgot-password";
+import { PasswordReset } from "~/components/emailTemplates/passwordReset";
+import { sendEmail } from "~/services/email/email.server";
 
 export default function ForgotPassword({ actionData }: Route.ComponentProps) {
   const [sent, setSent] = useState(false);
@@ -62,5 +64,17 @@ export async function action({ request }: { request: Request }) {
     expireAt: expire,
   });
 
-  return { success: "Email sent" };
+  try {
+    await sendEmail({
+      to: [user.email],
+      title: "Password Reset",
+      bodyComponent: PasswordReset({
+        resetToken: uuid,
+        firstName: user.firstName,
+      }),
+    });
+    return { success: "Email sent" };
+  } catch (error) {
+    console.error("Error sending email:", error);
+  }
 }
