@@ -45,18 +45,20 @@ export default function CandidateCard({
 }: CandidateCardProps) {
   const fetcher = useFetcher();
 
+  // Initialize the isBookmarked state from props
+  const [isBookmarked, setIsBookmarked] = useState(
+    candidate.isBookmarked || false,
+  );
+
+  // Update isBookmarked state when the fetcher returns data
   useEffect(() => {
     if (fetcher.data && fetcher.state === "idle") {
-      if (fetcher.data.success) {
+      // If the response contains isBookmarked, update our local state
+      if (fetcher.data.ok !== undefined) {
         setIsBookmarked(fetcher.data.isBookmarked);
       }
     }
   }, [fetcher.data, fetcher.state]);
-
-  // Initialize bookmark state from props or default to false
-  const [isBookmarked, setIsBookmarked] = useState(
-    candidate.isBookmarked || false,
-  );
 
   // --- Transform raw data for display ---
   const candidateName = isAnonymous ? "Anonymous" : candidate.userId?.firstName;
@@ -116,16 +118,17 @@ export default function CandidateCard({
                 }}
               />
             ) : (
-              <fetcher.Form method="post">
-                <input type="hidden" name="_action" value="toggleSave" />
-                <input type="hidden" name="candidateId" value={candidateId} />
+              <fetcher.Form
+                method="post"
+                action={`/bookmarks/toggle/${candidateId}`} // Remove any .toString() or objectIdToString()
+              >
                 <button
                   type="submit"
                   className="text-gray-400 transition-colors hover:text-blue-600"
                   aria-label="Add bookmark"
                   disabled={fetcher.state !== "idle"}
                 >
-                  <Bookmark fill="none" />
+                  <Bookmark className="h-5 w-5" fill="none" />
                 </button>
               </fetcher.Form>
             )}
@@ -171,16 +174,17 @@ export default function CandidateCard({
               prev={candidate.userId.firstName || "this candidate"}
             />
           ) : (
-            <fetcher.Form method="post">
-              <input type="hidden" name="_action" value="toggleSave" />
-              <input type="hidden" name="candidateId" value={candidateId} />
+            <fetcher.Form
+              method="post"
+              action={`/bookmarks/toggle/${candidateId}`} // Remove any .toString() or objectIdToString()
+            >
               <button
                 type="submit"
                 className="text-gray-400 transition-colors hover:text-blue-600"
                 aria-label="Add bookmark"
                 disabled={fetcher.state !== "idle"}
               >
-                <Bookmark fill="none" />
+                <Bookmark className="h-5 w-5" fill="none" />
               </button>
             </fetcher.Form>
           )}

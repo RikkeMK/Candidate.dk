@@ -496,7 +496,9 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                                         No skills listed
                                       </p>
                                     )}
-                                    % Match
+                                    <span className="text-sm text-gray-500">
+                                      % Match
+                                    </span>
                                   </div>
                                 </div>
                                 {/* Bookmark button */}

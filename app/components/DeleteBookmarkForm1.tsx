@@ -15,13 +15,13 @@ import { toast } from "sonner";
 interface DeleteBookmarkForm1Props {
   itemId: string;
   prev?: string;
-  onBookmarkRemoved?: () => void; // Add callback prop
+  onBookmarkRemoved?: () => void;
 }
 
 export default function DeleteBookmarkForm1({
   itemId,
   prev,
-  onBookmarkRemoved, // Destructure the new prop
+  onBookmarkRemoved,
 }: DeleteBookmarkForm1Props) {
   let fetcher = useFetcher();
   let busy = fetcher.state !== "idle";
@@ -29,7 +29,8 @@ export default function DeleteBookmarkForm1({
 
   useEffect(() => {
     if (fetcher.data) {
-      if (fetcher.data.deletedCount === 1 || fetcher.data.success) {
+      // Check for success from the unified endpoint
+      if (fetcher.data.ok) {
         toast.success("Removed " + prev + " from bookmarks!");
 
         // Close dialog
@@ -65,9 +66,10 @@ export default function DeleteBookmarkForm1({
           </DialogDescription>
           <fetcher.Form
             method="post"
-            action={`/bookmarks/delete/${itemId}`}
+            action={`/bookmarks/toggle/${itemId}`} // Use the exact path without extra processing
             className="flex flex-col gap-4"
           >
+            {/* No need for the hidden input since the ID is in the URL */}
             <div className="flex w-full flex-row gap-4">
               <Button
                 type="button"
