@@ -1,6 +1,9 @@
 import { Form } from "react-router";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
+import User from "~/db/models/User";
+import ResetTokens, { resetTokenSchema } from "~/db/models/ResetToken";
+import ResetToken from "~/db/models/ResetToken";
 
 export default function ForgotPassword() {
   return (
@@ -8,7 +11,7 @@ export default function ForgotPassword() {
       <h1 className="text-center text-2xl font-bold">Forgot Password</h1>
       {/* Forgot password form */}
 
-      <Form>
+      <Form method="post">
         <label className="block">
           Email
           <Input
@@ -26,4 +29,13 @@ export default function ForgotPassword() {
       </Form>
     </div>
   );
+}
+
+export async function action({ request }: { request: Request }) {
+  const uuid = crypto.randomUUID();
+  const email = (await request.formData()).get("email") as string;
+  const user = await User.findOne({ email: email });
+  const resetToken = await ResetToken.create({ userId: user._id, token: uuid });
+  console.log(user);
+  console.log(uuid);
 }
