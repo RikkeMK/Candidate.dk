@@ -23,7 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return competences;
 }
 
-export default function Admin({
+export default function AdminCompetencesDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
@@ -64,7 +64,7 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
 
   const label = "competence";
   try {
