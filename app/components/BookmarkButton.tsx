@@ -55,10 +55,12 @@ export default function BookmarkButton({
     return (
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Bookmark
-            className={`h-5 w-5 cursor-pointer text-blue-600 ${className}`}
-            fill="currentColor"
-          />
+          <button type="button">
+            <Bookmark
+              className={`h-5 w-5 cursor-pointer text-blue-600 ${className}`}
+              fill="currentColor"
+            />
+          </button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>

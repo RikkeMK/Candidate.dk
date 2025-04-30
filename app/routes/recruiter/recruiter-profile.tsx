@@ -431,12 +431,14 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6 xl:grid-cols-3 xl:gap-8">
                     {candidates.length > 0 ? (
                       candidates.map((candidate) => (
-                        <Link
-                          to={`/candidates/${candidate.id}`}
+                        <Card
                           key={candidate.id}
-                          className="flex h-full"
+                          className="relative flex w-9/12 flex-col justify-between overflow-hidden p-0 lg:w-auto"
                         >
-                          <Card className="relative flex w-9/12 flex-col justify-between overflow-hidden p-0 lg:w-auto">
+                          <Link
+                            to={`/candidates/${candidate.id}`}
+                            className="flex h-full"
+                          >
                             <CardContent className="p-0">
                               <div className="absolute top-2 left-2 z-10">
                                 <Badge
@@ -487,19 +489,22 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                                     )}
                                   </div>
                                 </div>
-                                {/* Bookmark button */}
-                                <div className="absolute top-2 right-2 z-10">
-                                  <BookmarkButton
-                                    candidateId={candidate.id}
-                                    isBookmarked={bookmarkedCandidates.some(
-                                      (bc) => bc.id === candidate.id,
-                                    )}
-                                  />
-                                </div>
                               </div>
                             </CardContent>
-                          </Card>
-                        </Link>
+                          </Link>
+                          {/* Bookmark button */}
+                          <div className="absolute top-2 right-2 z-10">
+                            <BookmarkButton
+                              candidateId={candidate.id}
+                              candidateName={
+                                candidate.userId.firstName || "this candidate"
+                              }
+                              isBookmarked={bookmarkedCandidates.some(
+                                (bc) => bc.id === candidate.id,
+                              )}
+                            />
+                          </div>
+                        </Card>
                       ))
                     ) : (
                       <div className="col-span-full text-center">
