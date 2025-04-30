@@ -11,10 +11,17 @@ export const resetTokenSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    expireAt: { type: Date, expires: 120 }, // change to 3600 in prod
+    expireAt: {
+      type: Date,
+      required: true,
+      expires: 120,
+    },
   },
   { timestamps: true },
 );
+
+// Ensure the TTL index is created
+resetTokenSchema.index({ expireAt: 1 }, { expireAfterSeconds: 0 });
 
 // InferSchemaType
 export type ResetToken = InferSchemaType<typeof resetTokenSchema> & {

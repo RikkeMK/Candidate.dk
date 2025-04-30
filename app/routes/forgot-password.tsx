@@ -2,7 +2,7 @@ import { Form } from "react-router";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import User from "~/db/models/User";
-import ResetTokens, { resetTokenSchema } from "~/db/models/ResetToken";
+
 import ResetToken from "~/db/models/ResetToken";
 
 export default function ForgotPassword() {
@@ -35,7 +35,16 @@ export async function action({ request }: { request: Request }) {
   const uuid = crypto.randomUUID();
   const email = (await request.formData()).get("email") as string;
   const user = await User.findOne({ email: email });
-  const resetToken = await ResetToken.create({ userId: user._id, token: uuid });
+  const expire = new Date(Date.now() + 20 * 1000); // 2 minutes
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  const resetToken = await ResetToken.create({
+    userId: user._id,
+    token: uuid,
+    expireAt: expire,
+  });
   console.log(user);
   console.log(uuid);
 }
