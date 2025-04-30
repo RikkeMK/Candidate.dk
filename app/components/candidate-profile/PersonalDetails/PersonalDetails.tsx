@@ -10,10 +10,10 @@ interface PersonalDetailsProps {
   lastName?: string;
   education?: string;
   languages?: string[];
-  age?: number;
-  city?: string;
-  postalCode?: string;
-  portfolioLink?: string;
+  age?: number | null;
+  city?: string | null;
+  postalCode?: string | null;
+  portfolioLink?: string | null;
   externalLinks?: string[];
   editable?: boolean;
 }
