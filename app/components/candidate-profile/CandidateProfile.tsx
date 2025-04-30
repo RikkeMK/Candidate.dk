@@ -81,10 +81,9 @@ export default function CandidateProfile({
     if (!dateString) return "";
     return new Date(dateString).toLocaleDateString("en-GB");
   };
-  
+
   // Extract language titles from the language objects
   const languageTitles = candidate?.languages?.map((lang) => lang.title) || [];
-
 
   return (
     <>
