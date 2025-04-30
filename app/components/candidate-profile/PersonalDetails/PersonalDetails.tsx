@@ -3,6 +3,7 @@ import { Button } from "~/components/ui/button";
 import AvatarComponent from "./AvatarComponent";
 import ExternalLinks from "./ExternalLinks";
 import EditButton from "~/components/EditButton";
+import EditButton from "~/components/EditButton";
 
 interface PersonalDetailsProps {
   avatar?: string;
@@ -10,10 +11,10 @@ interface PersonalDetailsProps {
   lastName?: string;
   education?: string;
   languages?: string[];
-  age?: number;
-  city?: string;
-  postalCode?: string;
-  portfolioLink?: string;
+  age?: number | null;
+  city?: string | null;
+  postalCode?: string | null;
+  portfolioLink?: string | null;
   externalLinks?: string[];
   editable?: boolean;
   viewMode?: "public" | "owner";
@@ -50,7 +51,7 @@ export default function PersonalDetails({
           />
         </div>
 
-        <CardHeader className="mt-8">
+        <CardHeader className="mt-8 pb-0">
           <CardTitle>
             {[firstName, lastName].filter(Boolean).join(" ")}
           </CardTitle>
@@ -63,10 +64,10 @@ export default function PersonalDetails({
           )}
         </CardHeader>
 
-        <CardContent className="flex flex-col items-center gap-3 text-sm">
+        <CardContent className="flex flex-col items-center pt-2 text-sm">
           {externalLinks.length > 0 && <ExternalLinks links={externalLinks} />}
           {portfolioLink && (
-            <Button asChild className="mt-2">
+            <Button asChild>
               <a href={portfolioLink} target="_blank" rel="noopener noreferrer">
                 Portfolio
               </a>
