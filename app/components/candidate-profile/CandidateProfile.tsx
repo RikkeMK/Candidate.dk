@@ -21,6 +21,7 @@ import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
+import type { LanguageType } from "~/db/models/Language";
 import type { PromptType } from "~/db/models/Prompt";
 
 export type ViewMode = "public" | "owner";
@@ -32,6 +33,7 @@ export type PopulatedCandidateType = Omit<
   | "skills"
   | "programs"
   | "personalCompetences"
+  | "languages"
   | "prompts"
 > & {
   userId?: UserType;
@@ -39,6 +41,7 @@ export type PopulatedCandidateType = Omit<
   skills?: SkillType[];
   programs?: ProgramType[];
   personalCompetences?: PersonalCompetenceType[];
+  languages?: LanguageType[];
   prompts?: PromptType[];
 };
 
@@ -78,6 +81,10 @@ export default function CandidateProfile({
     if (!dateString) return "";
     return new Date(dateString).toLocaleDateString("en-GB");
   };
+
+  // Extract language titles from the language objects
+  const languageTitles = candidate?.languages?.map((lang) => lang.title) || [];
+
   return (
     <>
       <div className="relative">
@@ -91,6 +98,13 @@ export default function CandidateProfile({
             firstName={candidate?.userId?.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
+            languages={languageTitles}
+            age={candidate?.age}
+            city={candidate?.city}
+            postalCode={candidate?.postalCode}
+            portfolioLink={candidate?.portfolioLink}
+            externalLinks={candidate?.externalLinks}
+            editable={isOwner}
           />
         </div>
 
@@ -170,6 +184,13 @@ export default function CandidateProfile({
               firstName={candidate?.userId?.firstName}
               lastName={candidate?.userId?.lastName}
               education={candidate?.educationId?.title}
+              languages={languageTitles}
+              age={candidate?.age}
+              city={candidate?.city}
+              postalCode={candidate?.postalCode}
+              portfolioLink={candidate?.portfolioLink}
+              externalLinks={candidate?.externalLinks}
+              editable={isOwner}
             />
           </div>
           {isOwner && (

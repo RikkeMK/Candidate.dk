@@ -10,6 +10,8 @@ import type { ProgramType } from "~/db/models/Program";
 import type { UserType } from "~/db/models/User";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { Route } from "./+types/my-profile";
+import { Languages } from "lucide-react";
+import type { LanguageType } from "~/db/models/Language";
 import { type PromptType } from "~/db/models/Prompt";
 
 /*===============================================
@@ -28,6 +30,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       personalCompetences: PersonalCompetenceType[];
     }>("personalCompetences")
     .populate<{ userId: UserType }>("userId")
+    .populate<{ languages: LanguageType[] }>("languages")
     .lean();
 
   if (!candidate) {

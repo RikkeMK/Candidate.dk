@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import AvatarComponent from "./AvatarComponent";
 import ExternalLinks from "./ExternalLinks";
-import { PencilIcon } from "lucide-react";
+import EditButton from "~/components/EditButton";
 
 interface PersonalDetailsProps {
   avatar?: string;
@@ -10,10 +10,10 @@ interface PersonalDetailsProps {
   lastName?: string;
   education?: string;
   languages?: string[];
-  age?: number;
-  city?: string;
-  postalCode?: string;
-  portfolioLink?: string;
+  age?: number | null;
+  city?: string | null;
+  postalCode?: string | null;
+  portfolioLink?: string | null;
   externalLinks?: string[];
   editable?: boolean;
 }
@@ -29,23 +29,20 @@ export default function PersonalDetails({
   postalCode,
   portfolioLink,
   externalLinks = [],
-  editable = false,
+  editable,
 }: PersonalDetailsProps) {
   return (
     <div className="relative pt-20">
-      <Card className="relative px-6 pt-20 pb-6 text-center">
-        {editable && (
-          <button className="absolute top-4 right-4">
-            <PencilIcon className="h-4 w-4" />
-          </button>
-        )}
-
+      <Card className="relative px-6 pt-16 pb-6 text-center">
         <AvatarComponent
           avatar={avatar}
           alt={`${firstName || ""} ${lastName || ""}`}
         />
+        <div className="absolute top-5 right-6 z-10 ml-2 flex justify-end">
+          {editable && <EditButton to="general" title="Edit general info" />}
+        </div>
 
-        <CardHeader className="mt-8">
+        <CardHeader className="mt-8 pb-0">
           <CardTitle>
             {[firstName, lastName].filter(Boolean).join(" ")}
           </CardTitle>
@@ -58,10 +55,10 @@ export default function PersonalDetails({
           )}
         </CardHeader>
 
-        <CardContent className="flex flex-col items-center gap-3 text-sm">
+        <CardContent className="flex flex-col items-center pt-2 text-sm">
           {externalLinks.length > 0 && <ExternalLinks links={externalLinks} />}
           {portfolioLink && (
-            <Button asChild className="mt-2">
+            <Button asChild>
               <a href={portfolioLink} target="_blank" rel="noopener noreferrer">
                 Portfolio
               </a>
