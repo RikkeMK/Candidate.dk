@@ -36,13 +36,14 @@ export default function ToggleProfileVisibility({
             className={isPublic ? "opacity-40" : "opacity-100"}
           />
           <Switch
+            className="cursor-pointer"
             checked={isPublic}
             onCheckedChange={(checked) => {
               visibilityFetcher.submit(
                 { visible: checked },
                 {
                   method: "post",
-                  action: `/admin/candidates/toggle-visibility/${candidateId}`,
+                  action: `/admin/toggle-visibility/${candidateId}`,
                 },
               );
             }}
