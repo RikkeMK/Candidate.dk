@@ -45,9 +45,6 @@ const userSchema = new Schema(
     cover: {
       type: String,
     },
-    resetToken: {
-      type: String,
-    },
   },
   { timestamps: true },
 );
