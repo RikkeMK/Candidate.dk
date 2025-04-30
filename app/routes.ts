@@ -46,7 +46,6 @@ export default [
     route("/admin/candidates", "routes/admin/candidates.tsx"),
     route("/admin/admins", "routes/admin/admins.tsx"),
     route("/admin/recruiters", "routes/admin/recruiters.tsx"),
-    route("/admin/companies", "routes/admin/companies.tsx"),
     route(
       "/admin/:listType/edit/:id",
       "routes/endpoints/admin/editListItem.tsx",
@@ -56,7 +55,7 @@ export default [
       "routes/endpoints/admin/deleteListItem.tsx",
     ),
     route(
-      "/admin/candidates/toggle-visibility/:id",
+      "/admin/toggle-visibility/:id",
       "routes/endpoints/admin/toggleVisibility.tsx",
     ),
     route("/admin/skills", "routes/admin/skills.tsx"),
@@ -78,6 +77,11 @@ export default [
       route("update/:id", "routes/candidate/edit/edit-timeline-event.tsx"),
     ]),
     route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
+    route("edit-attachments", "routes/candidate/edit/edit-attachments.tsx"),
+    route(
+      "edit-get-to-know-me",
+      "routes/candidate/edit/edit-get-to-know-me.tsx",
+    ),
     route("edit-video", "routes/candidate/edit/edit-video.tsx"),
     route(
       "edit-internship-period",

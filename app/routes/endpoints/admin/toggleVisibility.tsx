@@ -1,4 +1,5 @@
 import Candidate from "~/db/models/Candidate";
+import Recruiter from "~/db/models/Recruiter";
 import type { Route } from "./+types/toggleVisibility";
 import { data } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
@@ -9,19 +10,26 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   try {
     // Proceed with the visibility toggle
-    const candidateId = params.id;
+    const id = params.id;
     const formData = await request.formData();
     const visible = formData.get("visible") === "true";
 
-    // Update the visibility of the candidate
-    const updatedCandidate = await Candidate.findByIdAndUpdate(
-      candidateId,
-      { visible },
-      { new: true },
-    );
-
-    if (!updatedCandidate) {
-      throw new Error("Candidate not found");
+    // find out if the id is a candidate or recruiter
+    const candidate = await Candidate.findById(id);
+    const recruiter = await Recruiter.findById(id);
+    if (!candidate && !recruiter) {
+      throw new Error("User not found");
+    }
+    if (candidate) {
+      // If the id is a candidate, update the candidate
+      await Candidate.findByIdAndUpdate(id, {
+        visible,
+      });
+    } else if (recruiter) {
+      // If the id is a recruiter, update the recruiter
+      await Recruiter.findByIdAndUpdate(id, {
+        visible,
+      });
     }
 
     return { success: true };
