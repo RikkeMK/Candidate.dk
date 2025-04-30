@@ -5,7 +5,7 @@ export default function About() {
         <div className="h-[600px] w-full">
           <img
             className="h-full w-full object-cover"
-            alt="The soenderhoej 7g Building at Erhvervsakademi Aarhus"
+            alt="The Sønderhøj 7G building at Erhvervsakademi Aarhus"
             src="/images/soenderhoej-7g.jpeg"
           />
         </div>
@@ -50,8 +50,9 @@ export default function About() {
             className="hover:text-primaryHover underline"
             href="mailto:lskj@eaaa.dk"
           >
-            lskj@eaaa.dk.
+            lskj@eaaa.dk
           </a>
+          {"."}
         </p>
       </div>
     </main>
