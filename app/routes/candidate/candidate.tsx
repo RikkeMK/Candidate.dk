@@ -3,7 +3,7 @@ import type { UserType } from "~/db/models/User";
 import type { SkillType } from "~/db/models/Skill";
 import type { Route } from "./+types/candidate";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
-import Candidate from "~/db/models/Candidate";
+import Candidate, { type PromptType } from "~/db/models/Candidate";
 import { requireUser } from "~/services/auth.server";
 import SimilarCandidates from "~/components/candidate-profile/SimilarCandidates";
 import type { ProgramType } from "~/db/models/Program";
@@ -17,6 +17,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const currentUser = await requireUser(request);
 
   const candidate = await Candidate.findById(params.id)
+    .populate<{ prompts: PromptType[] }>("prompts.question")
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")

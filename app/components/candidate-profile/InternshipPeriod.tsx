@@ -56,7 +56,7 @@ export default function InternshipPeriod({
           </p>
         )}
 
-        {!(fullTime || partTime || start || end) && (
+        {editable && !(fullTime || partTime || start || end) && (
           <Link
             to="edit-internship-period"
             className="mt-2 flex items-center gap-2 text-gray-400 hover:text-black"
