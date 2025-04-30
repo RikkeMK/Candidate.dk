@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { Link, useFetcher } from "react-router";
 
 import { Card, CardContent } from "~/components/ui/card";

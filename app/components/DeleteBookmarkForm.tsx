@@ -66,10 +66,9 @@ export default function DeleteBookmarkForm({
           </DialogDescription>
           <fetcher.Form
             method="post"
-            action={`/bookmarks/toggle/${itemId}`} // Use the exact path without extra processing
+            action={`/bookmarks/toggle/${itemId}`}
             className="flex flex-col gap-4"
           >
-            {/* No need for the hidden input since the ID is in the URL */}
             <div className="flex w-full flex-row gap-4">
               <Button
                 type="button"
