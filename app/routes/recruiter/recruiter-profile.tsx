@@ -80,6 +80,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const candidates = await Candidate.aggregate([
     {
       $match: {
+        visible: true,
+        blocked: false,
         skills: {
           $in: matchAgentSkillIds.map((id) => new mongoose.Types.ObjectId(id)),
         },

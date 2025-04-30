@@ -33,7 +33,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const sort = url.searchParams.get("sort") || "";
 
-  const filter: any = {};
+  const filter: any = {
+    visible: true,
+    blocked: false,
+  };
 
   if (search) {
     filter.$or = [
