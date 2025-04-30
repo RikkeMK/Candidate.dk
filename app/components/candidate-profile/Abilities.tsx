@@ -5,6 +5,9 @@ import { objectIdToString } from "~/lib/objectId";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
+import { Heading } from "lucide-react";
+import Heading3 from "../Heading3";
+import Heading2 from "../Heading2";
 
 export default function Abilities({
   editable,
@@ -20,19 +23,19 @@ export default function Abilities({
   personalCompetences: PersonalCompetenceType[];
 }) {
   return (
-    <Card>
+    <Card className="gap-2">
       <CardHeader>
         <CardTitle className="flex justify-between">
-          <h2>Abilities</h2>
+          <Heading2 title="Abilities" className="font-bold" />
           {editable && <EditButton to="edit-skills" title="Edit skills" />}
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <h3>Skills</h3>
-        <ul className="m-2 flex flex-wrap gap-2">
+        <Heading3 title="Skills" className="font-medium"/>
+        <ul className="flex flex-wrap gap-2">
           {skills.length > 0 ? (
             skills.map((skill) => (
-              <Badge key={objectIdToString(skill._id)} variant="secondary">
+              <Badge key={objectIdToString(skill._id)} variant="secondary" className="border-2 border-blue text-blue font-medium bg-transparent mt-1">
                 {skill.title}
               </Badge>
             ))
@@ -40,11 +43,11 @@ export default function Abilities({
             <p className="text-gray-500">No skills added yet.</p>
           )}
         </ul>
-        <h3 className="mt-2">Tools & programs</h3>
-        <ul className="m-2 flex flex-wrap gap-2">
+        <Heading3 title="Tools and programs" className="mt-3 font-medium"/>
+          <ul className="flex flex-wrap gap-2">
           {programs?.length > 0 ? (
             programs.map((program) => (
-              <Badge key={objectIdToString(program._id)} variant="secondary">
+              <Badge key={objectIdToString(program._id)} variant="secondary" className="border-2 border-blue text-blue font-medium bg-transparent mt-1">
                 {program.title}
               </Badge>
             ))
@@ -52,11 +55,11 @@ export default function Abilities({
             <p className="text-gray-500">No tools or programs added yet.</p>
           )}
         </ul>
-        <h3 className="mt-2">Personal competences</h3>
-        <ul className="m-2 flex flex-wrap gap-2">
+        <Heading3 title="Personal competences" className="mt-3 font-medium"/>
+        <ul className="flex flex-wrap gap-2">
           {personalCompetences?.length > 0 ? (
             personalCompetences.map((competence) => (
-              <Badge key={objectIdToString(competence._id)} variant="secondary">
+              <Badge key={objectIdToString(competence._id)} variant="secondary" className="border-2 border-blue text-blue font-medium mt-1" bg-transparent>
                 {competence.title}
               </Badge>
             ))
