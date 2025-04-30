@@ -14,10 +14,12 @@ export default function AdminItemListAddButton({
   label,
   dialogTitle,
   dialogDesc,
+  maxLength = 50,
 }: {
   label: string;
   dialogTitle: string;
   dialogDesc: string;
+  maxLength?: number | null;
 }) {
   return (
     <Dialog>
@@ -36,7 +38,7 @@ export default function AdminItemListAddButton({
               id={`new${label}`}
               name={`new${label}`}
               placeholder={`${label} name`}
-              maxLength={50}
+              maxLength={maxLength === null ? undefined : maxLength}
               className="w-full"
             ></Input>
             <div className="flex w-full flex-row gap-4">

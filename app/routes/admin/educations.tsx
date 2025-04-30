@@ -20,7 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return educations;
 }
 
-export default function Admin({
+export default function AdminEducationsDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {

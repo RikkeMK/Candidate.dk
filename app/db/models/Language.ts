@@ -17,6 +17,7 @@ const languageSchema = new mongoose.Schema(
 // Infer TypeScript type for the schema
 export type LanguageType = InferSchemaType<typeof languageSchema> & {
   _id: Types.ObjectId;
+  title: string;
 };
 // Export the model
 export default model<LanguageType>("Language", languageSchema);

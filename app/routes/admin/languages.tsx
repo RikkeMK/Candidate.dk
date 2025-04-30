@@ -20,7 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return languages;
 }
 
-export default function Admin({
+export default function AdminLanguagesDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
