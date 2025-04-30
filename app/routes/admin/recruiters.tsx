@@ -115,7 +115,7 @@ export default function AdminRecruitersDashboard({
   const pageCount = Math.ceil(recruiters.length / pageSize);
   const recruitersToDisplay = recruiters.slice(
     currentPage * pageSize,
-    (currentPage + 1) * pageSize
+    (currentPage + 1) * pageSize,
   );
 
   const submit = useSubmit();
@@ -296,7 +296,7 @@ export default function AdminRecruitersDashboard({
           </TableBody>
         ))}
       </Table>
-      
+
       {/* Add pagination component */}
       {recruiters.length > pageSize && (
         <CustomPagination
