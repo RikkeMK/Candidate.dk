@@ -70,6 +70,10 @@ export async function action({
     token: token,
   });
   if (resetToken) {
-    await User.findOneAndUpdate({ _id: resetToken.userId }, { password });
+    const userToUpdate = await User.findOne({ _id: resetToken.userId });
+    if (userToUpdate) {
+      userToUpdate.password = password;
+      await userToUpdate.save();
+    }
   }
 }
