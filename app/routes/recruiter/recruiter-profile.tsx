@@ -496,9 +496,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                                         No skills listed
                                       </p>
                                     )}
-                                    <span className="text-sm text-gray-500">
-                                      % Match
-                                    </span>
                                   </div>
                                 </div>
                                 {/* Bookmark button */}
@@ -535,43 +532,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                                       }
                                     />
                                   </button>
-                                </div>
-                                <img
-                                  src={
-                                    candidate.userId.avatar ||
-                                    "/images/company-day.webp" ||
-                                    "/placeholder.svg"
-                                  }
-                                  alt={`${candidate.userId.firstName}'s avatar`}
-                                  className="top-center mb-4 h-80 w-full object-cover object-top lg:h-96 xl:h-80"
-                                />
-                                <div className="my-4 px-4">
-                                  <h3 className="text-lg font-semibold">
-                                    {candidate.userId.firstName}{" "}
-                                    {candidate.userId.lastName}
-                                  </h3>
-                                  <div className="mt-2">
-                                    <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
-                                      {candidate.skills &&
-                                      candidate.skills.length > 0 ? (
-                                        candidate.skills.map(
-                                          (skill: SkillType) => (
-                                            <Badge
-                                              key={skill.title}
-                                              variant="outline"
-                                              className="text-xs"
-                                            >
-                                              {skill.title}
-                                            </Badge>
-                                          ),
-                                        )
-                                      ) : (
-                                        <p className="text-sm text-gray-500">
-                                          No skills listed
-                                        </p>
-                                      )}
-                                    </div>
-                                  </div>
                                 </div>
                               </div>
                             </CardContent>
