@@ -1,9 +1,7 @@
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import AvatarComponent from "./AvatarComponent";
 import ExternalLinks from "./ExternalLinks";
-import EditButton from "~/components/EditButton";
-import EditButton from "~/components/EditButton";
 
 interface PersonalDetailsProps {
   avatar?: string;
