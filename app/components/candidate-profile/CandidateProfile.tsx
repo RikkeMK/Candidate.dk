@@ -95,7 +95,12 @@ export default function CandidateProfile({
         </div>
 
         <div className="order-2 md:hidden">
-          {isOwner && <ToggleProfileVisibility />}
+          {isOwner && (
+            <ToggleProfileVisibility
+              candidateId={objectIdToString(candidate._id)}
+              visible={candidate.visible}
+            />
+          )}
         </div>
 
         <div className="order-3 md:hidden">
@@ -167,7 +172,12 @@ export default function CandidateProfile({
               education={candidate?.educationId?.title}
             />
           </div>
-          {isOwner && <ToggleProfileVisibility />}
+          {isOwner && (
+            <ToggleProfileVisibility
+              candidateId={objectIdToString(candidate._id)}
+              visible={candidate.visible}
+            />
+          )}
           <Abilities
             editable={isOwner}
             candidateId={objectIdToString(candidate._id)}
