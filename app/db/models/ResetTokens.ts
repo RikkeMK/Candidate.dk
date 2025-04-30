@@ -21,4 +21,4 @@ export type ResetToken = InferSchemaType<typeof resetTokenSchema> & {
   _id: Types.ObjectId;
 };
 // Export the model
-export default model<ResetToken>("Education", resetTokenSchema);
+export default model<ResetToken>("ResetToken", resetTokenSchema);
