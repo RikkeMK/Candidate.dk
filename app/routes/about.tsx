@@ -35,10 +35,9 @@ export default function About() {
           free to reach out to us at{" "}
           <a
             className="hover:text-primaryHover underline"
-            href="mailto:dob@eaaa.dk"
+            href="mailto:contact@candidate.dk"
           >
-            {" "}
-            dob@eaaa.dk
+            contact@candidate.dk
           </a>{" "}
           with any thoughts or ideas you may have.
         </p>
