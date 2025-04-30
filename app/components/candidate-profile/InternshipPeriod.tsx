@@ -24,7 +24,7 @@ export default function InternshipPeriod({
     <div>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold">
-          {fullTime || partTime || start || end ? (
+          {start || end ? (
             <>
               Searching for an internship for{" "}
               {start
@@ -33,8 +33,10 @@ export default function InternshipPeriod({
                   : `spring ${new Date(start).getFullYear()}`
                 : "an upcoming term"}
             </>
+          ) : fullTime || partTime ? (
+            "Searching for a job"
           ) : (
-            "Not searching for an internship"
+            "Not searching for an internship or job"
           )}
         </h2>
         {editable && (
@@ -55,7 +57,9 @@ export default function InternshipPeriod({
 
         {(fullTime || partTime) && (
           <p>
-            <span className="font-medium">Also looking for: </span>{" "}
+            <span className="font-medium">
+              {start || end ? "Also looking for: " : "Looking for: "}
+            </span>
             {fullTime && "full time job"}
             {fullTime && partTime && ", "}
             {partTime && "part time job"}
