@@ -10,8 +10,9 @@ import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import type { Route } from "./+types/edit-recruiter";
 import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
-import { getUser } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import Benefit, { type BenefitType } from "~/db/models/Benefit";
+import Skill, { type SkillType } from "~/db/models/Skill";
 import SelectComboBox from "~/components/SelectComboBox";
 
 interface ContactPerson {
@@ -23,50 +24,58 @@ interface ContactPerson {
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
+  const user = await requireRecruiter(request);
   const { id } = params;
 
   const benefits = await Benefit.find({});
+  const skills = await Skill.find({});
 
   const mappedBenefits = benefits.map((benefit) => ({
     id: benefit._id.toString(),
     title: benefit.title || "", // Provide default empty string for null/undefined titles
   }));
 
-  const userId = await getUser(request);
+  const mappedSkills = skills.map((skill) => ({
+    id: skill._id.toString(),
+    title: skill.title || "", // Provide default empty string for null/undefined titles
+  }));
 
-  const user = await User.findById(userId);
-
-  if (!user) {
-    throw new Error("User not found");
-  }
-  const recruiter = await Recruiter.findById(id).populate("benefits");
-  if (!recruiter) {
-    throw new Error("Recruiter not found");
-  }
-
-  if (user._id.toString() !== recruiter.userId.toString()) {
-    throw new Error("User does not have permission to edit this recruiter");
-  }
+  const userId = await requireRecruiter(request);
 
   const profile = await Recruiter.findById(id)
     .populate<{ benefits: BenefitType[] }>("benefits")
+    .populate<{ skills: SkillType[] }>("skills")
     .populate<{ userId: UserType }>("userId")
     .lean();
 
+  if (!profile) {
+    throw new Error("Recruiter not found");
+  }
+
+  if (userId.toString() !== profile.userId.toString()) {
+    throw new Error("User does not have permission to edit this recruiter");
+  }
+
   // Extract benefit IDs for the SelectComboBox
   const benefitIds =
-    recruiter.benefits?.map((benefit: any) =>
+    profile.benefits?.map((benefit: any) =>
       benefit._id ? benefit._id.toString() : benefit.toString(),
     ) || [];
 
-  return { profile, mappedBenefits, benefitIds, id };
+  const skillIds =
+    profile.skills?.map((skill: any) =>
+      skill._id ? skill._id.toString() : skill.toString(),
+    ) || [];
+
+  return { profile, mappedBenefits, benefitIds, mappedSkills, skillIds, id };
 }
 
 export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
   const { id } = loaderData;
   const navigate = useNavigate();
 
-  const { profile, mappedBenefits, benefitIds } = loaderData;
+  const { profile, mappedBenefits, benefitIds, mappedSkills, skillIds } =
+    loaderData;
   const defaultValues = profile;
 
   // const defaultValues = loaderData.profile; // ✅ use loader data directly
@@ -231,6 +240,19 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
             />
           </Card>
 
+          <h2 className="mb-4 text-xl font-semibold">Skills</h2>
+          <Card className="p-6">
+            <SelectComboBox
+              items={mappedSkills || []}
+              maxItems={20}
+              placeholder="Select skills..."
+              name="skills"
+              label="Skills"
+              emptyText="No skills found"
+              defaultSelected={skillIds}
+            />
+          </Card>
+
           <h2 className="mb-4 text-xl font-semibold">Links</h2>
           <Card className="p-6">
             <div className="space-y-4">
@@ -263,16 +285,20 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
+  const currentUser = await requireRecruiter(request);
   const { id } = params;
 
   try {
-    const currentUser = await getUser(request);
-    if (!currentUser) return redirect("/signin");
     if (!id) throw new Error("Recruiter ID is missing");
 
     const formData = await request.formData();
     const selectedBenefits = formData
       .getAll("benefits")
+      .map((b) => b.toString())
+      .filter((id) => id.trim() !== ""); // Filter out empty strings
+
+    const selectedSkills = formData
+      .getAll("skills")
       .map((b) => b.toString())
       .filter((id) => id.trim() !== ""); // Filter out empty strings
 
@@ -314,6 +340,8 @@ export async function action({ params, request }: Route.ActionArgs) {
         selectedBenefits.length > 0
           ? selectedBenefits
           : existingRecruiter.benefits,
+      skills:
+        selectedSkills.length > 0 ? selectedSkills : existingRecruiter.skills,
       description: formData.get("description") || existingRecruiter.description,
       internDescription:
         formData.get("internDescription") ||

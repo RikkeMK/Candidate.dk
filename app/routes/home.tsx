@@ -103,6 +103,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     .populate<{ programs: ProgramType[] }>("programs")
     .lean();
 
+  // If anonymous is set in the URL, shuffle the candidates:
+  const isAnonymous = url.searchParams.has("anonymous");
+
+  if (isAnonymous && candidates.length > 1) {
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+  }
   /*===============================================
   =          Fetch Filter Data            =
   ===============================================*/
@@ -131,6 +140,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const navigation = useNavigation();
   // Reintroduce useSearchParams to pass to children for controlled state
   const [searchParams] = useSearchParams();
+  const isAnonymous = searchParams.has("anonymous");
 
   const isLoading = navigation.state === "loading"; // Use navigation state
 
@@ -170,7 +180,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                     key={objectIdToString(candidateItem._id)}
                     to={`/candidates/${objectIdToString(candidateItem._id)}`}
                   >
-                    <CandidateCard candidate={candidateItem} />
+                    <CandidateCard
+                      candidate={candidateItem}
+                      isAnonymous={isAnonymous}
+                    />
                   </Link>
                 ))}
               </div>

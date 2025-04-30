@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import type { MetaArgs } from "react-router";
-import { verifyAdmin } from "~/services/auth.server";
+import { requireAdmin } from "~/services/auth.server";
 
 export function meta({}: MetaArgs) {
   return [
@@ -16,12 +16,12 @@ export function meta({}: MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
   const programs = await Program.find().lean();
   return programs;
 }
 
-export default function Admin({
+export default function AdminProgramsDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
@@ -41,13 +41,6 @@ export default function Admin({
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
         <h1 className="mb-4 text-2xl font-bold text-gray-800">Programs</h1>
-        {/* display form submission result to user */}
-        {actionData?.error && (
-          <p className="text-destructive">{actionData.error}</p>
-        )}
-        {actionData?.success && (
-          <p className="text-green">{actionData.success}</p>
-        )}
 
         <AdminItemListAddButton
           label="program"
@@ -66,7 +59,7 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
 
   const label = "program";
   try {

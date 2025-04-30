@@ -5,7 +5,7 @@ import AdminItemList from "~/components/AdminItemList";
 import AdminItemListAddButton from "~/components/AdminItemListAddForm";
 import Education from "~/db/models/Education";
 import type { Route } from "./+types/skills";
-import { verifyAdmin } from "~/services/auth.server";
+import { requireAdmin } from "~/services/auth.server";
 
 export function meta({}: MetaArgs) {
   return [
@@ -15,12 +15,12 @@ export function meta({}: MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
   const educations = await Education.find().lean();
   return educations;
 }
 
-export default function Admin({
+export default function AdminEducationsDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
@@ -59,7 +59,7 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
 
   const label = "education";
   try {

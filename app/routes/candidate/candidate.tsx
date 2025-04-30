@@ -3,9 +3,8 @@ import type { UserType } from "~/db/models/User";
 import type { SkillType } from "~/db/models/Skill";
 import type { Route } from "./+types/candidate";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
-import Candidate from "~/db/models/Candidate";
-import { getUserFromSession } from "~/services/auth.server";
-import { redirect } from "react-router";
+import Candidate, { type PromptType } from "~/db/models/Candidate";
+import { requireUser } from "~/services/auth.server";
 import SimilarCandidates from "~/components/candidate-profile/SimilarCandidates";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
@@ -15,11 +14,10 @@ import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 ===============================================*/
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  const currentUser = await getUserFromSession(request);
-  if (!currentUser) {
-    return redirect("/signin");
-  }
+  const currentUser = await requireUser(request);
+
   const candidate = await Candidate.findById(params.id)
+    .populate<{ prompts: PromptType[] }>("prompts.question")
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
@@ -50,11 +48,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     () => Math.random() - 0.5,
   );
 
-  return { candidate, similarCandidates: shuffledSimilarCandidates };
+  return {
+    candidate,
+    similarCandidates: shuffledSimilarCandidates,
+    currentUser,
+  };
 }
 
 export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
-  const { candidate, similarCandidates } = loaderData;
+  const { candidate, similarCandidates, currentUser } = loaderData;
   return (
     <>
       <CandidateProfile
@@ -65,6 +67,7 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
         personalCompetences={candidate.personalCompetences}
         education={candidate.educationId}
         viewMode="public"
+        currentUser={currentUser}
       />
     </>
   );

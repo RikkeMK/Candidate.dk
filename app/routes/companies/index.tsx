@@ -17,6 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import CompanyCard from "~/components/recruiter/CompanyCard";
+import type { Route } from "../admin/+types/companies";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
@@ -63,7 +65,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
       break;
   }
 
-  const companies = await Recruiter.find(filter).sort(sortObj).exec();
+  const companies = await Recruiter.find(filter)
+    .sort(sortObj)
+    .populate({ path: "matchAgent", populate: "skills" });
 
   // Transform and enrich the company data
   const enrichedCompanies = companies.map((company) => {
@@ -102,6 +106,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     return {
       _id: company._id,
       companyName: company.companyName,
+      companyImage: company.companyImage,
       address: company.address,
       employmentTypes,
       internshipAvailable,
@@ -115,43 +120,38 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return Response.json({ companies: enrichedCompanies });
 }
 
-export default function FindCompaniesPage() {
-  const { companies } = useLoaderData() as {
-    companies: Array<{
-      _id: string;
-      companyName: string;
-      address?: { city?: string; postalCode?: string; street?: string };
-      employmentTypes?: string[];
-      internshipAvailable?: boolean;
-      internshipSeason?: string | null;
-      workLocation?: string;
-      skills?: string[];
-      description?: string;
-    }>;
-  };
-
+export default function FindCompaniesPage({
+  loaderData,
+}: Route.ComponentProps) {
+  const { companies } = loaderData;
   return (
-    <div className="p-6">
-      <h1 className="mb-6 text-2xl font-bold">Find Companies</h1>
+    <main className="m-2 max-w-6xl md:mx-auto">
+      <h1 className="py-6 text-2xl font-bold">Find Companies</h1>
 
-      <Form method="get" className="mb-6 space-y-4">
+      <Form
+        method="get"
+        className="mb-3 grid-cols-2 space-y-4 rounded-lg md:grid md:gap-4 md:space-y-0 lg:grid-cols-4"
+      >
         {/* 1) "search" field */}
         <div>
           <Label htmlFor="search">Search (Name, City, etc.)</Label>
           <Input name="search" id="search" placeholder="Type a keyword..." />
         </div>
 
-        <Select name="workLocation">
-          <SelectTrigger>
-            <SelectValue placeholder="Any" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="any">Any</SelectItem>
-            <SelectItem value="onsite">Onsite</SelectItem>
-            <SelectItem value="remote">Remote</SelectItem>
-            <SelectItem value="hybrid">Hybrid</SelectItem>
-          </SelectContent>
-        </Select>
+        <div>
+          <Label htmlFor="workLocation">Work Location</Label>
+          <Select name="workLocation">
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Any" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="any">Any</SelectItem>
+              <SelectItem value="onsite">Onsite</SelectItem>
+              <SelectItem value="remote">Remote</SelectItem>
+              <SelectItem value="hybrid">Hybrid</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
         <div>
           <Label htmlFor="postalCode">Postal code</Label>
@@ -159,57 +159,38 @@ export default function FindCompaniesPage() {
         </div>
 
         {/* 4) Sorting (Optional) */}
-        <Select name="sort">
-          <SelectTrigger>
-            <SelectValue placeholder="No Sort" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="none">No Sort</SelectItem>
-            <SelectItem value="newest">Newest</SelectItem>
-            <SelectItem value="name">Name (A-Z)</SelectItem>
-            <SelectItem value="zip">Postal Code</SelectItem>
-          </SelectContent>
-        </Select>
+        <div>
+          <Label htmlFor="sort">Sorting</Label>
 
-        <Button type="submit">Apply Filter</Button>
+          <Select name="sort">
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="No Sort" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No Sort</SelectItem>
+              <SelectItem value="newest">Newest</SelectItem>
+              <SelectItem value="name">Name (A-Z)</SelectItem>
+              <SelectItem value="zip">Postal Code</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <Button type="submit" className="max-w-fit">
+          Apply Filters
+        </Button>
       </Form>
+
+      <p className="mb-2 w-full text-center text-sm font-semibold opacity-75">
+        {companies.length} results
+      </p>
 
       {/* Show the found companies */}
       <section className="grid gap-4">
         {companies.map((company) => (
-          <div key={company._id} className="rounded border p-4">
-            <h2 className="text-lg font-bold">{company.companyName}</h2>
-            <p className="text-sm font-semibold">
-              {company.address?.city} {company.address?.postalCode}
-            </p>
-            <p className="text-sm">
-              {company.employmentTypes} - {company.workLocation}
-            </p>
-            <p className="text-sm">
-              {company.internshipAvailable
-                ? `Internship ${company.internshipSeason ? `(${company.internshipSeason} Season)` : "Available"}`
-                : ""}
-            </p>
-            <p>{company.description || "No description available."}</p>{" "}
-            {company.skills && company.skills.length > 0 && (
-              <div className="mt-2">
-                <p className="text-sm font-semibold">Skills:</p>
-                <div className="flex flex-wrap gap-2">
-                  {company.skills.map((skill, index) => (
-                    <span
-                      key={index}
-                      className="rounded bg-gray-200 px-2 py-1 text-xs"
-                    >
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          <CompanyCard company={company} />
         ))}
       </section>
-    </div>
+    </main>
   );
 }
 

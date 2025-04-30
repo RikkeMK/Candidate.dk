@@ -6,6 +6,7 @@ export const promptsSchema = new mongoose.Schema(
       type: String,
       required: [true, "A prompt must have a question"],
       trim: true,
+      maxlength: [100, "A prompt cannot be longer than 100 characters"],
     },
   },
   { timestamps: true },
