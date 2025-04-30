@@ -59,7 +59,7 @@ export default function InternshipPeriod({
         {!(fullTime || partTime || start || end) && (
           <Link
             to="edit-internship-period"
-            className="mt-6 flex items-center gap-2 text-gray-400 hover:text-black"
+            className="mt-2 flex items-center gap-2 text-gray-400 hover:text-black"
             preventScrollReset
           >
             <CirclePlus />
