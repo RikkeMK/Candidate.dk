@@ -12,17 +12,17 @@ import { Button } from "./ui/button";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-interface DeleteBookmarkForm1Props {
+interface DeleteBookmarkFormProps {
   itemId: string;
   prev?: string;
   onBookmarkRemoved?: () => void;
 }
 
-export default function DeleteBookmarkForm1({
+export default function DeleteBookmarkForm({
   itemId,
   prev,
   onBookmarkRemoved,
-}: DeleteBookmarkForm1Props) {
+}: DeleteBookmarkFormProps) {
   let fetcher = useFetcher();
   let busy = fetcher.state !== "idle";
   const [open, setOpen] = useState(false);

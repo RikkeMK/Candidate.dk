@@ -4,7 +4,7 @@ import { objectIdToString } from "~/lib/objectId";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
-import DeleteBookmarkForm1 from "./DeleteBookmarkForm1";
+import DeleteBookmarkForm from "./DeleteBookmarkForm";
 
 interface RecruiterCandidateCardProps {
   candidate: {
@@ -56,10 +56,10 @@ export default function RecruiterCandidateCard({
         </div>
       </Link>
       <div>
-        <DeleteBookmarkForm1
+        <DeleteBookmarkForm
           itemId={candidate.id || objectIdToString(candidate._id)}
           prev={candidate.userId.firstName || "this candidate"}
-        ></DeleteBookmarkForm1>
+        ></DeleteBookmarkForm>
       </div>
     </div>
   );

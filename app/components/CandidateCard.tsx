@@ -11,7 +11,7 @@ import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { CandidateType } from "~/db/models/Candidate";
 import { objectIdToString } from "~/lib/objectId";
-import DeleteBookmarkForm1 from "./DeleteBookmarkForm1";
+import DeleteBookmarkForm from "./DeleteBookmarkForm";
 
 function formatDate(date: Date): string {
   // Use ISO format YYYY-MM-DD which is consistent between server and client
@@ -94,7 +94,7 @@ export default function CandidateCard({
         <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
           <div className="absolute top-4 right-4 z-20">
             {candidate.isBookmarked ? (
-              <DeleteBookmarkForm1
+              <DeleteBookmarkForm
                 itemId={candidateId || objectIdToString(candidateId)}
                 prev={candidate.userId.firstName || "this candidate"}
               />
@@ -150,7 +150,7 @@ export default function CandidateCard({
         {/* Update mobile bookmark button */}
         <div className="absolute top-4 right-4 z-20">
           {candidate.isBookmarked ? (
-            <DeleteBookmarkForm1
+            <DeleteBookmarkForm
               itemId={candidateId || objectIdToString(candidateId)}
               prev={candidate.userId.firstName || "this candidate"}
             />
