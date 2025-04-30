@@ -45,21 +45,6 @@ export default function CandidateCard({
 }: CandidateCardProps) {
   const fetcher = useFetcher();
 
-  // Initialize the isBookmarked state from props
-  const [isBookmarked, setIsBookmarked] = useState(
-    candidate.isBookmarked || false,
-  );
-
-  // Update isBookmarked state when the fetcher returns data
-  useEffect(() => {
-    if (fetcher.data && fetcher.state === "idle") {
-      // If the response contains isBookmarked, update our local state
-      if (fetcher.data.ok !== undefined) {
-        setIsBookmarked(fetcher.data.isBookmarked);
-      }
-    }
-  }, [fetcher.data, fetcher.state]);
-
   // --- Transform raw data for display ---
   const candidateName = isAnonymous ? "Anonymous" : candidate.userId?.firstName;
   const positionTitle = candidate.educationId?.title;
@@ -108,14 +93,10 @@ export default function CandidateCard({
         </div>
         <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
           <div className="absolute top-4 right-4 z-20">
-            {isBookmarked ? (
+            {candidate.isBookmarked ? (
               <DeleteBookmarkForm1
                 itemId={candidateId || objectIdToString(candidateId)}
                 prev={candidate.userId.firstName || "this candidate"}
-                onBookmarkRemoved={() => {
-                  // Update local state when bookmark is removed
-                  setIsBookmarked(false);
-                }}
               />
             ) : (
               <fetcher.Form
@@ -168,7 +149,7 @@ export default function CandidateCard({
       <CardContent className="relative flex h-full flex-col p-4 sm:hidden">
         {/* Update mobile bookmark button */}
         <div className="absolute top-4 right-4 z-20">
-          {isBookmarked ? (
+          {candidate.isBookmarked ? (
             <DeleteBookmarkForm1
               itemId={candidateId || objectIdToString(candidateId)}
               prev={candidate.userId.firstName || "this candidate"}

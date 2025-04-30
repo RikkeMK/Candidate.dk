@@ -1,11 +1,9 @@
-import mongoose from "mongoose";
 import { getUser } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 import type { Route } from "./+types/toggleBookmark";
 
 export async function action({ request, params }: Route.ActionArgs) {
-  console.log("Toggle Bookmark Action");
   // Get the candidate ID from the URL params
   const { id } = params;
   if (!id) {
