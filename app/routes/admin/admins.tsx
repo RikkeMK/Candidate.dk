@@ -26,9 +26,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 // Main Admin Component
-export default function Admins({ loaderData }: Route.ComponentProps) {
+export default function AdminUsersDashboard({ loaderData }: Route.ComponentProps) {
   const admins = loaderData;
-
+    
   return (
     <div className="h-full w-full p-6">
       <div className="w-full">

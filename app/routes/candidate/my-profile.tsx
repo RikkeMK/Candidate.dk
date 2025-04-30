@@ -1,5 +1,4 @@
 import Candidate from "~/db/models/Candidate";
-import type { CandidateType } from "~/db/models/Candidate";
 import CandidateProfile, {
   type ViewMode,
 } from "~/components/candidate-profile/CandidateProfile";
@@ -11,6 +10,7 @@ import type { ProgramType } from "~/db/models/Program";
 import type { UserType } from "~/db/models/User";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { Route } from "./+types/my-profile";
+import { type PromptType } from "~/db/models/Prompt";
 
 /*===============================================
 =          Profile page for a candidate          =
@@ -20,6 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await requireCandidate(request);
 
   const candidate = await Candidate.findOne({ userId: currentUser._id })
+    .populate<{ prompts: PromptType[] }>("prompts.question")
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
@@ -32,6 +33,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!candidate) {
     return redirect("/onboarding/candidate-info");
   }
+
   // Get all candidate IDs with matching skills, sorted by most skills in common
   const candidateSkillIds = candidate.skills.map((skill) => skill._id);
   const candidatesWithMatchingSkills = await Candidate.aggregate([

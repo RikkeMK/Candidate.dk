@@ -9,16 +9,17 @@ import {
 import DeleteItemForm from "./DeleteItemForm";
 import EditItemForm from "./EditItemForm";
 import { objectIdToString } from "~/lib/objectId";
-import { toast } from "sonner";
 
 export default function AdminItemList({
   list,
   location,
   title,
+  maxLength,
 }: {
   list: Array<any>;
   location: string;
   title: string;
+  maxLength?: number;
 }) {
   return (
     <Table>
@@ -35,12 +36,13 @@ export default function AdminItemList({
           >
             <TableCell className="flex flex-row place-content-between">
               {/* item.question can be removed once db uses only the new format */}
-              <p className="capitalize">{item.title || item.question}</p>
+              <p>{item.title || item.question}</p>
               <div className="flex flex-row gap-2">
                 <EditItemForm
                   itemId={objectIdToString(item._id)}
                   location={location}
                   prev={item.title}
+                  maxLength={maxLength}
                 ></EditItemForm>
                 <DeleteItemForm
                   itemId={objectIdToString(item._id)}
