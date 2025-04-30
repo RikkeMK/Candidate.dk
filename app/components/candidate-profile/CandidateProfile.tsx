@@ -23,6 +23,7 @@ import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { LanguageType } from "~/db/models/Language";
 import type { PromptType } from "~/db/models/Prompt";
+import EditButton from "../EditButton";
 
 export type ViewMode = "public" | "owner";
 
@@ -88,7 +89,14 @@ export default function CandidateProfile({
   return (
     <>
       <div className="relative">
-        <CoverImage src="https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg" />
+        <CoverImage
+          src={
+            candidate?.userId?.cover ||
+            "https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg"
+          }
+          alt={`${candidate?.userId?.firstName}'s cover image`}
+          isOwner={isOwner}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-6 p-4 md:mx-8 md:grid-cols-[1fr_1.5fr] lg:mx-40 lg:grid-cols-[1fr_2fr_1fr]">
@@ -104,6 +112,9 @@ export default function CandidateProfile({
             postalCode={candidate?.postalCode}
             portfolioLink={candidate?.portfolioLink}
             externalLinks={candidate?.externalLinks}
+            editable={isOwner}
+            avatar={candidate?.userId?.avatar ?? undefined}
+            viewMode={viewMode}
             editable={isOwner}
           />
         </div>
@@ -190,6 +201,9 @@ export default function CandidateProfile({
               postalCode={candidate?.postalCode}
               portfolioLink={candidate?.portfolioLink}
               externalLinks={candidate?.externalLinks}
+              editable={isOwner}
+              avatar={candidate?.userId?.avatar}
+              viewMode={viewMode}
               editable={isOwner}
             />
           </div>

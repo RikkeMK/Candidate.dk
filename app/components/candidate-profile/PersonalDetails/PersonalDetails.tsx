@@ -1,8 +1,7 @@
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import AvatarComponent from "./AvatarComponent";
 import ExternalLinks from "./ExternalLinks";
-import EditButton from "~/components/EditButton";
 
 interface PersonalDetailsProps {
   avatar?: string;
@@ -16,6 +15,7 @@ interface PersonalDetailsProps {
   portfolioLink?: string | null;
   externalLinks?: string[];
   editable?: boolean;
+  viewMode?: "public" | "owner";
 }
 
 export default function PersonalDetails({
@@ -29,17 +29,24 @@ export default function PersonalDetails({
   postalCode,
   portfolioLink,
   externalLinks = [],
-  editable,
+  editable = false,
+  viewMode = "public", // Default to public if not specified
 }: PersonalDetailsProps) {
+  // Determine if the current user is the owner of the profile
+  const isOwner = viewMode === "owner";
+
   return (
     <div className="relative pt-20">
-      <Card className="relative px-6 pt-16 pb-6 text-center">
-        <AvatarComponent
-          avatar={avatar}
-          alt={`${firstName || ""} ${lastName || ""}`}
-        />
-        <div className="absolute top-5 right-6 z-10 ml-2 flex justify-end">
-          {editable && <EditButton to="general" title="Edit general info" />}
+      <Card className="relative px-6 pt-20 pb-6 text-center">
+        {/* Main edit button for card */}
+
+        {/* Avatar section with edit button */}
+        <div className="relative overflow-visible">
+          <AvatarComponent
+            avatar={avatar}
+            alt={`${firstName || ""} ${lastName || ""}'s avatar`}
+            isOwner={isOwner} // Pass isOwner explicitly
+          />
         </div>
 
         <CardHeader className="mt-8 pb-0">

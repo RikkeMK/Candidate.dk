@@ -84,6 +84,8 @@ export default [
       "routes/candidate/edit/edit-get-to-know-me.tsx",
     ),
     route("edit-video", "routes/candidate/edit/edit-video.tsx"),
+    route("edit-avatarimage", "routes/candidate/edit/edit-avatarimage.tsx"),
+    route("edit-coverimage", "routes/candidate/edit/edit-coverimage.tsx"),
     route(
       "edit-internship-period",
       "routes/candidate/edit/edit-internship-period.tsx",
