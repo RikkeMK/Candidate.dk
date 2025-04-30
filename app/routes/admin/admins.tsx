@@ -23,12 +23,16 @@ export function meta({}: MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
+  const admins = await User.find({ role: "admin" }).lean();
+  return admins;
 }
 
 // Main Admin Component
-export default function AdminUsersDashboard({ loaderData }: Route.ComponentProps) {
+export default function AdminUsersDashboard({
+  loaderData,
+}: Route.ComponentProps) {
   const admins = loaderData;
-    
+
   return (
     <div className="h-full w-full p-6">
       <div className="w-full">
