@@ -1,4 +1,4 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 
 export const promptsSchema = new mongoose.Schema(
   {
@@ -13,11 +13,7 @@ export const promptsSchema = new mongoose.Schema(
 
 // Infer TypeScript type for the schema
 export type PromptType = InferSchemaType<typeof promptsSchema> & {
-  question?: {
-    _id: string; // Ensure this matches the actual type
-    title: string; // Ensure this matches the actual type
-  };
-  answer?: string;
+  _id: Types.ObjectId;
 };
 // Export the model
 export default model<PromptType>("Prompt", promptsSchema);

@@ -18,9 +18,6 @@ import { requireCandidate } from "~/services/auth.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
-  if (!user) {
-    return redirect("/signin");
-  }
 
   const candidate = await Candidate.findOne({ userId: user._id }).lean();
   const prompts = await Prompt.find().lean();
@@ -100,11 +97,7 @@ export default function EditGetToKnowMeDialog({
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const user = await getUserFromSession(request);
-
-  if (!user) {
-    return redirect("/signin");
-  }
+  const user = await requireCandidate(request);
 
   try {
     const formData = await request.formData();

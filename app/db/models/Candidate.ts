@@ -149,5 +149,13 @@ export type TimelineItemType = InferSchemaType<typeof timelineSchema> & {
   _id: Types.ObjectId | string;
 };
 
+export type PromptType = InferSchemaType<typeof promptSchema> & {
+  question?: {
+    _id: string;
+    title: string;
+  };
+  answer?: string;
+};
+
 // Export the model
 export default model<CandidateType>("Candidate", candidateSchema);
