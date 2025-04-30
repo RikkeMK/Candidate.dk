@@ -278,7 +278,7 @@ export default function AdminRecruitersDashboard({
               <TableCell>
                 <Switch
                   checked={recruiter.blocked}
-                  variant={"destructive"}
+                  variant="destructive"
                   onCheckedChange={(checked) => {
                     switchFetcher.submit(
                       {

@@ -68,7 +68,7 @@ export default function AdminCandidatesDashboard({
   const candidates = loaderData;
   const [nameFilter, setNameFilter] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const visibilityFetcher = useFetcher();
+  const switchFetcher = useFetcher();
 
   // Simulate loading for demonstration purposes
   useEffect(() => {
@@ -279,6 +279,7 @@ export default function AdminCandidatesDashboard({
               <TableHead>Education</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Visible</TableHead>
+              <TableHead>Blocked</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -307,11 +308,28 @@ export default function AdminCandidatesDashboard({
                   <Switch
                     checked={candidate.visible}
                     onCheckedChange={(checked) => {
-                      visibilityFetcher.submit(
+                      switchFetcher.submit(
                         { visible: checked },
                         {
                           method: "post",
                           action: `/admin/toggle-visibility/${objectIdToString(
+                            candidate._id,
+                          )}`,
+                        },
+                      );
+                    }}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Switch
+                    checked={candidate.blocked}
+                    variant="destructive"
+                    onCheckedChange={(checked) => {
+                      switchFetcher.submit(
+                        { blocked: checked },
+                        {
+                          method: "post",
+                          action: `/admin/toggle-blocked/${objectIdToString(
                             candidate._id,
                           )}`,
                         },
