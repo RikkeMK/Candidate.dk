@@ -31,7 +31,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     .populate<{ userId: UserType }>("userId")
     .populate<{ languages: LanguageType[] }>("languages")
     .lean();
-  console.log(candidate);
 
   if (!candidate) {
     return redirect("/onboarding/candidate-info");
