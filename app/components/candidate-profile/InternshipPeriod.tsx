@@ -1,4 +1,6 @@
+import { Link } from "react-router";
 import EditButton from "../EditButton";
+import { CirclePlus } from "lucide-react";
 
 export default function InternshipPeriod({
   fullTime,
@@ -38,10 +40,13 @@ export default function InternshipPeriod({
       </div>
 
       <div className="my-2 text-sm">
-        <p>
-          <span className="font-medium">Internship Period: </span>
-          {formatDate(start)} - {formatDate(end)}
-        </p>
+        {(start || end) && (
+          <p>
+            <span className="font-medium">Internship Period: </span>
+            {formatDate(start)} - {formatDate(end)}
+          </p>
+        )}
+
         {(fullTime || partTime) && (
           <p>
             <span className="font-medium">Also looking for: </span>{" "}
@@ -49,6 +54,19 @@ export default function InternshipPeriod({
             {fullTime && partTime && ", "}
             {partTime && "part time job"}
           </p>
+        )}
+
+        {!(fullTime || partTime || start || end) && (
+          <Link
+            to="edit-internship-period"
+            className="mt-6 flex items-center gap-2 text-gray-400 hover:text-black"
+            preventScrollReset
+          >
+            <CirclePlus />
+            <p className="text-sm font-medium">
+              Choose internship period or full/part-time.
+            </p>
+          </Link>
         )}
       </div>
     </div>
