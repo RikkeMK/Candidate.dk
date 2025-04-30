@@ -22,10 +22,18 @@ export default function InternshipPeriod({
     <div>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold">
-          Searching for an internship for fall 2025
+          Searching for an internship for{" "}
+          {start
+            ? new Date(start).getMonth() >= 6
+              ? `fall ${new Date(start).getFullYear()}`
+              : `spring ${new Date(start).getFullYear()}`
+            : "an upcoming term"}
         </h2>
         {editable && (
-          <EditButton to="edit-internship-period" title="Edit skills" />
+          <EditButton
+            to="edit-internship-period"
+            title="Edit Internship period"
+          />
         )}
       </div>
 
