@@ -4,30 +4,46 @@ import { Button } from "~/components/ui/button";
 import User from "~/db/models/User";
 
 import ResetToken from "~/db/models/ResetToken";
+import { useEffect, useState } from "react";
+import type { Route } from "./+types/forgot-password";
 
-export default function ForgotPassword() {
+export default function ForgotPassword({ actionData }: Route.ComponentProps) {
+  const [sent, setSent] = useState(false);
+  useEffect(() => {
+    if (actionData?.success) {
+      setSent(true);
+    }
+  }, [actionData]);
   return (
-    <div className="mx-auto w-11/12 max-w-md pt-20">
+    <main className="mx-auto max-w-md pt-20">
       <h1 className="text-center text-2xl font-bold">Forgot Password</h1>
       {/* Forgot password form */}
-
-      <Form method="post">
-        <label className="block">
-          Email
-          <Input
-            type="email"
-            name="email"
-            placeholder="Email"
-            className="w-full"
-          />
-        </label>
-        <div className="mt-4 w-full">
-          <Button type="submit" className="w-full">
-            Send Reset Link
-          </Button>
+      {!sent ? (
+        <Form method="post">
+          <label className="block">
+            Email
+            <Input
+              type="email"
+              name="email"
+              placeholder="Email"
+              className="w-full"
+            />
+          </label>
+          <div className="mt-4 w-full">
+            <Button type="submit" className="w-full">
+              Send Reset Link
+            </Button>
+          </div>
+        </Form>
+      ) : (
+        <div>
+          <p>
+            Your password reset email has been sent. Check your email for a
+            reset link
+          </p>
         </div>
-      </Form>
-    </div>
+      )}
+    </main>
   );
 }
 
@@ -45,6 +61,6 @@ export async function action({ request }: { request: Request }) {
     token: uuid,
     expireAt: expire,
   });
-  console.log(user);
-  console.log(uuid);
+
+  return { success: "Email sent" };
 }
