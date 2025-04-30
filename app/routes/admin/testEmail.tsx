@@ -6,6 +6,7 @@ import { sendEmail } from "~/services/email/email.server";
 import { useEffect } from "react";
 
 export default function TestEmail({ actionData }: Route.ComponentProps) {
+  const uuid = crypto.randomUUID();
   useEffect(() => {
     if (actionData?.success) {
       toast.success(actionData.success);
@@ -28,6 +29,7 @@ export default function TestEmail({ actionData }: Route.ComponentProps) {
         <input type="text" name="message" className="border"></input>
         <Button>Send</Button>
       </Form>
+      <p>Random UUID: {uuid}</p>
     </main>
   );
 }

@@ -33,7 +33,7 @@ export function PasswordReset({
       </Text>
       <Button
         href={`http://candidate.dk/reset-password?token=${resetToken}`}
-        className="bg-primary rounded-[6px] px-6 py-[14px] font-medium text-white"
+        className="bg-primary rounded-full px-6 py-4 font-medium text-white"
       >
         Reset password
       </Button>
