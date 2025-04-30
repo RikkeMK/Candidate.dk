@@ -1,4 +1,3 @@
-// routes/candidate/edit/edit-coverimage.tsx
 import {
   useNavigate,
   Form,
@@ -17,20 +16,21 @@ import { Button } from "~/components/ui/button";
 import { useState } from "react";
 import { requireCandidate } from "~/services/auth.server";
 import { ImageIcon } from "lucide-react";
-import fs from "node:fs";
-import path from "node:path";
-import { v4 as uuidv4 } from "uuid";
 import User from "~/db/models/User";
 import type { Route } from "./+types/edit-coverimage";
+import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
+import { uploadImage } from "~/services/fileHandler/cloudinary-upload.server";
+import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const candidate = await requireCandidate(request);
-
-  return { candidate };
+  const user = await requireCandidate(request);
+  if (!user) return redirect("/signin");
+  return { user };
 }
+// ...existing code...
 
 export default function EditCoverImage({ loaderData }: Route.ComponentProps) {
-  const { candidate } = loaderData;
+  const { user } = loaderData;
   const navigate = useNavigate();
   const [fileName, setFileName] = useState<string | null>(null);
   const actionData = useActionData<{ errors?: { message?: string } }>();
@@ -47,77 +47,125 @@ export default function EditCoverImage({ loaderData }: Route.ComponentProps) {
           <DialogTitle className="text-2xl font-bold">Cover Image</DialogTitle>
         </DialogHeader>
 
-        <Form method="post" encType="multipart/form-data">
-          <div className="space-y-6">
-            <div className="mb-6">
-              <div className="relative h-40 w-full overflow-hidden rounded-lg border-2 border-dashed border-gray-300 bg-gray-50">
-                {candidate.cover ? (
-                  <img
-                    src={candidate.cover}
-                    alt="Current cover"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center">
-                    <ImageIcon className="h-16 w-16 text-gray-400" />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="mb-4">
-              <p className="mb-2 font-medium">Choose an image file</p>
-              <div className="rounded-md border border-gray-200 p-0">
-                <label
-                  htmlFor="cover-upload"
-                  className="flex w-full cursor-pointer items-center overflow-hidden"
-                >
-                  <div className="border-r border-gray-200 px-4 py-2">
-                    <span className="text-sm font-medium">Choose file</span>
-                  </div>
-                  <div className="overflow-hidden px-4 py-2 text-sm text-ellipsis whitespace-nowrap text-gray-500">
-                    {fileName || "No file chosen"}
-                  </div>
-                  <Input
-                    type="file"
-                    id="cover-upload"
-                    name="cover"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleFileChange}
-                  />
-                </label>
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <p className="mb-2 font-medium">Or enter an image URL</p>
-              <Input
-                type="url"
-                name="coverUrl"
-                placeholder="Paste an image URL here"
-                className="bg-transparent"
+        <div className="mb-6">
+          <div className="relative h-40 w-full overflow-hidden rounded-lg border-2 border-dashed border-gray-300 bg-gray-50">
+            {user.cover ? (
+              <img
+                src={user.cover}
+                alt="Current cover"
+                className="h-full w-full object-cover"
               />
-            </div>
-
-            {actionData?.errors?.message && (
-              <div className="text-sm text-red-500">
-                {actionData.errors.message}
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <ImageIcon className="h-16 w-16 text-gray-400" />
               </div>
             )}
-
-            <div className="flex justify-between">
-              <Button type="submit">Update Cover Image</Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => navigate("/my-profile")}
-              >
-                Cancel
-              </Button>
-            </div>
           </div>
-        </Form>
+        </div>
+
+        {user.cover ? (
+          <div className="flex justify-between">
+            <Form method="post" encType="multipart/form-data">
+              <div className="space-y-4">
+                <p className="mb-2 font-medium">Choose a new image file</p>
+                <div className="rounded-md border border-gray-200 p-0">
+                  <label
+                    htmlFor="cover-upload"
+                    className="flex w-full cursor-pointer items-center overflow-hidden"
+                  >
+                    <div className="border-r border-gray-200 px-4 py-2">
+                      <span className="text-sm font-medium">Choose file</span>
+                    </div>
+                    <div className="overflow-hidden px-4 py-2 text-sm text-ellipsis whitespace-nowrap text-gray-500">
+                      {fileName || "No file chosen"}
+                    </div>
+                    <Input
+                      type="file"
+                      id="cover-upload"
+                      name="cover"
+                      accept=".jpg, .jpeg, .png, .webp"
+                      className="hidden"
+                      onChange={handleFileChange}
+                    />
+                  </label>
+                </div>
+
+                {actionData?.errors?.message && (
+                  <div className="text-sm text-red-500">
+                    {actionData.errors.message}
+                  </div>
+                )}
+
+                <div className="flex justify-between gap-4">
+                  <Button type="submit">Update Cover Image</Button>
+
+                  <div className="flex gap-3">
+                    <Form method="post" encType="multipart/form-data">
+                      <input type="hidden" name="action" value="remove" />
+                      <Button type="submit" variant="destructive">
+                        Remove Cover
+                      </Button>
+                    </Form>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => navigate("/my-profile")}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </Form>
+          </div>
+        ) : (
+          <Form method="post" encType="multipart/form-data">
+            <div className="space-y-6">
+              <div className="mb-4">
+                <p className="mb-2 font-medium">Choose an image file</p>
+                <div className="rounded-md border border-gray-200 p-0">
+                  <label
+                    htmlFor="cover-upload"
+                    className="flex w-full cursor-pointer items-center overflow-hidden"
+                  >
+                    <div className="border-r border-gray-200 px-4 py-2">
+                      <span className="text-sm font-medium">Choose file</span>
+                    </div>
+                    <div className="overflow-hidden px-4 py-2 text-sm text-ellipsis whitespace-nowrap text-gray-500">
+                      {fileName || "No file chosen"}
+                    </div>
+                    <Input
+                      type="file"
+                      id="cover-upload"
+                      name="cover"
+                      accept=".jpg, .jpeg, .png, .webp"
+                      className="hidden"
+                      onChange={handleFileChange}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {actionData?.errors?.message && (
+                <div className="text-sm text-red-500">
+                  {actionData.errors.message}
+                </div>
+              )}
+
+              <div className="flex justify-between">
+                <Button type="submit">Upload Cover Image</Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate("/my-profile")}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </Form>
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -128,63 +176,79 @@ export async function action({ request }: Route.ActionArgs) {
   if (!user) return new Response("Unauthorized", { status: 401 });
 
   try {
-    const formData = await request.formData();
-    const coverFile = formData.get("cover") as File;
-    const coverUrl = formData.get("coverUrl") as string;
+    // Check for removal action first
+    const clone = request.clone();
+    const formData = await clone.formData();
+    const action = formData.get("action");
 
-    if ((!coverFile || coverFile.size === 0) && !coverUrl) {
-      return redirect("/my-profile");
-    }
+    // Handle cover removal
+    if (action === "remove" && user.cover) {
+      try {
+        const publicId = extractPublicIdFromUrl(user.cover);
+        if (publicId) {
+          await deleteFile(publicId, "covers");
+        }
 
-    let uploadedCoverUrl = null;
-
-    if (coverFile && coverFile.size > 0) {
-      if (coverFile.size > 10485760) {
-        // 10MB limit for cover images
-        return {
-          errors: { message: "Image file is too large. Maximum size is 10MB." },
-        };
+        // Update database to remove the cover reference
+        await User.findByIdAndUpdate(user._id, { cover: null });
+        return redirect("/my-profile");
+      } catch (err) {
+        console.error("Error removing cover image:", err);
+        return { errors: { message: "Failed to remove the cover image." } };
       }
+    }
 
-      if (!coverFile.type.startsWith("image/")) {
-        return { errors: { message: "File must be an image." } };
+    // Define the upload handler for Cloudinary
+    const uploadHandler = async (fileUpload: FileUpload) => {
+      if (fileUpload.fieldName === "cover") {
+        const uploadResult = await uploadImage(fileUpload, "covers");
+        return uploadResult.secure_url;
       }
+    };
 
-      uploadedCoverUrl = await uploadCoverImage(coverFile);
-    } else if (coverUrl) {
-      uploadedCoverUrl = coverUrl;
+    // Parse form data with upload handler for Cloudinary
+    const parsedFormData = await parseFormData(request, uploadHandler);
+
+    // Get the URL from file upload
+    let fileUploadUrl = parsedFormData.get("cover") as string | null;
+
+    // If no file was uploaded, return an error
+    if (!fileUploadUrl) {
+      return {
+        errors: {
+          message: "Please select an image file to upload.",
+        },
+      };
     }
 
-    if (uploadedCoverUrl) {
-      await User.findByIdAndUpdate(user._id, { cover: uploadedCoverUrl });
+    // Delete the old cover if it exists
+    if (user.cover) {
+      const publicId = extractPublicIdFromUrl(user.cover);
+      if (publicId) {
+        try {
+          await deleteFile(publicId, "covers");
+        } catch (error) {
+          console.error("Error deleting old cover:", error);
+          // Continue even if deletion fails
+        }
+      }
     }
 
+    // Update the user with the new cover URL
+    await User.findByIdAndUpdate(user._id, { cover: fileUploadUrl });
     return redirect("/my-profile");
   } catch (error) {
     console.error("Error updating cover image:", error);
-    return { errors: { message: "Failed to update cover image." } };
+    return {
+      errors: { message: error.message || "Failed to update cover image." },
+    };
   }
 }
 
-async function uploadCoverImage(file: File) {
-  try {
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const fileExtension = file.name.split(".").pop() || "jpg";
-    const fileName = `${uuidv4()}.${fileExtension}`;
-
-    const publicPath = path.join(process.cwd(), "public");
-    const uploadDir = path.join(publicPath, "uploads", "covers");
-    const filePath = path.join(uploadDir, fileName);
-
-    if (!fs.existsSync(uploadDir)) {
-      await fs.promises.mkdir(uploadDir, { recursive: true });
-    }
-
-    await fs.promises.writeFile(filePath, buffer);
-    return `/uploads/covers/${fileName}`;
-  } catch (error) {
-    console.error("Error uploading file:", error);
-    throw new Error("Failed to upload cover image");
-  }
+// Helper function moved to top level for reuse
+function extractPublicIdFromUrl(url: string) {
+  const match = url.match(
+    /\/(?:v\d+\/)?([^\/]+\/[^\/\.]+)(?:\.[a-zA-Z0-9]+)?$/,
+  );
+  return match ? match[1] : null;
 }
