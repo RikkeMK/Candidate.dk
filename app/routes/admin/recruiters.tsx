@@ -237,7 +237,7 @@ export default function AdminRecruitersDashboard({
             <TableHead>Contact Person</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Visible</TableHead>
-            <TableHead>Bloked</TableHead>
+            <TableHead>Blocked</TableHead>
             <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
