@@ -1,5 +1,4 @@
 import type { MetaArgs } from "react-router";
-import type { Route } from "../+types/home";
 import { requireAdmin } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
@@ -12,24 +11,7 @@ import {
   GraduationCapIcon,
   BuildingIcon,
 } from "lucide-react";
-
-// Define the specific props type for this component
-interface AdminComponentProps {
-  loaderData: {
-    totalCandidates: number;
-    publicCandidates: number;
-    privateCandidates: number;
-    educationStats: {
-      _id: string;
-      title: string;
-      count: number;
-    }[];
-    internshipCandidates: number;
-    partTimeCandidates: number;
-    fullTimeCandidates: number;
-    totalCompanies: number;
-  };
-}
+import type { Route } from "./+types/admin";
 
 export function meta({}: MetaArgs) {
   return [
@@ -97,7 +79,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   };
 }
 
-export default function Admin({ loaderData }: AdminComponentProps) {
+export default function Admin({ loaderData }: Route.ComponentProps) {
   const {
     totalCandidates,
     publicCandidates,
