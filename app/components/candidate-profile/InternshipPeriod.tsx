@@ -1,4 +1,6 @@
+import { Link } from "react-router";
 import EditButton from "../EditButton";
+import { CirclePlus } from "lucide-react";
 
 export default function InternshipPeriod({
   fullTime,
@@ -22,12 +24,20 @@ export default function InternshipPeriod({
     <div>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold">
-          Searching for an internship for{" "}
-          {start
-            ? new Date(start).getMonth() >= 6
-              ? `fall ${new Date(start).getFullYear()}`
-              : `spring ${new Date(start).getFullYear()}`
-            : "an upcoming term"}
+          {start || end ? (
+            <>
+              Searching for an internship for{" "}
+              {start
+                ? new Date(start).getMonth() >= 6
+                  ? `fall ${new Date(start).getFullYear()}`
+                  : `spring ${new Date(start).getFullYear()}`
+                : "an upcoming term"}
+            </>
+          ) : fullTime || partTime ? (
+            "Searching for a job"
+          ) : (
+            "Not searching for an internship or job"
+          )}
         </h2>
         {editable && (
           <EditButton
@@ -38,17 +48,35 @@ export default function InternshipPeriod({
       </div>
 
       <div className="my-2 text-sm">
-        <p>
-          <span className="font-medium">Internship Period: </span>
-          {formatDate(start)} - {formatDate(end)}
-        </p>
+        {(start || end) && (
+          <p>
+            <span className="font-medium">Internship Period: </span>
+            {formatDate(start)} - {formatDate(end)}
+          </p>
+        )}
+
         {(fullTime || partTime) && (
           <p>
-            <span className="font-medium">Also looking for: </span>{" "}
+            <span className="font-medium">
+              {start || end ? "Also looking for: " : "Looking for: "}
+            </span>
             {fullTime && "full time job"}
             {fullTime && partTime && ", "}
             {partTime && "part time job"}
           </p>
+        )}
+
+        {editable && !(fullTime || partTime || start || end) && (
+          <Link
+            to="edit-internship-period"
+            className="mt-2 flex items-center gap-2 text-gray-400 hover:text-black"
+            preventScrollReset
+          >
+            <CirclePlus />
+            <p className="text-sm font-medium">
+              Choose internship period or full/part-time.
+            </p>
+          </Link>
         )}
       </div>
     </div>
