@@ -42,7 +42,7 @@ export default function PersonalDetails({
           {editable && <EditButton to="general" title="Edit general info" />}
         </div>
 
-        <CardHeader className="mt-8">
+        <CardHeader className="mt-8 pb-0">
           <CardTitle>
             {[firstName, lastName].filter(Boolean).join(" ")}
           </CardTitle>
@@ -55,10 +55,10 @@ export default function PersonalDetails({
           )}
         </CardHeader>
 
-        <CardContent className="flex flex-col items-center gap-3 text-sm">
+        <CardContent className="flex flex-col items-center pt-2 text-sm">
           {externalLinks.length > 0 && <ExternalLinks links={externalLinks} />}
           {portfolioLink && (
-            <Button asChild className="mt-2">
+            <Button asChild>
               <a href={portfolioLink} target="_blank" rel="noopener noreferrer">
                 Portfolio
               </a>
