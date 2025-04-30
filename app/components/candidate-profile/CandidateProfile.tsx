@@ -19,18 +19,25 @@ import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
+import type { PromptType } from "~/db/models/Prompt";
 
 export type ViewMode = "public" | "owner";
 
 export type PopulatedCandidateType = Omit<
   CandidateType,
-  "userId" | "educationId" | "skills" | "programs" | "personalCompetences"
+  | "userId"
+  | "educationId"
+  | "skills"
+  | "programs"
+  | "personalCompetences"
+  | "prompts"
 > & {
   userId?: UserType;
   educationId?: EducationType;
   skills?: SkillType[];
   programs?: ProgramType[];
   personalCompetences?: PersonalCompetenceType[];
+  prompts?: PromptType[];
 };
 
 interface CandidateProfileProps {
@@ -69,7 +76,6 @@ export default function CandidateProfile({
     if (!dateString) return "";
     return new Date(dateString).toLocaleDateString("en-GB");
   };
-
   return (
     <>
       <div className="relative">
@@ -134,7 +140,7 @@ export default function CandidateProfile({
         </div>
         <div className="order-10 md:hidden">
           <div className="h-0.5 w-full bg-gray-400"></div>
-          <Prompts editable={isOwner} />
+          <Prompts editable={isOwner} prompts={candidate.prompts} />
         </div>
         <div className="order-11 md:hidden">
           <AttachmentsCard
@@ -202,7 +208,8 @@ export default function CandidateProfile({
             projects={candidate.projects || []}
           />
           <div className="h-0.5 w-full bg-gray-400"></div>
-          <Prompts editable={isOwner} />
+          <Prompts editable={isOwner} prompts={candidate.prompts} />
+          {/* Tablet-only AttachmentsCard */}
           <div className="md:block lg:hidden">
             <AttachmentsCard
               editable={isOwner}
