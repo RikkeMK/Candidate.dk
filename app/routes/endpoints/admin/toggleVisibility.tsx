@@ -1,4 +1,5 @@
 import Candidate from "~/db/models/Candidate";
+import Recruiter from "~/db/models/Recruiter";
 import type { Route } from "./+types/toggleVisibility";
 import { data } from "react-router";
 import { getUserData } from "~/services/auth.server";
