@@ -59,6 +59,10 @@ const recruiterSchema = new Schema(
       default: false,
     },
     visible: { type: Boolean, required: true, default: false },
+    blocked: {
+      type: Boolean,
+      default: false,
+    },
     phoneNumber: {
       type: String,
       trim: true,
