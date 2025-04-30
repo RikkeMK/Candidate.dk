@@ -7,6 +7,8 @@ import PersonalVideo from "./PersonalVideo";
 import Prompts from "./Prompts";
 import Timeline from "./Timeline";
 import PersonalDetails from "./PersonalDetails/PersonalDetails";
+import InternshipPeriod from "./InternshipPeriod";
+
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
@@ -97,13 +99,15 @@ export default function CandidateProfile({
         </div>
 
         <div className="order-3 md:hidden">
-          <h2 className="text-lg font-bold">
-            Searching for an internship for fall 2025
-          </h2>
-          <span className="text-sm">
-            {formatDate(candidate?.internship?.start)} -{" "}
-            {formatDate(candidate?.internship?.end)}
-          </span>
+          <div className="flex flex-col">
+            <InternshipPeriod
+              start={candidate?.internship?.start}
+              end={candidate?.internship?.end}
+              fullTime={candidate?.fullTime?.searching}
+              partTime={candidate?.partTime?.searching}
+              editable={isOwner}
+            />
+          </div>
         </div>
 
         {/* ✅ Edit/Preview Button for Mobile */}
@@ -181,13 +185,13 @@ export default function CandidateProfile({
         {/* Desktop Middle Column */}
         <div className="hidden md:order-2 md:flex md:flex-col md:gap-6 lg:order-2">
           <div className="flex flex-col">
-            <h2 className="text-lg font-bold">
-              Searching for an internship for fall 2025
-            </h2>
-            <span className="text-sm">
-              {formatDate(candidate?.internship?.start)} -{" "}
-              {formatDate(candidate?.internship?.end)}
-            </span>
+            <InternshipPeriod
+              start={candidate?.internship?.start}
+              end={candidate?.internship?.end}
+              fullTime={candidate?.fullTime?.searching}
+              partTime={candidate?.partTime?.searching}
+              editable={isOwner}
+            />
           </div>
           {/* ✅ Edit/Preview Button for md screens */}
           {canShowEditOrPreviewButton && (

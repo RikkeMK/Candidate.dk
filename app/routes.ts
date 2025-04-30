@@ -83,5 +83,9 @@ export default [
       "routes/candidate/edit/edit-get-to-know-me.tsx",
     ),
     route("edit-video", "routes/candidate/edit/edit-video.tsx"),
+    route(
+      "edit-internship-period",
+      "routes/candidate/edit/edit-internship-period.tsx",
+    ),
   ]),
 ] satisfies RouteConfig;
