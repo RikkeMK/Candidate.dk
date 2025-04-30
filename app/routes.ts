@@ -34,6 +34,8 @@ export default [
     route("/auth/linkedin", "routes/auth/linkedin.ts"),
     route("/signin", "routes/signin.tsx"),
     route("/signup", "routes/signup.tsx"),
+    route("/forgot-password", "routes/forgot-password.tsx"),
+    route("/reset-token/:token", "routes/reset-token.tsx"),
   ]),
   route("/logout", "routes/logout.tsx"),
   layout("layouts/onboardingLayout.tsx", [

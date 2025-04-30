@@ -48,6 +48,12 @@ export default function Signin({ actionData }: Route.ComponentProps) {
           Sign up
         </Link>
       </p>
+      <p className="mt-4 text-center">
+        Forgot password?{" "}
+        <Link to="/forgot-password" className="text-blue-600">
+          Click here
+        </Link>
+      </p>
 
       {/* Social login buttons */}
       <div className="mt-8 flex items-center justify-center">
