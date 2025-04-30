@@ -47,11 +47,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     () => Math.random() - 0.5,
   );
 
-  return { candidate, similarCandidates: shuffledSimilarCandidates };
+  return {
+    candidate,
+    similarCandidates: shuffledSimilarCandidates,
+    currentUser,
+  };
 }
 
 export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
-  const { candidate, similarCandidates } = loaderData;
+  const { candidate, similarCandidates, currentUser } = loaderData;
   return (
     <>
       <CandidateProfile
@@ -62,6 +66,7 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
         personalCompetences={candidate.personalCompetences}
         education={candidate.educationId}
         viewMode="public"
+        currentUser={currentUser}
       />
     </>
   );
