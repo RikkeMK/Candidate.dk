@@ -76,6 +76,12 @@ export default function CandidateProfile({
             firstName={candidate?.userId?.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
+            languages={languageTitles}
+            age={candidate?.age}
+            city={candidate?.city}
+            postalCode={candidate?.postalCode}
+            portfolioLink={candidate?.portfolioLink}
+            externalLinks={candidate?.externalLinks}
             editable={isOwner}
           />
         </div>
