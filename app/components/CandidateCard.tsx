@@ -1,8 +1,7 @@
-import { Link, useFetcher } from "react-router";
+import { Link } from "react-router";
 
 import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
-import { Bookmark } from "lucide-react";
 import BadgeContainer from "~/components/BadgeContainer";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
@@ -10,7 +9,7 @@ import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { CandidateType } from "~/db/models/Candidate";
 import { objectIdToString } from "~/lib/objectId";
-import DeleteBookmarkForm from "./DeleteBookmarkForm";
+import BookmarkButton from "~/components/BookmarkButton";
 
 function formatDate(date: Date): string {
   // Use ISO format YYYY-MM-DD which is consistent between server and client
@@ -42,8 +41,6 @@ export default function CandidateCard({
   className,
   isAnonymous,
 }: CandidateCardProps) {
-  const fetcher = useFetcher();
-
   // --- Transform raw data for display ---
   const candidateName = isAnonymous ? "Anonymous" : candidate.userId?.firstName;
   const positionTitle = candidate.educationId?.title;
@@ -92,26 +89,11 @@ export default function CandidateCard({
         </div>
         <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
           <div className="absolute top-4 right-4 z-20">
-            {candidate.isBookmarked ? (
-              <DeleteBookmarkForm
-                itemId={candidateId || objectIdToString(candidateId)}
-                prev={candidate.userId.firstName || "this candidate"}
-              />
-            ) : (
-              <fetcher.Form
-                method="post"
-                action={`/bookmarks/toggle/${candidateId}`} // Remove any .toString() or objectIdToString()
-              >
-                <button
-                  type="submit"
-                  className="text-gray-400 transition-colors hover:text-blue-600"
-                  aria-label="Add bookmark"
-                  disabled={fetcher.state !== "idle"}
-                >
-                  <Bookmark className="h-5 w-5" fill="none" />
-                </button>
-              </fetcher.Form>
-            )}
+            <BookmarkButton
+              candidateId={candidateId}
+              isBookmarked={!!candidate.isBookmarked}
+              candidateName={candidate.userId.firstName || "this candidate"}
+            />
           </div>
 
           <Link
@@ -148,26 +130,11 @@ export default function CandidateCard({
       <CardContent className="relative flex h-full flex-col p-4 sm:hidden">
         {/* Update mobile bookmark button */}
         <div className="absolute top-4 right-4 z-20">
-          {candidate.isBookmarked ? (
-            <DeleteBookmarkForm
-              itemId={candidateId || objectIdToString(candidateId)}
-              prev={candidate.userId.firstName || "this candidate"}
-            />
-          ) : (
-            <fetcher.Form
-              method="post"
-              action={`/bookmarks/toggle/${candidateId}`} // Remove any .toString() or objectIdToString()
-            >
-              <button
-                type="submit"
-                className="text-gray-400 transition-colors hover:text-blue-600"
-                aria-label="Add bookmark"
-                disabled={fetcher.state !== "idle"}
-              >
-                <Bookmark className="h-5 w-5" fill="none" />
-              </button>
-            </fetcher.Form>
-          )}
+          <BookmarkButton
+            candidateId={candidateId}
+            isBookmarked={!!candidate.isBookmarked}
+            candidateName={candidate.userId.firstName || "this candidate"}
+          />
         </div>
 
         <Link

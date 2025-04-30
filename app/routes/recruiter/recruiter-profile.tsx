@@ -10,7 +10,7 @@ import {
   useSubmit,
   type FetcherWithComponents,
 } from "react-router";
-import { EyeOff, Eye, Bookmark } from "lucide-react";
+import { EyeOff, Eye } from "lucide-react";
 import { MaxWidth } from "~/components/recruiter/MaxWidth";
 import { CompanyDetails } from "~/components/recruiter/CompanyDetail";
 import { AdditionalDetailsRecruiter } from "~/components/recruiter/AdditionalDetailsRecruiter";
@@ -39,6 +39,7 @@ import { requireUser } from "~/services/auth.server";
 import mongoose from "mongoose";
 import RecruiterCandidateCard from "~/components/RecruiterCandidateCard";
 import type { EducationType } from "~/db/models/Education";
+import BookmarkButton from "~/components/BookmarkButton";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const userId = await requireUser(request);
@@ -179,7 +180,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const visibilityFetcher = useFetcher();
-  const bookmarkFetcher = useFetcher();
   const {
     profile,
     candidates,
@@ -227,17 +227,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
     visibilityFetcher.submit(
       {
         intent: enabled ? "show" : "hide",
-      },
-      { method: "POST" },
-    );
-  };
-
-  // Handle bookmark toggle
-  const handleBookmarkToggle = (candidateId: string) => {
-    bookmarkFetcher.submit(
-      {
-        intent: "toggleBookmark",
-        candidateId,
       },
       { method: "POST" },
     );
@@ -500,38 +489,12 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                                 </div>
                                 {/* Bookmark button */}
                                 <div className="absolute top-2 right-2 z-10">
-                                  <button
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      handleBookmarkToggle(candidate.id);
-                                    }}
-                                    className={`rounded-full p-1 ${
-                                      bookmarkedCandidates.some(
-                                        (bc) => bc.id === candidate.id,
-                                      )
-                                        ? "text-blue-600"
-                                        : "text-gray-400 hover:text-blue-600"
-                                    }`}
-                                    aria-label={
-                                      bookmarkedCandidates.some(
-                                        (bc) => bc.id === candidate.id,
-                                      )
-                                        ? "Remove bookmark"
-                                        : "Add bookmark"
-                                    }
-                                  >
-                                    <Bookmark
-                                      className="h-5 w-5"
-                                      fill={
-                                        bookmarkedCandidates.some(
-                                          (bc) => bc.id === candidate.id,
-                                        )
-                                          ? "currentColor"
-                                          : "none"
-                                      }
-                                    />
-                                  </button>
+                                  <BookmarkButton
+                                    candidateId={candidate.id}
+                                    isBookmarked={bookmarkedCandidates.some(
+                                      (bc) => bc.id === candidate.id,
+                                    )}
+                                  />
                                 </div>
                               </div>
                             </CardContent>
@@ -623,36 +586,6 @@ export async function action({ request }: Route.ActionArgs) {
       { $set: { visible: false } },
     );
     return new Response("Visibility updated", { status: 200 });
-  } else if (intent === "toggleBookmark") {
-    const candidateId = formData.get("candidateId");
-    if (!candidateId) {
-      return new Response("Candidate ID is required", { status: 400 });
-    }
-
-    // Check if candidate exists
-    const candidate = await Candidate.findById(candidateId);
-    if (!candidate) {
-      return new Response("Candidate not found", { status: 404 });
-    }
-
-    // Check if candidate is already bookmarked
-    const isBookmarked = recruiter.bookmarkedCandidates.some(
-      (id) => id.toString() === candidateId,
-    );
-
-    if (isBookmarked) {
-      // Remove bookmark
-      await Recruiter.findByIdAndUpdate(recruiter._id, {
-        $pull: { bookmarkedCandidates: candidateId },
-      });
-    } else {
-      // Add bookmark
-      await Recruiter.findByIdAndUpdate(recruiter._id, {
-        $addToSet: { bookmarkedCandidates: candidateId },
-      });
-    }
-
-    return new Response("Bookmark updated", { status: 200 });
   }
 
   // Unknown intent
