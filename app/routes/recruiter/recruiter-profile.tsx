@@ -23,9 +23,9 @@ import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
 import type { UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import type { BenefitType } from "~/db/models/Benefit";
+import type { SkillType } from "~/db/models/Skill";
 import type { Route } from "./+types/recruiter-profile";
 import Candidate, { type CandidateType } from "~/db/models/Candidate";
-import type { SkillType } from "~/db/models/Skill";
 import { Badge } from "~/components/ui/badge";
 import { objectIdToString } from "~/lib/objectId";
 import {
@@ -48,6 +48,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     .populate<{
       benefits: BenefitType[];
     }>("benefits")
+    .populate<{
+      skills: SkillType[];
+    }>("skills")
     .populate<{ userId: UserType }>("userId")
     .populate<{
       bookmarkedCandidates: Array<
@@ -274,6 +277,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                   showContactPerson={false}
                   address={profile.address || {}}
                   benefits={profile.benefits || []}
+                  skills={profile.skills || []}
                   key={profile.userId.avatar} // forces re-render
                 />
 

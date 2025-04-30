@@ -149,5 +149,7 @@ export type TimelineItemType = InferSchemaType<typeof timelineSchema> & {
   _id: Types.ObjectId | string;
 };
 
+export type AttachmentType = InferSchemaType<typeof attachmentSchema>;
+
 // Export the model
 export default model<CandidateType>("Candidate", candidateSchema);
