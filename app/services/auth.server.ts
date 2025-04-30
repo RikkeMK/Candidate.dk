@@ -204,7 +204,7 @@ export async function getUser(request: Request) {
 export async function getUserData(request: Request) {
   const _id = await getUser(request);
   const user = await User.findOne({ _id })
-    .select("_id firstName lastName email avatar role")
+    .select("_id firstName lastName email avatar role cover")
     .lean();
   return user;
 }

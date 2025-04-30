@@ -12,15 +12,14 @@ import { Button } from "~/components/ui/button";
 import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import type { CandidateType } from "~/db/models/Candidate";
-import type { LoaderFunctionArgs, ActionFunctionArgs } from "react-router";
 import { useState, useRef } from "react";
 import { writeFile, mkdir, unlink } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { v4 as uuidv4 } from "uuid";
 import { existsSync } from "node:fs";
-import { Trash } from "lucide-react";
+import type { Route } from "../+types/candidate";
 
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
 
   const candidate = await Candidate.findOne({ userId: user._id }).lean();
@@ -40,7 +39,7 @@ interface ComponentProps {
   loaderData: LoaderData;
 }
 
-export default function EditVideoModal({ loaderData }: ComponentProps) {
+export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
   const { candidate } = loaderData;
   const actionData = useActionData();
   const navigate = useNavigate();
@@ -215,7 +214,7 @@ export default function EditVideoModal({ loaderData }: ComponentProps) {
   );
 }
 
-export async function action({ request }: ActionFunctionArgs) {
+export async function action({ request }: Route.ActionArgs) {
   const user = await requireCandidate(request);
 
   try {
