@@ -20,9 +20,9 @@ export const resetTokenSchema = new mongoose.Schema(
 resetTokenSchema.index({ expireAt: 1 }, { expireAfterSeconds: 0 });
 
 // Infer the TS type
-export type ResetToken = InferSchemaType<typeof resetTokenSchema> & {
+export type ResetTokenType = InferSchemaType<typeof resetTokenSchema> & {
   _id: Types.ObjectId;
 };
 
 // Export the model
-export default model<ResetToken>("ResetToken", resetTokenSchema);
+export default model<ResetTokenType>("ResetToken", resetTokenSchema);
