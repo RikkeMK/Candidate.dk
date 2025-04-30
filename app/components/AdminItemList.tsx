@@ -16,12 +16,10 @@ export default function AdminItemList({
   list,
   location,
   title,
-  maxLength,
 }: {
   list: Array<any>;
   location: string;
   title: string;
-  maxLength?: number;
 }) {
   // Add pagination state
   const [currentPage, setCurrentPage] = useState(0);
