@@ -35,7 +35,7 @@ export default [
     route("/signin", "routes/signin.tsx"),
     route("/signup", "routes/signup.tsx"),
     route("/forgot-password", "routes/forgot-password.tsx"),
-    route("/reset-token/:token", "routes/reset-token.tsx"),
+    route("/reset-password/:token", "routes/reset-password.tsx"),
   ]),
   route("/logout", "routes/logout.tsx"),
   layout("layouts/onboardingLayout.tsx", [

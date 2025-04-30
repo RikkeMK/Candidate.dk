@@ -32,7 +32,7 @@ export function PasswordReset({
         is only valid for 15 minutes from the initial request.
       </Text>
       <Button
-        href={`http://localhost:5173/reset-token/${resetToken}`}
+        href={`http://localhost:5173/reset-password/${resetToken}`}
         className="bg-primary rounded-full px-6 py-4 font-medium text-white"
       >
         Reset password

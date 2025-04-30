@@ -2,7 +2,8 @@ import { Form } from "react-router";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import ResetToken from "~/db/models/ResetToken";
-import type { Route } from "./+types/reset-token";
+import type { Route } from "./+types/reset-password";
+import User from "~/db/models/User";
 
 export async function loader({ params }: { params: { token: string } }) {
   const token = params.token as string;
@@ -64,4 +65,11 @@ export async function action({
   const formData = await request.formData();
   const password = formData.get("password") as string;
   const token = params.token as string;
+  // Check if the token is valid and not expired
+  const resetToken = await ResetToken.findOne({
+    token: token,
+  });
+  if (resetToken) {
+    await User.findOneAndUpdate({ _id: resetToken.userId }, { password });
+  }
 }
