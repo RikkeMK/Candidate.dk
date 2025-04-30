@@ -12,6 +12,7 @@ import {
   BuildingIcon,
 } from "lucide-react";
 import type { Route } from "./+types/admin";
+import Heading1 from "~/components/Heading1";
 
 export function meta({}: MetaArgs) {
   return [
@@ -93,13 +94,13 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="p-6">
-      <h1>Admin Dashboard</h1>
+      <Heading1 title="Admin Dashboard" />
       <p className="my-4">
         Welcome to the admin dashboard. Here you can find an overview of the
         platform's statistics.
       </p>
       {/* Candidate Statistics */}
-      <h2 className="mb-4">Candidates</h2>
+      <h2 className="mb-4 font-bold">Candidates</h2>
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         <StatCard
           title="Candidate profiles"
@@ -145,7 +146,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       </div>
 
       {/* Company Statistics */}
-      <h2 className="mb-4">Companies</h2>
+      <h2 className="mb-4 font-bold">Companies</h2>
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         <StatCard
           title="Company profiles"
