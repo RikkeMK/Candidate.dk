@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { Route } from "./+types/prompts";
-import AdminItemList from "../../components/admin/AdminItemList";
-import AdminItemListAddButton from "../../components/admin/AdminItemListAddForm";
+import AdminItemList from "~/components/admin/AdminItemList";
+import AdminItemListAddButton from "~/components/admin/AdminItemListAddForm";
 import Prompt from "~/db/models/Prompt";
 import type { MetaArgs } from "react-router";
 import { toast } from "sonner";
