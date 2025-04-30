@@ -17,8 +17,8 @@ export const resetTokenSchema = new mongoose.Schema(
 );
 
 // InferSchemaType
-export type EducationType = InferSchemaType<typeof resetTokenSchema> & {
+export type ResetToken = InferSchemaType<typeof resetTokenSchema> & {
   _id: Types.ObjectId;
 };
 // Export the model
-export default model<EducationType>("Education", resetTokenSchema);
+export default model<ResetToken>("Education", resetTokenSchema);
