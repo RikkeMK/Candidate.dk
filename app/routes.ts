@@ -46,7 +46,6 @@ export default [
     route("/admin/candidates", "routes/admin/candidates.tsx"),
     route("/admin/admins", "routes/admin/admins.tsx"),
     route("/admin/recruiters", "routes/admin/recruiters.tsx"),
-    route("/admin/companies", "routes/admin/companies.tsx"),
     route(
       "/admin/:listType/edit/:id",
       "routes/endpoints/admin/editListItem.tsx",
@@ -56,7 +55,7 @@ export default [
       "routes/endpoints/admin/deleteListItem.tsx",
     ),
     route(
-      "/admin/candidates/toggle-visibility/:id",
+      "/admin/toggle-visibility/:id",
       "routes/endpoints/admin/toggleVisibility.tsx",
     ),
     route("/admin/skills", "routes/admin/skills.tsx"),
@@ -70,6 +69,7 @@ export default [
   ]),
 
   route("/my-profile/", "routes/candidate/my-profile.tsx", [
+    route("general", "routes/candidate/edit/general-info.tsx"),
     route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
     route("add-project", "routes/candidate/edit/add-project.tsx"),
     route("edit-project/:slug", "routes/candidate/edit/edit-project.tsx"),
@@ -79,6 +79,16 @@ export default [
     ]),
     route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
     route("edit-attachments", "routes/candidate/edit/edit-attachments.tsx"),
+    route(
+      "edit-get-to-know-me",
+      "routes/candidate/edit/edit-get-to-know-me.tsx",
+    ),
     route("edit-video", "routes/candidate/edit/edit-video.tsx"),
+    route("edit-avatarimage", "routes/candidate/edit/edit-avatarimage.tsx"),
+    route("edit-coverimage", "routes/candidate/edit/edit-coverimage.tsx"),
+    route(
+      "edit-internship-period",
+      "routes/candidate/edit/edit-internship-period.tsx",
+    ),
   ]),
 ] satisfies RouteConfig;
