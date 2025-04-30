@@ -99,7 +99,7 @@ export default function AdminRecruitersDashboard({
   loaderData,
 }: Route.ComponentProps) {
   const { recruiters, q, visible } = loaderData;
-  const visibilityFetcher = useFetcher();
+  const switchFetcher = useFetcher();
   const [emailsCopied, setEmailsCopied] = useState<boolean>(false);
   const [checkboxesCopied, setCheckboxesCopied] = useState<boolean>(false);
   const [checkedEmails, setCheckedEmails] = useState<string[]>([]);
@@ -237,6 +237,7 @@ export default function AdminRecruitersDashboard({
             <TableHead>Contact Person</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Visible</TableHead>
+            <TableHead>Bloked</TableHead>
             <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -260,13 +261,32 @@ export default function AdminRecruitersDashboard({
                 <Switch
                   checked={recruiter.visible}
                   onCheckedChange={(checked) => {
-                    visibilityFetcher.submit(
+                    switchFetcher.submit(
                       {
                         visible: String(checked),
                       },
                       {
                         method: "post",
                         action: `/admin/toggle-visibility/${objectIdToString(
+                          recruiter._id,
+                        )}`,
+                      },
+                    );
+                  }}
+                />
+              </TableCell>
+              <TableCell>
+                <Switch
+                  checked={recruiter.blocked}
+                  variant={"destructive"}
+                  onCheckedChange={(checked) => {
+                    switchFetcher.submit(
+                      {
+                        blocked: String(checked),
+                      },
+                      {
+                        method: "post",
+                        action: `/admin/toggle-blocked/${objectIdToString(
                           recruiter._id,
                         )}`,
                       },
