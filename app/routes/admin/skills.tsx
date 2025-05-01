@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { Route } from "./+types/skills";
-import AdminItemList from "~/components/AdminItemList";
-import AdminItemListAddButton from "~/components/AdminItemListAddForm";
+import AdminItemList from "~/components/admin/AdminItemList";
+import AdminItemListAddButton from "~/components/admin/AdminItemListAddForm";
 import { toast } from "sonner";
 import Skill from "~/db/models/Skill";
 import { requireAdmin } from "~/services/auth.server";
