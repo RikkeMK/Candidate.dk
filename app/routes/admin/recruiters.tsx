@@ -262,9 +262,7 @@ export default function AdminRecruitersDashboard({
                   checked={recruiter.visible}
                   onCheckedChange={(checked) => {
                     switchFetcher.submit(
-                      {
-                        visible: String(checked),
-                      },
+                      { visible: checked },
                       {
                         method: "post",
                         action: `/admin/toggle-visibility/${objectIdToString(
@@ -281,9 +279,7 @@ export default function AdminRecruitersDashboard({
                   variant="destructive"
                   onCheckedChange={(checked) => {
                     switchFetcher.submit(
-                      {
-                        blocked: String(checked),
-                      },
+                      { blocked: checked },
                       {
                         method: "post",
                         action: `/admin/toggle-blocked/${objectIdToString(
