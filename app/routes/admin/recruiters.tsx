@@ -173,7 +173,7 @@ export default function AdminRecruitersDashboard({
     if (searchBar instanceof HTMLInputElement) {
       searchBar.value = q || "";
     }
-    
+
     // Reset current page when filter criteria change
     setCurrentPage(0);
   }, [visibleFilter, q]);
