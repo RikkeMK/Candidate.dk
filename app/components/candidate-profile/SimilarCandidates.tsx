@@ -33,9 +33,9 @@ export default function SimilarCandidates({
                       "https://via.placeholder.com/40"
                     }
                   />
-                    <AvatarFallback className="text-xs">
+                  <AvatarFallback className="text-xs">
                     {`${candidate.userId.firstName[0]}${candidate.userId.lastName[0]}`}
-                    </AvatarFallback>
+                  </AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col gap-1">
                   <h2 className="text-xs font-bold">

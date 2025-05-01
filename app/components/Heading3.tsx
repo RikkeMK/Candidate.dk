@@ -16,12 +16,7 @@ interface Heading3Props {
  */
 export default function Heading3({ title, className }: Heading3Props) {
   return (
-    <h3
-      className={cn(
-        "text-md tracking-tight md:text-md",
-        className,
-      )}
-    >
+    <h3 className={cn("text-md md:text-md tracking-tight", className)}>
       {title}
     </h3>
   );

@@ -145,7 +145,7 @@ candidateSchema.index({ userId: 1 });
 export type CandidateType = InferSchemaType<typeof candidateSchema> & {
   _id: Types.ObjectId;
   userId: UserType;
-  educationId: EducationType; 
+  educationId: EducationType;
 };
 
 // Infer TypeScript type for the timeline schema

@@ -31,11 +31,15 @@ export default function Abilities({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <Heading3 title="Skills" className="font-medium"/>
+        <Heading3 title="Skills" className="font-medium" />
         <ul className="flex flex-wrap gap-2">
           {skills.length > 0 ? (
             skills.map((skill) => (
-              <Badge key={objectIdToString(skill._id)} variant="secondary" className="border-2 border-blue text-blue font-medium bg-transparent mt-1">
+              <Badge
+                key={objectIdToString(skill._id)}
+                variant="secondary"
+                className="border-blue text-blue mt-1 border-2 bg-transparent font-medium"
+              >
                 {skill.title}
               </Badge>
             ))
@@ -43,11 +47,15 @@ export default function Abilities({
             <p className="text-gray-500">No skills added yet.</p>
           )}
         </ul>
-        <Heading3 title="Tools and programs" className="mt-3 font-medium"/>
-          <ul className="flex flex-wrap gap-2">
+        <Heading3 title="Tools and programs" className="mt-3 font-medium" />
+        <ul className="flex flex-wrap gap-2">
           {programs?.length > 0 ? (
             programs.map((program) => (
-              <Badge key={objectIdToString(program._id)} variant="secondary" className="border-2 border-blue text-blue font-medium bg-transparent mt-1">
+              <Badge
+                key={objectIdToString(program._id)}
+                variant="secondary"
+                className="border-blue text-blue mt-1 border-2 bg-transparent font-medium"
+              >
                 {program.title}
               </Badge>
             ))
@@ -55,11 +63,16 @@ export default function Abilities({
             <p className="text-gray-500">No tools or programs added yet.</p>
           )}
         </ul>
-        <Heading3 title="Personal competences" className="mt-3 font-medium"/>
+        <Heading3 title="Personal competences" className="mt-3 font-medium" />
         <ul className="flex flex-wrap gap-2">
           {personalCompetences?.length > 0 ? (
             personalCompetences.map((competence) => (
-              <Badge key={objectIdToString(competence._id)} variant="secondary" className="border-2 border-blue text-blue font-medium mt-1" bg-transparent>
+              <Badge
+                key={objectIdToString(competence._id)}
+                variant="secondary"
+                className="border-blue text-blue mt-1 border-2 font-medium"
+                bg-transparent
+              >
                 {competence.title}
               </Badge>
             ))
