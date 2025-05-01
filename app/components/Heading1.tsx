@@ -18,7 +18,7 @@ export default function Heading1({ title, className }: Heading1Props) {
   return (
     <h3
       className={cn(
-        "mb-4 text-md font-semibold tracking-tight md:text-2xl",
+        "text-md mb-4 font-semibold tracking-tight md:text-2xl",
         className,
       )}
     >
