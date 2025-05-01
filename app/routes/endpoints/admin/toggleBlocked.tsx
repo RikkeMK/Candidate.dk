@@ -32,7 +32,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     return { success: true };
   } catch (error) {
     console.error(
-      `Error updating activation for candidate/recruiter ${params.id} by admin:`,
+      `Error updating 'blocked' for candidate/recruiter ${params.id} by admin:`,
       error,
     );
 
