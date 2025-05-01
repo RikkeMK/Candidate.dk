@@ -29,7 +29,6 @@ import { cn } from "~/lib/utils";
  * ```
  */
 
-
 const switchVariants = cva(
   "peer inline-flex h-[28px] w-[56px] shrink-0 items-center rounded-full border border-transparent px-[3px] shadow-xs transition-all outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
   {
