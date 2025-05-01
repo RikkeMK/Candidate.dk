@@ -60,6 +60,10 @@ export default [
       "routes/endpoints/admin/toggleVisibility.tsx",
     ),
     route(
+      "/bookmarks/toggle/:id",
+      "routes/endpoints/recruiter/toggleBookmark.tsx",
+    ),
+    route(
       "/admin/toggle-blocked/:id",
       "routes/endpoints/admin/toggleBlocked.tsx",
     ),

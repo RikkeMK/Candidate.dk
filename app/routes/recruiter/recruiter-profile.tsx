@@ -6,7 +6,6 @@ import {
   Outlet,
   redirect,
   useFetcher,
-  useLoaderData,
   useRouteError,
   useSubmit,
   type FetcherWithComponents,
@@ -21,13 +20,12 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ContactPersonCard } from "~/components/recruiter/ContactPersonCard";
-import { requireUser } from "~/services/auth.server";
-import User, { type UserType } from "~/db/models/User";
+import type { UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
-import { type BenefitType } from "~/db/models/Benefit";
+import type { BenefitType } from "~/db/models/Benefit";
 import type { SkillType } from "~/db/models/Skill";
 import type { Route } from "./+types/recruiter-profile";
-import Candidate from "~/db/models/Candidate";
+import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import { Badge } from "~/components/ui/badge";
 import { objectIdToString } from "~/lib/objectId";
 import {
@@ -37,7 +35,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { requireUser } from "~/services/auth.server";
 import mongoose from "mongoose";
+import RecruiterCandidateCard from "~/components/RecruiterCandidateCard";
+import type { EducationType } from "~/db/models/Education";
+import BookmarkButton from "~/components/BookmarkButton";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const userId = await requireUser(request);
@@ -51,6 +53,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       skills: SkillType[];
     }>("skills")
     .populate<{ userId: UserType }>("userId")
+    .populate<{
+      bookmarkedCandidates: Array<
+        CandidateType & {
+          userId: UserType;
+          educationId: EducationType;
+        }
+      >;
+    }>({
+      path: "bookmarkedCandidates",
+      populate: [{ path: "userId" }, { path: "educationId" }],
+    })
     .lean();
 
   if (!profile) {
@@ -71,12 +84,14 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const q = url.searchParams.get("q");
   const matchAgentId = url.searchParams.get("matchAgentId");
+  const showBookmarked = url.searchParams.get("showBookmarked") === "true";
 
   const matchAgentSkills = profile.matchAgent.find(
     (agent) => agent._id.toString() === matchAgentId,
   )?.skills;
   const matchAgentSkillIds = matchAgentSkills?.map((id) => id.toString()) ?? [];
 
+  // Fetch candidates based on match agent skills
   const candidates = await Candidate.aggregate([
     {
       $match: {
@@ -121,6 +136,20 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         as: "skillInfo",
       },
     },
+    {
+      $lookup: {
+        from: "educations",
+        localField: "educationId",
+        foreignField: "_id",
+        as: "educationInfo",
+      },
+    },
+    {
+      $unwind: {
+        path: "$educationInfo",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
   ]);
 
   const matchAgents = profile.matchAgent || [];
@@ -129,10 +158,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     profile,
     q,
     matchAgentId,
+    showBookmarked,
+    bookmarkedCandidates: profile.bookmarkedCandidates.map((candidate) => ({
+      id: candidate._id.toString(),
+      userId: candidate.userId,
+      educationId: candidate.educationId,
+    })),
     candidates: candidates.map((candidate) => ({
       id: candidate._id.toString(),
       userId: candidate.userInfo,
       skills: candidate.skillInfo,
+      educationId: candidate.educationInfo,
       matchingSkillsCount: candidate.matchingSkillsCount,
     })),
     matchAgents: matchAgents.map((agent) => ({
@@ -146,8 +182,16 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const visibilityFetcher = useFetcher();
-  const { profile, candidates, matchAgents, matchAgentId, userId, id } =
-    loaderData;
+  const {
+    profile,
+    candidates,
+    bookmarkedCandidates,
+    matchAgents,
+    matchAgentId,
+    showBookmarked,
+    userId,
+    id,
+  } = loaderData;
   const [activeTab, setActiveTab] = useState("profile");
   const contacts = profile.contactPersons;
   const [isLoading, setIsLoading] = useState(false);
@@ -158,6 +202,16 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const handleSelectChange = (value: string) => {
     const formData = new FormData();
     formData.set("matchAgentId", value);
+    submit(formData, { method: "get" });
+  };
+
+  // Toggle between showing all candidates or bookmarked candidates
+  const toggleBookmarkedView = () => {
+    const formData = new FormData();
+    if (matchAgentId) {
+      formData.set("matchAgentId", matchAgentId);
+    }
+    formData.set("showBookmarked", (!showBookmarked).toString());
     submit(formData, { method: "get" });
   };
 
@@ -313,13 +367,15 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 className="mb-8 w-full"
               >
                 <div className="mb-4 flex items-center justify-between">
-                  <TabsList>
-                    <TabsTrigger value="profile">Your profile</TabsTrigger>
-                    <TabsTrigger value="bookmarks">
-                      Candidates for you
-                    </TabsTrigger>
-                  </TabsList>
+                  {isOwner && (
+                    <TabsList>
+                      <TabsTrigger value="profile">Your profile</TabsTrigger>
 
+                      <TabsTrigger value="bookmarks">
+                        Candidates for you
+                      </TabsTrigger>
+                    </TabsList>
+                  )}
                   {isOwner && (
                     <div className="flex gap-2">
                       <Button variant="outline">
@@ -341,14 +397,13 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                     internDescription={profile.internDescription}
                     jobPostsLink={profile.jobPostsLinks?.[0]}
                     matchAgent={profile.matchAgent}
-                    benefits={profile.benefits}
-                    skills={profile.skills}
+                    benefits={profile?.benefits}
                     companyName={profile.companyName}
                   />
                 </TabsContent>
 
                 <TabsContent value="bookmarks">
-                  {/* Select a match agent for filtering */}
+                  {/* Match agent selector */}
                   <Form>
                     <div className="mb-4 flex items-center gap-4">
                       <Select
@@ -378,12 +433,14 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6 xl:grid-cols-3 xl:gap-8">
                     {candidates.length > 0 ? (
                       candidates.map((candidate) => (
-                        <Link
-                          to={`/candidates/${candidate.id}`}
+                        <Card
                           key={candidate.id}
-                          className="flex h-full"
+                          className="relative flex w-9/12 flex-col justify-between overflow-hidden p-0 lg:w-auto"
                         >
-                          <Card className="relative flex w-9/12 flex-col justify-between overflow-hidden p-0 lg:w-auto">
+                          <Link
+                            to={`/candidates/${candidate.id}`}
+                            className="flex h-full"
+                          >
                             <CardContent className="p-0">
                               <div className="absolute top-2 left-2 z-10">
                                 <Badge
@@ -436,8 +493,20 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                                 </div>
                               </div>
                             </CardContent>
-                          </Card>
-                        </Link>
+                          </Link>
+                          {/* Bookmark button */}
+                          <div className="absolute top-2 right-2 z-10">
+                            <BookmarkButton
+                              candidateId={candidate.id}
+                              candidateName={
+                                candidate.userId.firstName || "this candidate"
+                              }
+                              isBookmarked={bookmarkedCandidates.some(
+                                (bc) => bc.id === candidate.id,
+                              )}
+                            />
+                          </div>
+                        </Card>
                       ))
                     ) : (
                       <div className="col-span-full text-center">
@@ -447,6 +516,38 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                       </div>
                     )}
                   </div>
+                  {/* Bookmarked candidates section */}
+                  <Card className="mt-16 mb-8">
+                    <CardContent className="p-6">
+                      <div className="mb-4 flex items-center justify-between">
+                        <h2 className="text-xl font-bold text-[#252887]">
+                          Bookmarked candidates
+                        </h2>
+                      </div>
+
+                      {bookmarkedCandidates.length > 0 ? (
+                        <div className="space-y-4">
+                          {bookmarkedCandidates.map((candidate) => (
+                            <RecruiterCandidateCard
+                              key={candidate.id}
+                              candidate={{ ...candidate, isBookmarked: true }}
+                              recruiterId={id}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="rounded-lg bg-gray-50 p-6 text-center">
+                          <p className="text-gray-500">
+                            You haven't bookmarked any candidates yet.
+                          </p>
+                          <p className="mt-2 text-sm text-gray-400">
+                            Bookmark candidates that you're interested in to
+                            keep track of them here.
+                          </p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
                 </TabsContent>
               </Tabs>
             </div>
@@ -471,7 +572,6 @@ export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const intent = formData.get("intent");
 
-  // 4a. Patching just the description
   if (intent === "patch-description") {
     const newDesc = (formData.get("description") as string) || "";
     await Recruiter.findByIdAndUpdate(recruiter._id, {
@@ -479,19 +579,23 @@ export async function action({ request }: Route.ActionArgs) {
     });
     // Return the updated description so useFetcher can pick it up
     return { updatedDescription: newDesc };
-  }
-
-  // 4b. Toggle visibility on show/hide
-  if (intent === "show" || intent === "hide") {
-    const visible = intent === "show";
+  } else if (intent === "show") {
+    recruiter.visible = true;
     await Recruiter.findOneAndUpdate(
       { userId: user._id },
-      { $set: { visible } },
+      { $set: { visible: true } },
+    );
+    return new Response("Visibility updated", { status: 200 });
+  } else if (intent === "hide") {
+    recruiter.visible = false;
+    await Recruiter.findOneAndUpdate(
+      { userId: user._id },
+      { $set: { visible: false } },
     );
     return new Response("Visibility updated", { status: 200 });
   }
 
-  // 4c. Unknown intent
+  // Unknown intent
   return new Response("Invalid intent", { status: 400 });
 }
 
