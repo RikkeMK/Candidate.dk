@@ -32,7 +32,7 @@ export default function ResetPasswordPage({
     <div className="mx-auto w-11/12 max-w-md pt-20">
       <h1 className="text-center text-2xl font-bold">Reset Password</h1>
       {/* Reset password form */}
-      {tokenIsValid ? (
+      {tokenIsValid || actionData ? (
         <Form method="post">
           <label className="block">
             New Password
@@ -61,7 +61,7 @@ export default function ResetPasswordPage({
             {actionData?.success ? (
               <p>
                 Password has been successfully reset.{" "}
-                <Link to="/login" className="font-bold hover:underline">
+                <Link to="/signin" className="font-bold hover:underline">
                   Go to login page
                 </Link>
               </p>
