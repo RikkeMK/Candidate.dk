@@ -61,6 +61,10 @@ const candidateSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    blocked: {
+      type: Boolean,
+      default: false,
+    },
     description: {
       type: String,
       maxLength: [500, "Description must be at most 500 characters long."],

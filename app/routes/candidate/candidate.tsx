@@ -37,6 +37,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     currentUser._id === (candidate.userId as any)?._id?.toString();
 
   const similarCandidates = await Candidate.find({
+    visible: true,
+    blocked: false,
     _id: { $ne: candidate._id },
     skills: { $in: candidate.skills },
   })
