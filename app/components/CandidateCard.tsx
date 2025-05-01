@@ -92,7 +92,7 @@ export default function CandidateCard({
             <BookmarkButton
               candidateId={candidateId}
               isBookmarked={!!candidate.isBookmarked}
-              candidateName={candidate.userId.firstName || "this candidate"}
+              candidateName={candidate.userId?.firstName || "this candidate"}
             />
           </div>
 
@@ -133,7 +133,7 @@ export default function CandidateCard({
           <BookmarkButton
             candidateId={candidateId}
             isBookmarked={!!candidate.isBookmarked}
-            candidateName={candidate.userId.firstName || "this candidate"}
+            candidateName={candidate.userId?.firstName || "this candidate"}
           />
         </div>
 

@@ -113,7 +113,6 @@ export default function CandidateProfile({
             editable={isOwner}
             avatar={candidate?.userId?.avatar ?? undefined}
             viewMode={viewMode}
-            editable={isOwner}
           />
         </div>
 
@@ -202,7 +201,6 @@ export default function CandidateProfile({
               editable={isOwner}
               avatar={candidate?.userId?.avatar}
               viewMode={viewMode}
-              editable={isOwner}
             />
           </div>
           {isOwner && (
