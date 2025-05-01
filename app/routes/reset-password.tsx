@@ -17,7 +17,6 @@ export async function loader({ params }: { params: { token: string } }) {
   } else {
     isValid = false;
   }
-  console.log("ukka token", token);
   return isValid;
 }
 
@@ -26,7 +25,6 @@ export default function ResetPasswordPage({
   actionData,
 }: Route.ComponentProps) {
   const tokenIsValid = loaderData;
-  console.log("tokenIsValid", tokenIsValid);
 
   return (
     <div className="mx-auto w-11/12 max-w-md pt-20">
@@ -119,7 +117,7 @@ export async function action({
     }
   } catch (error) {
     if (error instanceof Error) {
-      console.log(error);
+      console.error(error);
       return { error: error.message };
     }
   }

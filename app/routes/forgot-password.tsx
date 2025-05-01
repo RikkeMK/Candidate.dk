@@ -5,11 +5,13 @@ import User from "~/db/models/User";
 
 import ResetToken from "~/db/models/ResetToken";
 import { useEffect, useState } from "react";
-import type { Route } from "./+types/forgot-password";
 import { PasswordReset } from "~/components/emailTemplates/passwordReset";
 import { sendEmail } from "~/services/email/email.server";
+import { LoaderCircle } from "lucide-react";
+import type { Route } from "./+types/forgot-password";
 
 export default function ForgotPassword({ actionData }: Route.ComponentProps) {
+  const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
   useEffect(() => {
     if (actionData?.success) {
@@ -21,7 +23,12 @@ export default function ForgotPassword({ actionData }: Route.ComponentProps) {
       <h1 className="text-center text-2xl font-bold">Forgot Password</h1>
       {/* Forgot password form */}
       {!sent ? (
-        <Form method="post">
+        <Form
+          method="post"
+          onSubmit={() => {
+            setPending(true);
+          }}
+        >
           <label className="block">
             Email
             <Input
@@ -31,10 +38,21 @@ export default function ForgotPassword({ actionData }: Route.ComponentProps) {
               className="w-full"
             />
           </label>
+          {actionData?.error && (
+            <p className="text-destructive text-sm">{actionData.error}</p>
+          )}
+
           <div className="mt-4 w-full">
-            <Button type="submit" className="w-full">
-              Send Reset Link
-            </Button>
+            {pending && !actionData ? (
+              <Button type="submit" className="w-full" disabled>
+                <LoaderCircle className="animate-spin" />
+                sending...
+              </Button>
+            ) : (
+              <Button type="submit" className="w-full">
+                Send Reset Link
+              </Button>
+            )}
           </div>
         </Form>
       ) : (
@@ -55,7 +73,7 @@ export async function action({ request }: { request: Request }) {
   const user = await User.findOne({ email: email });
   const expire = new Date(Date.now() + 900 * 1000); // 2 minutes
   if (!user) {
-    throw new Error("User not found");
+    return { error: "User with that email does not exist" };
   }
 
   const resetToken = await ResetToken.create({
