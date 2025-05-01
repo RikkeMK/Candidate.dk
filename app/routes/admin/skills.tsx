@@ -19,7 +19,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return skills;
 }
 
-export default function Admin({
+export default function AdminSkillsDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {

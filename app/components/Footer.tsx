@@ -24,8 +24,8 @@ export default function Footer() {
           </b>
           , as part of their studies and their preparation for handling
           real-world projects at scale. Any feedback is very welcome at{" "}
-          <a href="mailto:dob@eaaa.dk" className="hover:underline">
-            <b>dob@eaaa.dk</b>
+          <a href="mailto:contact@candidate.dk" className="hover:underline">
+            <b>contact@candidate.dk</b>
           </a>
           .
         </p>

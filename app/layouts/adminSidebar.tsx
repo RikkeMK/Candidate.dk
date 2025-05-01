@@ -27,14 +27,9 @@ export default function Admin() {
 
     { icon: <Users size={20} />, to: "/admin/candidates", label: "Candidates" },
     {
-      icon: <UserCheck size={20} />,
+      icon: <Building size={20} />,
       to: "/admin/recruiters",
       label: "Recruiters",
-    },
-    {
-      icon: <Building size={20} />,
-      to: "/admin/companies",
-      label: "Companies",
     },
     { icon: <Shield size={20} />, to: "/admin/admins", label: "Admins" },
     { icon: <Wrench size={20} />, to: "/admin/skills", label: "Skills" },

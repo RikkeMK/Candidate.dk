@@ -3,7 +3,7 @@ import { NavLink } from "react-router";
 export const links = [
   { title: "Companies", link: "/companies" },
   { title: "Candidates", link: "/" },
-  { title: "About", link: "/" },
+  { title: "About", link: "/about" },
 ];
 
 export default function NavLinks() {

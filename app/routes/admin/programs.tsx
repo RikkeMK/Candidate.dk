@@ -21,7 +21,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return programs;
 }
 
-export default function Admin({
+export default function AdminProgramsDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
@@ -41,13 +41,6 @@ export default function Admin({
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
         <h1 className="mb-4 text-2xl font-bold text-gray-800">Programs</h1>
-        {/* display form submission result to user */}
-        {actionData?.error && (
-          <p className="text-destructive">{actionData.error}</p>
-        )}
-        {actionData?.success && (
-          <p className="text-green">{actionData.success}</p>
-        )}
 
         <AdminItemListAddButton
           label="program"
