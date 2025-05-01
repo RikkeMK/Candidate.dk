@@ -1,4 +1,6 @@
 import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import type { UserType } from "~/db/models/User";
+import type { EducationType } from "~/db/models/Education";
 
 // Sub-schema for Projects
 const projectSchema = new mongoose.Schema(
@@ -142,6 +144,8 @@ candidateSchema.index({ userId: 1 });
 // Infer TypeScript type for the schema
 export type CandidateType = InferSchemaType<typeof candidateSchema> & {
   _id: Types.ObjectId;
+  userId: UserType;
+  educationId: EducationType;
 };
 
 // Infer TypeScript type for the timeline schema

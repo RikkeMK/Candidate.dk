@@ -15,7 +15,7 @@ export default function PersonalVideo({
   return (
     <>
       {/* Header med redigeringsikon */}
-      <div className="mb-6 flex items-center justify-between text-lg font-bold">
+      <div className="flex items-center justify-between text-lg font-bold">
         <CardTitle>Personal video</CardTitle>
         {editable && video && (
           <EditButton to="edit-video" title="Edit personal video" />
