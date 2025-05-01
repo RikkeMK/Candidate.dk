@@ -25,6 +25,7 @@ import {
   SelectContent,
   SelectValue,
 } from "~/components/ui/select.js";
+import { CustomPagination } from "~/components/Pagination";
 
 export function meta({}: MetaArgs) {
   return [
@@ -106,6 +107,17 @@ export default function AdminRecruitersDashboard({
   const [searchQuery, setSearchQuery] = useState(q || "");
   const [visibleFilter, setVisibleFilter] = useState(visible || "all");
 
+  // Add pagination state
+  const [currentPage, setCurrentPage] = useState(0);
+  const pageSize = 10; // Items per page
+
+  // Calculate pagination variables
+  const pageCount = Math.ceil(recruiters.length / pageSize);
+  const recruitersToDisplay = recruiters.slice(
+    currentPage * pageSize,
+    (currentPage + 1) * pageSize,
+  );
+
   const submit = useSubmit();
 
   const handleCheck = (email: string, checked: boolean) => {
@@ -154,13 +166,17 @@ export default function AdminRecruitersDashboard({
 
   // SEARCH FUNCTIONALITY
 
-  // useEffect to update the search bar value when the url's query parameter changes
+  // Combined useEffect to handle search bar value update and pagination reset
   useEffect(() => {
+    // Update search bar value when URL query parameter changes
     const searchBar = document.getElementById("q");
     if (searchBar instanceof HTMLInputElement) {
       searchBar.value = q || "";
     }
-  }, [q]);
+
+    // Reset current page when filter criteria change
+    setCurrentPage(0);
+  }, [visibleFilter, q]);
 
   // Function to handle the text search form submission
   const handleTextSearch = (event: React.FormEvent<HTMLFormElement>) => {
@@ -241,7 +257,7 @@ export default function AdminRecruitersDashboard({
             <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
-        {recruiters.map((recruiter) => (
+        {recruitersToDisplay.map((recruiter) => (
           <TableBody key={objectIdToString(recruiter._id)}>
             <TableRow>
               <TableCell className="w-[50px]">
@@ -300,6 +316,17 @@ export default function AdminRecruitersDashboard({
           </TableBody>
         ))}
       </Table>
+
+      {/* Add pagination component */}
+      {recruiters.length > pageSize && (
+        <CustomPagination
+          currentPage={currentPage}
+          pageCount={pageCount}
+          totalItems={recruiters.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+        />
+      )}
     </div>
   );
 }

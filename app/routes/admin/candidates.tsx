@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { toast } from "sonner";
 import { useFetcher } from "react-router";
 
 import {
@@ -43,6 +42,7 @@ import type { Route } from "./+types/candidates";
 import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import { Switch } from "~/components/ui/switch";
+import { CustomPagination } from "~/components/Pagination";
 
 export function meta({}: MetaArgs) {
   return [
@@ -68,6 +68,8 @@ export default function AdminCandidatesDashboard({
   const candidates = loaderData;
   const [nameFilter, setNameFilter] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(0);
+  const pageSize = 10; // Limit to 10 items per page
   const switchFetcher = useFetcher();
 
   // Simulate loading for demonstration purposes
@@ -78,11 +80,11 @@ export default function AdminCandidatesDashboard({
   }, []);
 
   // Column definitions
-  const columns: ColumnDef<typeof User>[] = [
+  const columns = [
     {
       accessorKey: "firstName",
       header: "First Name",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("firstName")}</div>
       ),
       size: 150,
@@ -90,7 +92,7 @@ export default function AdminCandidatesDashboard({
     {
       accessorKey: "lastName",
       header: "Last Name",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("lastName")}</div>
       ),
       size: 150,
@@ -98,7 +100,7 @@ export default function AdminCandidatesDashboard({
     {
       accessorKey: "education",
       header: "Education",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("education")}</div>
       ),
       size: 200,
@@ -106,7 +108,7 @@ export default function AdminCandidatesDashboard({
     {
       accessorKey: "email",
       header: "Email",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("email")}</div>
       ),
       size: 250,
@@ -114,7 +116,7 @@ export default function AdminCandidatesDashboard({
     {
       accessorKey: "actions",
       header: "Actions",
-      cell: ({ row }) => {
+      cell: ({ row }: any) => {
         const email = row.getValue("email") as string;
 
         return (
@@ -166,11 +168,24 @@ export default function AdminCandidatesDashboard({
     getPaginationRowModel: getPaginationRowModel(),
     state: {
       globalFilter: nameFilter,
+      pagination: {
+        pageIndex: currentPage,
+        pageSize: pageSize,
+      },
     },
     onGlobalFilterChange: setNameFilter,
     globalFilterFn: (row, columnId, filterValue) => {
       const value = row.getValue(columnId) as string;
       return value.toLowerCase().includes(filterValue.toLowerCase());
+    },
+    onPaginationChange: (updater) => {
+      if (typeof updater === "function") {
+        const newPaginationState = updater({
+          pageIndex: currentPage,
+          pageSize,
+        });
+        setCurrentPage(newPaginationState.pageIndex);
+      }
     },
   });
 
@@ -213,6 +228,13 @@ export default function AdminCandidatesDashboard({
       setCheckedEmails(checkedEmails.filter((e) => e !== email));
     }
   };
+
+  // Get the filtered candidates for the current page
+  const filteredCandidates = table.getFilteredRowModel().rows;
+  const pageCount = Math.ceil(filteredCandidates.length / pageSize);
+  // Get the current page's candidates
+  const paginatedCandidates = table.getRowModel().rows;
+  const candidatesToDisplay = paginatedCandidates.map((row) => row.original);
 
   return (
     <div className="h-full w-full p-6">
@@ -284,7 +306,7 @@ export default function AdminCandidatesDashboard({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {candidates.map((candidate: any) => (
+            {candidatesToDisplay.map((candidate: any) => (
               <TableRow key={candidate._id}>
                 <TableCell>
                   <Checkbox
@@ -347,6 +369,14 @@ export default function AdminCandidatesDashboard({
             ))}
           </TableBody>
         </Table>
+
+        <CustomPagination
+          currentPage={currentPage}
+          pageCount={pageCount}
+          totalItems={filteredCandidates.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+        />
       </div>
     </div>
   );
