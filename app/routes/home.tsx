@@ -39,7 +39,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // Add back employmentType if needed later
 
   // Build query for MongoDB
-  let query: any = {};
+  let query: any = {
+    visible: true,
+    blocked: false,
+  };
 
   // Add skills filter
   if (skillsParams.length > 0) {
