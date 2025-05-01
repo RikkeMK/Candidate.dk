@@ -6,9 +6,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
-import { Button } from "./ui/button";
+import { Button } from "~/components/ui/button";
 import { Form } from "react-router";
-import { Input } from "./ui/input";
+import { Input } from "~/components/ui/input";
 
 export default function AdminItemListAddButton({
   label,

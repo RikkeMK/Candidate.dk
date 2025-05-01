@@ -6,8 +6,8 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import DeleteItemForm from "./DeleteItemForm";
-import EditItemForm from "./EditItemForm";
+import DeleteItemForm from "~/components/DeleteItemForm";
+import EditItemForm from "~/components/admin/EditItemForm";
 import { objectIdToString } from "~/lib/objectId";
 
 export default function AdminItemList({

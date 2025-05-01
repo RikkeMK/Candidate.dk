@@ -2,7 +2,7 @@ import { Form, useFetcher, useSubmit, type MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import type { Route } from "./+types/recruiters.tsx";
 import Recruiter from "~/db/models/Recruiter";
-import DeleteUserForm from "~/components/DeleteUserForm";
+import DeleteUserForm from "~/components/admin/DeleteUserForm";
 import {
   Table,
   TableBody,

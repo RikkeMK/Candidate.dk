@@ -37,7 +37,7 @@ import {
 } from "~/components/ui/select";
 import { Checkbox } from "~/components/ui/checkbox";
 import Candidate from "~/db/models/Candidate";
-import DeleteUserForm from "~/components/DeleteUserForm";
+import DeleteUserForm from "~/components/admin/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/candidates";
 import type { MetaArgs } from "react-router";
