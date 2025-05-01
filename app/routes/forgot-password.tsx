@@ -16,6 +16,7 @@ export default function ForgotPassword({ actionData }: Route.ComponentProps) {
   useEffect(() => {
     if (actionData?.success) {
       setSent(true);
+      setPending(false);
     }
   }, [actionData]);
   return (
