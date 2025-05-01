@@ -158,8 +158,6 @@ export default function AdminRecruitersDashboard({
   // VISIBILITY TOGGLE HANDLER
   const handleVisibility = (value: string) => {
     setVisibleFilter(value);
-    // Reset current page to 0 when filter changes
-    setCurrentPage(0);
     const formData = new FormData();
     if (q) formData.append("q", q);
     if (value !== "all") formData.append("visible", value);
@@ -168,18 +166,20 @@ export default function AdminRecruitersDashboard({
 
   // SEARCH FUNCTIONALITY
 
-  // useEffect to update the search bar value when the url's query parameter changes
+  // Combined useEffect to handle search bar value update and pagination reset
   useEffect(() => {
+    // Update search bar value when URL query parameter changes
     const searchBar = document.getElementById("q");
     if (searchBar instanceof HTMLInputElement) {
       searchBar.value = q || "";
     }
-  }, [q]);
+    
+    // Reset current page when filter criteria change
+    setCurrentPage(0);
+  }, [visibleFilter, q]);
 
   // Function to handle the text search form submission
   const handleTextSearch = (event: React.FormEvent<HTMLFormElement>) => {
-    // Reset current page to 0 when searching
-    setCurrentPage(0);
     const isFirstSearch = q === null; // Check if this is the first search
     const formData = new FormData(event.currentTarget);
 
