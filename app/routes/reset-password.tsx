@@ -2,8 +2,8 @@ import { Form } from "react-router";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import ResetToken from "~/db/models/ResetToken";
-import type { Route } from "./+types/reset-password";
 import User from "~/db/models/User";
+import type { Route } from "./+types/reset-password";
 
 export async function loader({ params }: { params: { token: string } }) {
   const token = params.token as string;
