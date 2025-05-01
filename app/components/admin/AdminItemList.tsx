@@ -10,7 +10,7 @@ import DeleteItemForm from "~/components/DeleteItemForm";
 import EditItemForm from "~/components/admin/EditItemForm";
 import { objectIdToString } from "~/lib/objectId";
 import { useState } from "react";
-import { CustomPagination } from "./Pagination";
+import { CustomPagination } from "~/components/Pagination";
 
 export default function AdminItemList({
   list,
