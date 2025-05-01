@@ -158,6 +158,8 @@ export default function AdminRecruitersDashboard({
   // VISIBILITY TOGGLE HANDLER
   const handleVisibility = (value: string) => {
     setVisibleFilter(value);
+    // Reset current page to 0 when filter changes
+    setCurrentPage(0);
     const formData = new FormData();
     if (q) formData.append("q", q);
     if (value !== "all") formData.append("visible", value);
@@ -176,6 +178,8 @@ export default function AdminRecruitersDashboard({
 
   // Function to handle the text search form submission
   const handleTextSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    // Reset current page to 0 when searching
+    setCurrentPage(0);
     const isFirstSearch = q === null; // Check if this is the first search
     const formData = new FormData(event.currentTarget);
 
