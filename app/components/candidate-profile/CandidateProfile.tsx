@@ -23,8 +23,6 @@ import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { LanguageType } from "~/db/models/Language";
 import type { PromptType } from "~/db/models/Prompt";
-import EditButton from "../EditButton";
-
 export type ViewMode = "public" | "owner";
 
 export type PopulatedCandidateType = Omit<
@@ -251,6 +249,7 @@ export default function CandidateProfile({
             seeking={candidate?.seeking || ""}
             description={candidate?.description || ""}
           />
+          <Timeline editable={isOwner} timeline={candidate.timeline || []} />
           <PersonalVideo editable={isOwner} video={candidate.video} />
           <FeaturedProjects
             editable={isOwner}
