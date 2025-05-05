@@ -63,7 +63,7 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold">
-            Personal Video
+            Personal video
           </DialogTitle>
         </DialogHeader>
 
@@ -83,7 +83,7 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
               <Form method="post" encType="multipart/form-data">
                 <input type="hidden" name="action" value="remove" />
                 <Button type="submit" variant="destructive">
-                  Remove Video
+                  Remove video
                 </Button>
               </Form>
               <Button onClick={() => navigate("/my-profile")}>Close</Button>
@@ -156,7 +156,7 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
 
               <div className="flex justify-center">
                 <Button type="submit" className="">
-                  Upload Video
+                  Upload video
                 </Button>
               </div>
             </div>

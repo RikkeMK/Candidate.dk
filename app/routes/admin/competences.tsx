@@ -44,7 +44,7 @@ export default function AdminCompetencesDashboard({
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
         <h1 className="mb-4 text-2xl font-bold text-gray-800">
-          Personal Competences
+          Personal competences
         </h1>
 
         <AdminItemListAddButton

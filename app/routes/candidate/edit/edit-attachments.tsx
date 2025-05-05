@@ -61,7 +61,7 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Attachments</DialogTitle>
+          <DialogTitle>Edit attachments</DialogTitle>
         </DialogHeader>
 
         {/* Display existing attachments */}

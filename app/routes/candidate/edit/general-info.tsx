@@ -109,14 +109,14 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
         <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-red-600">
-              Error Loading Data
+              Error loading data
             </DialogTitle>
           </DialogHeader>
 
           <div className="p-4 text-red-600">{loaderData.error}</div>
 
           <DialogFooter>
-            <Button onClick={() => navigate(-1)}>Go Back</Button>
+            <Button onClick={() => navigate(-1)}>Go <bdi></bdi>ack</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -284,7 +284,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
 
             <div className="mt-4">
               <Label htmlFor="externalLinks" className="mb-1 block">
-                Additional Links
+                Additional links
               </Label>
               <p className="mb-1 text-xs text-gray-500">One link per line</p>
               <Textarea

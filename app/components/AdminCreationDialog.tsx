@@ -26,11 +26,11 @@ export default function AdminCreationDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="default">Add New Admin</Button>
+        <Button variant="default">Add new admin</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add New Admin</DialogTitle>
+          <DialogTitle>Add new admin</DialogTitle>
           <DialogDescription>
             Create a new admin user with full access to the dashboard.
           </DialogDescription>
@@ -41,7 +41,7 @@ export default function AdminCreationDialog() {
 
           <div className="space-y-2">
             <label htmlFor="firstName" className="text-sm font-medium">
-              First Name
+              First name
             </label>
             <Input
               id="firstName"
@@ -53,7 +53,7 @@ export default function AdminCreationDialog() {
 
           <div className="space-y-2">
             <label htmlFor="lastName" className="text-sm font-medium">
-              Last Name
+              Last name
             </label>
             <Input
               id="lastName"
@@ -91,7 +91,7 @@ export default function AdminCreationDialog() {
 
           <div className="space-y-2">
             <label htmlFor="confirmPassword" className="text-sm font-medium">
-              Confirm Password
+              Confirm password
             </label>
             <Input
               id="confirmPassword"
@@ -114,7 +114,7 @@ export default function AdminCreationDialog() {
             >
               Cancel
             </Button>
-            <Button type="submit">Create Admin</Button>
+            <Button type="submit">Create admin</Button>
           </div>
         </Form>
       </DialogContent>
