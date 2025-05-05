@@ -116,7 +116,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
           <div className="p-4 text-red-600">{loaderData.error}</div>
 
           <DialogFooter>
-            <Button onClick={() => navigate(-1)}>Go <bdi></bdi>ack</Button>
+            <Button onClick={() => navigate(-1)}>Go back</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -24,9 +24,7 @@ export default function AdminItemListAddButton({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button type="button">
-          Add {label}
-        </Button>
+        <Button type="button">Add {label}</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
