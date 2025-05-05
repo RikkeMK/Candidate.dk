@@ -13,6 +13,7 @@ import { Toaster } from "./components/ui/sonner";
 import { TOAST_DURATION } from "./utils/constants";
 import Navbar from "./components/Navbar";
 import { getUserData } from "./services/auth.server";
+import Heading1 from "./components/Heading1";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -76,11 +77,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
-    details =
-      error.status === 404
-        ? "The requested page could not be found."
-        : error.statusText || details;
+    message = error.statusText ?? error.status ?? message;
+    if (error.data) {
+      details = error.data;
+    }
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
     stack = error.stack;
@@ -88,10 +88,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <main className="container mx-auto p-4 pt-16">
-      <h1>{message}</h1>
+      <Heading1 title={message} />
       <p>{details}</p>
       {stack && (
-        <pre className="w-full overflow-x-auto p-4">
+        <pre className="mt-4 w-full overflow-x-auto rounded border border-red-500 bg-red-50 p-4 text-sm text-red-500">
           <code>{stack}</code>
         </pre>
       )}
