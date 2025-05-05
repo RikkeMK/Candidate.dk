@@ -5,7 +5,6 @@ import type { Route } from "./+types/candidate";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import Candidate, { type PromptType } from "~/db/models/Candidate";
 import { requireUser } from "~/services/auth.server";
-import SimilarCandidates from "~/components/candidate-profile/SimilarCandidates";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { LanguageType } from "~/db/models/Language";
@@ -32,9 +31,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!candidate) {
     throw new Response("Candidate not found", { status: 404 });
   }
-
-  const isOwner =
-    currentUser._id === (candidate.userId as any)?._id?.toString();
 
   const similarCandidates = await Candidate.find({
     visible: true,
