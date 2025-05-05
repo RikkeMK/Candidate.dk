@@ -7,6 +7,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  type LinkProps,
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -74,22 +75,29 @@ export default function App({ loaderData }: Route.ComponentProps) {
   );
 }
 
+/* ErrorBoundary ================================================== */
+
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   let message = "Oops!";
   let details = "An unexpected error occurred.";
   let stack: string | undefined;
-  let callToAction: React.ReactNode = (
-    <div className="mt-4">
-      <Button asChild>
-        <Link to={href("/")}>Go back home</Link>
-      </Button>
-    </div>
-  );
+  let callToAction = <CallToAction to={href("/")}>Go back home</CallToAction>;
 
   if (isRouteErrorResponse(error)) {
     message = error.statusText ?? error.status ?? message;
     if (error.data) {
       details = error.data;
+    }
+    if (error.statusText === "Company Not Found") {
+      callToAction = (
+        <CallToAction to={href("/companies")}>
+          Search for other companies
+        </CallToAction>
+      );
+    } else if (error.statusText === "Candidate Not Found") {
+      callToAction = (
+        <CallToAction to={href("/")}>Search for other candidates</CallToAction>
+      );
     }
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
@@ -107,5 +115,34 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
         </pre>
       )}
     </main>
+  );
+}
+
+/**
+ * Renders a call-to-action button wrapped around a Link.
+ *
+ * @param props - The component props
+ * @param props.to - The destination URL for the Link; defaults to "/"
+ * @param props.children - The content to render inside the Link
+ * @returns A Button component that wraps a Link component
+ *
+ * @example
+ * ```tsx
+ * <CallToAction to="/signup">Get Started</CallToAction>
+ * ```
+ */
+function CallToAction({
+  to = "/",
+  children,
+}: {
+  to: LinkProps["to"];
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="mt-4">
+      <Button asChild>
+        <Link to={to}>{children}</Link>
+      </Button>
+    </div>
   );
 }
