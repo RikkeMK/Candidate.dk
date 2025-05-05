@@ -601,3 +601,6 @@ export async function action({ request }: Route.ActionArgs) {
   // Unknown intent
   return new Response("Invalid intent", { status: 400 });
 }
+
+// Render errors inside the layout for this route
+export { ErrorBoundary } from "~/root";
