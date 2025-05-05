@@ -1,5 +1,7 @@
 import {
+  href,
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
@@ -14,6 +16,7 @@ import { TOAST_DURATION } from "./utils/constants";
 import Navbar from "./components/Navbar";
 import { getUserData } from "./services/auth.server";
 import Heading1 from "./components/Heading1";
+import { Button } from "./components/ui/button";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -75,6 +78,13 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   let message = "Oops!";
   let details = "An unexpected error occurred.";
   let stack: string | undefined;
+  let callToAction: React.ReactNode = (
+    <div className="mt-4">
+      <Button asChild>
+        <Link to={href("/")}>Go back home</Link>
+      </Button>
+    </div>
+  );
 
   if (isRouteErrorResponse(error)) {
     message = error.statusText ?? error.status ?? message;
@@ -90,6 +100,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     <main className="container mx-auto p-4 pt-16">
       <Heading1 title={message} />
       <p>{details}</p>
+      {callToAction}
       {stack && (
         <pre className="mt-4 w-full overflow-x-auto rounded border border-red-500 bg-red-50 p-4 text-sm text-red-500">
           <code>{stack}</code>
