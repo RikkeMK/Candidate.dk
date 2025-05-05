@@ -51,14 +51,14 @@ export default function Signin({ actionData }: Route.ComponentProps) {
 
       {/* Social login buttons */}
       <div className="mt-8 flex items-center justify-center">
-        <span className="font-semibold">Or sign in with</span>
+        <span className="font-semibold">Or log in with</span>
       </div>
       <Form method="post" action="/auth/linkedin" className="mt-4">
         <button
           className="flex w-full items-center justify-center rounded-lg border border-gray-300 p-3 hover:bg-gray-50"
           type="submit"
         >
-          <span>Sign in with LinkedIn</span>
+          <span>Log in with LinkedIn</span>
         </button>
       </Form>
       <Form method="post" action="/auth/google" className="mt-4">
@@ -66,7 +66,7 @@ export default function Signin({ actionData }: Route.ComponentProps) {
           className="flex w-full items-center justify-center rounded-lg border border-gray-300 p-3 hover:bg-gray-50"
           type="submit"
         >
-          <span>Sign in with Google</span>
+          <span>Log in with Google</span>
         </button>
       </Form>
     </div>
