@@ -98,9 +98,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       callToAction = (
         <CallToAction to={href("/")}>Search for other candidates</CallToAction>
       );
-    } else if (error.statusText === "Unauthorized") {
-      callToAction = <CallToAction to={href("/signin")}>Sign in</CallToAction>;
-    } else if (error.statusText === "Forbidden") {
+    } else if (error.status === 401 || error.status === 403) {
       callToAction = <CallToAction to={href("/signin")}>Sign in</CallToAction>;
     }
   } else if (import.meta.env.DEV && error && error instanceof Error) {
