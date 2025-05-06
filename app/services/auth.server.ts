@@ -215,7 +215,7 @@ export async function getEnhancedUserData(request: Request) {
   const user = await getUserData(request);
   if (!user) return null;
 
-  // get the recrutier or candidate id with the user data
+  // get the recruiter or candidate id with the user data
   if (user.role === "recruiter") {
     const recruiter = await Recruiter.findOne({
       userId: user._id,
