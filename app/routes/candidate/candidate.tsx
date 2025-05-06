@@ -32,7 +32,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (!candidate) {
     throw new Response("The requested candidate cannot be found.", {
       status: 404,
-      statusText: "Candidate Not Found",
+      statusText: "Candidate not found",
     });
   }
 

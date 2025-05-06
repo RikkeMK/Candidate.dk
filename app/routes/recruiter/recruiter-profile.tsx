@@ -68,7 +68,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       "The requested company cannot be found. The profile may have been unpublished or deleted, or the URL may contain a typo.",
       {
         status: 404,
-        statusText: "Company Not Found",
+        statusText: "Company not found",
       },
     );
   }

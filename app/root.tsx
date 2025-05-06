@@ -88,13 +88,13 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     if (error.data) {
       details = error.data;
     }
-    if (error.statusText === "Company Not Found") {
+    if (error.statusText === "Company not found") {
       callToAction = (
         <CallToAction to={href("/companies")}>
           Search for other companies
         </CallToAction>
       );
-    } else if (error.statusText === "Candidate Not Found") {
+    } else if (error.statusText === "Candidate not found") {
       callToAction = (
         <CallToAction to={href("/")}>Search for other candidates</CallToAction>
       );
