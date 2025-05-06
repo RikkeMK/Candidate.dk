@@ -20,7 +20,7 @@ export default function NavContent({ userData }: { userData: any }) {
   return (
     <div className="mt-4 flex flex-col-reverse items-center gap-4 sm:mt-0 sm:flex-row">
       <NavLinks />
-      <DropdownMenu>
+      {/* <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon">
             <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
@@ -32,7 +32,7 @@ export default function NavContent({ userData }: { userData: any }) {
           <DropdownMenuItem>Light</DropdownMenuItem>
           <DropdownMenuItem>Dark</DropdownMenuItem>
         </DropdownMenuContent>
-      </DropdownMenu>
+      </DropdownMenu> */}
       {user._id ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

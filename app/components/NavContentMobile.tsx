@@ -78,9 +78,9 @@ export default function NavContentMobile({ userData }: { userData: any }) {
           </>
         )}
 
-        <DropdownMenuItem className="text-lg">
+        {/* <DropdownMenuItem className="text-lg">
           <Sun /> <p>Toggle Dark / Light mode</p>
-        </DropdownMenuItem>
+        </DropdownMenuItem> */}
         <DropdownMenuSeparator />
         {links.map((link) => (
           <NavLink to={link.link} key={link.title} className={"cursor-pointer"}>
