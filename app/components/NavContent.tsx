@@ -10,6 +10,7 @@ import {
 import { Button } from "./ui/button";
 import { LogOut, Moon, Sun, User } from "lucide-react";
 import NavLinks from "./NavLinks";
+import { objectIdToString } from "~/lib/objectId";
 
 export default function NavContent({ userData }: { userData: any }) {
   const user = userData;
@@ -45,19 +46,25 @@ export default function NavContent({ userData }: { userData: any }) {
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <Link to="/my-profile">
-              <DropdownMenuLabel className="flex flex-col place-content-center">
-                <p className="w-full text-center font-semibold">
-                  {user.firstName + " " + user.lastName}
-                </p>
-                <p className="w-full text-center opacity-50">{user.email}</p>
-              </DropdownMenuLabel>
-            </Link>
-            <Link to="/my-profile">
-              <DropdownMenuItem>
-                <User /> <p>Profile</p>
-              </DropdownMenuItem>
-            </Link>
+            <DropdownMenuLabel className="flex flex-col place-content-center">
+              <p className="w-full text-center font-semibold">
+                {user.firstName + " " + user.lastName}
+              </p>
+              <p className="w-full text-center opacity-50">{user.email}</p>
+            </DropdownMenuLabel>
+            {user.role === "candidate" ? (
+              <Link to="/my-profile">
+                <DropdownMenuItem>
+                  <User /> <p>Profile</p>
+                </DropdownMenuItem>
+              </Link>
+            ) : (
+              <Link to={`/recruiter/${objectIdToString(user.recruiterId)}`}>
+                <DropdownMenuItem>
+                  <User /> <p>Profile</p>
+                </DropdownMenuItem>
+              </Link>
+            )}
             <Form method="post" action="/logout" reloadDocument>
               <DropdownMenuItem asChild>
                 <button className="flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden">

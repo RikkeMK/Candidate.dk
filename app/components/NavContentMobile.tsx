@@ -18,6 +18,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { links } from "./NavLinks";
+import { objectIdToString } from "~/lib/objectId";
 
 export default function NavContentMobile({ userData }: { userData: any }) {
   const user = userData;
@@ -33,28 +34,34 @@ export default function NavContentMobile({ userData }: { userData: any }) {
       <DropdownMenuContent>
         {user._id ? (
           <>
-            <Link to="/my-profile">
-              <DropdownMenuLabel className="flex flex-col place-content-center">
-                <Avatar className="mx-auto">
-                  <AvatarImage
-                    src={user.avatar}
-                    alt={`Avatar for ${user.firstName} ${user.lastName}`}
-                  />
-                  <AvatarFallback>{initials}</AvatarFallback>
-                </Avatar>
-                <p className="w-full text-center text-lg font-semibold">
-                  {user.firstName + " " + user.lastName}
-                </p>
-                <p className="w-full text-center text-lg opacity-50">
-                  {user.email}
-                </p>
-              </DropdownMenuLabel>
-            </Link>
-            <Link to="/my-profile">
-              <DropdownMenuItem className="text-lg">
-                <User /> <p>Profile</p>
-              </DropdownMenuItem>
-            </Link>
+            <DropdownMenuLabel className="flex flex-col place-content-center">
+              <Avatar className="mx-auto">
+                <AvatarImage
+                  src={user.avatar}
+                  alt={`Avatar for ${user.firstName} ${user.lastName}`}
+                />
+                <AvatarFallback>{initials}</AvatarFallback>
+              </Avatar>
+              <p className="w-full text-center text-lg font-semibold">
+                {user.firstName + " " + user.lastName}
+              </p>
+              <p className="w-full text-center text-lg opacity-50">
+                {user.email}
+              </p>
+            </DropdownMenuLabel>
+            {user.role === "candidate" ? (
+              <Link to="/my-profile">
+                <DropdownMenuItem className="text-lg">
+                  <User /> <p>Profile</p>
+                </DropdownMenuItem>
+              </Link>
+            ) : (
+              <Link to={`/recruiter/${objectIdToString(user.recruiterId)}`}>
+                <DropdownMenuItem className="text-lg">
+                  <User /> <p>Profile</p>
+                </DropdownMenuItem>
+              </Link>
+            )}
             <Form method="post" action="/logout" reloadDocument>
               <DropdownMenuItem asChild className="text-lg">
                 <button className="flex w-full cursor-default items-center gap-2 px-2 py-1.5 text-lg outline-hidden">

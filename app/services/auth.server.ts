@@ -6,6 +6,8 @@ import bcrypt from "bcryptjs";
 import User from "~/db/models/User";
 import { sessionStorage } from "./session.server";
 import { redirect } from "react-router";
+import Recruiter from "~/db/models/Recruiter";
+import Candidate from "~/db/models/Candidate";
 
 // Create instance of the authenticator
 export const authenticator = new Authenticator<{ _id: string }>();
@@ -206,6 +208,30 @@ export async function getUserData(request: Request) {
   const user = await User.findOne({ _id })
     .select("_id firstName lastName email avatar role cover")
     .lean();
+  return user;
+}
+
+export async function getEnhancedUserData(request: Request) {
+  const user = await getUserData(request);
+  if (!user) return null;
+
+  // get the recrutier or candidate id with the user data
+  if (user.role === "recruiter") {
+    const recruiter = await Recruiter.findOne({
+      userId: user._id,
+    }).lean();
+    if (recruiter) {
+      return { ...user, recruiterId: recruiter._id };
+    }
+  } else if (user.role === "candidate") {
+    const candidate = await Candidate.findOne({
+      userId: user._id,
+    }).lean();
+    if (candidate) {
+      return { ...user, candidateId: candidate._id };
+    }
+  }
+
   return user;
 }
 
