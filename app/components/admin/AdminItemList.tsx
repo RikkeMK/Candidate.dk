@@ -21,16 +21,24 @@ export default function AdminItemList({
   location: string;
   title: string;
 }) {
-  // Add pagination state
+  // Simple pagination state
   const [currentPage, setCurrentPage] = useState(0);
   const pageSize = 10; // Items per page
 
-  // Calculate pagination variables
-  const pageCount = Math.ceil(list.length / pageSize);
-  const paginatedItems = list.slice(
+  // Sort the list alphabetically (A-Z)
+  const sortedList = [...list].sort((a, b) => {
+    const nameA = (a.title || a.question || "").toLowerCase();
+    const nameB = (b.title || b.question || "").toLowerCase();
+    return nameA.localeCompare(nameB);
+  });
+
+  // Get current page items
+  const paginatedItems = sortedList.slice(
     currentPage * pageSize,
     (currentPage + 1) * pageSize,
   );
+
+  const pageCount = Math.ceil(sortedList.length / pageSize);
 
   return (
     <>
@@ -42,12 +50,8 @@ export default function AdminItemList({
         </TableHeader>
         <TableBody>
           {paginatedItems.map((item) => (
-            <TableRow
-              // needed for correct ID handling
-              key={objectIdToString(item._id)}
-            >
+            <TableRow key={objectIdToString(item._id)}>
               <TableCell className="flex flex-row place-content-between">
-                {/* item.question can be used as fallback if title is not available */}
                 <p>{item.title || item.question}</p>
                 <div className="flex flex-row gap-2">
                   <EditItemForm
