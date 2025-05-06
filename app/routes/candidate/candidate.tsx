@@ -76,3 +76,5 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
     </>
   );
 }
+
+export { ErrorBoundary } from "~/root";
