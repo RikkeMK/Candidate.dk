@@ -56,7 +56,7 @@ export default function Hero() {
               to={href("/signin")}
               className="text-sm text-white/90 drop-shadow-sm hover:underline"
             >
-              Already have an account? Login
+              Already have an account? Log in
             </Link>
           </div>
         </div>

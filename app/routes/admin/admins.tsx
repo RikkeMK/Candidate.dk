@@ -46,7 +46,7 @@ export default function AdminUsersDashboard({
             <TableRow>
               <TableHead className="pl-2">Name</TableHead>
               <TableHead className="pl-4">Email</TableHead>
-              <TableHead className="pl-4">Created At</TableHead>
+              <TableHead className="pl-4">Created at</TableHead>
               <TableHead className="pl-2">Actions</TableHead>
             </TableRow>
           </TableHeader>

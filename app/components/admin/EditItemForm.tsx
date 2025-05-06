@@ -77,7 +77,7 @@ export default function EditItemForm({
               </DialogTrigger>
               <DialogTrigger className="w-full" asChild>
                 <Button type="submit" className="w-full">
-                  Submit
+                  Save changes
                 </Button>
               </DialogTrigger>
             </div>

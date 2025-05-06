@@ -308,7 +308,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
               <Card>
                 <CardContent className="flex flex-col items-center gap-4 p-6">
                   <div className="text-center dark:text-slate-200">
-                    <h3 className="font-bold">Profile Visibility</h3>
+                    <h3 className="font-bold">Profile visibility</h3>
                     <p>{profile.visible ? "Visible" : "Hidden"}</p>
                   </div>
 

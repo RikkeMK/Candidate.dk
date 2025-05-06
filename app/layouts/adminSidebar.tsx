@@ -22,7 +22,7 @@ export default function Admin() {
     {
       icon: <LayoutDashboard size={20} />,
       to: "/admin/",
-      label: "Admin Dashboard",
+      label: "Admin dashboard",
     },
 
     { icon: <Users size={20} />, to: "/admin/candidates", label: "Candidates" },

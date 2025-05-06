@@ -53,7 +53,7 @@ export default function EditAvatarImage({ loaderData }: Route.ComponentProps) {
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold">
-            Profile Picture
+            Profile picture
           </DialogTitle>
         </DialogHeader>
 
@@ -107,13 +107,13 @@ export default function EditAvatarImage({ loaderData }: Route.ComponentProps) {
                 )}
 
                 <div className="flex justify-between gap-4">
-                  <Button type="submit">Update Profile Picture</Button>
+                  <Button type="submit">Update profile picture</Button>
 
                   <div className="flex gap-3">
                     <Form method="post" encType="multipart/form-data">
                       <input type="hidden" name="action" value="remove" />
                       <Button type="submit" variant="destructive">
-                        Remove Picture
+                        Remove profile picture
                       </Button>
                     </Form>
 
@@ -164,7 +164,7 @@ export default function EditAvatarImage({ loaderData }: Route.ComponentProps) {
               )}
 
               <div className="flex justify-between">
-                <Button type="submit">Upload Profile Picture</Button>
+                <Button type="submit">Upload profile picture</Button>
                 <Button
                   type="button"
                   variant="outline"
