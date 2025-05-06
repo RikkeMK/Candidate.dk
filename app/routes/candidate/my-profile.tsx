@@ -91,3 +91,5 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
     </div>
   );
 }
+
+export { ErrorBoundary } from "~/root";
