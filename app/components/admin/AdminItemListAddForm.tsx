@@ -6,7 +6,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
-import { Button } from "./ui/button";
 import {
   Form,
   useActionData,
@@ -14,9 +13,10 @@ import {
   useLocation,
   useNavigation,
 } from "react-router";
-import { Input } from "./ui/input";
 import { useState, useRef, useEffect } from "react";
 import { LoaderCircle } from "lucide-react";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
 
 export default function AdminItemListAddButton({
   label,
@@ -65,9 +65,7 @@ export default function AdminItemListAddButton({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button type="button" className="capitalize">
-          add {label}
-        </Button>
+        <Button type="button">Add {label}</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -110,6 +108,11 @@ export default function AdminItemListAddButton({
                   "Add"
                 )}
               </Button>
+              <DialogTrigger className="w-full" asChild>
+                <Button type="submit" className="w-full">
+                  Add {label}
+                </Button>
+              </DialogTrigger>
             </div>
           </Form>
         </DialogHeader>

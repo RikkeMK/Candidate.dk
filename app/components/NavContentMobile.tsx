@@ -67,12 +67,12 @@ export default function NavContentMobile({ userData }: { userData: any }) {
           <>
             <Link to="/signup">
               <DropdownMenuItem className="text-lg">
-                <UserPlus /> <p>Sign Up</p>
+                <UserPlus /> <p>Sign up</p>
               </DropdownMenuItem>
             </Link>
             <Link to="/signin">
               <DropdownMenuItem className="text-lg">
-                <KeyRound /> <p>Log In</p>
+                <KeyRound /> <p>Log in</p>
               </DropdownMenuItem>
             </Link>
           </>

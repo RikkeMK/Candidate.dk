@@ -2,7 +2,7 @@ import { Form, useFetcher, useSubmit, type MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import type { Route } from "./+types/recruiters.tsx";
 import Recruiter from "~/db/models/Recruiter";
-import DeleteUserForm from "~/components/DeleteUserForm";
+import DeleteUserForm from "~/components/admin/DeleteUserForm";
 import {
   Table,
   TableBody,
@@ -25,6 +25,7 @@ import {
   SelectContent,
   SelectValue,
 } from "~/components/ui/select.js";
+import { CustomPagination } from "~/components/Pagination";
 
 export function meta({}: MetaArgs) {
   return [
@@ -99,12 +100,23 @@ export default function AdminRecruitersDashboard({
   loaderData,
 }: Route.ComponentProps) {
   const { recruiters, q, visible } = loaderData;
-  const visibilityFetcher = useFetcher();
+  const switchFetcher = useFetcher();
   const [emailsCopied, setEmailsCopied] = useState<boolean>(false);
   const [checkboxesCopied, setCheckboxesCopied] = useState<boolean>(false);
   const [checkedEmails, setCheckedEmails] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState(q || "");
   const [visibleFilter, setVisibleFilter] = useState(visible || "all");
+
+  // Add pagination state
+  const [currentPage, setCurrentPage] = useState(0);
+  const pageSize = 10; // Items per page
+
+  // Calculate pagination variables
+  const pageCount = Math.ceil(recruiters.length / pageSize);
+  const recruitersToDisplay = recruiters.slice(
+    currentPage * pageSize,
+    (currentPage + 1) * pageSize,
+  );
 
   const submit = useSubmit();
 
@@ -154,13 +166,17 @@ export default function AdminRecruitersDashboard({
 
   // SEARCH FUNCTIONALITY
 
-  // useEffect to update the search bar value when the url's query parameter changes
+  // Combined useEffect to handle search bar value update and pagination reset
   useEffect(() => {
+    // Update search bar value when URL query parameter changes
     const searchBar = document.getElementById("q");
     if (searchBar instanceof HTMLInputElement) {
       searchBar.value = q || "";
     }
-  }, [q]);
+
+    // Reset current page when filter criteria change
+    setCurrentPage(0);
+  }, [visibleFilter, q]);
 
   // Function to handle the text search form submission
   const handleTextSearch = (event: React.FormEvent<HTMLFormElement>) => {
@@ -218,9 +234,9 @@ export default function AdminRecruitersDashboard({
                     <SelectValue placeholder="Visibility" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Recruiters</SelectItem>
+                    <SelectItem value="all">All recruiters</SelectItem>
                     <SelectItem value="true">Visible</SelectItem>
-                    <SelectItem value="false">Not Visible</SelectItem>
+                    <SelectItem value="false">Not visible</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -233,14 +249,15 @@ export default function AdminRecruitersDashboard({
         <TableHeader>
           <TableRow>
             <TableHead className="text-left">Select</TableHead>
-            <TableHead className="pl-1">Company Name</TableHead>
-            <TableHead>Contact Person</TableHead>
+            <TableHead className="pl-1">Company name</TableHead>
+            <TableHead>Contact person</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Visible</TableHead>
+            <TableHead>Blocked</TableHead>
             <TableHead>Actions</TableHead>
           </TableRow>
         </TableHeader>
-        {recruiters.map((recruiter) => (
+        {recruitersToDisplay.map((recruiter) => (
           <TableBody key={objectIdToString(recruiter._id)}>
             <TableRow>
               <TableCell className="w-[50px]">
@@ -260,13 +277,28 @@ export default function AdminRecruitersDashboard({
                 <Switch
                   checked={recruiter.visible}
                   onCheckedChange={(checked) => {
-                    visibilityFetcher.submit(
-                      {
-                        visible: String(checked),
-                      },
+                    switchFetcher.submit(
+                      { visible: checked },
                       {
                         method: "post",
                         action: `/admin/toggle-visibility/${objectIdToString(
+                          recruiter._id,
+                        )}`,
+                      },
+                    );
+                  }}
+                />
+              </TableCell>
+              <TableCell>
+                <Switch
+                  checked={recruiter.blocked}
+                  variant="destructive"
+                  onCheckedChange={(checked) => {
+                    switchFetcher.submit(
+                      { blocked: checked },
+                      {
+                        method: "post",
+                        action: `/admin/toggle-blocked/${objectIdToString(
                           recruiter._id,
                         )}`,
                       },
@@ -284,6 +316,17 @@ export default function AdminRecruitersDashboard({
           </TableBody>
         ))}
       </Table>
+
+      {/* Add pagination component */}
+      {recruiters.length > pageSize && (
+        <CustomPagination
+          currentPage={currentPage}
+          pageCount={pageCount}
+          totalItems={recruiters.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+        />
+      )}
     </div>
   );
 }

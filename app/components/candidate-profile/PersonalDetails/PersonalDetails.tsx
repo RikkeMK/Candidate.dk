@@ -2,6 +2,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import AvatarComponent from "./AvatarComponent";
 import ExternalLinks from "./ExternalLinks";
+import EditButton from "~/components/EditButton";
 
 interface PersonalDetailsProps {
   avatar?: string;
@@ -38,9 +39,13 @@ export default function PersonalDetails({
   return (
     <div className="relative pt-20">
       <Card className="relative px-6 pt-20 pb-6 text-center">
-        {/* Main edit button for card */}
-
-        {/* Avatar section with edit button */}
+        {/* Position EditButton in the absolute top right corner of the component */}
+        {editable && (
+          <div className="absolute top-0 right-0 z-10 m-4">
+            <EditButton to="general" title="Edit general info" />
+          </div>
+        )}
+        {/* Avatar section */}
         <div className="relative overflow-visible">
           <AvatarComponent
             avatar={avatar}
@@ -49,7 +54,7 @@ export default function PersonalDetails({
           />
         </div>
 
-        <CardHeader className="mt-8 pb-0">
+        <CardHeader className="mt-10 pb-0">
           <CardTitle>
             {[firstName, lastName].filter(Boolean).join(" ")}
           </CardTitle>

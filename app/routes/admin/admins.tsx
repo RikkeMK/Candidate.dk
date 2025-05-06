@@ -11,7 +11,7 @@ import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/admins";
 import type { ActionFunctionArgs, MetaArgs } from "react-router";
 import AdminCreationDialog from "~/components/AdminCreationDialog";
-import DeleteUserForm from "~/components/DeleteUserForm";
+import DeleteUserForm from "~/components/admin/DeleteUserForm";
 import { requireAdmin } from "~/services/auth.server";
 
 export function meta({}: MetaArgs) {
@@ -46,7 +46,7 @@ export default function AdminUsersDashboard({
             <TableRow>
               <TableHead className="pl-2">Name</TableHead>
               <TableHead className="pl-4">Email</TableHead>
-              <TableHead className="pl-4">Created At</TableHead>
+              <TableHead className="pl-4">Created at</TableHead>
               <TableHead className="pl-2">Actions</TableHead>
             </TableRow>
           </TableHeader>

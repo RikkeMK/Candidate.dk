@@ -16,13 +16,19 @@ import {
   Globe,
 } from "lucide-react";
 import { ScrollArea } from "~/components/ui/scroll-area";
+import { requireAdmin } from "~/services/auth.server";
+import type { Route } from "./+types/adminSidebar";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
+}
 
 export default function Admin() {
   const navItems = [
     {
       icon: <LayoutDashboard size={20} />,
       to: "/admin/",
-      label: "Admin Dashboard",
+      label: "Admin dashboard",
     },
 
     { icon: <Users size={20} />, to: "/admin/candidates", label: "Candidates" },
@@ -84,3 +90,5 @@ export default function Admin() {
     </div>
   );
 }
+
+export { ErrorBoundary } from "~/root";

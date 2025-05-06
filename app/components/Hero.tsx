@@ -1,5 +1,5 @@
 import { Button } from "./ui/button";
-import { Link } from "react-router";
+import { href, Link } from "react-router";
 import FullLogo from "/logos/logo-full.svg?url";
 
 export default function Hero() {
@@ -43,18 +43,20 @@ export default function Hero() {
         </p>
 
         <div className="space-y-4">
-          <Button
-            size="lg"
-            className="min-w-[200px] bg-[#252887] shadow-md hover:bg-[#1a1c5e]"
-          >
-            Signup and discover
-          </Button>
+          <Link to={href("/signup")}>
+            <Button
+              size="lg"
+              className="min-w-[200px] bg-[#252887] shadow-md hover:bg-[#1a1c5e]"
+            >
+              Signup and discover
+            </Button>
+          </Link>
           <div>
             <Link
-              to="/login"
+              to={href("/signin")}
               className="text-sm text-white/90 drop-shadow-sm hover:underline"
             >
-              Already have an account? Login
+              Already have an account? Log in
             </Link>
           </div>
         </div>

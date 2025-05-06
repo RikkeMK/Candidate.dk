@@ -105,13 +105,13 @@ export default function EditContactPerson({
       }}
     >
       <DialogContent className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900">
-        <DialogTitle>Contact Person</DialogTitle>
+        <DialogTitle>Contact person</DialogTitle>
         <Form method="post" className="space-y-6">
           <Card className="p-6">
             <div className="space-y-4">
               <div className="flex gap-4">
                 <div className="space-y-4">
-                  <Label htmlFor="contactPersonFirstName">First Name</Label>
+                  <Label htmlFor="contactPersonFirstName">First name</Label>
                   <Input
                     id="contactPersonFirstName"
                     name="contactPersonFirstName"
@@ -120,7 +120,7 @@ export default function EditContactPerson({
                 </div>
 
                 <div className="space-y-4">
-                  <Label htmlFor="contactPersonLastName">Last Name</Label>
+                  <Label htmlFor="contactPersonLastName">Last name</Label>
                   <Input
                     id="contactPersonLastName"
                     name="contactPersonLastName"
@@ -129,7 +129,7 @@ export default function EditContactPerson({
                 </div>
               </div>
 
-              <Label htmlFor="contactPersonJobTitle">Job Title</Label>
+              <Label htmlFor="contactPersonJobTitle">Job title</Label>
               <Input
                 id="contactPersonJobTitle"
                 name="contactPersonJobTitle"
@@ -154,7 +154,7 @@ export default function EditContactPerson({
             >
               Cancel
             </Button>
-            <Button type="submit">Save Profile</Button>
+            <Button type="submit">Save profile</Button>
           </div>
         </Form>
       </DialogContent>

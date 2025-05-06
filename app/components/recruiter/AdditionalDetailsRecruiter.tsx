@@ -14,7 +14,7 @@ import { objectIdToString } from "~/lib/objectId";
 
 interface AdditionalDetailsRecruiterProps {
   description?: string;
-  internDescription?: string;
+  internDescription?: string | null;
   jobPostsLink?: string;
   edit?: boolean;
   matchAgent?: { _id: string; title: string; skills?: any[] }[];

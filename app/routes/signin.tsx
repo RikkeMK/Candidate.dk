@@ -8,7 +8,7 @@ import { Button } from "~/components/ui/button";
 export default function Signin({ actionData }: Route.ComponentProps) {
   return (
     <div className="mx-auto w-11/12 max-w-md pt-20">
-      <h1 className="text-center text-2xl font-bold">Sign In</h1>
+      <h1 className="text-center text-2xl font-bold">Log in</h1>
       {/* Sign in form */}
       <Form method="post" className="flex flex-col space-y-4">
         <label className="block">
@@ -38,7 +38,7 @@ export default function Signin({ actionData }: Route.ComponentProps) {
         ) : null}
         <div className="mt-4 w-full">
           <Button type="submit" className="w-full">
-            Sign In
+            Log in
           </Button>
         </div>
       </Form>
@@ -51,14 +51,14 @@ export default function Signin({ actionData }: Route.ComponentProps) {
 
       {/* Social login buttons */}
       <div className="mt-8 flex items-center justify-center">
-        <span className="font-semibold">Or sign in with</span>
+        <span className="font-semibold">Or log in with</span>
       </div>
       <Form method="post" action="/auth/linkedin" className="mt-4">
         <button
           className="flex w-full items-center justify-center rounded-lg border border-gray-300 p-3 hover:bg-gray-50"
           type="submit"
         >
-          <span>Sign up with LinkedIn</span>
+          <span>Log in with LinkedIn</span>
         </button>
       </Form>
       <Form method="post" action="/auth/google" className="mt-4">
@@ -66,7 +66,7 @@ export default function Signin({ actionData }: Route.ComponentProps) {
           className="flex w-full items-center justify-center rounded-lg border border-gray-300 p-3 hover:bg-gray-50"
           type="submit"
         >
-          <span>Sign up with Google</span>
+          <span>Log in with Google</span>
         </button>
       </Form>
     </div>

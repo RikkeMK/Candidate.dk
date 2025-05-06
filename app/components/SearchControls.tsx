@@ -84,13 +84,13 @@ export default function SearchControls({
           name="employmentType"
         >
           <RadioGroupItem value="interns" variant="activefilter">
-            Interns
+            Internship
           </RadioGroupItem>
           <RadioGroupItem value="part-time" variant="activefilter">
-            Part Time
+            Part-time
           </RadioGroupItem>
           <RadioGroupItem value="full-time" variant="activefilter">
-            Full Time
+            Full-time
           </RadioGroupItem>
         </RadioGroup>
       </div>
