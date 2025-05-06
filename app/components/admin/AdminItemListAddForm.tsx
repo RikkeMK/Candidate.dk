@@ -105,14 +105,9 @@ export default function AdminItemListAddButton({
                 {isSubmitting ? (
                   <LoaderCircle className="animate-spin" />
                 ) : (
-                  "Add"
+                  `Add ${label}`
                 )}
               </Button>
-              <DialogTrigger className="w-full" asChild>
-                <Button type="submit" className="w-full">
-                  Add {label}
-                </Button>
-              </DialogTrigger>
             </div>
           </Form>
         </DialogHeader>
