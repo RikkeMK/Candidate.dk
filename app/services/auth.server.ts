@@ -224,8 +224,18 @@ export async function requireUser(request: Request) {
 
 export async function requireAdmin(request: Request) {
   const user = await getUserData(request);
-  if (!user || user.role !== "admin") {
-    throw redirect("/signin");
+  if (!user) {
+    throw new Response("You must be signed in to view this page.", {
+      status: 401,
+      statusText: "Unauthorized",
+    });
+  }
+
+  if (user.role !== "admin") {
+    throw new Response("You must be signed in as an admin to view this page.", {
+      status: 403,
+      statusText: "Forbidden",
+    });
   }
   return user;
 }
