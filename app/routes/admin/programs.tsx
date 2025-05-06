@@ -52,7 +52,7 @@ export default function AdminProgramsDashboard({
       <AdminItemList
         list={programs}
         location="program"
-        title="Program Name"
+        title="Program"
       ></AdminItemList>
     </div>
   );

@@ -201,11 +201,11 @@ export default function AdminRecruitersDashboard({
         <div className="flex gap-2">
           <Button onClick={gatherCheckedBoxes}>
             {checkboxesCopied
-              ? "Checkbox emails Copied!"
-              : "Gather Checked Emails"}
+              ? "Checkbox emails copied!"
+              : "Gather checked emails"}
           </Button>
           <Button onClick={gatherAllEmails}>
-            {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+            {emailsCopied ? "Emails copied!" : "Gather all emails"}
           </Button>
         </div>
         <div className="">

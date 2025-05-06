@@ -47,7 +47,7 @@ import { CustomPagination } from "~/components/Pagination";
 export function meta({}: MetaArgs) {
   return [
     { title: "Dashboard | Candidates" },
-    { name: "description", content: "Candidates Dashboard Page" },
+    { name: "description", content: "Candidates dashboard page" },
   ];
 }
 
@@ -83,7 +83,7 @@ export default function AdminCandidatesDashboard({
   const columns = [
     {
       accessorKey: "firstName",
-      header: "First Name",
+      header: "First name",
       cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("firstName")}</div>
       ),
@@ -91,7 +91,7 @@ export default function AdminCandidatesDashboard({
     },
     {
       accessorKey: "lastName",
-      header: "Last Name",
+      header: "Last name",
       cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("lastName")}</div>
       ),
@@ -238,22 +238,22 @@ export default function AdminCandidatesDashboard({
 
   return (
     <div className="h-full w-full p-6">
-      <h1 className="mb-4 text-2xl font-bold text-gray-800">Candidate</h1>
+      <h1 className="mb-4 text-2xl font-bold text-gray-800">Candidates</h1>
       <div className="flex gap-2">
         <Button onClick={gatherCheckedBoxes}>
           {checkboxesCopied
-            ? "Checkbox emails Copied!"
-            : "Gather Checked Emails"}
+            ? "Checkbox emails copied!"
+            : "Gather checked emails"}
         </Button>
         <Button onClick={gatherAllEmails}>
-          {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+          {emailsCopied ? "Emails copied!" : "Gather all emails"}
         </Button>
       </div>
       <div className="w-full">
         {/* Add filter input */}
         <div className="mt-4 mb-4">
           <Input
-            placeholder="Filter by first name or last name..."
+            placeholder="Search by first name or last name..."
             value={nameFilter}
             onChange={(e) => setNameFilter(e.target.value)}
             className="max-w-sm"
@@ -262,7 +262,7 @@ export default function AdminCandidatesDashboard({
         <div className="my-4 flex justify-between gap-4">
           <Select>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="All Educations" />
+              <SelectValue placeholder="All educations" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All educations</SelectItem>
@@ -273,7 +273,7 @@ export default function AdminCandidatesDashboard({
           </Select>
           <Select>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="All Users" />
+              <SelectValue placeholder="All users" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All</SelectItem>
@@ -283,12 +283,12 @@ export default function AdminCandidatesDashboard({
           </Select>
           <Select>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="All Jobtypes" />
+              <SelectValue placeholder="All jobtypes" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All</SelectItem>
-              <SelectItem value="partime">Part Time</SelectItem>
-              <SelectItem value="fulltime">Full time</SelectItem>
+              <SelectItem value="partime">Part-time</SelectItem>
+              <SelectItem value="fulltime">Full-time</SelectItem>
               <SelectItem value="intern">Internship</SelectItem>
             </SelectContent>
           </Select>
@@ -302,7 +302,7 @@ export default function AdminCandidatesDashboard({
               <TableHead>Email</TableHead>
               <TableHead>Visible</TableHead>
               <TableHead>Blocked</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead className="text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -359,7 +359,7 @@ export default function AdminCandidatesDashboard({
                     }}
                   />
                 </TableCell>
-                <TableCell>
+                <TableCell className="text-center">
                   <DeleteUserForm
                     userId={objectIdToString(candidate.userId?._id)}
                     prev={`${candidate.userId?.firstName} ${candidate.userId?.lastName}`}
