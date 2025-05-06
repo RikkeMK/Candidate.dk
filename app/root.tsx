@@ -105,7 +105,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="container mx-auto p-4 pt-16">
+    <main className="mx-auto max-w-6xl p-4 pt-16">
       <Heading1 title={message} />
       <p>{details}</p>
       {callToAction}
