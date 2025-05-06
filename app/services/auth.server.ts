@@ -263,8 +263,22 @@ export async function requireCandidate(request: Request) {
 
 export async function requireRecruiter(request: Request) {
   const user = await getUserData(request);
-  if (!user || user.role !== "recruiter") {
-    throw redirect("/signin");
+  if (!user) {
+    throw new Response("You must be signed in to view this page.", {
+      status: 401,
+      statusText: "Unauthorized",
+    });
   }
+
+  if (user.role !== "recruiter") {
+    throw new Response(
+      "You must be signed in as a recruiter to view this page.",
+      {
+        status: 403,
+        statusText: "Forbidden",
+      },
+    );
+  }
+
   return user;
 }
