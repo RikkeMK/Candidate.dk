@@ -1,4 +1,6 @@
 import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import type { UserType } from "~/db/models/User";
+import type { EducationType } from "~/db/models/Education";
 
 // Sub-schema for Projects
 const projectSchema = new mongoose.Schema(
@@ -58,6 +60,10 @@ const candidateSchema = new mongoose.Schema(
     visible: {
       type: Boolean,
       default: true,
+    },
+    blocked: {
+      type: Boolean,
+      default: false,
     },
     description: {
       type: String,
@@ -142,10 +148,16 @@ candidateSchema.index({ userId: 1 });
 // Infer TypeScript type for the schema
 export type CandidateType = InferSchemaType<typeof candidateSchema> & {
   _id: Types.ObjectId;
+  userId: UserType;
+  educationId: EducationType;
 };
 
 // Infer TypeScript type for the timeline schema
 export type TimelineItemType = InferSchemaType<typeof timelineSchema> & {
+  _id: Types.ObjectId | string;
+};
+
+export type PromptType = InferSchemaType<typeof promptSchema> & {
   _id: Types.ObjectId | string;
 };
 

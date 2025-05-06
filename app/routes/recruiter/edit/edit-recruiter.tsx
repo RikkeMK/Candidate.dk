@@ -12,6 +12,7 @@ import User, { type UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { requireRecruiter } from "~/services/auth.server";
 import Benefit, { type BenefitType } from "~/db/models/Benefit";
+import Skill, { type SkillType } from "~/db/models/Skill";
 import SelectComboBox from "~/components/SelectComboBox";
 
 interface ContactPerson {
@@ -27,44 +28,54 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const { id } = params;
 
   const benefits = await Benefit.find({});
+  const skills = await Skill.find({});
 
   const mappedBenefits = benefits.map((benefit) => ({
     id: benefit._id.toString(),
     title: benefit.title || "", // Provide default empty string for null/undefined titles
   }));
-  const currentUser = await User.findById(user._id);
 
-  if (!currentUser) {
-    throw new Error("User not found");
-  }
-  const recruiter = await Recruiter.findById(id).populate("benefits");
-  if (!recruiter) {
-    throw new Error("Recruiter not found");
-  }
+  const mappedSkills = skills.map((skill) => ({
+    id: skill._id.toString(),
+    title: skill.title || "", // Provide default empty string for null/undefined titles
+  }));
 
-  if (currentUser._id.toString() !== recruiter.userId.toString()) {
-    throw new Error("User does not have permission to edit this recruiter");
-  }
+  const userId = await requireRecruiter(request);
 
   const profile = await Recruiter.findById(id)
     .populate<{ benefits: BenefitType[] }>("benefits")
+    .populate<{ skills: SkillType[] }>("skills")
     .populate<{ userId: UserType }>("userId")
     .lean();
 
+  if (!profile) {
+    throw new Error("Recruiter not found");
+  }
+
+  if (userId.toString() !== profile.userId.toString()) {
+    throw new Error("User does not have permission to edit this recruiter");
+  }
+
   // Extract benefit IDs for the SelectComboBox
   const benefitIds =
-    recruiter.benefits?.map((benefit: any) =>
+    profile.benefits?.map((benefit: any) =>
       benefit._id ? benefit._id.toString() : benefit.toString(),
     ) || [];
 
-  return { profile, mappedBenefits, benefitIds, id };
+  const skillIds =
+    profile.skills?.map((skill: any) =>
+      skill._id ? skill._id.toString() : skill.toString(),
+    ) || [];
+
+  return { profile, mappedBenefits, benefitIds, mappedSkills, skillIds, id };
 }
 
 export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
   const { id } = loaderData;
   const navigate = useNavigate();
 
-  const { profile, mappedBenefits, benefitIds } = loaderData;
+  const { profile, mappedBenefits, benefitIds, mappedSkills, skillIds } =
+    loaderData;
   const defaultValues = profile;
 
   // const defaultValues = loaderData.profile; // ✅ use loader data directly
@@ -88,7 +99,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
       }}
     >
       <DialogContent className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900">
-        <DialogTitle>Company Details</DialogTitle>
+        <DialogTitle>Company details</DialogTitle>
         <Form method="post" className="space-y-6">
           <Card className="p-6">
             <div className="space-y-4">
@@ -96,7 +107,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                 htmlFor="companyName"
                 className={errors.companyName ? "text-red-500" : ""}
               >
-                Company Name
+                Company name
               </Label>
               <Input
                 id="companyName"
@@ -127,7 +138,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                   />
                 </div>
                 <div className="space-y-4">
-                  <Label htmlFor="postalCode">Postal Code</Label>
+                  <Label htmlFor="postalCode">Postal code</Label>
                   <Input
                     id="postalCode"
                     name="postalCode"
@@ -144,7 +155,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                 </div>
               </div>
 
-              <Label htmlFor="description">Company Description</Label>
+              <Label htmlFor="description">Company description</Label>
               <Textarea
                 id="description"
                 name="description"
@@ -153,7 +164,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                 className="bg-white"
               />
 
-              <Label htmlFor="internDescription">Internship Description</Label>
+              <Label htmlFor="internDescription">Internship description</Label>
               <Textarea
                 id="internDescription"
                 name="internDescription"
@@ -164,10 +175,10 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
             </div>
           </Card>
 
-          <h2 className="mb-4 text-xl font-semibold">Job Posts</h2>
+          <h2 className="mb-4 text-xl font-semibold">Job posts</h2>
           <Card className="p-6">
             <div className="space-y-4">
-              <Label htmlFor="jobPostsLinks">Company Job Posts</Label>
+              <Label htmlFor="jobPostsLinks">Company job posts</Label>
               <p className="mt-1 text-xs text-gray-500">
                 Provide a link to your company's webpage where you host job
                 postings
@@ -181,18 +192,18 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
             </div>
           </Card>
 
-          <h2 className="mb-4 text-xl font-semibold">Primary Contact Person</h2>
+          <h2 className="mb-4 text-xl font-semibold">Primary contact person</h2>
 
           <Card className="p-6">
             <div className="space-y-4">
-              <Label htmlFor="contactPersonFirstName">First Name</Label>
+              <Label htmlFor="contactPersonFirstName">First name</Label>
               <Input
                 id="contactPersonFirstName"
                 name="contactPersonFirstName"
                 defaultValue={primaryContact.firstName}
               />
 
-              <Label htmlFor="contactPersonLastName">Last Name</Label>
+              <Label htmlFor="contactPersonLastName">Last name</Label>
               <Input
                 id="contactPersonLastName"
                 name="contactPersonLastName"
@@ -207,7 +218,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                 defaultValue={primaryContact.email}
               />
 
-              <Label htmlFor="contactPersonJobTitle">Job Title</Label>
+              <Label htmlFor="contactPersonJobTitle">Job title</Label>
               <Input
                 id="contactPersonJobTitle"
                 name="contactPersonJobTitle"
@@ -229,10 +240,23 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
             />
           </Card>
 
+          <h2 className="mb-4 text-xl font-semibold">Skills</h2>
+          <Card className="p-6">
+            <SelectComboBox
+              items={mappedSkills || []}
+              maxItems={20}
+              placeholder="Select skills..."
+              name="skills"
+              label="Skills"
+              emptyText="No skills found"
+              defaultSelected={skillIds}
+            />
+          </Card>
+
           <h2 className="mb-4 text-xl font-semibold">Links</h2>
           <Card className="p-6">
             <div className="space-y-4">
-              <Label htmlFor="companyWebsiteLink">Company Website</Label>
+              <Label htmlFor="companyWebsiteLink">Company website</Label>
               <Input
                 id="companyWebsiteLink"
                 name="companyWebsiteLink"
@@ -252,7 +276,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
             >
               Cancel
             </Button>
-            <Button type="submit">Save Profile</Button>
+            <Button type="submit">Save profile</Button>
           </div>
         </Form>
       </DialogContent>
@@ -270,6 +294,11 @@ export async function action({ params, request }: Route.ActionArgs) {
     const formData = await request.formData();
     const selectedBenefits = formData
       .getAll("benefits")
+      .map((b) => b.toString())
+      .filter((id) => id.trim() !== ""); // Filter out empty strings
+
+    const selectedSkills = formData
+      .getAll("skills")
       .map((b) => b.toString())
       .filter((id) => id.trim() !== ""); // Filter out empty strings
 
@@ -311,6 +340,8 @@ export async function action({ params, request }: Route.ActionArgs) {
         selectedBenefits.length > 0
           ? selectedBenefits
           : existingRecruiter.benefits,
+      skills:
+        selectedSkills.length > 0 ? selectedSkills : existingRecruiter.skills,
       description: formData.get("description") || existingRecruiter.description,
       internDescription:
         formData.get("internDescription") ||

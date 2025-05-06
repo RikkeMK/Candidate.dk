@@ -24,7 +24,6 @@ const inputVariants = cva(
       },
       variant: {
         default: "bg-white border-1 border-[##6b7280]",
-
         search:
           "block h-full w-full rounded-full bg-white dark:bg-slate-900 p-4 pl-10 text-sm text-black dark:text-secondary  focus:ring-primary md:h-[60px]",
       },

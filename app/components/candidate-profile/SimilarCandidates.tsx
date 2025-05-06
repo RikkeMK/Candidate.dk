@@ -34,7 +34,7 @@ export default function SimilarCandidates({
                     }
                   />
                   <AvatarFallback className="text-xs">
-                    {candidate.userId.firstName}
+                    {`${candidate.userId.firstName[0]}${candidate.userId.lastName[0]}`}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col gap-1">

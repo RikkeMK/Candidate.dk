@@ -33,7 +33,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const sort = url.searchParams.get("sort") || "";
 
-  const filter: any = {};
+  const filter: any = {
+    visible: true,
+    blocked: false,
+  };
 
   if (search) {
     filter.$or = [
@@ -126,7 +129,7 @@ export default function FindCompaniesPage({
   const { companies } = loaderData;
   return (
     <main className="m-2 max-w-6xl md:mx-auto">
-      <h1 className="py-6 text-2xl font-bold">Find Companies</h1>
+      <h1 className="py-6 text-2xl font-bold">Find companies</h1>
 
       <Form
         method="get"
@@ -139,7 +142,7 @@ export default function FindCompaniesPage({
         </div>
 
         <div>
-          <Label htmlFor="workLocation">Work Location</Label>
+          <Label htmlFor="workLocation">Work location</Label>
           <Select name="workLocation">
             <SelectTrigger className="w-full">
               <SelectValue placeholder="Any" />

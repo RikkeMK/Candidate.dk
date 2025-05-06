@@ -13,6 +13,8 @@ import type { ProgramType } from "~/db/models/Program";
 import FilterSidebar from "~/components/FilterSidebar";
 import { Link, useNavigation, useSearchParams } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
+import { getUser } from "~/services/auth.server";
+import Recruiter from "~/db/models/Recruiter";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -39,7 +41,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // Add back employmentType if needed later
 
   // Build query for MongoDB
-  let query: any = {};
+  let query: any = {
+    visible: true,
+    blocked: false,
+  };
 
   // Add skills filter
   if (skillsParams.length > 0) {
@@ -122,10 +127,25 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     Program.find().lean(),
   ]);
 
-  // Return candidates and filter data
+  // Get current user to check bookmarked status
+  const currentUser = await getUser(request);
+  let bookmarkedCandidates: string[] = [];
+
+  if (currentUser) {
+    const recruiter = await Recruiter.findOne({ userId: currentUser._id });
+    if (recruiter && recruiter.bookmarkedCandidates) {
+      bookmarkedCandidates = recruiter.bookmarkedCandidates.map((id) =>
+        id.toString(),
+      );
+    }
+  }
+
+  // Return candidates and filter data with bookmarked status
   return {
-    // Return raw candidates array
-    candidates: candidates,
+    candidates: candidates.map((candidate) => ({
+      ...candidate,
+      isBookmarked: bookmarkedCandidates.includes(candidate._id.toString()),
+    })),
     educations: educationsData,
     skills: skillsData,
     programs: programsData,
@@ -176,15 +196,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             ) : (
               <div className="flex flex-col gap-10">
                 {candidates.map((candidateItem: any) => (
-                  <Link
+                  <CandidateCard
+                    candidate={candidateItem}
                     key={objectIdToString(candidateItem._id)}
-                    to={`/candidates/${objectIdToString(candidateItem._id)}`}
-                  >
-                    <CandidateCard
-                      candidate={candidateItem}
-                      isAnonymous={isAnonymous}
-                    />
-                  </Link>
+                    isAnonymous={isAnonymous}
+                  />
                 ))}
               </div>
             )}

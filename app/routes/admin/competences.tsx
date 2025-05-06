@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { Route } from "./+types/skills";
-import AdminItemList from "~/components/AdminItemList";
-import AdminItemListAddButton from "~/components/AdminItemListAddForm";
+import AdminItemList from "~/components/admin/AdminItemList";
+import AdminItemListAddButton from "~/components/admin/AdminItemListAddForm";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
 import { toast } from "sonner";
 
@@ -23,7 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return competences;
 }
 
-export default function Admin({
+export default function AdminCompetencesDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
@@ -44,7 +44,7 @@ export default function Admin({
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
         <h1 className="mb-4 text-2xl font-bold text-gray-800">
-          Personal Competences
+          Personal competences
         </h1>
 
         <AdminItemListAddButton
@@ -64,7 +64,7 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  await verifyAdmin(request);
+  await requireAdmin(request);
 
   const label = "competence";
   try {

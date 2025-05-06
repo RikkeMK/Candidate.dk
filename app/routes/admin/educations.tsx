@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import type { MetaArgs } from "react-router";
 import { toast } from "sonner";
-import AdminItemList from "~/components/AdminItemList";
-import AdminItemListAddButton from "~/components/AdminItemListAddForm";
+import AdminItemList from "~/components/admin/AdminItemList";
+import AdminItemListAddButton from "~/components/admin/AdminItemListAddForm";
 import Education from "~/db/models/Education";
 import type { Route } from "./+types/skills";
 import { requireAdmin } from "~/services/auth.server";
@@ -20,7 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return educations;
 }
 
-export default function Admin({
+export default function AdminEducationsDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {

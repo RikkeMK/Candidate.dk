@@ -23,7 +23,7 @@ export default function EditCover() {
       }}
     >
       <DialogContent>
-        <DialogTitle>Update Cover Image</DialogTitle>
+        <DialogTitle>Update cover image</DialogTitle>
         <Form className="flex w-full flex-col gap-2" method="post">
           <Label>Image URL</Label>
           <p className="text-muted-foreground text-sm">
@@ -43,7 +43,7 @@ export default function EditCover() {
               </Button>
             </DialogTrigger>
             <Button type="submit" className="w-full">
-              Save Image
+              Save image
             </Button>
           </div>
         </Form>

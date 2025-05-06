@@ -7,28 +7,41 @@ import PersonalVideo from "./PersonalVideo";
 import Prompts from "./Prompts";
 import Timeline from "./Timeline";
 import PersonalDetails from "./PersonalDetails/PersonalDetails";
+import InternshipPeriod from "./InternshipPeriod";
+
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
 import { objectIdToString } from "~/lib/objectId";
+import { Link } from "react-router";
+
 import type { CandidateType } from "~/db/models/Candidate";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
-
+import type { LanguageType } from "~/db/models/Language";
+import type { PromptType } from "~/db/models/Prompt";
 export type ViewMode = "public" | "owner";
 
 export type PopulatedCandidateType = Omit<
   CandidateType,
-  "userId" | "educationId" | "skills" | "programs" | "personalCompetences"
+  | "userId"
+  | "educationId"
+  | "skills"
+  | "programs"
+  | "personalCompetences"
+  | "languages"
+  | "prompts"
 > & {
   userId?: UserType;
   educationId?: EducationType;
   skills?: SkillType[];
   programs?: ProgramType[];
   personalCompetences?: PersonalCompetenceType[];
+  languages?: LanguageType[];
+  prompts?: PromptType[];
 };
 
 interface CandidateProfileProps {
@@ -38,61 +51,102 @@ interface CandidateProfileProps {
     PopulatedCandidateType,
     "_id" | "userId" | "educationId"
   >[];
+  currentUser?: UserType;
 }
 
 export default function CandidateProfile({
   candidate,
   viewMode,
   similarCandidates,
+  currentUser,
 }: CandidateProfileProps) {
-  // Determine if the current user is the owner of the profile
   const isOwner = viewMode === "owner";
+
+  const isPublicAndOwner =
+    viewMode === "public" &&
+    currentUser &&
+    objectIdToString(candidate.userId?._id) ===
+      objectIdToString(currentUser._id);
+
+  const canShowEditOrPreviewButton = isOwner || isPublicAndOwner;
+
+  const profileLink = isOwner
+    ? `/candidates/${objectIdToString(candidate._id)}`
+    : `/my-profile`;
+
+  const editButtonText = isOwner ? "Preview profile" : "Edit profile";
 
   const formatDate = (dateString?: Date | string | null): string => {
     if (!dateString) return "";
     return new Date(dateString).toLocaleDateString("en-GB");
   };
 
+  // Extract language titles from the language objects
+  const languageTitles = candidate?.languages?.map((lang) => lang.title) || [];
+
   return (
     <>
       <div className="relative">
-        <CoverImage src="https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg" />
+        <CoverImage
+          src={
+            candidate?.userId?.cover ||
+            "https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg"
+          }
+          alt={`${candidate?.userId?.firstName}'s cover image`}
+          isOwner={isOwner}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-6 p-4 md:mx-8 md:grid-cols-[1fr_1.5fr] lg:mx-40 lg:grid-cols-[1fr_2fr_1fr]">
-        {/* Mobile: PersonalDetails */}
+        {/* Mobile - Top Section */}
         <div className="order-1 -mt-20 md:hidden">
           <PersonalDetails
             firstName={candidate?.userId?.firstName}
             lastName={candidate?.userId?.lastName}
             education={candidate?.educationId?.title}
+            languages={languageTitles}
+            age={candidate?.age}
+            city={candidate?.city}
+            postalCode={candidate?.postalCode}
+            portfolioLink={candidate?.portfolioLink}
+            externalLinks={candidate?.externalLinks}
+            editable={isOwner}
+            avatar={candidate?.userId?.avatar ?? undefined}
+            viewMode={viewMode}
           />
         </div>
 
-        {/* Mobile: ToggleProfileVisibility */}
         <div className="order-2 md:hidden">
-          {isOwner && <ToggleProfileVisibility />}
+          {isOwner && (
+            <ToggleProfileVisibility
+              candidateId={objectIdToString(candidate._id)}
+              visible={candidate.visible}
+            />
+          )}
         </div>
 
-        {/* Mobile: Internship Search */}
         <div className="order-3 md:hidden">
           <div className="flex flex-col">
-            <h2 className="text-lg font-bold">
-              Searching for an internship for fall 2025
-            </h2>
-            <span className="text-sm">
-              {formatDate(candidate?.internship?.start)} -{" "}
-              {formatDate(candidate?.internship?.end)}
-            </span>
+            <InternshipPeriod
+              start={candidate?.internship?.start}
+              end={candidate?.internship?.end}
+              fullTime={candidate?.fullTime?.searching}
+              partTime={candidate?.partTime?.searching}
+              editable={isOwner}
+            />
           </div>
         </div>
 
-        {/* Mobile: Edit Button */}
-        <div className="order-4 md:hidden">
-          {isOwner && <Button>Edit profile</Button>}
-        </div>
+        {/* ✅ Edit/Preview Button for Mobile */}
+        {canShowEditOrPreviewButton && (
+          <div className="order-4 md:hidden">
+            <Link to={profileLink}>
+              <Button>{editButtonText}</Button>
+            </Link>
+          </div>
+        )}
 
-        {/* Mobile: Introduction */}
+        {/* Remaining Mobile Sections */}
         <div className="order-5 md:hidden">
           <IntroductionCard
             editable={isOwner}
@@ -100,8 +154,6 @@ export default function CandidateProfile({
             description={candidate?.description || ""}
           />
         </div>
-
-        {/* Mobile: Abilities */}
         <div className="order-6 md:hidden">
           <Abilities
             editable={isOwner}
@@ -111,48 +163,52 @@ export default function CandidateProfile({
             personalCompetences={candidate?.personalCompetences || []}
           />
         </div>
-
-        {/* Mobile: Featured Projects */}
-        <div className="order-9 md:hidden">
-          <PersonalVideo editable={isOwner} video={candidate.video} />
-        </div>
-
-        {/* Mobile: Timeline */}
         <div className="order-8 md:hidden">
           <Timeline editable={isOwner} timeline={candidate.timeline || []} />
         </div>
-
-        {/* Mobile: Personal Video */}
         <div className="order-9 md:hidden">
-          <PersonalVideo editable={isOwner} />
+          <PersonalVideo editable={isOwner} video={candidate.video} />
         </div>
-
-        {/* Mobile: Prompts */}
         <div className="order-10 md:hidden">
           <div className="h-0.5 w-full bg-gray-400"></div>
-          <Prompts editable={isOwner} />
+          <Prompts editable={isOwner} prompts={candidate.prompts} />
         </div>
-
-        {/* Mobile: Attachments */}
         <div className="order-11 md:hidden">
-          <AttachmentsCard />
+          <AttachmentsCard
+            editable={isOwner}
+            attachments={candidate.attachments || []}
+          />
         </div>
+        {viewMode !== "owner" && (
+          <div className="order-12 md:hidden">
+            <SimilarCandidates candidates={similarCandidates} />
+          </div>
+        )}
 
-        {/* Mobile: Similar Candidates */}
-        <div className="order-12 md:hidden">
-          <SimilarCandidates candidates={similarCandidates} />
-        </div>
-
-        {/* Left column (desktop/tablet) */}
+        {/* Desktop Left Column */}
         <div className="hidden md:order-1 md:flex md:flex-col md:gap-6 lg:order-1">
           <div className="relative -mt-18">
             <PersonalDetails
               firstName={candidate?.userId?.firstName}
               lastName={candidate?.userId?.lastName}
               education={candidate?.educationId?.title}
+              languages={languageTitles}
+              age={candidate?.age}
+              city={candidate?.city}
+              postalCode={candidate?.postalCode}
+              portfolioLink={candidate?.portfolioLink}
+              externalLinks={candidate?.externalLinks}
+              editable={isOwner}
+              avatar={candidate?.userId?.avatar}
+              viewMode={viewMode}
             />
           </div>
-          {isOwner && <ToggleProfileVisibility />}
+          {isOwner && (
+            <ToggleProfileVisibility
+              candidateId={objectIdToString(candidate._id)}
+              visible={candidate.visible}
+            />
+          )}
           <Abilities
             editable={isOwner}
             candidateId={objectIdToString(candidate._id)}
@@ -160,56 +216,75 @@ export default function CandidateProfile({
             programs={candidate?.programs || []}
             personalCompetences={candidate?.personalCompetences || []}
           />
-          {/* Tablet-only SimilarCandidates */}
-          <div className="md:block lg:hidden">
-            <SimilarCandidates />
-          </div>
+          {viewMode !== "owner" && (
+            <div className="md:block lg:hidden">
+              <SimilarCandidates candidates={similarCandidates} />
+            </div>
+          )}
         </div>
 
-        {/* Middle column (desktop/tablet) */}
+        {/* Desktop Middle Column */}
         <div className="hidden md:order-2 md:flex md:flex-col md:gap-6 lg:order-2">
           <div className="flex flex-col">
-            <h2 className="text-lg font-bold">
-              Searching for an internship for fall 2025
-            </h2>
-            <span className="text-sm">
-              {formatDate(candidate?.internship?.start)} -{" "}
-              {formatDate(candidate?.internship?.end)}
-            </span>
+            <InternshipPeriod
+              start={candidate?.internship?.start}
+              end={candidate?.internship?.end}
+              fullTime={candidate?.fullTime?.searching}
+              partTime={candidate?.partTime?.searching}
+              editable={isOwner}
+            />
           </div>
-          <div className="hidden md:block lg:hidden">
-            {isOwner && <Button>Edit profile</Button>}
-          </div>
+          {/* ✅ Edit/Preview Button for md screens */}
+          {canShowEditOrPreviewButton && (
+            <div className="hidden md:block lg:hidden">
+              <Link to={profileLink}>
+                <Button>{editButtonText}</Button>
+              </Link>
+            </div>
+          )}
           <IntroductionCard
             editable={isOwner}
             seeking={candidate?.seeking || ""}
             description={candidate?.description || ""}
           />
-          <PersonalVideo editable={isOwner} video={candidate.video} />{" "}
+          <Timeline editable={isOwner} timeline={candidate.timeline || []} />
+          <PersonalVideo editable={isOwner} video={candidate.video} />
           <FeaturedProjects
             editable={isOwner}
             projects={candidate.projects || []}
           />
-          <PersonalVideo editable={isOwner} />
           <div className="h-0.5 w-full bg-gray-400"></div>
-          <Prompts editable={isOwner} />
+          <Prompts editable={isOwner} prompts={candidate.prompts} />
           {/* Tablet-only AttachmentsCard */}
           <div className="md:block lg:hidden">
-            <AttachmentsCard />
+            <AttachmentsCard
+              editable={isOwner}
+              attachments={candidate.attachments || []}
+            />
           </div>
         </div>
 
-        {/* Right column */}
+        {/* Desktop Right Column */}
         <div className="order-13 flex flex-col gap-6 md:order-3 lg:order-3">
+          {/* ✅ Edit/Preview Button for lg screens */}
+          {canShowEditOrPreviewButton && (
+            <div className="hidden lg:block">
+              <Link to={profileLink}>
+                <Button>{editButtonText}</Button>
+              </Link>
+            </div>
+          )}
           <div className="hidden lg:block">
-            {isOwner && <Button>Edit profile</Button>}
+            <AttachmentsCard
+              editable={isOwner}
+              attachments={candidate.attachments || []}
+            />
           </div>
-          <div className="hidden lg:block">
-            <AttachmentsCard />
-          </div>
-          <div className="hidden lg:block">
-            <SimilarCandidates candidates={similarCandidates} />
-          </div>
+          {viewMode !== "owner" && (
+            <div className="hidden lg:block">
+              <SimilarCandidates candidates={similarCandidates} />
+            </div>
+          )}
         </div>
       </div>
     </>

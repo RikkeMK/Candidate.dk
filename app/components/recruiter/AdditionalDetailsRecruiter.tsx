@@ -9,26 +9,20 @@ import { SkillBadge } from "./SkillBadge";
 import { Card, CardContent } from "~/components/ui/card";
 import { Link } from "react-router";
 import type { BenefitType } from "~/db/models/Benefit";
+import type { SkillType } from "~/db/models/Skill";
 import { objectIdToString } from "~/lib/objectId";
 
 interface AdditionalDetailsRecruiterProps {
   description?: string;
-  internDescription?: string;
+  internDescription?: string | null;
   jobPostsLink?: string;
   edit?: boolean;
   matchAgent?: { _id: string; title: string; skills?: any[] }[];
   benefits?: BenefitType[];
+  skills?: SkillType[];
   companyName?: string;
   className?: string;
 }
-
-const dummySkills = [
-  { _id: "1", title: "JavaScript" },
-  { _id: "2", title: "React" },
-  { _id: "3", title: "TypeScript" },
-  { _id: "4", title: "Node.js" },
-  { _id: "5", title: "CSS" },
-];
 
 export const AdditionalDetailsRecruiter: React.FC<
   AdditionalDetailsRecruiterProps
@@ -39,6 +33,7 @@ export const AdditionalDetailsRecruiter: React.FC<
   edit = false,
   matchAgent = [],
   benefits = [],
+  skills = [],
   companyName = "",
   className = "",
 }) => {
@@ -61,11 +56,6 @@ export const AdditionalDetailsRecruiter: React.FC<
     }
   }, [descFetcher.state, descFetcher.data]);
 
-  // Skills from matchAgent (temporary, will be replaced with actual from skills directly)
-  const uniqueSkills = removeArrayDuplicatesById(
-    [{ skills: dummySkills }], // Wrap dummySkills in an array of DataItem objects
-  );
-
   return (
     <section className={`flex flex-col gap-16 ${className}`}>
       <div className="flex flex-col gap-8">
@@ -85,7 +75,7 @@ export const AdditionalDetailsRecruiter: React.FC<
           </div>
 
           {isEditing ? (
-            <descFetcher.Form method="post" replace className="space-y-2">
+            <descFetcher.Form method="post" className="space-y-2">
               <input type="hidden" name="intent" value="patch-description" />
               <Textarea
                 name="description"
@@ -117,32 +107,22 @@ export const AdditionalDetailsRecruiter: React.FC<
           )}
         </div>
 
-        {/* LOOKING FOR SKILLS */}
-        {matchAgent && matchAgent.length > 1 && (
+        {/* SKILLS */}
+        {skills && skills.length > 0 && (
           <div className="flex flex-col">
-            <h3 className="text-md text-primary mb-2 font-semibold dark:text-slate-100">
-              Looking for
+            <h3 className="text-primary mb-2 text-xl font-bold dark:text-slate-100">
+              Looking for skills
             </h3>
 
-            {/* TAGS */}
-            <div className="flex w-fit flex-wrap items-center gap-1">
-              {uniqueSkills.map((skill) => (
+            <div className="flex flex-wrap gap-1">
+              {skills.map((skill) => (
                 <SkillBadge
-                  key={skill._id}
+                  key={objectIdToString(skill._id)}
                   title={skill.title}
                   colorTheme={{ color: "default" }}
                   active={false}
                 />
               ))}
-
-              {edit && (
-                <Link
-                  to="/recruiter-profile/edit/match-agent"
-                  className="text-primary flex h-8 w-8 items-center justify-center transition-all duration-200 hover:opacity-60"
-                >
-                  <Plus size={20} className="fill-slate-700" />
-                </Link>
-              )}
             </div>
           </div>
         )}
