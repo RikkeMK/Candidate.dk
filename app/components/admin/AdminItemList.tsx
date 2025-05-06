@@ -37,7 +37,8 @@ export default function AdminItemList({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>{title}</TableHead>
+            <TableHead className="w-7/8">{title}</TableHead>
+            <TableHead className="w-1/8 text-center">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -46,10 +47,12 @@ export default function AdminItemList({
               // needed for correct ID handling
               key={objectIdToString(item._id)}
             >
-              <TableCell className="flex flex-row place-content-between">
+              <TableCell className="w-4/5">
                 {/* item.question can be used as fallback if title is not available */}
                 <p>{item.title || item.question}</p>
-                <div className="flex flex-row gap-2">
+              </TableCell>
+              <TableCell className="w-1/5">
+                <div className="flex justify-center gap-4">
                   <EditItemForm
                     itemId={objectIdToString(item._id)}
                     location={location}
