@@ -214,7 +214,10 @@ export async function getUserData(request: Request) {
 export async function requireUser(request: Request) {
   const user = await getUserData(request);
   if (!user) {
-    throw redirect("/signin");
+    throw new Response("You must be signed in to view this page.", {
+      status: 401,
+      statusText: "Unauthorized",
+    });
   }
   return user;
 }
