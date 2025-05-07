@@ -14,7 +14,7 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import { Toaster } from "./components/ui/sonner";
 import { TOAST_DURATION } from "./utils/constants";
-import Navbar from "./components/Navbar";
+import Navbar from "./components/topnav/Navbar";
 import { getUserData } from "./services/auth.server";
 import Heading1 from "./components/Heading1";
 import { Button } from "./components/ui/button";
@@ -33,10 +33,8 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await getUserData(request);
-  if (user) {
-    return user;
-  } else return { error: "no user" };
+  const userData = await getUserData(request);
+  return { userData };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -58,9 +56,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {
+  const { userData } = loaderData;
   return (
     <>
-      <Navbar userData={loaderData}></Navbar>
+      <Navbar userData={userData}></Navbar>
       <Outlet />
       <Toaster
         richColors
