@@ -7,20 +7,24 @@ import {
 import { LogOut, User } from "lucide-react";
 import { objectIdToString } from "~/lib/objectId";
 import { Button } from "~/components/ui/button";
+import type { UserData } from "~/services/auth.server";
 
 interface UserMenuProps {
-  user: any;
+  userData: UserData | null;
   isMobile?: boolean;
 }
 
-export default function UserMenu({ user, isMobile = false }: UserMenuProps) {
-  let initials = "??";
-  if (user.firstName && user.lastName) {
-    initials = user.firstName.charAt(0) + user.lastName.charAt(0);
-  }
-
+export default function UserMenu({
+  userData,
+  isMobile = false,
+}: UserMenuProps) {
   // Return nothing if no user
-  if (!user || !user._id) return null;
+  if (!userData || !userData._id) return null;
+
+  let initials = "??";
+  if (userData.firstName && userData.lastName) {
+    initials = userData.firstName.charAt(0) + userData.lastName.charAt(0);
+  }
 
   return (
     <>
@@ -28,8 +32,8 @@ export default function UserMenu({ user, isMobile = false }: UserMenuProps) {
         {isMobile && (
           <Avatar className="mx-auto">
             <AvatarImage
-              src={user.avatar}
-              alt={`Avatar for ${user.firstName} ${user.lastName}`}
+              src={userData.avatar ?? undefined}
+              alt={`Avatar for ${userData.firstName} ${userData.lastName}`}
             />
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
@@ -37,23 +41,23 @@ export default function UserMenu({ user, isMobile = false }: UserMenuProps) {
         <p
           className={`w-full text-center ${isMobile ? "text-lg" : ""} font-semibold`}
         >
-          {user.firstName + " " + user.lastName}
+          {userData.firstName + " " + userData.lastName}
         </p>
         <p
           className={`w-full text-center ${isMobile ? "text-lg" : ""} opacity-50`}
         >
-          {user.email}
+          {userData.email}
         </p>
       </DropdownMenuLabel>
 
-      {user.role === "candidate" ? (
+      {userData.role === "candidate" ? (
         <Link to="/my-profile">
           <DropdownMenuItem className={isMobile ? "text-lg" : ""}>
             <User /> <p>Profile</p>
           </DropdownMenuItem>
         </Link>
       ) : (
-        <Link to={`/recruiter/${objectIdToString(user.recruiterId)}`}>
+        <Link to={`/recruiter/${objectIdToString(userData.recruiterId)}`}>
           <DropdownMenuItem className={isMobile ? "text-lg" : ""}>
             <User /> Profile
           </DropdownMenuItem>

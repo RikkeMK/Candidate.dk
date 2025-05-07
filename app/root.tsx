@@ -33,10 +33,8 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await getUserData(request);
-  if (user) {
-    return user;
-  } else return { error: "no user" };
+  const userData = await getUserData(request);
+  return { userData };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -58,9 +56,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {
+  const { userData } = loaderData;
   return (
     <>
-      <Navbar userData={loaderData}></Navbar>
+      <Navbar userData={userData}></Navbar>
       <Outlet />
       <Toaster
         richColors

@@ -2,10 +2,10 @@ import { NavLink } from "react-router";
 import { useEffect, useState } from "react";
 import NavContent from "./NavContent";
 import NavContentMobile from "./NavContentMobile";
+import type { UserData } from "~/services/auth.server";
 
-export default function Navbar({ userData }: { userData?: any }) {
+export default function Navbar({ userData }: { userData: UserData | null }) {
   const [isShrunk, setShrunk] = useState(false);
-  const user = userData;
 
   useEffect(() => {
     const handler = () => {
@@ -52,10 +52,10 @@ export default function Navbar({ userData }: { userData?: any }) {
           <img src="/logos/logo-full.svg" alt="Logo" className={logoClasses} />
         </NavLink>
         <div className="hidden sm:block">
-          <NavContent userData={user}></NavContent>
+          <NavContent userData={userData}></NavContent>
         </div>
         <div className="sm:hidden">
-          <NavContentMobile userData={user}></NavContentMobile>
+          <NavContentMobile userData={userData}></NavContentMobile>
         </div>
       </div>
     </nav>

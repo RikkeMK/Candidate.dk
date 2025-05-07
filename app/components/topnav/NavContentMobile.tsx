@@ -9,18 +9,21 @@ import {
 import { Menu } from "lucide-react";
 import { links } from "./NavLinks";
 import UserMenu, { AuthButtons } from "./UserMenu";
+import type { UserData } from "~/services/auth.server";
 
-export default function NavContentMobile({ userData }: { userData: any }) {
-  const user = userData || {};
-
+export default function NavContentMobile({
+  userData,
+}: {
+  userData: UserData | null;
+}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>
         <Menu className="text-blue -mb-2 h-8 w-8" />
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        {user._id ? (
-          <UserMenu user={user} isMobile={true} />
+        {userData?._id ? (
+          <UserMenu userData={userData} isMobile={true} />
         ) : (
           <AuthButtons isMobile={true} />
         )}

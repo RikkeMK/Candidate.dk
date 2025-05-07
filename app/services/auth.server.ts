@@ -209,7 +209,7 @@ export async function getUser(
   return session.get("user");
 }
 
-type UserData = Pick<
+export type UserData = Pick<
   UserType,
   "_id" | "firstName" | "lastName" | "email" | "avatar" | "role" | "cover"
 > & {
