@@ -15,7 +15,7 @@ import "./app.css";
 import { Toaster } from "./components/ui/sonner";
 import { TOAST_DURATION } from "./utils/constants";
 import Navbar from "./components/Navbar";
-import { getEnhancedUserData } from "~/services/auth.server";
+import { getUserData } from "~/services/auth.server";
 import Heading1 from "./components/Heading1";
 import { Button } from "./components/ui/button";
 
@@ -33,7 +33,7 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await getEnhancedUserData(request);
+  const user = await getUserData(request);
   if (user) {
     return user;
   } else return { error: "no user" };

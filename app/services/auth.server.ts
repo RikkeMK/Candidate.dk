@@ -3,10 +3,11 @@ import { FormStrategy } from "remix-auth-form";
 import { CodeChallengeMethod, OAuth2Strategy } from "remix-auth-oauth2";
 import { LinkedInStrategy } from "remix-auth-linkedin-next";
 import bcrypt from "bcryptjs";
-import User from "~/db/models/User";
+import User, { type UserType } from "~/db/models/User";
 import { sessionStorage } from "./session.server";
-import Recruiter from "~/db/models/Recruiter";
-import Candidate from "~/db/models/Candidate";
+import Recruiter, { type RecruiterType } from "~/db/models/Recruiter";
+import Candidate, { type CandidateType } from "~/db/models/Candidate";
+import Admin, { type AdminType } from "~/db/models/Admin";
 
 // Create instance of the authenticator
 export const authenticator = new Authenticator<{ _id: string }>();
@@ -202,35 +203,51 @@ export async function getUser(request: Request) {
   return session.get("user");
 }
 
-export async function getUserData(request: Request) {
-  const _id = await getUser(request);
-  const user = await User.findOne({ _id })
+type UserData = Pick<
+  UserType,
+  "_id" | "firstName" | "lastName" | "email" | "avatar" | "role" | "cover"
+> & {
+  adminId?: AdminType["_id"];
+  recruiterId?: RecruiterType["_id"];
+  candidateId?: CandidateType["_id"];
+};
+
+export async function getUserData(request: Request): Promise<UserData | null> {
+  const { _id } = await getUser(request);
+  const user = await User.findById(_id)
     .select("_id firstName lastName email avatar role cover")
     .lean();
-  return user;
-}
 
-export async function getEnhancedUserData(request: Request) {
-  const user = await getUserData(request);
-  if (!user) return null;
-
-  // get the recruiter or candidate id with the user data
-  if (user.role === "recruiter") {
-    const recruiter = await Recruiter.findOne({
-      userId: user._id,
-    }).lean();
-    if (recruiter) {
-      return { ...user, recruiterId: recruiter._id };
-    }
-  } else if (user.role === "candidate") {
-    const candidate = await Candidate.findOne({
-      userId: user._id,
-    }).lean();
-    if (candidate) {
-      return { ...user, candidateId: candidate._id };
-    }
+  if (!user) {
+    return null;
   }
 
+  switch (user.role) {
+    case "admin":
+      const admin = await Admin.exists({
+        userId: user._id,
+      });
+      if (admin) {
+        return { ...user, adminId: admin._id };
+      }
+      break;
+    case "recruiter":
+      const recruiter = await Recruiter.exists({
+        userId: user._id,
+      });
+      if (recruiter) {
+        return { ...user, recruiterId: recruiter._id };
+      }
+      break;
+    case "candidate":
+      const candidate = await Candidate.exists({
+        userId: user._id,
+      });
+      if (candidate) {
+        return { ...user, candidateId: candidate._id };
+      }
+      break;
+  }
   return user;
 }
 
