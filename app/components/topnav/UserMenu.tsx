@@ -1,9 +1,12 @@
 import { Link, Form } from "react-router";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { DropdownMenuItem, DropdownMenuLabel } from "./ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
+import {
+  DropdownMenuItem,
+  DropdownMenuLabel,
+} from "~/components/ui/dropdown-menu";
 import { LogOut, User } from "lucide-react";
 import { objectIdToString } from "~/lib/objectId";
-import { Button } from "./ui/button";
+import { Button } from "~/components/ui/button";
 
 interface UserMenuProps {
   user: any;

@@ -5,7 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
+} from "~/components/ui/dropdown-menu";
 import { Menu } from "lucide-react";
 import { links } from "./NavLinks";
 import UserMenu, { AuthButtons } from "./UserMenu";

@@ -14,8 +14,8 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import { Toaster } from "./components/ui/sonner";
 import { TOAST_DURATION } from "./utils/constants";
-import Navbar from "./components/Navbar";
-import { getUserData } from "~/services/auth.server";
+import Navbar from "./components/topnav/Navbar";
+import { getUserData } from "./services/auth.server";
 import Heading1 from "./components/Heading1";
 import { Button } from "./components/ui/button";
 
