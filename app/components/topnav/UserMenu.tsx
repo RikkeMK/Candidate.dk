@@ -1,4 +1,4 @@
-import { Link, Form } from "react-router";
+import { Link, Form, href } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import {
   DropdownMenuItem,
@@ -26,6 +26,25 @@ export default function UserMenu({
     initials = userData.firstName.charAt(0) + userData.lastName.charAt(0);
   }
 
+  let profileLink;
+
+  switch (userData.role) {
+    case "admin":
+      profileLink = { to: href("/admin"), label: "Admin dashboard" };
+      break;
+    case "candidate":
+      profileLink = { to: href("/my-profile"), label: "Profile" };
+      break;
+    case "recruiter":
+      profileLink = {
+        to: href("/recruiter/:id", {
+          id: objectIdToString(userData.recruiterId),
+        }),
+        label: "Profile",
+      };
+      break;
+  }
+
   return (
     <>
       <DropdownMenuLabel className="flex flex-col place-content-center">
@@ -38,28 +57,16 @@ export default function UserMenu({
             <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
         )}
-        <p
-          className={`w-full text-center ${isMobile ? "text-lg" : ""} font-semibold`}
-        >
+        <p className={`w-full text-center font-semibold`}>
           {userData.firstName + " " + userData.lastName}
         </p>
-        <p
-          className={`w-full text-center ${isMobile ? "text-lg" : ""} opacity-50`}
-        >
-          {userData.email}
-        </p>
+        <p className={`w-full text-center opacity-50`}>{userData.email}</p>
       </DropdownMenuLabel>
 
-      {userData.role === "candidate" ? (
-        <Link to="/my-profile">
+      {profileLink && (
+        <Link to={profileLink.to}>
           <DropdownMenuItem className={isMobile ? "text-lg" : ""}>
-            <User /> <p>Profile</p>
-          </DropdownMenuItem>
-        </Link>
-      ) : (
-        <Link to={`/recruiter/${objectIdToString(userData.recruiterId)}`}>
-          <DropdownMenuItem className={isMobile ? "text-lg" : ""}>
-            <User /> Profile
+            <User /> {profileLink.label}
           </DropdownMenuItem>
         </Link>
       )}
