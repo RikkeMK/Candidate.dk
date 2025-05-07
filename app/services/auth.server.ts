@@ -5,7 +5,6 @@ import { LinkedInStrategy } from "remix-auth-linkedin-next";
 import bcrypt from "bcryptjs";
 import User from "~/db/models/User";
 import { sessionStorage } from "./session.server";
-import { redirect } from "react-router";
 import Recruiter from "~/db/models/Recruiter";
 import Candidate from "~/db/models/Candidate";
 
@@ -249,13 +248,7 @@ export async function requireUser(request: Request) {
 }
 
 export async function requireAdmin(request: Request) {
-  const user = await getUserData(request);
-  if (!user) {
-    throw new Response("You must be signed in to view this page.", {
-      status: 401,
-      statusText: "Unauthorized",
-    });
-  }
+  const user = await requireUser(request);
 
   if (user.role !== "admin") {
     throw new Response("You must be signed in as an admin to view this page.", {
@@ -267,13 +260,7 @@ export async function requireAdmin(request: Request) {
 }
 
 export async function requireCandidate(request: Request) {
-  const user = await getUserData(request);
-  if (!user) {
-    throw new Response("You must be signed in to view this page.", {
-      status: 401,
-      statusText: "Unauthorized",
-    });
-  }
+  const user = await requireUser(request);
 
   if (user.role !== "candidate") {
     throw new Response(
@@ -288,13 +275,7 @@ export async function requireCandidate(request: Request) {
 }
 
 export async function requireRecruiter(request: Request) {
-  const user = await getUserData(request);
-  if (!user) {
-    throw new Response("You must be signed in to view this page.", {
-      status: 401,
-      statusText: "Unauthorized",
-    });
-  }
+  const user = await requireUser(request);
 
   if (user.role !== "recruiter") {
     throw new Response(
