@@ -34,37 +34,30 @@ export default function Navbar({ userData }: { userData?: any }) {
     return () => window.removeEventListener("scroll", handler);
   }, []);
 
-  if (isShrunk === true) {
-    return (
-      <nav className="navbar-in sticky top-2 z-20 flex h-0 flex-row overflow-y-visible bg-none">
-        <div className="bg-accent mx-4 flex h-12 max-w-3xl grow flex-row place-content-between items-center rounded-full border p-2 shadow-md sm:mx-auto">
-          <NavLink to="/">
-            <img src="/logos/logo-full.svg" alt="" className="ml-2 h-4" />
-          </NavLink>
-          <div className="hidden sm:block">
-            <NavContent userData={user}></NavContent>
-          </div>
-          <div className="sm:hidden">
-            <NavContentMobile userData={user}></NavContentMobile>
-          </div>
+  // Common classes and styles based on navbar state
+  const navbarClasses = isShrunk
+    ? "navbar-in sticky top-2 z-20 flex h-0 flex-row overflow-y-visible bg-none"
+    : "bg-accent navbar-out fixed top-0 z-20 flex w-full flex-row";
+
+  const containerClasses = isShrunk
+    ? "bg-accent mx-4 flex h-12 max-w-3xl grow flex-row place-content-between items-center rounded-full border p-2 shadow-md sm:mx-auto"
+    : "bg-accent mx-auto flex max-w-6xl grow flex-row place-content-between rounded-full p-4";
+
+  const logoClasses = isShrunk ? "ml-2 h-4" : "h-8";
+
+  return (
+    <nav className={navbarClasses}>
+      <div className={containerClasses}>
+        <NavLink to="/">
+          <img src="/logos/logo-full.svg" alt="Logo" className={logoClasses} />
+        </NavLink>
+        <div className="hidden sm:block">
+          <NavContent userData={user}></NavContent>
         </div>
-      </nav>
-    );
-  } else if (isShrunk === false) {
-    return (
-      <nav className="bg-accent nabar-out fixed top-0 z-20 flex w-full flex-row">
-        <div className="bg-accent mx-auto flex max-w-6xl grow flex-row place-content-between rounded-full p-4">
-          <NavLink to="/">
-            <img src="/logos/logo-full.svg" alt="" className="h-8" />
-          </NavLink>
-          <div className="hidden sm:block">
-            <NavContent userData={user}></NavContent>
-          </div>
-          <div className="sm:hidden">
-            <NavContentMobile userData={user}></NavContentMobile>
-          </div>
+        <div className="sm:hidden">
+          <NavContentMobile userData={user}></NavContentMobile>
         </div>
-      </nav>
-    );
-  }
+      </div>
+    </nav>
+  );
 }
