@@ -195,8 +195,14 @@ async function verifyUser(email: string, password: string) {
 
 // _____________________ AUTH UTIL FUNCTIONS ______________________
 
+type SessionUser = {
+  _id: string;
+};
+
 // Get the user from the session
-export async function getUser(request: Request) {
+export async function getUser(
+  request: Request,
+): Promise<SessionUser | undefined> {
   const session = await sessionStorage.getSession(
     request.headers.get("Cookie"),
   );
@@ -213,8 +219,13 @@ type UserData = Pick<
 };
 
 export async function getUserData(request: Request): Promise<UserData | null> {
-  const { _id } = await getUser(request);
-  const user = await User.findById(_id)
+  const userFromSession = await getUser(request);
+
+  if (!userFromSession || !userFromSession._id) {
+    return null;
+  }
+
+  const user = await User.findById(userFromSession._id)
     .select("_id firstName lastName email avatar role cover")
     .lean();
 
