@@ -10,7 +10,7 @@ export default function Hero() {
         <img
           src="/images/company-day.webp"
           alt="People walking around at company day"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover brightness-75 contrast-75"
         />
         {/* Subtle blur and gradient overlay for better text visibility */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/20 backdrop-blur-[2px]" />
@@ -28,7 +28,7 @@ export default function Hero() {
             <img
               src={FullLogo}
               alt="Candidate Logo"
-              className="mx-auto h-8 drop-shadow-[0_0_8px_rgba(255,255,255,0.5)] md:h-10"
+              className="mx-auto h-8 brightness-0 invert saturate-0 md:h-10"
             />
           </div>
         </div>
@@ -37,19 +37,15 @@ export default function Hero() {
         <p className="mx-auto mb-8 max-w-2xl text-lg text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] md:text-xl">
           Candidate is your shortcut to finding ambitious and creative interns
           in web development, multimedia design, and digital concept
-          development. Here, companies meet the digital talents of the future –
-          ready to contribute fresh ideas, technical skills, and a drive for
-          innovation.
+          development.
+          <br />
+          Here, companies meet the digital talents of the future ready to
+          contribute fresh ideas, technical skills, and a drive for innovation.
         </p>
 
         <div className="space-y-4">
           <Link to={href("/signup")}>
-            <Button
-              size="lg"
-              className="min-w-[200px] bg-[#252887] shadow-md hover:bg-[#1a1c5e]"
-            >
-              Signup and discover
-            </Button>
+            <Button size="lg">Sign Up and Discover</Button>
           </Link>
           <div>
             <Link
