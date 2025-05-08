@@ -55,6 +55,11 @@ export default function CandidateCard({
       ? `${formatDate(new Date(candidate.internship.start))} - ${formatDate(new Date(candidate.internship.end))}`
       : null;
 
+  const employmentTypes = [];
+  if (candidate.internship?.searching) employmentTypes.push("Internship");
+  if (candidate.partTime?.searching) employmentTypes.push("Part-time");
+  if (candidate.fullTime?.searching) employmentTypes.push("Full-time");
+
   const skillTitles =
     Array.isArray(candidate.skills) &&
     candidate.skills.map((skill) => skill?.title || "").filter(Boolean);
@@ -72,6 +77,8 @@ export default function CandidateCard({
   // --- End Transformation ---
 
   const candidateId = candidate.id || objectIdToString(candidate._id);
+
+  // empolyment types
 
   return (
     <Card className={`h-[300px] overflow-hidden py-0 ${className}`}>
@@ -108,11 +115,34 @@ export default function CandidateCard({
               <h3 className="truncate text-lg font-semibold">
                 {candidateName}
               </h3>
-              <div className="truncate text-sm text-gray-600">
-                {positionTitle}
-                <span className="ml-2 text-xs text-gray-500">
-                  {dateRangeString}
-                </span>
+              <div className="text-sm text-gray-600">
+                {employmentTypes.length > 0 && (
+                  <div className="mb-2">
+                    {candidate.internship?.searching ? (
+                      <>
+                        <div className="flex items-center gap-1">
+                          <span className="text-blue font-medium">
+                            Internship
+                          </span>
+                          <span>{dateRangeString}</span>
+                        </div>
+                        {employmentTypes.length > 1 && (
+                          <div>
+                            <span className="text-blue font-medium">
+                              {employmentTypes
+                                .filter((type) => type !== "Internship")
+                                .join(" / ")}
+                            </span>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-blue font-medium">
+                        {employmentTypes.join(" / ")}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
             <div className="mb-3">
@@ -134,11 +164,13 @@ export default function CandidateCard({
       <CardContent className="relative flex h-full flex-col p-4 sm:hidden">
         {/* Update mobile bookmark button */}
         <div className="absolute top-4 right-4 z-20">
-          <BookmarkButton
-            candidateId={candidateId}
-            isBookmarked={!!candidate.isBookmarked}
-            candidateName={candidate.userId?.firstName || "this candidate"}
-          />
+          {role === "recruiter" && (
+            <BookmarkButton
+              candidateId={candidateId}
+              isBookmarked={!!candidate.isBookmarked}
+              candidateName={candidate.userId?.firstName || "this candidate"}
+            />
+          )}
         </div>
 
         <Link
@@ -154,21 +186,46 @@ export default function CandidateCard({
               />
             </div>
             <div className="overflow-hidden">
-              <h3 className="truncate text-lg font-semibold">
-                {candidateName}
-              </h3>
-              <div className="mb-1 truncate text-sm text-gray-600">
-                {positionTitle}
-                <span className="ml-2 text-xs text-gray-500">
-                  {dateRangeString}
-                </span>
+              <div className="mb-2 flex gap-2">
+                <h3 className="truncate text-lg font-semibold">
+                  {candidateName}
+                </h3>
+                <Badge
+                  variant="default"
+                  className="bg-[#252887] px-2 py-1 text-xs text-white"
+                >
+                  {category}
+                </Badge>
               </div>
-              <Badge
-                variant="default"
-                className="bg-[#252887] px-2 py-1 text-xs text-white"
-              >
-                {category}
-              </Badge>
+              <div className="mb-1 truncate text-sm text-gray-600">
+                {employmentTypes.length > 0 && (
+                  <div className="mb-2">
+                    {candidate.internship?.searching ? (
+                      <>
+                        <div className="flex items-center gap-1">
+                          <span className="text-blue font-medium">
+                            Internship
+                          </span>
+                          <span>{dateRangeString}</span>
+                        </div>
+                        {employmentTypes.length > 1 && (
+                          <div>
+                            <span className="text-blue font-medium">
+                              {employmentTypes
+                                .filter((type) => type !== "Internship")
+                                .join(" / ")}
+                            </span>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-blue font-medium">
+                        {employmentTypes.join(" / ")}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
           <div className="mb-3">
