@@ -13,7 +13,6 @@ import { Button } from "~/components/ui/button";
 import Skill from "~/db/models/Skill";
 import SelectComboBox from "~/components/SelectComboBox";
 import { Input } from "~/components/ui/input";
-import { Checkbox } from "~/components/ui/checkbox";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const user = await requireRecruiter(request);
@@ -40,7 +39,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     matchAgent: {
       ...currentMatchAgent,
       skills: matchAgentSkillIds,
-      sendEmail: currentMatchAgent.sendEmail,
     },
     skills: skills.map((skill) => ({
       title: skill.title,
@@ -62,7 +60,10 @@ export default function EditMatchAgent({
         <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle>Edit Match Agent</CardTitle>
-            <CardDescription>Update this match agent</CardDescription>
+            <CardDescription>
+              Edit and update your match agent. You can add or remove skills and
+              change the title.
+            </CardDescription>
           </CardHeader>
           <Form method="post" className="mx-auto flex w-11/12 flex-col gap-2">
             <label htmlFor="title">
@@ -89,15 +90,6 @@ export default function EditMatchAgent({
               />
             </div>
 
-            <div className="flex items-center gap-2">
-              <Checkbox
-                name="sendEmail"
-                defaultChecked={matchAgent.sendEmail}
-                className="size-5 bg-white"
-              />
-              <label htmlFor="sendEmail">Send email?</label>
-            </div>
-
             {/* Show error message if there is one */}
             {actionData?.error ? (
               <div className="text-red-600">
@@ -105,11 +97,11 @@ export default function EditMatchAgent({
               </div>
             ) : null}
 
-            <CardFooter className="mt-4 flex gap-4 p-0">
-              <Button type="submit">Update</Button>
+            <CardFooter className="mt-4 flex justify-end gap-4 p-0">
               <Link to={`/recruiter/${id}`}>
-                <Button variant="destructive">Cancel</Button>
+                <Button variant="outline">Cancel</Button>
               </Link>
+              <Button type="submit">Update</Button>
             </CardFooter>
           </Form>
         </Card>
@@ -126,7 +118,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     // Get the form data
     const formData = await request.formData();
     const formValues = Object.fromEntries(formData);
-    const { title, sendEmail } = formValues;
+    const { title } = formValues;
     const skills = formData.getAll("skills");
 
     // Validate required fields
@@ -137,7 +129,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     const updatedMatchAgent = {
       title,
       skills: skills.map((skill) => skill.toString()),
-      sendEmail: sendEmail === "on", // Convert checkbox value to boolean
     };
 
     // Find the recruiter profile for the user

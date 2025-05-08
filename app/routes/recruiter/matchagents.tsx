@@ -11,7 +11,7 @@ import { requireRecruiter } from "~/services/auth.server";
 import type { Route } from "./+types/matchagents";
 import Recruiter from "~/db/models/Recruiter";
 import { data, Form, Link, redirect } from "react-router";
-import { ChevronRight, Trash } from "lucide-react";
+import { Pencil, Trash } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -54,7 +54,10 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
               <p>Your Match Agents ({matchAgents.length}/4)</p>
             </CardTitle>
             <CardDescription>
-              These are your current match agents
+              Use match agents to help find the best candidates for you. Choose
+              skills and filter candidates based on their skills. You can use
+              the match agent to search under
+              <span className="font-semibold">candidates for you</span>.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -72,7 +75,7 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
                       <p className="text-sm font-light">
                         #{index + 1} - <span>{agent.title}</span>
                       </p>
-                      <ChevronRight className="h-4 w-4" />
+                      <Pencil className="h-4 w-4" />
                     </Link>
 
                     <Dialog>
@@ -96,7 +99,7 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
                               permanently delete the match agent from your
                               account.
                             </DialogDescription>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center justify-end gap-2">
                               <DialogTrigger asChild>
                                 <Button variant="outline" className="mt-4">
                                   Cancel
@@ -123,13 +126,17 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
               </p>
             )}
           </CardContent>
-          <CardFooter className="flex gap-4">
-            <Link to={`/recruiter/${id}/create-matchagent`}>
-              <Button>Create</Button>
-            </Link>
+          <CardFooter className="flex justify-end gap-4">
             <Link to={`/recruiter/${id}`}>
               <Button variant="outline">Cancel</Button>
             </Link>
+            {matchAgents.length >= 4 ? (
+              <Button disabled>Create</Button>
+            ) : (
+              <Link to={`/recruiter/${id}/create-matchagent`}>
+                <Button>Create</Button>
+              </Link>
+            )}
           </CardFooter>
         </Card>
       </div>
