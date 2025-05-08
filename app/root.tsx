@@ -1,17 +1,23 @@
 import {
+  href,
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
   Scripts,
   ScrollRestoration,
+  type LinkProps,
 } from "react-router";
 
 import type { Route } from "./+types/root";
 import "./app.css";
 import { Toaster } from "./components/ui/sonner";
 import { TOAST_DURATION } from "./utils/constants";
-import Navbar from "./components/Navbar";
+import Navbar from "./components/topnav/Navbar";
+import { getUserData } from "./services/auth.server";
+import Heading1 from "./components/Heading1";
+import { Button } from "./components/ui/button";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -26,6 +32,11 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+export async function loader({ request }: Route.LoaderArgs) {
+  const userData = await getUserData(request);
+  return { userData };
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
@@ -36,7 +47,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        <Navbar></Navbar>
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -45,9 +55,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
+export default function App({ loaderData }: Route.ComponentProps) {
+  const { userData } = loaderData;
   return (
     <>
+      <Navbar userData={userData}></Navbar>
       <Outlet />
       <Toaster
         richColors
@@ -62,31 +74,78 @@ export default function App() {
   );
 }
 
+/* ErrorBoundary ================================================== */
+
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   let message = "Oops!";
   let details = "An unexpected error occurred.";
   let stack: string | undefined;
+  let callToAction = <CallToAction to={href("/")}>Go back home</CallToAction>;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
-    details =
-      error.status === 404
-        ? "The requested page could not be found."
-        : error.statusText || details;
+    message = error.statusText ?? error.status ?? message;
+    if (error.data) {
+      details = error.data;
+    }
+    if (error.statusText === "Company not found") {
+      callToAction = (
+        <CallToAction to={href("/companies")}>
+          Search for other companies
+        </CallToAction>
+      );
+    } else if (error.statusText === "Candidate not found") {
+      callToAction = (
+        <CallToAction to={href("/")}>Search for other candidates</CallToAction>
+      );
+    } else if (error.status === 401) {
+      callToAction = <CallToAction to={href("/signin")}>Sign in</CallToAction>;
+    } else if (error.status === 403) {
+      callToAction = <CallToAction to={href("/")}>Go to home</CallToAction>;
+    }
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
     stack = error.stack;
   }
 
   return (
-    <main className="container mx-auto p-4 pt-16">
-      <h1>{message}</h1>
+    <main className="mx-auto max-w-6xl p-4 pt-16">
+      <Heading1 title={message} />
       <p>{details}</p>
+      {callToAction}
       {stack && (
-        <pre className="w-full overflow-x-auto p-4">
+        <pre className="mt-4 w-full overflow-x-auto rounded border border-red-500 bg-red-50 p-4 text-sm text-red-500">
           <code>{stack}</code>
         </pre>
       )}
     </main>
+  );
+}
+
+/**
+ * Renders a call-to-action button wrapped around a Link.
+ *
+ * @param props - The component props
+ * @param props.to - The destination URL for the Link; defaults to "/"
+ * @param props.children - The content to render inside the Link
+ * @returns A Button component that wraps a Link component
+ *
+ * @example
+ * ```tsx
+ * <CallToAction to="/signup">Get Started</CallToAction>
+ * ```
+ */
+function CallToAction({
+  to = "/",
+  children,
+}: {
+  to: LinkProps["to"];
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="mt-4">
+      <Button asChild>
+        <Link to={to}>{children}</Link>
+      </Button>
+    </div>
   );
 }

@@ -1,185 +1,195 @@
+import { Link } from "react-router";
+
 import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
-import { Bookmark } from "lucide-react";
-import { Avatar } from "~/components/ui/avatar";
 import BadgeContainer from "~/components/BadgeContainer";
+import type { UserType } from "~/db/models/User";
+import type { EducationType } from "~/db/models/Education";
+import type { SkillType } from "~/db/models/Skill";
+import type { ProgramType } from "~/db/models/Program";
+import type { CandidateType } from "~/db/models/Candidate";
+import { objectIdToString } from "~/lib/objectId";
+import BookmarkButton from "~/components/BookmarkButton";
 
+function formatDate(date: Date): string {
+  // Use ISO format YYYY-MM-DD which is consistent between server and client
+  return date.toISOString().split("T")[0];
+}
 /*===============================================
-=          Quick mockup component for candidate  =
-=          cards. Will be replaced with actual component.                   =
+=         Candidate Card Component            =
 ===============================================*/
 
-// Type definition for candidate data
-export type CandidateData = {
-  id: string;
-  name: string;
-  position: string;
-  dateRange: {
-    start: string;
-    end: string;
+// Update props to expect the raw type and isBookmarked
+interface CandidateCardProps {
+  candidate: Omit<
+    CandidateType,
+    "userId" | "educationId" | "skills" | "programs"
+  > & {
+    userId: UserType;
+    id: string;
+    educationId?: EducationType;
+    skills?: SkillType[];
+    programs?: ProgramType[];
+    isBookmarked?: boolean;
   };
-  skills: string[];
-  toolsAndPrograms: string[];
-  description: string;
-  profileImage: string;
-  category: string;
-  bookmarked?: boolean;
-};
-
-// Example data structure that will be replaced with database values
-const exampleCandidate: CandidateData = {
-  id: "1",
-  name: "Nikolai Heeg",
-  position: "Internship",
-  dateRange: {
-    start: "05/06/2023",
-    end: "10/10/2023",
-  },
-  skills: [
-    "Frontend development",
-    "Backend development",
-    "Project Management",
-    "UX",
-  ],
-  toolsAndPrograms: [
-    "React",
-    "HTML, CSS & JS",
-    "WordPress",
-    "Figma",
-    "MongoDB",
-    "VS Code",
-    "Git & GitHub",
-  ],
-  description:
-    "Fullstack webudvikler med erfaring indenfor backend. Udover at arbejde med design og digitalt, har jeg også arbejdet med CX, Swift, Python, Java og SQL...",
-  profileImage:
-    "https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=1160&auto=format&fit=crop",
-  category: "Web Development",
-  bookmarked: false,
-};
-
-type CandidateCardProps = {
-  candidate?: CandidateData;
   className?: string;
-};
+  isAnonymous?: boolean;
+}
 
 export default function CandidateCard({
-  candidate = exampleCandidate,
+  candidate,
   className,
+  isAnonymous,
 }: CandidateCardProps) {
+  // --- Transform raw data for display ---
+  const candidateName = isAnonymous ? "Anonymous" : candidate.userId?.firstName;
+  const positionTitle = candidate.educationId?.title;
+
+  // Safely compute the date range string
+  const dateRangeString =
+    candidate.internship &&
+    candidate.internship.start &&
+    candidate.internship.end
+      ? `${formatDate(new Date(candidate.internship.start))} - ${formatDate(new Date(candidate.internship.end))}`
+      : null;
+
+  const skillTitles =
+    Array.isArray(candidate.skills) &&
+    candidate.skills.map((skill) => skill?.title || "").filter(Boolean);
+  const programTitles =
+    Array.isArray(candidate.programs) &&
+    candidate.programs.map((program) => program?.title || "").filter(Boolean);
+  const descriptionText = isAnonymous ? null : candidate.description;
+
+  const profileImageUrl = candidate.userId?.avatar;
+  const imageSrc = isAnonymous
+    ? "/placeholder-profilepic.jpg"
+    : profileImageUrl || "/placeholder-profilepic.jpg";
+
+  const category = positionTitle; // Or derive differently if needed
+  // --- End Transformation ---
+
+  const candidateId = candidate.id || objectIdToString(candidate._id);
+
   return (
     <Card className={`h-[300px] overflow-hidden py-0 ${className}`}>
-      {/* Desktop Layout - Side Image */}
+      {/* Desktop Layout - Uses transformed variables */}
       <div className="hidden h-full sm:flex">
-        {/* Profile Image Column */}
         <div className="relative w-[180px] flex-shrink-0">
-          <img
-            src={candidate.profileImage}
-            alt={`Profile of ${candidate.name}`}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div className="absolute right-0 bottom-0 left-0 bg-[#252887] px-2 py-1 text-center text-xs text-white">
-            {candidate.category}
-          </div>
-        </div>
-
-        {/* Content Column */}
-        <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
-          {/* Bookmark Icon */}
-          <button
-            className="absolute top-4 right-4 text-gray-400 hover:text-blue-600"
-            aria-label={
-              candidate.bookmarked ? "Remove bookmark" : "Add bookmark"
-            }
-          >
-            <Bookmark fill={candidate.bookmarked ? "currentColor" : "none"} />
-          </button>
-
-          {/* Header Information */}
-          <div className="mb-3">
-            <h3 className="truncate text-lg font-semibold">{candidate.name}</h3>
-            <div className="truncate text-sm text-gray-600">
-              {candidate.position}
-              <span className="ml-2 text-xs text-gray-500">
-                {candidate.dateRange.start} - {candidate.dateRange.end}
-              </span>
-            </div>
-          </div>
-
-          {/* Skills Section */}
-          <div className="mb-3">
-            <h4 className="mb-1.5 text-sm font-medium">Skills</h4>
-            <BadgeContainer items={candidate.skills} />
-          </div>
-
-          {/* Tools & Programs Section */}
-          <div className="mb-3">
-            <h4 className="mb-1.5 text-sm font-medium">Tools & Programs</h4>
-            <BadgeContainer items={candidate.toolsAndPrograms} />
-          </div>
-
-          {/* Description */}
-          <p className="mt-auto line-clamp-3 overflow-hidden text-sm text-gray-700">
-            {candidate.description}
-          </p>
-        </CardContent>
-      </div>
-
-      {/* Mobile Layout - Avatar */}
-      <CardContent className="relative flex h-full flex-col p-4 sm:hidden">
-        {/* Bookmark Icon */}
-        <button
-          className="absolute top-4 right-4 text-gray-400 hover:text-blue-600"
-          aria-label={candidate.bookmarked ? "Remove bookmark" : "Add bookmark"}
-        >
-          <Bookmark fill={candidate.bookmarked ? "currentColor" : "none"} />
-        </button>
-
-        {/* Header with Avatar */}
-        <div className="mb-3 flex items-start gap-3">
-          {/* Avatar */}
-          <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-full border-2 border-[#252887]">
+          <Link to={`/candidates/${candidateId}`} className="block h-full">
             <img
-              src={candidate.profileImage}
-              alt={`Profile of ${candidate.name}`}
-              className="h-full w-full object-cover"
+              src={profileImageUrl || "/placeholder-profilepic.jpg"}
+              alt={`Profile of ${candidateName}`}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute right-0 bottom-0 left-0 bg-[#252887] px-2 py-1 text-center text-xs text-white">
+              {category}
+            </div>
+          </Link>
+        </div>
+        <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
+          <div className="absolute top-4 right-4 z-20">
+            <BookmarkButton
+              candidateId={candidateId}
+              isBookmarked={!!candidate.isBookmarked}
+              candidateName={candidate.userId?.firstName || "this candidate"}
             />
           </div>
 
-          {/* Name and Position */}
-          <div className="overflow-hidden">
-            <h3 className="truncate text-lg font-semibold">{candidate.name}</h3>
-            <div className="mb-1 truncate text-sm text-gray-600">
-              {candidate.position}
-              <span className="ml-2 text-xs text-gray-500">
-                {candidate.dateRange.start} - {candidate.dateRange.end}
-              </span>
+          <Link
+            to={`/candidates/${candidateId}`}
+            className="flex flex-1 flex-col"
+          >
+            <div className="mb-3">
+              <h3 className="truncate text-lg font-semibold">
+                {candidateName}
+              </h3>
+              <div className="truncate text-sm text-gray-600">
+                {positionTitle}
+                <span className="ml-2 text-xs text-gray-500">
+                  {dateRangeString}
+                </span>
+              </div>
             </div>
-            <Badge
-              variant="default"
-              className="bg-[#252887] px-2 py-1 text-xs text-white"
-            >
-              {candidate.category}
-            </Badge>
+            <div className="mb-3">
+              <h4 className="mb-1.5 text-sm font-medium">Skills</h4>
+              <BadgeContainer items={skillTitles || []} />
+            </div>
+            <div className="mb-3">
+              <h4 className="mb-1.5 text-sm font-medium">Tools & Programs</h4>
+              <BadgeContainer items={programTitles || []} />
+            </div>
+            <p className="mt-auto line-clamp-3 overflow-hidden text-sm text-gray-700">
+              {descriptionText || "No description provided."}
+            </p>
+          </Link>
+        </CardContent>
+      </div>
+
+      {/* Mobile Layout - Uses transformed variables */}
+      <CardContent className="relative flex h-full flex-col p-4 sm:hidden">
+        {/* Update mobile bookmark button */}
+        <div className="absolute top-4 right-4 z-20">
+          <BookmarkButton
+            candidateId={candidateId}
+            isBookmarked={!!candidate.isBookmarked}
+            candidateName={candidate.userId?.firstName || "this candidate"}
+          />
+        </div>
+
+        <Link
+          to={`/candidates/${candidateId}`}
+          className="flex flex-1 flex-col"
+        >
+          <div className="mb-3 flex items-start gap-3">
+            <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-full border-2 border-[#252887]">
+              <img
+                src={profileImageUrl || "/placeholder-profilepic.jpg"}
+                alt={`Profile of ${candidateName}`}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="overflow-hidden">
+              <h3 className="truncate text-lg font-semibold">
+                {candidateName}
+              </h3>
+              <div className="mb-1 truncate text-sm text-gray-600">
+                {positionTitle}
+                <span className="ml-2 text-xs text-gray-500">
+                  {dateRangeString}
+                </span>
+              </div>
+              <Badge
+                variant="default"
+                className="bg-[#252887] px-2 py-1 text-xs text-white"
+              >
+                {category}
+              </Badge>
+            </div>
           </div>
-        </div>
+          <div className="mb-3">
+            <h4 className="mb-1.5 text-sm font-medium">Skills</h4>
+            {skillTitles && skillTitles.length > 0 ? (
+              <BadgeContainer items={skillTitles} />
+            ) : (
+              <p className="text-sm text-gray-500 italic">No skills listed.</p>
+            )}
+          </div>
 
-        {/* Skills Section */}
-        <div className="mb-3">
-          <h4 className="mb-1.5 text-sm font-medium">Skills</h4>
-          <BadgeContainer items={candidate.skills} />
-        </div>
-
-        {/* Tools & Programs Section */}
-        <div className="mb-3">
-          <h4 className="mb-1.5 text-sm font-medium">Tools & Programs</h4>
-          <BadgeContainer items={candidate.toolsAndPrograms} />
-        </div>
-
-        {/* Description */}
-        <p className="mt-auto line-clamp-2 overflow-hidden text-sm text-gray-700">
-          {candidate.description}
-        </p>
+          <div className="mb-3">
+            <h4 className="mb-1.5 text-sm font-medium">Tools & Programs</h4>
+            {programTitles && programTitles.length > 0 ? (
+              <BadgeContainer items={programTitles} />
+            ) : (
+              <p className="text-sm text-gray-500 italic">
+                No programs listed.
+              </p>
+            )}
+          </div>
+          <p className="mt-auto line-clamp-2 overflow-hidden text-sm text-gray-700">
+            {descriptionText || "No description provided."}
+          </p>
+        </Link>
       </CardContent>
     </Card>
   );

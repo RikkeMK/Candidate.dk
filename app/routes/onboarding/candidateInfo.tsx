@@ -1,4 +1,4 @@
-import { getUserFromSession } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 import type { Route } from "./+types/candidateInfo";
 import User from "~/db/models/User";
 import { data, Form, redirect } from "react-router";
@@ -18,14 +18,10 @@ import { useState } from "react";
 import { Button } from "~/components/ui/button";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await getUserFromSession(request);
-  const userId = await User.findById(user._id);
-  if (!userId) {
-    return redirect("/signin");
-  }
+  const user = await requireCandidate(request);
 
   // Redirect the user if they are not a candidate
-  if (userId.role !== "candidate") {
+  if (user.role !== "candidate") {
     return redirect("/onboarding/role");
   }
 
@@ -222,11 +218,7 @@ export default function CandidateInfo({
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const user = await getUserFromSession(request);
-  const userId = await User.findById(user._id);
-  if (!userId) {
-    return redirect("/signin");
-  }
+  const user = await requireCandidate(request);
 
   try {
     // Get the form data
@@ -241,11 +233,11 @@ export async function action({ request }: Route.ActionArgs) {
     }
 
     // Find the candidate profile for the user
-    const candidate = await Candidate.findOne({ userId: userId._id });
+    const candidate = await Candidate.findOne({ userId: user._id });
     // If the candidate profile doesn't exist, create a new one
     if (!candidate) {
       await Candidate.create({
-        userId: userId._id,
+        userId: user._id,
         educationId: education,
         skills,
         programs,
@@ -262,7 +254,7 @@ export async function action({ request }: Route.ActionArgs) {
     }
 
     // Update the user's onboarded status
-    await User.findByIdAndUpdate(userId._id, { onboarded: true });
+    await User.findByIdAndUpdate(user._id, { onboarded: true });
 
     // Redirect the user to the home page
     return redirect("/");

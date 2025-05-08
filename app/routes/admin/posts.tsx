@@ -7,7 +7,7 @@ export function meta({}: MetaArgs) {
   ];
 }
 
-export default function Admin() {
+export default function AdminPostsDashboard() {
   return (
     <div>
       <h1>Hello there</h1>

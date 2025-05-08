@@ -6,25 +6,25 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
-import { Button } from "./ui/button";
+import { Button } from "~/components/ui/button";
 import { Form } from "react-router";
-import { Input } from "./ui/input";
+import { Input } from "~/components/ui/input";
 
 export default function AdminItemListAddButton({
   label,
   dialogTitle,
   dialogDesc,
+  maxLength = 50,
 }: {
   label: string;
   dialogTitle: string;
   dialogDesc: string;
+  maxLength?: number | null;
 }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button type="button" className="capitalize">
-          add {label}
-        </Button>
+        <Button type="button">Add {label}</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -36,7 +36,7 @@ export default function AdminItemListAddButton({
               id={`new${label}`}
               name={`new${label}`}
               placeholder={`${label} name`}
-              maxLength={50}
+              maxLength={maxLength === null ? undefined : maxLength}
               className="w-full"
             ></Input>
             <div className="flex w-full flex-row gap-4">
@@ -47,7 +47,7 @@ export default function AdminItemListAddButton({
               </DialogTrigger>
               <DialogTrigger className="w-full" asChild>
                 <Button type="submit" className="w-full">
-                  Submit
+                  Add {label}
                 </Button>
               </DialogTrigger>
             </div>

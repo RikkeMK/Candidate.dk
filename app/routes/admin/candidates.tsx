@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { toast } from "sonner";
 import { useFetcher } from "react-router";
 
 import {
@@ -37,11 +36,13 @@ import {
 } from "~/components/ui/select";
 import { Checkbox } from "~/components/ui/checkbox";
 import Candidate from "~/db/models/Candidate";
-import DeleteUserForm from "~/components/DeleteUserForm";
+import DeleteUserForm from "~/components/admin/DeleteUserForm";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/candidates";
 import type { MetaArgs } from "react-router";
+import { requireAdmin } from "~/services/auth.server";
 import { Switch } from "~/components/ui/switch";
+import { CustomPagination } from "~/components/Pagination";
 
 export function meta({}: MetaArgs) {
   return [
@@ -50,7 +51,9 @@ export function meta({}: MetaArgs) {
   ];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
+
   const candidates = await Candidate.find()
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ userId: any }>("userId")
@@ -59,11 +62,15 @@ export async function loader() {
 }
 
 // Main Admin Component
-export default function Admin({ loaderData }: Route.ComponentProps) {
+export default function AdminCandidatesDashboard({
+  loaderData,
+}: Route.ComponentProps) {
   const candidates = loaderData;
   const [nameFilter, setNameFilter] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const visibilityFetcher = useFetcher();
+  const [currentPage, setCurrentPage] = useState(0);
+  const pageSize = 10; // Limit to 10 items per page
+  const switchFetcher = useFetcher();
 
   // Simulate loading for demonstration purposes
   useEffect(() => {
@@ -73,11 +80,11 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   }, []);
 
   // Column definitions
-  const columns: ColumnDef<typeof User>[] = [
+  const columns = [
     {
       accessorKey: "firstName",
       header: "First Name",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("firstName")}</div>
       ),
       size: 150,
@@ -85,7 +92,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     {
       accessorKey: "lastName",
       header: "Last Name",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("lastName")}</div>
       ),
       size: 150,
@@ -93,7 +100,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     {
       accessorKey: "education",
       header: "Education",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("education")}</div>
       ),
       size: 200,
@@ -101,7 +108,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     {
       accessorKey: "email",
       header: "Email",
-      cell: ({ row }) => (
+      cell: ({ row }: any) => (
         <div className="text-left">{row.getValue("email")}</div>
       ),
       size: 250,
@@ -109,7 +116,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     {
       accessorKey: "actions",
       header: "Actions",
-      cell: ({ row }) => {
+      cell: ({ row }: any) => {
         const email = row.getValue("email") as string;
 
         return (
@@ -126,7 +133,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
                   alert("Email copied to clipboard!");
                 }}
               >
-                Copy Email
+                Copy email
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
@@ -161,11 +168,24 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     getPaginationRowModel: getPaginationRowModel(),
     state: {
       globalFilter: nameFilter,
+      pagination: {
+        pageIndex: currentPage,
+        pageSize: pageSize,
+      },
     },
     onGlobalFilterChange: setNameFilter,
     globalFilterFn: (row, columnId, filterValue) => {
       const value = row.getValue(columnId) as string;
       return value.toLowerCase().includes(filterValue.toLowerCase());
+    },
+    onPaginationChange: (updater) => {
+      if (typeof updater === "function") {
+        const newPaginationState = updater({
+          pageIndex: currentPage,
+          pageSize,
+        });
+        setCurrentPage(newPaginationState.pageIndex);
+      }
     },
   });
 
@@ -208,6 +228,13 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       setCheckedEmails(checkedEmails.filter((e) => e !== email));
     }
   };
+
+  // Get the filtered candidates for the current page
+  const filteredCandidates = table.getFilteredRowModel().rows;
+  const pageCount = Math.ceil(filteredCandidates.length / pageSize);
+  // Get the current page's candidates
+  const paginatedCandidates = table.getRowModel().rows;
+  const candidatesToDisplay = paginatedCandidates.map((row) => row.original);
 
   return (
     <div className="h-full w-full p-6">
@@ -274,11 +301,12 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
               <TableHead>Education</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Visible</TableHead>
+              <TableHead>Blocked</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {candidates.map((candidate: any) => (
+            {candidatesToDisplay.map((candidate: any) => (
               <TableRow key={candidate._id}>
                 <TableCell>
                   <Checkbox
@@ -302,11 +330,28 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
                   <Switch
                     checked={candidate.visible}
                     onCheckedChange={(checked) => {
-                      visibilityFetcher.submit(
+                      switchFetcher.submit(
                         { visible: checked },
                         {
                           method: "post",
-                          action: `/admin/candidates/toggle-visibility/${objectIdToString(
+                          action: `/admin/toggle-visibility/${objectIdToString(
+                            candidate._id,
+                          )}`,
+                        },
+                      );
+                    }}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Switch
+                    checked={candidate.blocked}
+                    variant="destructive"
+                    onCheckedChange={(checked) => {
+                      switchFetcher.submit(
+                        { blocked: checked },
+                        {
+                          method: "post",
+                          action: `/admin/toggle-blocked/${objectIdToString(
                             candidate._id,
                           )}`,
                         },
@@ -324,6 +369,14 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             ))}
           </TableBody>
         </Table>
+
+        <CustomPagination
+          currentPage={currentPage}
+          pageCount={pageCount}
+          totalItems={filteredCandidates.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+        />
       </div>
     </div>
   );

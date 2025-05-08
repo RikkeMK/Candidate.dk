@@ -12,26 +12,30 @@ import {
   FileText,
   LoaderCircle,
   LayoutDashboard,
+  BookA,
+  Globe,
 } from "lucide-react";
+import { ScrollArea } from "~/components/ui/scroll-area";
+import { requireAdmin } from "~/services/auth.server";
+import type { Route } from "./+types/adminSidebar";
+
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
+}
 
 export default function Admin() {
   const navItems = [
     {
       icon: <LayoutDashboard size={20} />,
       to: "/admin/",
-      label: "Admin Dashboard",
+      label: "Admin dashboard",
     },
 
     { icon: <Users size={20} />, to: "/admin/candidates", label: "Candidates" },
     {
-      icon: <UserCheck size={20} />,
+      icon: <Building size={20} />,
       to: "/admin/recruiters",
       label: "Recruiters",
-    },
-    {
-      icon: <Building size={20} />,
-      to: "/admin/companies",
-      label: "Companies",
     },
     { icon: <Shield size={20} />, to: "/admin/admins", label: "Admins" },
     { icon: <Wrench size={20} />, to: "/admin/skills", label: "Skills" },
@@ -43,23 +47,24 @@ export default function Admin() {
       label: "Competences",
     },
     { icon: <Book size={20} />, to: "/admin/educations", label: "Educations" },
+    { icon: <Globe size={20} />, to: "/admin/languages", label: "Languages" },
     { icon: <FileText size={20} />, to: "/admin/posts", label: "Posts" },
   ];
 
   return (
-    <div className="mx-auto flex h-svh max-w-7xl flex-row items-center justify-between p-4">
-      <div className="mx-auto flex h-full w-full flex-row items-center justify-between gap-10 rounded-lg border-2 border-gray-200 p-4">
-        <ul className="flex h-full flex-col gap-4">
+    <div className="screen-height mx-auto flex max-w-7xl flex-col items-center justify-between p-4">
+      <div className="mx-auto flex h-full w-full flex-col items-center justify-between gap-10 rounded-lg border-2 border-gray-200 p-4 sm:flex-row">
+        <ul className="flex flex-row flex-wrap gap-0 sm:h-full sm:flex-col sm:flex-nowrap sm:gap-2 lg:gap-4">
           {navItems.map((item) => (
             <li key={item.to}>
               <NavLink
                 to={item.to}
                 className={({ isActive, isPending }) =>
                   isActive
-                    ? "block w-full bg-gray-200 px-4 py-2 font-bold text-blue-500"
+                    ? "text-blue bg-accent box-content block w-full rounded-md px-4 py-2 font-bold"
                     : isPending
-                      ? "block w-full px-4 py-2 text-blue-300 hover:bg-gray-200"
-                      : "block w-full px-4 py-2 text-black hover:bg-gray-200"
+                      ? "text-blue/50 box-content block w-full rounded-md px-4 py-2"
+                      : "hover:text-blue hover:bg-accent box-content block w-full rounded-md px-4 py-2 text-black"
                 }
                 end
               >
@@ -78,10 +83,12 @@ export default function Admin() {
           ))}
         </ul>
 
-        <div className="flex h-full grow place-content-center overflow-y-scroll">
+        <ScrollArea className="h-[500px] w-full sm:h-full">
           <Outlet />
-        </div>
+        </ScrollArea>
       </div>
     </div>
   );
 }
+
+export { ErrorBoundary } from "~/root";

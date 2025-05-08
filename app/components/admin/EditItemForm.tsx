@@ -7,9 +7,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "./ui/dialog";
-import { Input } from "./ui/input";
-import { Button } from "./ui/button";
+} from "~/components/ui/dialog";
+import { Input } from "~/components/ui/input";
+import { Button } from "~/components/ui/button";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
@@ -17,16 +17,23 @@ export default function EditItemForm({
   itemId,
   location,
   prev,
+  maxLength,
 }: {
   itemId: string;
   location: string;
   prev?: string;
+  maxLength?: number;
 }) {
   let fetcher = useFetcher();
 
   useEffect(() => {
     if (fetcher.data) {
-      if (fetcher.data.modifiedCount === 1) {
+      if (fetcher.data.error) {
+        // Handle validation error from backend
+        toast.error(fetcher.data.error, {
+          duration: Infinity,
+        });
+      } else if (fetcher.data.modifiedCount === 1) {
         toast.success("Updated " + prev + " successfully!");
       } else {
         toast.error("Failed to update " + prev, {
@@ -43,9 +50,9 @@ export default function EditItemForm({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit skill</DialogTitle>
+          <DialogTitle>Edit {location}</DialogTitle>
           <DialogDescription className="mb-4">
-            Enter a new title for this item
+            Enter a new title for this {location}
           </DialogDescription>
           <fetcher.Form
             method="post"
@@ -58,7 +65,7 @@ export default function EditItemForm({
               name="newtitle"
               placeholder="New title"
               defaultValue={prev}
-              maxLength={50}
+              maxLength={maxLength || 50}
               className="w-full"
             ></Input>
 
@@ -70,7 +77,7 @@ export default function EditItemForm({
               </DialogTrigger>
               <DialogTrigger className="w-full" asChild>
                 <Button type="submit" className="w-full">
-                  Submit
+                  Save changes
                 </Button>
               </DialogTrigger>
             </div>

@@ -1,4 +1,4 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 const { Schema } = mongoose;
 
 import {
@@ -10,7 +10,7 @@ import {
 const recruiterSchema = new Schema(
   {
     userId: {
-      type: Schema.Types.ObjectId,
+      type: Types.ObjectId,
       ref: "User",
       required: true,
       index: true,
@@ -18,10 +18,6 @@ const recruiterSchema = new Schema(
     // Add embedded contact persons
     contactPersons: [
       {
-        id: {
-          type: String,
-          required: true,
-        },
         firstName: {
           type: String,
           trim: true,
@@ -63,6 +59,10 @@ const recruiterSchema = new Schema(
       default: false,
     },
     visible: { type: Boolean, required: true, default: false },
+    blocked: {
+      type: Boolean,
+      default: false,
+    },
     phoneNumber: {
       type: String,
       trim: true,
@@ -183,6 +183,12 @@ const recruiterSchema = new Schema(
         ref: "Benefit",
       },
     ],
+    skills: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Skill",
+      },
+    ],
     companyWebsiteLink: {
       type: String,
       trim: true,
@@ -224,6 +230,8 @@ recruiterSchema.index({
 });
 
 // Infer TypeScript type for the schema
-export type RecruiterType = InferSchemaType<typeof recruiterSchema>;
+export type RecruiterType = InferSchemaType<typeof recruiterSchema> & {
+  _id: Types.ObjectId;
+};
 // Export the model
 export default model<RecruiterType>("Recruiter", recruiterSchema);

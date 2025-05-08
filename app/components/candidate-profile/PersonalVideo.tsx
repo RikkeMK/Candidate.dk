@@ -1,37 +1,41 @@
-import { Card, CardContent, CardTitle } from "~/components/ui/card";
+import { Card, CardTitle } from "~/components/ui/card";
 import { CirclePlus } from "lucide-react";
 import EditButton from "~/components/EditButton";
+import { Link } from "react-router";
 
 interface PersonalVideoProps {
   editable?: boolean;
+  video?: string | null;
 }
 
 export default function PersonalVideo({
   editable = false,
+  video = null,
 }: PersonalVideoProps) {
-  //const videoUrl = null;
-  const videoUrl = "https://www.w3schools.com/html/mov_bbb.mp4";
   return (
     <>
       {/* Header med redigeringsikon */}
-      <div className="mb-6 flex items-center justify-between text-lg font-bold">
+      <div className="flex items-center justify-between text-lg font-bold">
         <CardTitle>Personal video</CardTitle>
-        {editable && (
-          <EditButton to="/edit/personal-video" title="Edit personal video" />
+        {editable && video && (
+          <EditButton to="edit-video" title="Edit personal video" />
         )}
       </div>
       <Card className="flex aspect-video items-center justify-center overflow-hidden p-0">
-        {videoUrl ? (
+        {video ? (
           <video controls className="h-full w-full object-cover">
-            <source src={videoUrl} type="video/mp4" />
+            <source src={video} type="video/mp4" />
             Your browser does not support the video tag.
           </video>
         ) : (
           editable && (
-            <div className="flex cursor-pointer gap-1 p-1 text-black hover:text-gray-400">
-              <CirclePlus />
+            <Link
+              to="edit-video"
+              className="flex cursor-pointer flex-col items-center justify-center gap-2 p-1 text-black hover:text-gray-400"
+            >
+              <CirclePlus size={32} />
               <p>Add your video</p>
-            </div>
+            </Link>
           )
         )}
       </Card>

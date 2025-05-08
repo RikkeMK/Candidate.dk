@@ -1,8 +1,8 @@
-import mongoose, { model, type InferSchemaType } from "mongoose";
+import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 
 export const pushSubscriptionSchema = new mongoose.Schema({
   userId: {
-    type: mongoose.Schema.Types.ObjectId,
+    type: Types.ObjectId,
     required: true,
     ref: "User",
     unique: true,
@@ -23,7 +23,9 @@ pushSubscriptionSchema.index({ userId: 1 });
 // Infer TypeScript type for the schema
 export type PushSubscriptionType = InferSchemaType<
   typeof pushSubscriptionSchema
->;
+> & {
+  _id: Types.ObjectId;
+};
 // Export the model
 export default model<PushSubscriptionType>(
   "PushSubscription",

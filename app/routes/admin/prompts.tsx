@@ -1,10 +1,12 @@
 import { useEffect } from "react";
-import type { Route } from "./+types/skills";
-import AdminItemList from "~/components/AdminItemList";
-import AdminItemListAddButton from "~/components/AdminItemListAddForm";
+import type { Route } from "./+types/prompts";
+import AdminItemList from "~/components/admin/AdminItemList";
+import AdminItemListAddButton from "~/components/admin/AdminItemListAddForm";
 import Prompt from "~/db/models/Prompt";
 import type { MetaArgs } from "react-router";
 import { toast } from "sonner";
+import { requireAdmin } from "~/services/auth.server";
+import Heading1 from "~/components/Heading1";
 
 export function meta({}: MetaArgs) {
   return [
@@ -12,16 +14,21 @@ export function meta({}: MetaArgs) {
     { name: "description", content: "Prompts Dashboard Page" },
   ];
 }
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const prompts = await Prompt.find().lean();
-  return prompts;
+
+  // Get the maxlength from the Prompt schema
+  const maxLength = Prompt.schema.path("title").options.maxlength[0] || 100;
+
+  return { prompts, maxLength };
 }
 
-export default function Admin({
+export default function AdminPromptsDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
-  const prompts = loaderData;
+  const { prompts, maxLength } = loaderData;
 
   useEffect(() => {
     if (actionData?.success) {
@@ -37,12 +44,13 @@ export default function Admin({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">Prompts</h1>
+        <Heading1 title="Prompts" />
 
         <AdminItemListAddButton
           label="prompt"
           dialogTitle="Add a new prompt for candidates"
           dialogDesc="Enter a title for the new prompt"
+          maxLength={maxLength}
         ></AdminItemListAddButton>
       </div>
 
@@ -50,25 +58,22 @@ export default function Admin({
         list={prompts}
         location="prompt"
         title="Prompt Name"
+        maxLength={maxLength}
       ></AdminItemList>
     </div>
   );
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
+
   const label = "prompt";
   try {
-    // pull out submitted skill as a string to allow for length checking without type errors
+    // pull out submitted prompt as a string
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
 
-    // temporary: can be done on the database model instead
-    if (newItem && newItem.length > 50) {
-      return { error: `${label} name too long` };
-    }
-
     // submit to database and inform frontend of success
-    // EDIT MODEL HERE PER PAGE
     const response = await Prompt.create({ title: newItem });
     if (response) {
       return { success: `${label} submitted` };

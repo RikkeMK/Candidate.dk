@@ -1,8 +1,8 @@
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import AvatarComponent from "./AvatarComponent";
 import ExternalLinks from "./ExternalLinks";
-import { PencilIcon } from "lucide-react";
+import EditButton from "~/components/EditButton";
 
 interface PersonalDetailsProps {
   avatar?: string;
@@ -10,12 +10,13 @@ interface PersonalDetailsProps {
   lastName?: string;
   education?: string;
   languages?: string[];
-  age?: number;
-  city?: string;
-  postalCode?: string;
-  portfolioLink?: string;
+  age?: number | null;
+  city?: string | null;
+  postalCode?: string | null;
+  portfolioLink?: string | null;
   externalLinks?: string[];
   editable?: boolean;
+  viewMode?: "public" | "owner";
 }
 
 export default function PersonalDetails({
@@ -30,22 +31,30 @@ export default function PersonalDetails({
   portfolioLink,
   externalLinks = [],
   editable = false,
+  viewMode = "public", // Default to public if not specified
 }: PersonalDetailsProps) {
+  // Determine if the current user is the owner of the profile
+  const isOwner = viewMode === "owner";
+
   return (
     <div className="relative pt-20">
       <Card className="relative px-6 pt-20 pb-6 text-center">
+        {/* Position EditButton in the absolute top right corner of the component */}
         {editable && (
-          <button className="absolute top-4 right-4">
-            <PencilIcon className="h-4 w-4" />
-          </button>
+          <div className="absolute top-0 right-0 z-10 m-4">
+            <EditButton to="general" title="Edit general info" />
+          </div>
         )}
+        {/* Avatar section */}
+        <div className="relative overflow-visible">
+          <AvatarComponent
+            avatar={avatar}
+            alt={`${firstName || ""} ${lastName || ""}'s avatar`}
+            isOwner={isOwner} // Pass isOwner explicitly
+          />
+        </div>
 
-        <AvatarComponent
-          avatar={avatar}
-          alt={`${firstName || ""} ${lastName || ""}`}
-        />
-
-        <CardHeader className="mt-8">
+        <CardHeader className="mt-10 pb-0">
           <CardTitle>
             {[firstName, lastName].filter(Boolean).join(" ")}
           </CardTitle>
@@ -58,10 +67,10 @@ export default function PersonalDetails({
           )}
         </CardHeader>
 
-        <CardContent className="flex flex-col items-center gap-3 text-sm">
+        <CardContent className="flex flex-col items-center pt-2 text-sm">
           {externalLinks.length > 0 && <ExternalLinks links={externalLinks} />}
           {portfolioLink && (
-            <Button asChild className="mt-2">
+            <Button asChild>
               <a href={portfolioLink} target="_blank" rel="noopener noreferrer">
                 Portfolio
               </a>

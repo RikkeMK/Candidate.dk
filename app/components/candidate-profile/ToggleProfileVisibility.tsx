@@ -2,10 +2,25 @@ import { Link } from "react-router";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Switch } from "../ui/switch";
 import { Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useFetcher } from "react-router";
 
-export default function ToggleProfileVisibility() {
-  const [isPublic, setIsPublic] = useState(false);
+export default function ToggleProfileVisibility({
+  visible,
+  candidateId,
+}: {
+  visible: boolean;
+  candidateId: string;
+}) {
+  const [isPublic, setIsPublic] = useState(visible || false);
+  const visibilityFetcher = useFetcher();
+
+  // Update local state when visibility changes from the server response
+  useEffect(() => {
+    if (visibilityFetcher.data?.success) {
+      setIsPublic(visibilityFetcher.data?.visible);
+    }
+  }, [visibilityFetcher.data]);
 
   return (
     <Card>
@@ -20,7 +35,19 @@ export default function ToggleProfileVisibility() {
             size={18}
             className={isPublic ? "opacity-40" : "opacity-100"}
           />
-          <Switch checked={isPublic} onCheckedChange={setIsPublic} />
+          <Switch
+            className="cursor-pointer"
+            checked={isPublic}
+            onCheckedChange={(checked) => {
+              visibilityFetcher.submit(
+                { visible: checked },
+                {
+                  method: "post",
+                  action: `/admin/toggle-visibility/${candidateId}`,
+                },
+              );
+            }}
+          />
           <Eye size={18} className={isPublic ? "opacity-100" : "opacity-40"} />
         </div>
 

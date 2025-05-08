@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import type { Route } from "./+types/skills";
-import AdminItemList from "~/components/AdminItemList";
-import AdminItemListAddButton from "~/components/AdminItemListAddForm";
+import AdminItemList from "~/components/admin/AdminItemList";
+import AdminItemListAddButton from "~/components/admin/AdminItemListAddForm";
 import { toast } from "sonner";
 import Language from "~/db/models/Language";
 import mongoose from "mongoose";
+import { requireAdmin } from "~/services/auth.server";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -13,12 +14,13 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-export async function loader() {
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAdmin(request);
   const languages = await Language.find().lean();
   return languages;
 }
 
-export default function Admin({
+export default function AdminLanguagesDashboard({
   loaderData,
   actionData,
 }: Route.ComponentProps) {
@@ -57,6 +59,8 @@ export default function Admin({
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  await requireAdmin(request);
+
   const label = "language";
   try {
     const formData = await request.formData();
