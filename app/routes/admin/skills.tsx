@@ -29,6 +29,7 @@ export default function AdminSkillsDashboard({
     if (actionData?.success) {
       toast.success(actionData.success);
     }
+    // handle error display directly in the form component
   }, [actionData]);
 
   return (
@@ -40,14 +41,14 @@ export default function AdminSkillsDashboard({
           label="skill"
           dialogTitle="Add a new skill for candidates"
           dialogDesc="Enter a title for the new skill"
-        ></AdminItemListAddButton>
+        />
       </div>
 
       <AdminItemList
         list={skills}
         location="skill"
         title="Skill Name"
-      ></AdminItemList>
+      />
     </div>
   );
 }
@@ -61,7 +62,7 @@ export async function action({ request }: Route.ActionArgs) {
     const newItem = formData.get(`new${label}`) as string;
 
     if (!newItem || newItem.trim() === "") {
-      return { error: `${label} name cannot be empty` };
+      return { error: `Please add a ${label} name` };
     }
 
     // temporary: can be done on the database model instead
@@ -72,11 +73,12 @@ export async function action({ request }: Route.ActionArgs) {
     // Submit to database and let the model handle duplicate validation
     const response = await Skill.create({ title: newItem });
     if (response) {
-      return { success: `New ${label} added succesfully` };
+      return { success: `New ${label} added successfully!` };
     }
   } catch (error) {
     if (error instanceof Error) {
       return { error: error.message };
     }
+    return { error: 'An unexpected error occurred' };
   }
 }
