@@ -11,7 +11,7 @@ import { requireRecruiter } from "~/services/auth.server";
 import type { Route } from "./+types/matchagents";
 import Recruiter from "~/db/models/Recruiter";
 import { data, Form, Link, redirect } from "react-router";
-import { ChevronRight, Trash } from "lucide-react";
+import { ChevronRight, Pencil, Trash } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -72,7 +72,7 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
                       <p className="text-sm font-light">
                         #{index + 1} - <span>{agent.title}</span>
                       </p>
-                      <ChevronRight className="h-4 w-4" />
+                      <Pencil className="h-4 w-4" />
                     </Link>
 
                     <Dialog>
@@ -123,12 +123,12 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
               </p>
             )}
           </CardContent>
-          <CardFooter className="flex gap-4">
-            <Link to={`/recruiter/${id}/create-matchagent`}>
-              <Button>Create</Button>
-            </Link>
+          <CardFooter className="flex justify-end gap-4">
             <Link to={`/recruiter/${id}`}>
               <Button variant="outline">Cancel</Button>
+            </Link>
+            <Link to={`/recruiter/${id}/create-matchagent`}>
+              <Button>Create</Button>
             </Link>
           </CardFooter>
         </Card>
