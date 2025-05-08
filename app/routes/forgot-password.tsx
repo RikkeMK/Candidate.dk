@@ -72,7 +72,7 @@ export async function action({ request }: { request: Request }) {
   const uuid = crypto.randomUUID();
   const email = (await request.formData()).get("email") as string;
   const user = await User.findOne({ email: email });
-  const expire = new Date(Date.now() + 900 * 1000); // 2 minutes
+  const expire = new Date(Date.now() + 900 * 1000); // 15 minutes
   if (!user) {
     return { error: "User with that email does not exist" };
   }
