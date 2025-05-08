@@ -40,8 +40,8 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
   return (
     <Dialog
       open
-      onOpenChange={(open) => {
-        if (!open) navigate("/my-profile");
+      onOpenChange={() => {
+        navigate("/my-profile", { preventScrollReset: true });
       }}
     >
       <DialogContent className="h-auto max-h-[80%] overflow-y-auto sm:h-auto sm:max-h-screen sm:max-w-[90%] md:max-w-[85%] lg:max-w-3xl">
