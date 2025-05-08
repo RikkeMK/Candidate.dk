@@ -130,9 +130,13 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
             <Link to={`/recruiter/${id}`}>
               <Button variant="outline">Cancel</Button>
             </Link>
-            <Link to={`/recruiter/${id}/create-matchagent`}>
-              <Button>Create</Button>
-            </Link>
+            {matchAgents.length >= 4 ? (
+              <Button disabled>Create</Button>
+            ) : (
+              <Link to={`/recruiter/${id}/create-matchagent`}>
+                <Button>Create</Button>
+              </Link>
+            )}
           </CardFooter>
         </Card>
       </div>
