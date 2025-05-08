@@ -63,7 +63,7 @@ export async function action({ request, params }: Route.ActionArgs) {
       });
     }
 
-    // Handle recruiter visibility
+    // Handle recruiter visibility (only if no candidate exists)
     if (recruiter) {
       const isOwner =
         recruiter.userId &&
