@@ -46,7 +46,7 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) navigate(-1);
+        if (!open) navigate("/my-profile", { preventScrollReset: true });
       }}
     >
       <DialogContent>

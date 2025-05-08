@@ -36,7 +36,7 @@ export default function EditIntroductionDialog({
     <Dialog
       open
       onOpenChange={() => {
-        navigate("/my-profile");
+        navigate("/my-profile", { preventScrollReset: true });
       }}
     >
       <DialogContent>
