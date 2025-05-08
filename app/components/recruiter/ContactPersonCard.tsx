@@ -2,6 +2,7 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { EditButton } from "./EditButton";
 import { objectIdToString } from "~/lib/objectId";
+import { Phone } from "lucide-react"; // Import phone icon
 
 interface ContactPerson {
   id: string;
@@ -18,12 +19,14 @@ interface ContactPersonCardProps {
   edit?: boolean;
   recruiterId?: string;
   isLoading?: boolean;
+  phoneNumber?: string;
 }
 
 export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
   contacts,
   edit,
   recruiterId,
+  phoneNumber,
   // isLoading,
 }) => {
   return (
@@ -35,7 +38,7 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
               {edit && (
                 <EditButton
                   to={`/recruiter/${recruiterId}/edit/contactperson`}
-                  title="Edit Contact Person Details"
+                  title="Edit Contact Information"
                   withBackground
                 />
               )}
@@ -48,6 +51,16 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
 
                 {contact.jobTitle && (
                   <p className="capitalize">{contact.jobTitle}</p>
+                )}
+
+                {/* Display phone number if available */}
+                {phoneNumber && (
+                  <div className="text-foreground/75 hover:text-foreground mt-2 flex items-center justify-center">
+                    <Phone className="mr-2 h-4 w-4" />
+                    <a href={`tel:${phoneNumber}`} className="hover:underline">
+                      <b>{phoneNumber}</b>
+                    </a>
+                  </div>
                 )}
 
                 {contact.email && (
