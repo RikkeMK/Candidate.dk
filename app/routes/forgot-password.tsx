@@ -18,6 +18,10 @@ export default function ForgotPassword({ actionData }: Route.ComponentProps) {
       setSent(true);
       setPending(false);
     }
+    if (actionData?.error) {
+      setSent(false);
+      setPending(false);
+    }
   }, [actionData]);
   return (
     <main className="mx-auto max-w-md pt-20">
@@ -94,6 +98,6 @@ export async function action({ request }: { request: Request }) {
     });
     return { success: "Email sent" };
   } catch (error) {
-    console.error("Error sending email:", error);
+    return { error: "Email sending failed" };
   }
 }
