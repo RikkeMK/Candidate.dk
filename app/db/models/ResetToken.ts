@@ -11,7 +11,7 @@ export const resetTokenSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
-    expireAt: { type: Date, expires: 120 }, // change to 3600 in prod
+    expireAt: { type: Date, expires: 900 }, // Set to 15 minutes to match forgot-password action
   },
   { timestamps: true },
 );
