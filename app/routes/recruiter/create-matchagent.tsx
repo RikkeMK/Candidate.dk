@@ -43,7 +43,9 @@ export default function CreateMatchAgent({
         <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle>Create Match Agent</CardTitle>
-            <CardDescription>Create a new Match Agent</CardDescription>
+            <CardDescription>
+              Create a new Match Agent to help you find better candidates.
+            </CardDescription>
           </CardHeader>
           <Form method="post" className="mx-auto flex w-11/12 flex-col gap-2">
             <label htmlFor="title">
@@ -75,11 +77,11 @@ export default function CreateMatchAgent({
               </div>
             ) : null}
 
-            <CardFooter className="mt-4 flex gap-4 p-0">
-              <Button type="submit">Create</Button>
+            <CardFooter className="mt-4 flex justify-end gap-4 p-0">
               <Link to={`/recruiter/${id}`}>
                 <Button variant="outline">Cancel</Button>
               </Link>
+              <Button type="submit">Create</Button>
             </CardFooter>
           </Form>
         </Card>
