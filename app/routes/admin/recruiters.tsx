@@ -195,6 +195,19 @@ export default function AdminRecruitersDashboard({
     submit(formData, { replace: true });
   };
 
+  // Reset filters to default values
+  const resetFilters = () => {
+    // Update local state
+    setVisibleFilter("all");
+    setBlockedFilter("all");
+    setSearchQuery("");
+
+    setCurrentPage(0);
+
+    const formData = new FormData();
+    submit(formData, { replace: true });
+  };
+
   // SEARCH FUNCTIONALITY
 
   // Combined useEffect to handle search bar value update and pagination reset
@@ -207,7 +220,7 @@ export default function AdminRecruitersDashboard({
 
     // Reset current page when filter criteria change
     setCurrentPage(0);
-  }, [visibleFilter, q]);
+  }, [visibleFilter, q, blockedFilter]);
 
   // Function to handle the text search form submission
   const handleTextSearch = (event: React.FormEvent<HTMLFormElement>) => {
@@ -218,6 +231,7 @@ export default function AdminRecruitersDashboard({
     if (visibleFilter !== "all") {
       formData.append("visible", visibleFilter);
     }
+    if (blockedFilter !== "all") formData.append("blocked", blockedFilter);
 
     // Submit the form data, replacing search history if this is not the first search
     submit(formData, {
@@ -229,14 +243,19 @@ export default function AdminRecruitersDashboard({
     <div className="h-full w-full p-6">
       <div className="mb-4 space-y-4">
         <h1 className="mb-4 text-2xl font-bold text-gray-800">Recruiters</h1>
-        <div className="flex gap-2">
-          <Button onClick={gatherCheckedBoxes}>
-            {checkboxesCopied
-              ? "Checkbox emails Copied!"
-              : "Gather Checked Emails"}
-          </Button>
-          <Button onClick={gatherAllEmails}>
-            {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+        <div className="flex justify-between">
+          <div className="flex gap-2">
+            <Button onClick={gatherCheckedBoxes}>
+              {checkboxesCopied
+                ? "Checkbox emails Copied!"
+                : "Gather Checked Emails"}
+            </Button>
+            <Button onClick={gatherAllEmails}>
+              {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+            </Button>
+          </div>
+          <Button variant="outline" onClick={resetFilters}>
+            Reset Filters
           </Button>
         </div>
         <div className="">
@@ -266,7 +285,7 @@ export default function AdminRecruitersDashboard({
                   <p className="mb-1 text-sm">Visible status</p>
                   <Select
                     onValueChange={handleVisibility}
-                    defaultValue={visibleFilter}
+                    value={visibleFilter}
                   >
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="All" />
@@ -282,10 +301,7 @@ export default function AdminRecruitersDashboard({
               <div className="my-4 flex justify-between gap-4">
                 <div className="">
                   <p className="mb-1 text-sm">Blocked status</p>
-                  <Select
-                    onValueChange={handleBlocked}
-                    defaultValue={blockedFilter}
-                  >
+                  <Select onValueChange={handleBlocked} value={blockedFilter}>
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="All" />
                     </SelectTrigger>

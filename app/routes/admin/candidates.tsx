@@ -228,6 +228,20 @@ export default function AdminCandidatesDashboard({
     submit(formData, { replace: true });
   };
 
+  // Reset filters to default values
+  const resetFilters = () => {
+    // Update local state
+    setVisibleFilter("all");
+    setEducationFilter("all");
+    setBlockedFilter("all");
+    setSearchQuery("");
+
+    setCurrentPage(0);
+
+    const formData = new FormData();
+    submit(formData, { replace: true });
+  };
+
   // Handle text search form submission
   const handleTextSearch = (event: React.FormEvent<HTMLFormElement>) => {
     const isFirstSearch = q === null;
@@ -262,14 +276,19 @@ export default function AdminCandidatesDashboard({
     <div className="h-full w-full p-6">
       <div className="mb-4 space-y-4">
         <h1 className="mb-4 text-2xl font-bold text-gray-800">Candidates</h1>
-        <div className="flex gap-2">
-          <Button onClick={gatherCheckedBoxes}>
-            {checkboxesCopied
-              ? "Checkbox emails Copied!"
-              : "Gather Checked Emails"}
-          </Button>
-          <Button onClick={gatherAllEmails}>
-            {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+        <div className="flex justify-between">
+          <div className="flex gap-2">
+            <Button onClick={gatherCheckedBoxes}>
+              {checkboxesCopied
+                ? "Checkbox emails Copied!"
+                : "Gather Checked Emails"}
+            </Button>
+            <Button onClick={gatherAllEmails}>
+              {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+            </Button>
+          </div>
+          <Button variant="outline" onClick={resetFilters}>
+            Reset Filters
           </Button>
         </div>
         <div className="">
@@ -299,7 +318,7 @@ export default function AdminCandidatesDashboard({
                   <p className="mb-1 text-sm">Education</p>
                   <Select
                     onValueChange={handleEducation}
-                    defaultValue={educationFilter}
+                    value={educationFilter}
                   >
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="All Educations" />
@@ -322,7 +341,7 @@ export default function AdminCandidatesDashboard({
                   <p className="mb-1 text-sm">Visible status</p>
                   <Select
                     onValueChange={handleVisibility}
-                    defaultValue={visibleFilter}
+                    value={visibleFilter}
                   >
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="All Candidates" />
@@ -336,10 +355,7 @@ export default function AdminCandidatesDashboard({
                 </div>
                 <div className="">
                   <p className="mb-1 text-sm">Blocked status</p>
-                  <Select
-                    onValueChange={handleBlocked}
-                    defaultValue={blockedFilter}
-                  >
+                  <Select onValueChange={handleBlocked} value={blockedFilter}>
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="All Candidates" />
                     </SelectTrigger>
