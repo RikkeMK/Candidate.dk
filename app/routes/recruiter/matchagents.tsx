@@ -54,7 +54,10 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
               <p>Your Match Agents ({matchAgents.length}/4)</p>
             </CardTitle>
             <CardDescription>
-              These are your current match agents
+              Use match agents to help find the best candidates for you. Choose
+              skills and filter candidates based on their skills. You can use
+              the match agent to search under '
+              <span className="font-semibold">candidates for you</span>''.
             </CardDescription>
           </CardHeader>
           <CardContent>
