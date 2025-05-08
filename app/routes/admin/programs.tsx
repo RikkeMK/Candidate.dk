@@ -44,7 +44,7 @@ export default function AdminProgramsDashboard({
 
         <AdminItemListAddButton
           label="program"
-          dialogTitle="Add a new Program for candidates"
+          dialogTitle="Add a new program for candidates"
           dialogDesc="Enter a title for the new program"
         ></AdminItemListAddButton>
       </div>
