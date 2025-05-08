@@ -13,7 +13,7 @@ import type { ProgramType } from "~/db/models/Program";
 import FilterSidebar from "~/components/FilterSidebar";
 import { Link, useNavigation, useSearchParams } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
-import { getUser } from "~/services/auth.server";
+import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
 
 export function meta({}: Route.MetaArgs) {
@@ -128,7 +128,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   ]);
 
   // Get current user to check bookmarked status
-  const currentUser = await getUser(request);
+  const currentUser = await getUserData(request);
   let bookmarkedCandidates: string[] = [];
 
   if (currentUser) {
@@ -184,6 +184,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <SearchControls
             // Pass searchParams for default values
             currentFilters={searchParams}
+            role={currentUser?.role}
           />
 
           <div
@@ -203,6 +204,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                     candidate={candidateItem}
                     key={objectIdToString(candidateItem._id)}
                     isAnonymous={isAnonymous}
+                    role={currentUser?.role}
                   />
                 ))}
               </div>

@@ -34,12 +34,14 @@ interface CandidateCardProps {
   };
   className?: string;
   isAnonymous?: boolean;
+  role?: string;
 }
 
 export default function CandidateCard({
   candidate,
   className,
   isAnonymous,
+  role,
 }: CandidateCardProps) {
   // --- Transform raw data for display ---
   const candidateName = isAnonymous ? "Anonymous" : candidate.userId?.firstName;
@@ -89,11 +91,13 @@ export default function CandidateCard({
         </div>
         <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
           <div className="absolute top-4 right-4 z-20">
-            <BookmarkButton
-              candidateId={candidateId}
-              isBookmarked={!!candidate.isBookmarked}
-              candidateName={candidate.userId?.firstName || "this candidate"}
-            />
+            {role === "recruiter" && (
+              <BookmarkButton
+                candidateId={candidateId}
+                isBookmarked={!!candidate.isBookmarked}
+                candidateName={candidate.userId?.firstName || "this candidate"}
+              />
+            )}
           </div>
 
           <Link
