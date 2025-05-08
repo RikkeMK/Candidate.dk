@@ -275,67 +275,81 @@ export default function AdminCandidatesDashboard({
         <div className="">
           <Form onChange={handleTextSearch} className="w-full">
             <div className="flex items-center justify-between gap-10">
-              <div className="relative w-full">
-                <Input
-                  type="text"
-                  name="q"
-                  id="q"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by name or email"
-                  className="w-full"
-                />
-                <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-2">
-                  <Search size={20} className="text-gray-500" />
+              <div className="w-full">
+                <label htmlFor="q" className="mb-1 text-sm">
+                  Search
+                </label>
+                <div className="relative">
+                  <Input
+                    type="text"
+                    name="q"
+                    id="q"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by name or email"
+                    className="w-full"
+                  />
+                  <div className="absolute inset-y-0 right-3 flex items-center">
+                    <Search size={20} className="text-gray-500" />
+                  </div>
                 </div>
               </div>
               <div className="my-4 flex justify-between gap-4">
-                <Select
-                  onValueChange={handleEducation}
-                  defaultValue={educationFilter}
-                >
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="All Educations" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All educations</SelectItem>
-                    <SelectItem value="Multimediedesigner">
-                      Multimediedesigner
-                    </SelectItem>
-                    <SelectItem value="Digital Concept Development">
-                      Digital Concept Development
-                    </SelectItem>
-                    <SelectItem value="Web Development">
-                      Web Development
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select
-                  onValueChange={handleVisibility}
-                  defaultValue={visibleFilter}
-                >
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="All Candidates" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All candidates</SelectItem>
-                    <SelectItem value="true">Visible</SelectItem>
-                    <SelectItem value="false">Not visible</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select
-                  onValueChange={handleBlocked}
-                  defaultValue={blockedFilter}
-                >
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="All Candidates" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All candidates</SelectItem>
-                    <SelectItem value="true">Blocked</SelectItem>
-                    <SelectItem value="false">Not blocked</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="">
+                  <p className="mb-1 text-sm">Education</p>
+                  <Select
+                    onValueChange={handleEducation}
+                    defaultValue={educationFilter}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="All Educations" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All educations</SelectItem>
+                      <SelectItem value="Multimediedesigner">
+                        Multimediedesigner
+                      </SelectItem>
+                      <SelectItem value="Digital Concept Development">
+                        Digital Concept Development
+                      </SelectItem>
+                      <SelectItem value="Web Development">
+                        Web Development
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="">
+                  <p className="mb-1 text-sm">Visible status</p>
+                  <Select
+                    onValueChange={handleVisibility}
+                    defaultValue={visibleFilter}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="All Candidates" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All candidates</SelectItem>
+                      <SelectItem value="true">Visible</SelectItem>
+                      <SelectItem value="false">Not visible</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="">
+                  <p className="mb-1 text-sm">Blocked status</p>
+                  <Select
+                    onValueChange={handleBlocked}
+                    defaultValue={blockedFilter}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="All Candidates" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All candidates</SelectItem>
+                      <SelectItem value="true">Blocked</SelectItem>
+                      <SelectItem value="false">Not blocked</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
           </Form>

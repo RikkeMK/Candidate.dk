@@ -40,6 +40,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const q = url.searchParams.get("q");
   const visible = url.searchParams.get("visible");
+  const blocked = url.searchParams.get("blocked");
 
   let dbQuery = {};
 
@@ -73,6 +74,14 @@ export async function loader({ request }: Route.LoaderArgs) {
     }
   }
 
+  if (blocked) {
+    if (blocked === "true") {
+      dbQuery = { ...dbQuery, blocked: true };
+    } else if (blocked === "false") {
+      dbQuery = { ...dbQuery, blocked: false };
+    }
+  }
+
   const recruiters = await Recruiter.aggregate([
     {
       $lookup: {
@@ -93,7 +102,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     },
   ]);
 
-  return { recruiters, q, visible };
+  return { recruiters, q, visible, blocked };
 }
 
 export default function AdminRecruitersDashboard({
@@ -106,6 +115,7 @@ export default function AdminRecruitersDashboard({
   const [checkedEmails, setCheckedEmails] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState(q || "");
   const [visibleFilter, setVisibleFilter] = useState(visible || "all");
+  const [blockedFilter, setBlockedFilter] = useState("all");
 
   // Add pagination state
   const [currentPage, setCurrentPage] = useState(0);
@@ -155,13 +165,34 @@ export default function AdminRecruitersDashboard({
       .catch((err) => console.error("Could not copy checked emails: ", err));
   };
 
-  // VISIBILITY TOGGLE HANDLER
+  // VISIBILITY & BLOCKED TOGGLE HANDLER
   const handleVisibility = (value: string) => {
     setVisibleFilter(value);
+    updateFilters("visible", value);
+  };
+
+  const handleBlocked = (value: string) => {
+    setBlockedFilter(value);
+    updateFilters("blocked", value);
+  };
+
+  const updateFilters = (paramName: string, value: string) => {
     const formData = new FormData();
+
+    // Add all current filters
     if (q) formData.append("q", q);
-    if (value !== "all") formData.append("visible", value);
-    submit(formData, { replace: true }); // Replace the current URL to avoid adding to history
+    if (visibleFilter !== "all" && paramName !== "visible")
+      formData.append("visible", visibleFilter);
+    if (blockedFilter !== "all" && paramName !== "blocked")
+      formData.append("blocked", blockedFilter);
+
+    // Add or update the changed filter
+    if (value !== "all") formData.append(paramName, value);
+
+    // Reset pagination when filters change
+    setCurrentPage(0);
+
+    submit(formData, { replace: true });
   };
 
   // SEARCH FUNCTIONALITY
@@ -211,34 +242,60 @@ export default function AdminRecruitersDashboard({
         <div className="">
           <Form onChange={handleTextSearch} className="w-full">
             <div className="flex items-center justify-between gap-10">
-              <div className="relative w-full">
-                <Input
-                  type="text"
-                  name="q"
-                  id="q"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by name, company name or email"
-                  className="w-full"
-                />
-                <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-2">
-                  <Search size={20} className="text-gray-500" />
+              <div className="w-full">
+                <label htmlFor="q" className="mb-1 text-sm">
+                  Search
+                </label>
+                <div className="relative">
+                  <Input
+                    type="text"
+                    name="q"
+                    id="q"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by name, company name or email"
+                    className="w-full"
+                  />
+                  <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-2">
+                    <Search size={20} className="text-gray-500" />
+                  </div>
                 </div>
               </div>
               <div className="my-4 flex justify-between gap-4">
-                <Select
-                  onValueChange={handleVisibility}
-                  defaultValue={visibleFilter}
-                >
-                  <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Visibility" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All recruiters</SelectItem>
-                    <SelectItem value="true">Visible</SelectItem>
-                    <SelectItem value="false">Not visible</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="">
+                  <p className="mb-1 text-sm">Visible status</p>
+                  <Select
+                    onValueChange={handleVisibility}
+                    defaultValue={visibleFilter}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="All" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All</SelectItem>
+                      <SelectItem value="true">Visible</SelectItem>
+                      <SelectItem value="false">Not visible</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="my-4 flex justify-between gap-4">
+                <div className="">
+                  <p className="mb-1 text-sm">Blocked status</p>
+                  <Select
+                    onValueChange={handleBlocked}
+                    defaultValue={blockedFilter}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="All" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All</SelectItem>
+                      <SelectItem value="true">Blocked</SelectItem>
+                      <SelectItem value="false">Not blocked</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
           </Form>
