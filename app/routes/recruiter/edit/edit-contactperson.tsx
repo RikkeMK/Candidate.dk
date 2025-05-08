@@ -21,6 +21,8 @@ type EditContactPersonLoaderData = {
     avatar: string | null;
     isPrimary: boolean;
   }[];
+  phoneNumber?: string; // Added phoneNumber to the loader data
+  id: string;
 };
 
 type EditContactPersonActionData =
@@ -59,7 +61,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     ];
   }
 
-  return { contactPersons, id };
+  return {
+    contactPersons,
+    phoneNumber: recruiter.phoneNumber || "", // Add the phone number to the loader data
+    id,
+  };
 }
 
 export default function EditContactPerson({
@@ -72,7 +78,7 @@ export default function EditContactPerson({
   const navigate = useNavigate();
   const navigation = useNavigation(); // FIX: Added to track form status
 
-  const { id } = loaderData;
+  const { id, phoneNumber } = loaderData;
 
   useEffect(() => {
     if (actionData?.success && navigation.state === "idle") {
@@ -105,10 +111,11 @@ export default function EditContactPerson({
       }}
     >
       <DialogContent className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900">
-        <DialogTitle>Contact Person</DialogTitle>
+        <DialogTitle>Contact Information</DialogTitle>
         <Form method="post" className="space-y-6">
           <Card className="p-6">
             <div className="space-y-4">
+              {/* Contact Person Information */}
               <div className="flex gap-4">
                 <div className="space-y-4">
                   <Label htmlFor="contactPersonFirstName">First Name</Label>
@@ -142,6 +149,17 @@ export default function EditContactPerson({
                 name="contactPersonEmail"
                 type="email"
                 defaultValue={primaryContact.email}
+              />
+
+              {/* Phone Number Field */}
+
+              <Label htmlFor="phoneNumber">Phone Number</Label>
+              <Input
+                id="phoneNumber"
+                name="phoneNumber"
+                type="tel"
+                defaultValue={phoneNumber}
+                placeholder="+45 12 34 56 78"
               />
             </div>
           </Card>
@@ -179,13 +197,24 @@ export async function action({ request }: Route.ActionArgs) {
       isPrimary: true,
     };
 
+    // Get the phone number from the form
+    const phoneNumber = formData.get("phoneNumber")?.toString() || "";
+
     await Recruiter.findByIdAndUpdate(
       existingRecruiter._id,
-      { $set: { contactPersons: [updatedContactPerson] } },
+      {
+        $set: {
+          contactPersons: [updatedContactPerson],
+          phoneNumber: phoneNumber, // Update the phone number
+        },
+      },
       { new: true },
     );
 
-    return { success: true, message: "Contact person updated successfully" }; // ✅ fixed
+    return {
+      success: true,
+      message: "Contact information updated successfully",
+    }; // Updated message
   } catch (error) {
     console.error("❌ ACTION ERROR", error);
     const message = error instanceof Error ? error.message : "Unknown error";

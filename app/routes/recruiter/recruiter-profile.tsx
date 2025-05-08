@@ -299,7 +299,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                   contacts={contacts || []}
                   edit={isOwner}
                   recruiterId={`${id}`}
-                  // isLoading={isLoading}
+                  phoneNumber={profile.phoneNumber}
                 />
               </>
             )}
