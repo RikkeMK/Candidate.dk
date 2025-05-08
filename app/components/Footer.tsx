@@ -17,14 +17,17 @@ export default function Footer() {
           <b>
             <a
               href="https://www.eaaa.dk/videregaende-uddannelser/professionsbachelor-som-overbygning/webudvikling/"
-              className="hover:underline"
+              className="hover:text-foreground hover:underline"
             >
               PBA Web Development programme at Erhvervsakademi Aarhus
             </a>
           </b>
           , as part of their studies and their preparation for handling
           real-world projects at scale. Any feedback is very welcome at{" "}
-          <a href="mailto:contact@candidate.dk" className="hover:underline">
+          <a
+            href="mailto:contact@candidate.dk"
+            className="hover:text-foreground hover:underline"
+          >
             <b>contact@candidate.dk</b>
           </a>
           .
