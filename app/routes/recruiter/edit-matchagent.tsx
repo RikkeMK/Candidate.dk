@@ -62,7 +62,10 @@ export default function EditMatchAgent({
         <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle>Edit Match Agent</CardTitle>
-            <CardDescription>Update this match agent</CardDescription>
+            <CardDescription>
+              Edit and update your match agent. You can add or remove skills and
+              change the title.
+            </CardDescription>
           </CardHeader>
           <Form method="post" className="mx-auto flex w-11/12 flex-col gap-2">
             <label htmlFor="title">
@@ -105,11 +108,11 @@ export default function EditMatchAgent({
               </div>
             ) : null}
 
-            <CardFooter className="mt-4 flex gap-4 p-0">
-              <Button type="submit">Update</Button>
+            <CardFooter className="mt-4 flex justify-end gap-4 p-0">
               <Link to={`/recruiter/${id}`}>
-                <Button variant="destructive">Cancel</Button>
+                <Button variant="outline">Cancel</Button>
               </Link>
+              <Button type="submit">Update</Button>
             </CardFooter>
           </Form>
         </Card>
