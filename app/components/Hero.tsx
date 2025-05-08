@@ -25,21 +25,17 @@ export default function Hero() {
 
           {/* Logo with enhanced visibility */}
           <div className="relative">
-            <img
-              src={FullLogo}
-              alt="Candidate Logo"
-              className="mx-auto h-8 brightness-0 invert saturate-0 md:h-10"
-            />
+            <img src={FullLogo} alt="Candidate Logo" className="mx-auto h-8 brightness-0 invert saturate-0 md:h-10" />
           </div>
         </div>
 
         {/* Enhanced paragraph text with better readability */}
         <p className="mx-auto mb-8 max-w-2xl text-lg text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] md:text-xl">
-          Candidate is your shortcut to finding ambitious and creative interns
-          in web development, multimedia design, and digital concept
-          development. Here, companies meet the digital talents of the future,
-          ready to contribute fresh ideas, technical skills, and a drive for
-          innovation.
+          Candidate is your shortcut to finding ambitious and creative interns in web development, multimedia design,
+          and digital concept development.
+          <br />
+          Here, companies meet the digital talents of the future ready to contribute fresh ideas, technical skills, and
+          a drive for innovation.
         </p>
 
         <div className="space-y-4">
@@ -47,10 +43,7 @@ export default function Hero() {
             <Button size="lg">Sign Up and Discover</Button>
           </Link>
           <div>
-            <Link
-              to={href("/signin")}
-              className="text-sm text-white/90 drop-shadow-sm hover:underline"
-            >
+            <Link to={href("/signin")} className="text-sm text-white/90 drop-shadow-sm hover:underline">
               Already have an account? Sign in
             </Link>
           </div>
