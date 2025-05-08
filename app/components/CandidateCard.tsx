@@ -78,8 +78,6 @@ export default function CandidateCard({
 
   const candidateId = candidate.id || objectIdToString(candidate._id);
 
-  // empolyment types
-
   return (
     <Card className={`h-[300px] overflow-hidden py-0 ${className}`}>
       {/* Desktop Layout - Uses transformed variables */}
