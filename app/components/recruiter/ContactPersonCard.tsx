@@ -19,14 +19,14 @@ interface ContactPersonCardProps {
   edit?: boolean;
   recruiterId?: string;
   isLoading?: boolean;
-  phoneNumber?: string; // Add phoneNumber prop
+  phoneNumber?: string;
 }
 
 export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
   contacts,
   edit,
   recruiterId,
-  phoneNumber, // Add phoneNumber to the destructured props
+  phoneNumber,
   // isLoading,
 }) => {
   return (

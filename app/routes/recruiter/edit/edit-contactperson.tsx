@@ -4,7 +4,6 @@ import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
-import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { requireRecruiter } from "~/services/auth.server";
 import { toast } from "sonner";
@@ -21,7 +20,7 @@ type EditContactPersonLoaderData = {
     avatar: string | null;
     isPrimary: boolean;
   }[];
-  phoneNumber?: string; // Added phoneNumber to the loader data
+  phoneNumber?: string;
   id: string;
 };
 
