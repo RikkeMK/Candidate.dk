@@ -18,13 +18,16 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!currentUser.onboarded && currentUser.role !== "admin") {
     return redirect("/onboarding/role");
   }
+
+  return { user };
 }
 
-export default function AppLayout() {
+export default function AppLayout({ loaderData }: Route.ComponentProps) {
+  const user = loaderData?.user;
   return (
     <>
       <Outlet />
-      <Footer></Footer>
+      <Footer userData={user}></Footer>
     </>
   );
 }

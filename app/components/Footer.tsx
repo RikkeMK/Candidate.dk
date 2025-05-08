@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-export default function Footer() {
+export default function Footer({ userData }: { userData: UserData | null }) {
   return (
     <div className="mt-10 w-full border-t-2">
       <footer className="m-auto max-w-2xl py-5 text-center">
@@ -54,16 +54,21 @@ export default function Footer() {
                 About
               </Link>
             </li>
-            <li>
-              <Link to="/signup" className="hover:text-blue no-underline">
-                Sign up
-              </Link>
-            </li>
-            <li>
-              <Link to="/signin" className="hover:text-blue no-underline">
-                Sign in
-              </Link>
-            </li>
+
+            {!userData && (
+              <>
+                <li>
+                  <Link to="/signup" className="hover:text-blue no-underline">
+                    Sign up
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/signin" className="hover:text-blue no-underline">
+                    Sign in
+                  </Link>
+                </li>
+              </>
+            )}
           </ul>
         </nav>
       </footer>
