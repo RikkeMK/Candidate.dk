@@ -407,6 +407,7 @@ export default function AdminCandidatesDashboard({
                 <TableCell>{candidate.userId?.email}</TableCell>
                 <TableCell>
                   <Switch
+                    className="cursor-pointer"
                     checked={candidate.visible}
                     onCheckedChange={(checked) => {
                       switchFetcher.submit(
@@ -423,6 +424,7 @@ export default function AdminCandidatesDashboard({
                 </TableCell>
                 <TableCell>
                   <Switch
+                    className="cursor-pointer"
                     checked={candidate.blocked}
                     variant="destructive"
                     onCheckedChange={(checked) => {
