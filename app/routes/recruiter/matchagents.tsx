@@ -11,7 +11,7 @@ import { requireRecruiter } from "~/services/auth.server";
 import type { Route } from "./+types/matchagents";
 import Recruiter from "~/db/models/Recruiter";
 import { data, Form, Link, redirect } from "react-router";
-import { ChevronRight, Pencil, Trash } from "lucide-react";
+import { Pencil, Trash } from "lucide-react";
 import {
   Dialog,
   DialogContent,

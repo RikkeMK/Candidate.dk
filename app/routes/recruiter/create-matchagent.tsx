@@ -13,7 +13,6 @@ import type { Route } from "./+types/create-matchagent";
 import { redirect } from "react-router";
 import { requireRecruiter } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
-import { Checkbox } from "~/components/ui/checkbox";
 import SelectComboBox from "~/components/SelectComboBox";
 
 export async function loader({ params, request }: Route.LoaderArgs) {

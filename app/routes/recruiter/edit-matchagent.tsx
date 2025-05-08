@@ -13,7 +13,6 @@ import { Button } from "~/components/ui/button";
 import Skill from "~/db/models/Skill";
 import SelectComboBox from "~/components/SelectComboBox";
 import { Input } from "~/components/ui/input";
-import { Checkbox } from "~/components/ui/checkbox";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const user = await requireRecruiter(request);
