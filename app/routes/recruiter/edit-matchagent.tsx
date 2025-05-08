@@ -40,7 +40,6 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     matchAgent: {
       ...currentMatchAgent,
       skills: matchAgentSkillIds,
-      sendEmail: currentMatchAgent.sendEmail,
     },
     skills: skills.map((skill) => ({
       title: skill.title,
@@ -92,15 +91,6 @@ export default function EditMatchAgent({
               />
             </div>
 
-            <div className="flex items-center gap-2">
-              <Checkbox
-                name="sendEmail"
-                defaultChecked={matchAgent.sendEmail}
-                className="size-5 bg-white"
-              />
-              <label htmlFor="sendEmail">Send email?</label>
-            </div>
-
             {/* Show error message if there is one */}
             {actionData?.error ? (
               <div className="text-red-600">
@@ -129,7 +119,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     // Get the form data
     const formData = await request.formData();
     const formValues = Object.fromEntries(formData);
-    const { title, sendEmail } = formValues;
+    const { title } = formValues;
     const skills = formData.getAll("skills");
 
     // Validate required fields
@@ -140,7 +130,6 @@ export async function action({ request, params }: Route.ActionArgs) {
     const updatedMatchAgent = {
       title,
       skills: skills.map((skill) => skill.toString()),
-      sendEmail: sendEmail === "on", // Convert checkbox value to boolean
     };
 
     // Find the recruiter profile for the user
