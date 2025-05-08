@@ -94,18 +94,21 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
                 );
               })
             )}
-            <NavLink
-              to=""
-              end
-              className={({ isActive }) =>
-                "w-full rounded border p-2 " +
-                (isActive
-                  ? "bg-foreground text-white"
-                  : "text-foreground bg-gray-50")
-              }
-            >
-              + Add a timeline event
-            </NavLink>
+            {/* Show the "+ Add a timeline event" link only when updating an existing event */}
+            {location.includes("update") && (
+              <NavLink
+                to=""
+                end
+                className={({ isActive }) =>
+                  "w-full rounded border p-2 " +
+                  (isActive
+                    ? "bg-foreground text-white"
+                    : "text-foreground bg-gray-50")
+                }
+              >
+                + Add a timeline event
+              </NavLink>
+            )}
           </aside>
 
           {/* Form section - will appear below the list on mobile */}
