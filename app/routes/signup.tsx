@@ -15,7 +15,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
   return (
     <main className="flex flex-col items-center pt-4">
       {/* Section to choose a user role */}
-      <h1 className="mb-6 text-2xl font-bold">Sign Up</h1>
+      <h1 className="mb-6 text-2xl font-bold">Sign up</h1>
       <h2 className="mb-6 text-xl font-semibold">Choose a role</h2>
 
       <div className="mb-8">
@@ -53,7 +53,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
             <Form method="post" className="flex flex-col space-y-4">
               <input type="hidden" name="role" value={selectedRole} />
               <label htmlFor="firstName">
-                First Name
+                First name
                 <Input
                   type="text"
                   name="firstName"
@@ -62,7 +62,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
                 />
               </label>
               <label htmlFor="lastName">
-                Last Name
+                Last name
                 <Input
                   type="text"
                   name="lastName"
@@ -89,7 +89,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
                 />
               </label>
               <label htmlFor="confirmPassword">
-                Confirm Password
+                Confirm password
                 <Input
                   type="password"
                   name="confirmPassword"
@@ -153,7 +153,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
             <Form method="post" className="flex flex-col space-y-4">
               <input type="hidden" name="role" value={selectedRole} />
               <label htmlFor="companyName">
-                Company Name
+                Company name
                 <Input
                   type="text"
                   name="companyName"
@@ -171,7 +171,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
                 />
               </label>
               <label htmlFor="street">
-                Street Name
+                Street name
                 <Input
                   type="text"
                   name="street"
@@ -181,7 +181,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
               </label>
 
               <label htmlFor="postalCode">
-                Postal Code
+                Postal code
                 <Input
                   type="text"
                   name="postalCode"
@@ -191,7 +191,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
               </label>
 
               <label htmlFor="firstName">
-                First Name
+                First name
                 <Input
                   type="text"
                   name="firstName"
@@ -200,7 +200,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
                 />
               </label>
               <label htmlFor="lastName">
-                Last Name
+                Last name
                 <Input
                   type="text"
                   name="lastName"
@@ -227,7 +227,7 @@ export default function Signup({ actionData }: Route.ComponentProps) {
                 />
               </label>
               <label htmlFor="confirmPassword">
-                Confirm Password
+                Confirm password
                 <Input
                   type="password"
                   name="confirmPassword"

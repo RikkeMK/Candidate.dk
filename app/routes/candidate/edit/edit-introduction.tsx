@@ -36,12 +36,12 @@ export default function EditIntroductionDialog({
     <Dialog
       open
       onOpenChange={() => {
-        navigate("/my-profile");
+        navigate("/my-profile", { preventScrollReset: true });
       }}
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Introduction</DialogTitle>
+          <DialogTitle>Edit introduction</DialogTitle>
         </DialogHeader>
 
         <Form method="post">
@@ -62,7 +62,7 @@ export default function EditIntroductionDialog({
 
           {/* --- Seeking --- */}
           <section className="mb-6">
-            <h3 className="mb-1 font-semibold">What I'm Looking For</h3>
+            <h3 className="mb-1 font-semibold">What I'm looking for</h3>
             <Textarea
               name="seeking"
               placeholder="Write what you're seeking here..."

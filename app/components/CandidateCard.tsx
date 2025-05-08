@@ -78,7 +78,7 @@ export default function CandidateCard({
         <div className="relative w-[180px] flex-shrink-0">
           <Link to={`/candidates/${candidateId}`} className="block h-full">
             <img
-              src={profileImageUrl || "/placeholder-profilepic.jpg"}
+              src={imageSrc}
               alt={`Profile of ${candidateName}`}
               className="absolute inset-0 h-full w-full object-cover"
             />
@@ -144,7 +144,7 @@ export default function CandidateCard({
           <div className="mb-3 flex items-start gap-3">
             <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-full border-2 border-[#252887]">
               <img
-                src={profileImageUrl || "/placeholder-profilepic.jpg"}
+                src={imageSrc}
                 alt={`Profile of ${candidateName}`}
                 className="h-full w-full object-cover"
               />

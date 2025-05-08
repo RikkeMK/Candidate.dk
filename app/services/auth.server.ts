@@ -3,9 +3,11 @@ import { FormStrategy } from "remix-auth-form";
 import { CodeChallengeMethod, OAuth2Strategy } from "remix-auth-oauth2";
 import { LinkedInStrategy } from "remix-auth-linkedin-next";
 import bcrypt from "bcryptjs";
-import User from "~/db/models/User";
+import User, { type UserType } from "~/db/models/User";
 import { sessionStorage } from "./session.server";
-import { redirect } from "react-router";
+import Recruiter, { type RecruiterType } from "~/db/models/Recruiter";
+import Candidate, { type CandidateType } from "~/db/models/Candidate";
+import Admin, { type AdminType } from "~/db/models/Admin";
 
 // Create instance of the authenticator
 export const authenticator = new Authenticator<{ _id: string }>();
@@ -193,19 +195,70 @@ async function verifyUser(email: string, password: string) {
 
 // _____________________ AUTH UTIL FUNCTIONS ______________________
 
+type SessionUser = {
+  _id: string;
+};
+
 // Get the user from the session
-export async function getUser(request: Request) {
+export async function getUser(
+  request: Request,
+): Promise<SessionUser | undefined> {
   const session = await sessionStorage.getSession(
     request.headers.get("Cookie"),
   );
   return session.get("user");
 }
 
-export async function getUserData(request: Request) {
-  const _id = await getUser(request);
-  const user = await User.findOne({ _id })
+export type UserData = Pick<
+  UserType,
+  "_id" | "firstName" | "lastName" | "email" | "avatar" | "role" | "cover"
+> & {
+  adminId?: AdminType["_id"];
+  recruiterId?: RecruiterType["_id"];
+  candidateId?: CandidateType["_id"];
+};
+
+export async function getUserData(request: Request): Promise<UserData | null> {
+  const userFromSession = await getUser(request);
+
+  if (!userFromSession || !userFromSession._id) {
+    return null;
+  }
+
+  const user = await User.findById(userFromSession._id)
     .select("_id firstName lastName email avatar role cover")
     .lean();
+
+  if (!user) {
+    return null;
+  }
+
+  switch (user.role) {
+    case "admin":
+      const admin = await Admin.exists({
+        userId: user._id,
+      });
+      if (admin) {
+        return { ...user, adminId: admin._id };
+      }
+      break;
+    case "recruiter":
+      const recruiter = await Recruiter.exists({
+        userId: user._id,
+      });
+      if (recruiter) {
+        return { ...user, recruiterId: recruiter._id };
+      }
+      break;
+    case "candidate":
+      const candidate = await Candidate.exists({
+        userId: user._id,
+      });
+      if (candidate) {
+        return { ...user, candidateId: candidate._id };
+      }
+      break;
+  }
   return user;
 }
 
@@ -214,31 +267,53 @@ export async function getUserData(request: Request) {
 export async function requireUser(request: Request) {
   const user = await getUserData(request);
   if (!user) {
-    throw redirect("/signin");
+    throw new Response("You must be signed in to view this page.", {
+      status: 401,
+      statusText: "Unauthorized",
+    });
   }
   return user;
 }
 
 export async function requireAdmin(request: Request) {
-  const user = await getUserData(request);
-  if (!user || user.role !== "admin") {
-    throw redirect("/signin");
+  const user = await requireUser(request);
+
+  if (user.role !== "admin") {
+    throw new Response("You must be signed in as an admin to view this page.", {
+      status: 403,
+      statusText: "Forbidden",
+    });
   }
   return user;
 }
 
 export async function requireCandidate(request: Request) {
-  const user = await getUserData(request);
-  if (!user || user.role !== "candidate") {
-    throw redirect("/signin");
+  const user = await requireUser(request);
+
+  if (user.role !== "candidate") {
+    throw new Response(
+      "You must be signed in as a candidate to view this page.",
+      {
+        status: 403,
+        statusText: "Forbidden",
+      },
+    );
   }
   return user;
 }
 
 export async function requireRecruiter(request: Request) {
-  const user = await getUserData(request);
-  if (!user || user.role !== "recruiter") {
-    throw redirect("/signin");
+  const user = await requireUser(request);
+
+  if (user.role !== "recruiter") {
+    throw new Response(
+      "You must be signed in as a recruiter to view this page.",
+      {
+        status: 403,
+        statusText: "Forbidden",
+      },
+    );
   }
+
   return user;
 }

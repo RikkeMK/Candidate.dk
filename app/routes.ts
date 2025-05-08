@@ -35,6 +35,8 @@ export default [
     route("/auth/linkedin", "routes/auth/linkedin.ts"),
     route("/signin", "routes/signin.tsx"),
     route("/signup", "routes/signup.tsx"),
+    route("/forgot-password", "routes/forgot-password.tsx"),
+    route("/reset-password/:token", "routes/reset-password.tsx"),
   ]),
   route("/logout", "routes/logout.tsx"),
   layout("layouts/onboardingLayout.tsx", [
@@ -76,7 +78,6 @@ export default [
     route("/admin/educations", "routes/admin/educations.tsx"),
     route("/admin/posts", "routes/admin/posts.tsx"),
   ]),
-
   route("/my-profile/", "routes/candidate/my-profile.tsx", [
     route("general", "routes/candidate/edit/general-info.tsx"),
     route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),

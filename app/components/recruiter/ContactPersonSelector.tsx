@@ -131,7 +131,7 @@ export const ContactPersonSelector: React.FC<ContactPersonSelectorProps> = ({
                       htmlFor={`primary-${contact.userId}`}
                       className="text-xs"
                     >
-                      Primary Contact
+                      Primary contact
                     </Label>
                   </div>
 
@@ -142,7 +142,7 @@ export const ContactPersonSelector: React.FC<ContactPersonSelectorProps> = ({
                     onClick={() => onRemoveContact(contact.userId)}
                   >
                     <Trash2 className="mr-2 h-4 w-4" />
-                    Remove Contact
+                    Remove contact
                   </Button>
                 </div>
               ) : (
@@ -175,16 +175,16 @@ export const ContactPersonSelector: React.FC<ContactPersonSelectorProps> = ({
               className="flex w-full items-center justify-center gap-2"
             >
               <PlusCircle className="h-4 w-4" />
-              Add Contact Person
+              Add contact person
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Add Contact Person</DialogTitle>
+              <DialogTitle>Add contact person</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="search-user">Search User</Label>
+                <Label htmlFor="search-user">Search user</Label>
                 <div className="relative">
                   <Search className="text-muted-foreground absolute top-2.5 left-2 h-4 w-4" />
                   <Input
@@ -198,7 +198,7 @@ export const ContactPersonSelector: React.FC<ContactPersonSelectorProps> = ({
               </div>
 
               <div>
-                <Label htmlFor="select-user">Select User</Label>
+                <Label htmlFor="select-user">Select user</Label>
                 <Select
                   value={selectedUserId}
                   onValueChange={setSelectedUserId}
@@ -217,7 +217,7 @@ export const ContactPersonSelector: React.FC<ContactPersonSelectorProps> = ({
               </div>
 
               <div>
-                <Label htmlFor="job-title">Job Title</Label>
+                <Label htmlFor="job-title">Job title</Label>
                 <Input
                   id="job-title"
                   placeholder="Enter job title"
@@ -231,7 +231,7 @@ export const ContactPersonSelector: React.FC<ContactPersonSelectorProps> = ({
                 disabled={!selectedUserId}
                 className="w-full"
               >
-                Add Contact
+                Add contact
               </Button>
             </div>
           </DialogContent>

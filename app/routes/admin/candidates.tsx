@@ -133,7 +133,7 @@ export default function AdminCandidatesDashboard({
                   alert("Email copied to clipboard!");
                 }}
               >
-                Copy Email
+                Copy email
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {

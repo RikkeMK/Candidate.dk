@@ -149,12 +149,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     educations: educationsData,
     skills: skillsData,
     programs: programsData,
+    currentUser,
   };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   // Destructure directly - loader errors should be caught by RR error boundaries
-  const { candidates, educations, skills, programs } = loaderData;
+  const { candidates, educations, skills, programs, currentUser } = loaderData;
 
   // Reintroduce useNavigation for loading state
   const navigation = useNavigation();
@@ -166,8 +167,10 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <main>
-      <Hero />
-      <div className="mt-10 flex flex-col gap-6 px-4 md:flex-row md:px-10">
+      {!currentUser && <Hero />}
+      <div
+        className={`${currentUser ? "mt-28" : "mt-10"} flex flex-col gap-6 px-4 md:flex-row md:px-10`}
+      >
         <div className="md:sticky md:top-10 md:h-screen md:w-1/3 md:overflow-y-auto">
           <FilterSidebar
             educations={educations as unknown as EducationType[]}

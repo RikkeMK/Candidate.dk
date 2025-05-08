@@ -50,7 +50,7 @@ export default function EditInternshipPeriod({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Internship Period</DialogTitle>
+          <DialogTitle>Edit internship period</DialogTitle>
         </DialogHeader>
 
         <Form method="post" preventScrollReset>
@@ -69,7 +69,7 @@ export default function EditInternshipPeriod({
             {isInternshipChecked && (
               <>
                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Start Date
+                  Start date
                 </label>
                 <Input
                   type="date"
@@ -85,7 +85,7 @@ export default function EditInternshipPeriod({
                 />
 
                 <label className="mt-4 mb-2 block text-sm font-medium text-gray-700">
-                  End Date
+                  End date
                 </label>
                 <Input
                   type="date"
@@ -111,7 +111,7 @@ export default function EditInternshipPeriod({
                   setIsPartTimeChecked(Boolean(checked))
                 }
               />
-              Part Time
+              Part-time
             </label>
 
             <label className="mt-4 mb-2 block text-sm font-medium text-gray-700">
@@ -123,7 +123,7 @@ export default function EditInternshipPeriod({
                   setIsFullTimeChecked(Boolean(checked))
                 }
               />
-              Full Time
+              Full-time
             </label>
           </section>
           <DialogFooter>

@@ -171,7 +171,7 @@ export default function TimelineForm({
         <Button
           type="button"
           variant="outline"
-          onClick={() => navigate("/my-profile")}
+          onClick={() => navigate("/my-profile", { preventScrollReset: true })}
         >
           Cancel
         </Button>

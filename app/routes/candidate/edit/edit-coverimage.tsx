@@ -44,7 +44,7 @@ export default function EditCoverImage({ loaderData }: Route.ComponentProps) {
     <Dialog open onOpenChange={(open) => !open && navigate("/my-profile")}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">Cover Image</DialogTitle>
+          <DialogTitle className="text-2xl font-bold">Cover image</DialogTitle>
         </DialogHeader>
 
         <div className="mb-6">
@@ -97,13 +97,13 @@ export default function EditCoverImage({ loaderData }: Route.ComponentProps) {
                 )}
 
                 <div className="flex justify-between gap-4">
-                  <Button type="submit">Update Cover Image</Button>
+                  <Button type="submit">Update cover image</Button>
 
                   <div className="flex gap-3">
                     <Form method="post" encType="multipart/form-data">
                       <input type="hidden" name="action" value="remove" />
                       <Button type="submit" variant="destructive">
-                        Remove Cover
+                        Remove cover
                       </Button>
                     </Form>
 
@@ -154,7 +154,7 @@ export default function EditCoverImage({ loaderData }: Route.ComponentProps) {
               )}
 
               <div className="flex justify-between">
-                <Button type="submit">Upload Cover Image</Button>
+                <Button type="submit">Upload cover image</Button>
                 <Button
                   type="button"
                   variant="outline"

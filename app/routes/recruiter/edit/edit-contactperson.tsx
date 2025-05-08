@@ -117,7 +117,7 @@ export default function EditContactPerson({
               {/* Contact Person Information */}
               <div className="flex gap-4">
                 <div className="space-y-4">
-                  <Label htmlFor="contactPersonFirstName">First Name</Label>
+                  <Label htmlFor="contactPersonFirstName">First name</Label>
                   <Input
                     id="contactPersonFirstName"
                     name="contactPersonFirstName"
@@ -126,7 +126,7 @@ export default function EditContactPerson({
                 </div>
 
                 <div className="space-y-4">
-                  <Label htmlFor="contactPersonLastName">Last Name</Label>
+                  <Label htmlFor="contactPersonLastName">Last name</Label>
                   <Input
                     id="contactPersonLastName"
                     name="contactPersonLastName"
@@ -135,7 +135,7 @@ export default function EditContactPerson({
                 </div>
               </div>
 
-              <Label htmlFor="contactPersonJobTitle">Job Title</Label>
+              <Label htmlFor="contactPersonJobTitle">Job title</Label>
               <Input
                 id="contactPersonJobTitle"
                 name="contactPersonJobTitle"
@@ -171,7 +171,7 @@ export default function EditContactPerson({
             >
               Cancel
             </Button>
-            <Button type="submit">Save Profile</Button>
+            <Button type="submit">Save profile</Button>
           </div>
         </Form>
       </DialogContent>

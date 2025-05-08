@@ -47,7 +47,7 @@ export default function CreateMatchAgent({
           </CardHeader>
           <Form method="post" className="mx-auto flex w-11/12 flex-col gap-2">
             <label htmlFor="title">
-              Match Agent Title
+              Match Agent title
               <Input
                 type="text"
                 name="title"
@@ -74,7 +74,7 @@ export default function CreateMatchAgent({
                 defaultChecked={false}
                 className="size-5 bg-white"
               />
-              <label htmlFor="sendEmail">Send Email?</label>
+              <label htmlFor="sendEmail">Send email?</label>
             </div>
 
             {/* Show error message if there is one */}

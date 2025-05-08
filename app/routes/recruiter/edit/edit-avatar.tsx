@@ -30,7 +30,7 @@ export default function EditAvatar({ loaderData }: Route.ComponentProps) {
       }}
     >
       <DialogContent>
-        <DialogTitle>Update Profile Image</DialogTitle>
+        <DialogTitle>Update profile image</DialogTitle>
         <Form className="flex w-full flex-col gap-2" method="post">
           <Label>Image URL</Label>
           <p className="text-muted-foreground text-sm">
@@ -51,7 +51,7 @@ export default function EditAvatar({ loaderData }: Route.ComponentProps) {
               </Button>
             </DialogTrigger>
             <Button type="submit" className="w-full">
-              Save Image
+              Save image
             </Button>
           </div>
         </Form>

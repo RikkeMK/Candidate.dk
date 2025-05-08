@@ -5,10 +5,10 @@ import type { Route } from "./+types/candidate";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import Candidate, { type PromptType } from "~/db/models/Candidate";
 import { requireUser } from "~/services/auth.server";
-import SimilarCandidates from "~/components/candidate-profile/SimilarCandidates";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { LanguageType } from "~/db/models/Language";
+import { data } from "react-router";
 
 /*===============================================
 =          Profile page for a candidate          =
@@ -30,11 +30,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     .lean();
 
   if (!candidate) {
-    throw new Response("Candidate not found", { status: 404 });
+    throw new Response("The requested candidate cannot be found.", {
+      status: 404,
+      statusText: "Candidate not found",
+    });
   }
-
-  const isOwner =
-    currentUser._id === (candidate.userId as any)?._id?.toString();
 
   const similarCandidates = await Candidate.find({
     visible: true,
@@ -76,3 +76,5 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
     </>
   );
 }
+
+export { ErrorBoundary } from "~/root";

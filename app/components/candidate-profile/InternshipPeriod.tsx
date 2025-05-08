@@ -50,7 +50,7 @@ export default function InternshipPeriod({
       <div className="my-2 text-sm">
         {(start || end) && (
           <p>
-            <span className="font-medium">Internship Period: </span>
+            <span className="font-medium">Internship period: </span>
             {formatDate(start)} - {formatDate(end)}
           </p>
         )}

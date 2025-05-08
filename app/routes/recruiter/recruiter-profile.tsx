@@ -1,14 +1,11 @@
 import { useState, useEffect } from "react";
 import {
   Form,
-  isRouteErrorResponse,
   Link,
   Outlet,
   redirect,
   useFetcher,
-  useRouteError,
   useSubmit,
-  type FetcherWithComponents,
 } from "react-router";
 import { EyeOff, Eye } from "lucide-react";
 import { MaxWidth } from "~/components/recruiter/MaxWidth";
@@ -67,7 +64,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     .lean();
 
   if (!profile) {
-    throw new Error("Recruiter not found");
+    throw new Response(
+      "The requested company cannot be found. The profile may have been unpublished or deleted, or the URL may contain a typo.",
+      {
+        status: 404,
+        statusText: "Company not found",
+      },
+    );
   }
 
   // Check if the logged-in user owns this recruiter profile
@@ -308,7 +311,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
               <Card>
                 <CardContent className="flex flex-col items-center gap-4 p-6">
                   <div className="text-center dark:text-slate-200">
-                    <h3 className="font-bold">Profile Visibility</h3>
+                    <h3 className="font-bold">Profile visibility</h3>
                     <p>{profile.visible ? "Visible" : "Hidden"}</p>
                   </div>
 
@@ -599,27 +602,5 @@ export async function action({ request }: Route.ActionArgs) {
   return new Response("Invalid intent", { status: 400 });
 }
 
-export function ErrorBoundary() {
-  const error = useRouteError();
-  if (isRouteErrorResponse(error)) {
-    return (
-      <MaxWidth>
-        <div className="py-8">
-          <h1 className="mb-4 text-2xl font-bold">
-            {error.status} {error.statusText}
-          </h1>
-          <p>{error.data}</p>
-        </div>
-      </MaxWidth>
-    );
-  }
-  return (
-    <MaxWidth>
-      <h1 className="py-8 font-bold text-red-500">
-        {error instanceof Error
-          ? `${error.name}: ${error.message}`
-          : "An unknown error occurred"}
-      </h1>
-    </MaxWidth>
-  );
-}
+// Render errors inside the layout for this route
+export { ErrorBoundary } from "~/root";

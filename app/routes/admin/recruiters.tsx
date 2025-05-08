@@ -234,9 +234,9 @@ export default function AdminRecruitersDashboard({
                     <SelectValue placeholder="Visibility" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Recruiters</SelectItem>
+                    <SelectItem value="all">All recruiters</SelectItem>
                     <SelectItem value="true">Visible</SelectItem>
-                    <SelectItem value="false">Not Visible</SelectItem>
+                    <SelectItem value="false">Not visible</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -249,8 +249,8 @@ export default function AdminRecruitersDashboard({
         <TableHeader>
           <TableRow>
             <TableHead className="text-left">Select</TableHead>
-            <TableHead className="pl-1">Company Name</TableHead>
-            <TableHead>Contact Person</TableHead>
+            <TableHead className="pl-1">Company name</TableHead>
+            <TableHead>Contact person</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Visible</TableHead>
             <TableHead>Blocked</TableHead>

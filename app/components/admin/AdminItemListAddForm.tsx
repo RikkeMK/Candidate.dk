@@ -24,9 +24,7 @@ export default function AdminItemListAddButton({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button type="button" className="capitalize">
-          add {label}
-        </Button>
+        <Button type="button">Add {label}</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -49,7 +47,7 @@ export default function AdminItemListAddButton({
               </DialogTrigger>
               <DialogTrigger className="w-full" asChild>
                 <Button type="submit" className="w-full">
-                  Submit
+                  Add {label}
                 </Button>
               </DialogTrigger>
             </div>

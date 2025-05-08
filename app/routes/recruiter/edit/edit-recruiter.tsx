@@ -99,7 +99,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
       }}
     >
       <DialogContent className="fixed top-1/2 left-1/2 z-50 max-h-[90vh] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-lg dark:bg-gray-900">
-        <DialogTitle>Company Details</DialogTitle>
+        <DialogTitle>Company details</DialogTitle>
         <Form method="post" className="space-y-6">
           <Card className="p-6">
             <div className="space-y-4">
@@ -107,7 +107,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                 htmlFor="companyName"
                 className={errors.companyName ? "text-red-500" : ""}
               >
-                Company Name
+                Company name
               </Label>
               <Input
                 id="companyName"
@@ -138,7 +138,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                   />
                 </div>
                 <div className="space-y-4">
-                  <Label htmlFor="postalCode">Postal Code</Label>
+                  <Label htmlFor="postalCode">Postal code</Label>
                   <Input
                     id="postalCode"
                     name="postalCode"
@@ -155,7 +155,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                 </div>
               </div>
 
-              <Label htmlFor="description">Company Description</Label>
+              <Label htmlFor="description">Company description</Label>
               <Textarea
                 id="description"
                 name="description"
@@ -164,7 +164,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                 className="bg-white"
               />
 
-              <Label htmlFor="internDescription">Internship Description</Label>
+              <Label htmlFor="internDescription">Internship description</Label>
               <Textarea
                 id="internDescription"
                 name="internDescription"
@@ -175,10 +175,10 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
             </div>
           </Card>
 
-          <h2 className="mb-4 text-xl font-semibold">Job Posts</h2>
+          <h2 className="mb-4 text-xl font-semibold">Job posts</h2>
           <Card className="p-6">
             <div className="space-y-4">
-              <Label htmlFor="jobPostsLinks">Company Job Posts</Label>
+              <Label htmlFor="jobPostsLinks">Company job posts</Label>
               <p className="mt-1 text-xs text-gray-500">
                 Provide a link to your company's webpage where you host job
                 postings
@@ -192,18 +192,18 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
             </div>
           </Card>
 
-          <h2 className="mb-4 text-xl font-semibold">Primary Contact Person</h2>
+          <h2 className="mb-4 text-xl font-semibold">Primary contact person</h2>
 
           <Card className="p-6">
             <div className="space-y-4">
-              <Label htmlFor="contactPersonFirstName">First Name</Label>
+              <Label htmlFor="contactPersonFirstName">First name</Label>
               <Input
                 id="contactPersonFirstName"
                 name="contactPersonFirstName"
                 defaultValue={primaryContact.firstName}
               />
 
-              <Label htmlFor="contactPersonLastName">Last Name</Label>
+              <Label htmlFor="contactPersonLastName">Last name</Label>
               <Input
                 id="contactPersonLastName"
                 name="contactPersonLastName"
@@ -218,7 +218,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                 defaultValue={primaryContact.email}
               />
 
-              <Label htmlFor="contactPersonJobTitle">Job Title</Label>
+              <Label htmlFor="contactPersonJobTitle">Job title</Label>
               <Input
                 id="contactPersonJobTitle"
                 name="contactPersonJobTitle"
@@ -256,7 +256,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
           <h2 className="mb-4 text-xl font-semibold">Links</h2>
           <Card className="p-6">
             <div className="space-y-4">
-              <Label htmlFor="companyWebsiteLink">Company Website</Label>
+              <Label htmlFor="companyWebsiteLink">Company website</Label>
               <Input
                 id="companyWebsiteLink"
                 name="companyWebsiteLink"
@@ -276,7 +276,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
             >
               Cancel
             </Button>
-            <Button type="submit">Save Profile</Button>
+            <Button type="submit">Save profile</Button>
           </div>
         </Form>
       </DialogContent>
