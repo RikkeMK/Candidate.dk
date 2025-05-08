@@ -37,9 +37,10 @@ export default function Hero() {
         <p className="mx-auto mb-8 max-w-2xl text-lg text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] md:text-xl">
           Candidate is your shortcut to finding ambitious and creative interns
           in web development, multimedia design, and digital concept
-          development.<br />Here, companies meet the digital talents of the
-          future – ready to contribute fresh ideas, technical skills, and a
-          drive for innovation.
+          development.
+          <br />
+          Here, companies meet the digital talents of the future ready to
+          contribute fresh ideas, technical skills, and a drive for innovation.
         </p>
 
         <div className="space-y-4">
