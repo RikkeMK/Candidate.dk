@@ -99,7 +99,7 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
                               permanently delete the match agent from your
                               account.
                             </DialogDescription>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center justify-end gap-2">
                               <DialogTrigger asChild>
                                 <Button variant="outline" className="mt-4">
                                   Cancel
