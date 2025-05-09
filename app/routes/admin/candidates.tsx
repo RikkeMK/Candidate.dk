@@ -325,7 +325,7 @@ export default function AdminCandidatesDashboard({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All educations</SelectItem>
-                      <SelectItem value="Multimediedesigner">
+                      <SelectItem value="Multimedia Design">
                         Multimediedesigner
                       </SelectItem>
                       <SelectItem value="Digital Concept Development">
