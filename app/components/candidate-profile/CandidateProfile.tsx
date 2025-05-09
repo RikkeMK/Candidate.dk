@@ -84,6 +84,44 @@ export default function CandidateProfile({
   // Extract language titles from the language objects
   const languageTitles = candidate?.languages?.map((lang) => lang.title) || [];
 
+  // Helper functions to check for empty data
+  const hasAbilitiesData = () => {
+    return (
+      (candidate?.skills && candidate.skills.length > 0) ||
+      (candidate?.programs && candidate.programs.length > 0) ||
+      (candidate?.personalCompetences &&
+        candidate.personalCompetences.length > 0)
+    );
+  };
+
+  const hasTimelineData = () => {
+    return candidate.timeline && candidate.timeline.length > 0;
+  };
+
+  const hasVideoData = () => {
+    return !!candidate.video;
+  };
+
+  const hasProjectsData = () => {
+    return candidate.projects && candidate.projects.length > 0;
+  };
+
+  const hasPromptsData = () => {
+    return candidate.prompts && candidate.prompts.length > 0;
+  };
+
+  const hasAttachmentsData = () => {
+    return candidate.attachments && candidate.attachments.length > 0;
+  };
+
+  const hasSimilarCandidatesData = () => {
+    return similarCandidates && similarCandidates.length > 0;
+  };
+
+  const hasIntroductionData = () => {
+    return !!candidate?.seeking || !!candidate?.description;
+  };
+
   return (
     <>
       <div className="relative">
@@ -147,39 +185,57 @@ export default function CandidateProfile({
         )}
 
         {/* Remaining Mobile Sections */}
-        <div className="order-5 md:hidden">
-          <IntroductionCard
-            editable={isOwner}
-            seeking={candidate?.seeking || ""}
-            description={candidate?.description || ""}
-          />
-        </div>
-        <div className="order-6 md:hidden">
-          <Abilities
-            editable={isOwner}
-            candidateId={objectIdToString(candidate._id)}
-            skills={candidate?.skills || []}
-            programs={candidate?.programs || []}
-            personalCompetences={candidate?.personalCompetences || []}
-          />
-        </div>
-        <div className="order-8 md:hidden">
-          <Timeline editable={isOwner} timeline={candidate.timeline || []} />
-        </div>
-        <div className="order-9 md:hidden">
-          <PersonalVideo editable={isOwner} video={candidate.video} />
-        </div>
-        <div className="order-10 md:hidden">
-          <div className="h-0.5 w-full bg-gray-400"></div>
-          <Prompts editable={isOwner} prompts={candidate.prompts} />
-        </div>
-        <div className="order-11 md:hidden">
-          <AttachmentsCard
-            editable={isOwner}
-            attachments={candidate.attachments || []}
-          />
-        </div>
-        {viewMode !== "owner" && (
+        {(hasIntroductionData() || isOwner) && (
+          <div className="order-5 md:hidden">
+            <IntroductionCard
+              editable={isOwner}
+              seeking={candidate?.seeking || ""}
+              description={candidate?.description || ""}
+            />
+          </div>
+        )}
+
+        {(hasAbilitiesData() || isOwner) && (
+          <div className="order-6 md:hidden">
+            <Abilities
+              editable={isOwner}
+              candidateId={objectIdToString(candidate._id)}
+              skills={candidate?.skills || []}
+              programs={candidate?.programs || []}
+              personalCompetences={candidate?.personalCompetences || []}
+            />
+          </div>
+        )}
+
+        {(hasTimelineData() || isOwner) && (
+          <div className="order-8 md:hidden">
+            <Timeline editable={isOwner} timeline={candidate.timeline || []} />
+          </div>
+        )}
+
+        {(hasVideoData() || isOwner) && (
+          <div className="order-9 md:hidden">
+            <PersonalVideo editable={isOwner} video={candidate.video} />
+          </div>
+        )}
+
+        {(hasPromptsData() || isOwner) && (
+          <div className="order-10 md:hidden">
+            <div className="h-0.5 w-full bg-gray-400"></div>
+            <Prompts editable={isOwner} prompts={candidate.prompts} />
+          </div>
+        )}
+
+        {(hasAttachmentsData() || isOwner) && (
+          <div className="order-11 md:hidden">
+            <AttachmentsCard
+              editable={isOwner}
+              attachments={candidate.attachments || []}
+            />
+          </div>
+        )}
+
+        {viewMode !== "owner" && hasSimilarCandidatesData() && (
           <div className="order-12 md:hidden">
             <SimilarCandidates candidates={similarCandidates} />
           </div>
@@ -209,14 +265,16 @@ export default function CandidateProfile({
               visible={candidate.visible}
             />
           )}
-          <Abilities
-            editable={isOwner}
-            candidateId={objectIdToString(candidate._id)}
-            skills={candidate?.skills || []}
-            programs={candidate?.programs || []}
-            personalCompetences={candidate?.personalCompetences || []}
-          />
-          {viewMode !== "owner" && (
+          {(hasAbilitiesData() || isOwner) && (
+            <Abilities
+              editable={isOwner}
+              candidateId={objectIdToString(candidate._id)}
+              skills={candidate?.skills || []}
+              programs={candidate?.programs || []}
+              personalCompetences={candidate?.personalCompetences || []}
+            />
+          )}
+          {viewMode !== "owner" && hasSimilarCandidatesData() && (
             <div className="md:block lg:hidden">
               <SimilarCandidates candidates={similarCandidates} />
             </div>
@@ -242,26 +300,40 @@ export default function CandidateProfile({
               </Link>
             </div>
           )}
-          <IntroductionCard
-            editable={isOwner}
-            seeking={candidate?.seeking || ""}
-            description={candidate?.description || ""}
-          />
-          <Timeline editable={isOwner} timeline={candidate.timeline || []} />
-          <PersonalVideo editable={isOwner} video={candidate.video} />
-          <FeaturedProjects
-            editable={isOwner}
-            projects={candidate.projects || []}
-          />
-          <div className="h-0.5 w-full bg-gray-400"></div>
-          <Prompts editable={isOwner} prompts={candidate.prompts} />
-          {/* Tablet-only AttachmentsCard */}
-          <div className="md:block lg:hidden">
-            <AttachmentsCard
+          {(hasIntroductionData() || isOwner) && (
+            <IntroductionCard
               editable={isOwner}
-              attachments={candidate.attachments || []}
+              seeking={candidate?.seeking || ""}
+              description={candidate?.description || ""}
             />
-          </div>
+          )}
+          {(hasTimelineData() || isOwner) && (
+            <Timeline editable={isOwner} timeline={candidate.timeline || []} />
+          )}
+          {(hasVideoData() || isOwner) && (
+            <PersonalVideo editable={isOwner} video={candidate.video} />
+          )}
+          {(hasProjectsData() || isOwner) && (
+            <FeaturedProjects
+              editable={isOwner}
+              projects={candidate.projects || []}
+            />
+          )}
+          {(hasPromptsData() || isOwner) && (
+            <>
+              <div className="h-0.5 w-full bg-gray-400"></div>
+              <Prompts editable={isOwner} prompts={candidate.prompts} />
+            </>
+          )}
+          {/* Tablet-only AttachmentsCard */}
+          {(hasAttachmentsData() || isOwner) && (
+            <div className="md:block lg:hidden">
+              <AttachmentsCard
+                editable={isOwner}
+                attachments={candidate.attachments || []}
+              />
+            </div>
+          )}
         </div>
 
         {/* Desktop Right Column */}
@@ -274,13 +346,15 @@ export default function CandidateProfile({
               </Link>
             </div>
           )}
-          <div className="hidden lg:block">
-            <AttachmentsCard
-              editable={isOwner}
-              attachments={candidate.attachments || []}
-            />
-          </div>
-          {viewMode !== "owner" && (
+          {(hasAttachmentsData() || isOwner) && (
+            <div className="hidden lg:block">
+              <AttachmentsCard
+                editable={isOwner}
+                attachments={candidate.attachments || []}
+              />
+            </div>
+          )}
+          {viewMode !== "owner" && hasSimilarCandidatesData() && (
             <div className="hidden lg:block">
               <SimilarCandidates candidates={similarCandidates} />
             </div>
