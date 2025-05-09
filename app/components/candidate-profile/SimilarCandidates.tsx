@@ -29,17 +29,17 @@ export default function SimilarCandidates({
                   <AvatarImage
                     className="object-cover object-center"
                     src={
-                      candidate.userId.avatar ||
+                      candidate.userId?.avatar ||
                       "https://via.placeholder.com/40"
                     }
                   />
                   <AvatarFallback className="text-xs">
-                    {`${candidate.userId.firstName[0]}${candidate.userId.lastName[0]}`}
+                    {`${candidate.userId?.firstName?.[0]}${candidate.userId?.lastName?.[0]}`}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col gap-1">
                   <h2 className="text-xs font-bold">
-                    {`${candidate.userId.firstName} ${candidate.userId.lastName}`}
+                    {`${candidate.userId?.firstName} ${candidate.userId?.lastName}`}
                   </h2>
                   <p className="text-xs text-gray-500">
                     {candidate.educationId?.title || "Education not available"}
