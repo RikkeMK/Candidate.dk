@@ -18,7 +18,7 @@ export const Cover = ({ imageUrl, edit = false, className }: CoverProps) => {
 
   if (edit) {
     return (
-      <div className={cn("group relative h-[176px]", className)}>
+      <div className={cn("group relative mt-14 h-[40vh]", className)}>
         {!imageUrl ? (
           <div className="flex h-full w-full items-center justify-center gap-3 bg-zinc-200 dark:bg-zinc-900">
             <div className="absolute inset-0 flex items-center justify-center opacity-100 transition-all hover:opacity-100">
