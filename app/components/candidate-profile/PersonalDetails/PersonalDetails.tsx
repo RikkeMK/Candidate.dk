@@ -35,7 +35,6 @@ export default function PersonalDetails({
 }: PersonalDetailsProps) {
   // Determine if the current user is the owner of the profile
   const isOwner = viewMode === "owner";
-
   return (
     <div className="relative pt-20">
       <Card className="relative px-6 pt-20 pb-6 text-center">
@@ -49,6 +48,8 @@ export default function PersonalDetails({
         <div className="relative overflow-visible">
           <AvatarComponent
             avatar={avatar}
+            firstName={firstName}
+            lastName={lastName}
             alt={`${firstName || ""} ${lastName || ""}'s avatar`}
             isOwner={isOwner} // Pass isOwner explicitly
           />
