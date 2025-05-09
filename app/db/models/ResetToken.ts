@@ -16,9 +16,6 @@ export const resetTokenSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Ensure the TTL index is created
-resetTokenSchema.index({ expireAt: 1 }, { expireAfterSeconds: 0 });
-
 // Infer the TS type
 export type ResetTokenType = InferSchemaType<typeof resetTokenSchema> & {
   _id: Types.ObjectId;
