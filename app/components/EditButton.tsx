@@ -9,7 +9,7 @@ interface EditButtonProps {
 export default function EditButton({ to, title }: EditButtonProps) {
   return (
     <Link to={to} title={title} preventScrollReset>
-      <Pencil className="border-blue hover:fill-blue h-4 w-4 hover:text-black" />
+      <Pencil className="text-blue hover:fill-blue h-4 w-4" />
     </Link>
   );
 }
