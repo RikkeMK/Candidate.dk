@@ -77,7 +77,7 @@ export default function EditIntroductionDialog({
                     descriptionCount >= 500 ? "text-red-600" : "text-gray-500"
                   }`}
                 >
-                  {descriptionCount}/500 characters
+                  {descriptionCount}/500
                 </p>
               </div>
               <p className="m-2 text-xs text-red-600">
@@ -107,7 +107,7 @@ export default function EditIntroductionDialog({
                     seekingCount >= 500 ? "text-red-600" : "text-gray-500"
                   }`}
                 >
-                  {seekingCount}/500 characters
+                  {seekingCount}/500
                 </p>
               </div>
               <p className="m-2 text-xs text-red-600">
