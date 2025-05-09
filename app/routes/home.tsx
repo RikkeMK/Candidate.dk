@@ -13,7 +13,7 @@ import type { ProgramType } from "~/db/models/Program";
 import FilterSidebar from "~/components/FilterSidebar";
 import { Link, useNavigation, useSearchParams } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
-import { getUser } from "~/services/auth.server";
+import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
 
 export function meta({}: Route.MetaArgs) {
@@ -38,13 +38,46 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const skillsParams = url.searchParams.getAll("skill");
   const programsParams = url.searchParams.getAll("program");
   const educationsParams = url.searchParams.getAll("education");
+  const showBookmarked = url.searchParams.has("bookmarked");
+  const employmentType = url.searchParams.get("employmentType");
+
   // Add back employmentType if needed later
+
+  // Get current user to check bookmarked status
+  const currentUser = await getUserData(request);
+  let bookmarkedCandidates: string[] = [];
+
+  if (currentUser) {
+    const recruiter = await Recruiter.findOne({ _id: currentUser.recruiterId });
+    if (recruiter && recruiter.bookmarkedCandidates) {
+      bookmarkedCandidates = recruiter.bookmarkedCandidates.map((id) =>
+        id.toString(),
+      );
+    }
+  }
 
   // Build query for MongoDB
   let query: any = {
     visible: true,
     blocked: false,
   };
+
+  // Filter by employment type if provided
+  if (employmentType) {
+    // Map the employment type to the correct fields in your candidate schema
+    if (employmentType === "interns") {
+      query["internship.searching"] = true;
+    } else if (employmentType === "part-time") {
+      query["partTime.searching"] = true;
+    } else if (employmentType === "full-time") {
+      query["fullTime.searching"] = true;
+    }
+  }
+
+  // Filter by bookmarked candidates
+  if (showBookmarked && bookmarkedCandidates.length > 0) {
+    query._id = { $in: bookmarkedCandidates };
+  }
 
   // Add skills filter
   if (skillsParams.length > 0) {
@@ -127,19 +160,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     Program.find().lean(),
   ]);
 
-  // Get current user to check bookmarked status
-  const currentUser = await getUser(request);
-  let bookmarkedCandidates: string[] = [];
-
-  if (currentUser) {
-    const recruiter = await Recruiter.findOne({ userId: currentUser._id });
-    if (recruiter && recruiter.bookmarkedCandidates) {
-      bookmarkedCandidates = recruiter.bookmarkedCandidates.map((id) =>
-        id.toString(),
-      );
-    }
-  }
-
   // Return candidates and filter data with bookmarked status
   return {
     candidates: candidates.map((candidate) => ({
@@ -184,6 +204,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <SearchControls
             // Pass searchParams for default values
             currentFilters={searchParams}
+            role={currentUser?.role}
           />
 
           <div
@@ -203,6 +224,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                     candidate={candidateItem}
                     key={objectIdToString(candidateItem._id)}
                     isAnonymous={isAnonymous}
+                    role={currentUser?.role}
                   />
                 ))}
               </div>
