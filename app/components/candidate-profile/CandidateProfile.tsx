@@ -84,7 +84,6 @@ export default function CandidateProfile({
   // Extract language titles from the language objects
   const languageTitles = candidate?.languages?.map((lang) => lang.title) || [];
 
-  // Helper functions to check for empty data
   const hasAbilitiesData = () => {
     return (
       (candidate?.skills && candidate.skills.length > 0) ||
