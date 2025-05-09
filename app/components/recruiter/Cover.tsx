@@ -42,7 +42,7 @@ export const Cover = ({ imageUrl, edit = false, className }: CoverProps) => {
   }
 
   return (
-    <div className={cn("h-[176px]", className)}>
+    <div className={cn("mt-14 h-[40vh]", className)}>
       {!imageUrl ? (
         <div className="h-full w-full bg-zinc-200 dark:bg-zinc-900" />
       ) : (
