@@ -177,12 +177,12 @@ export default function TimelineForm({
         </Button>
         {eventData._id && onDelete && (
           <Button type="button" variant="destructive" onClick={onDelete}>
-            Delete Event
+            Delete event
           </Button>
         )}
 
         <Button type="submit">
-          {eventData._id ? "Save Changes" : "Create Event"}
+          {eventData._id ? "Save changes" : "Create event"}
         </Button>
       </div>
     </Form>
