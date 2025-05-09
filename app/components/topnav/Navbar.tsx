@@ -36,7 +36,7 @@ export default function Navbar({ userData }: { userData: UserData | null }) {
 
   // Common classes and styles based on navbar state
   const navbarClasses = isShrunk
-    ? " sticky top-2 z-20 flex h-0 flex-row overflow-y-visible bg-none"
+    ? "sticky top-2 z-20 flex h-0 flex-row overflow-y-visible bg-none"
     : "bg-accent fixed top-0 z-20 flex w-full flex-row";
 
   const containerClasses = isShrunk
