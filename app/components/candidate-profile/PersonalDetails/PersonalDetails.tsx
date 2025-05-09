@@ -45,7 +45,7 @@ export default function PersonalDetails({
           </div>
         )}
         {/* Avatar section */}
-        <div className="relative overflow-visible">
+        <div className="relative -mt-20 mb-2 overflow-visible md:-mt-26">
           <AvatarComponent
             avatar={avatar}
             firstName={firstName}

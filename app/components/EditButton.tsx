@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Pen } from "lucide-react";
+import { Pencil } from "lucide-react";
 
 interface EditButtonProps {
   to: string;
@@ -9,7 +9,7 @@ interface EditButtonProps {
 export default function EditButton({ to, title }: EditButtonProps) {
   return (
     <Link to={to} title={title} preventScrollReset>
-      <Pen className="fill-blue h-4 w-4 hover:fill-black hover:text-black" />
+      <Pencil className="text-blue hover:fill-blue h-4 w-4" />
     </Link>
   );
 }
