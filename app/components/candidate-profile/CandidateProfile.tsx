@@ -25,7 +25,7 @@ import type { LanguageType } from "~/db/models/Language";
 import type { PromptType } from "~/db/models/Prompt";
 export type ViewMode = "public" | "owner";
 
-import TestComponent from "./Gamification/test";
+import TestComponent from "./Gamification/Gamification";
 
 export type PopulatedCandidateType = Omit<
   CandidateType,

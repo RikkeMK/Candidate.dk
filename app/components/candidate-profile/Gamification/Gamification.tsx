@@ -11,7 +11,7 @@ export default function TestComponent({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Test Component</CardTitle>
+        <CardTitle>Gamification</CardTitle>
       </CardHeader>
       <CardContent>
         <p>
