@@ -51,25 +51,21 @@ export async function generateResponse({ message }: { message?: string }) {
 }
 
 async function getEmbedding(query: string) {
-  const url = "https://api.mistral.ai/v1/embeddings";
-
-  let response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.MISTRAL_API_KEY}`,
-    },
-    body: JSON.stringify({
-      input: query,
+  try {
+    const response = await mistral.embeddings.create({
       model: "mistral-embed",
-    }),
-  });
+      inputs: query,
+    });
 
-  if (response.status === 200) {
-    const data = await response.json();
-    return data.data[0].embedding;
+    if (!response.data[0].embedding) {
+      throw new Error("Could not embed the query");
+    }
+
+    return response.data[0].embedding;
+  } catch (error) {
+    console.error("Error getting embedding:", error);
+    throw new Error("Failed to get embedding");
   }
-  throw new Error(`Failed to get embedding: ${response.status}`);
 }
 
 async function findSimilarCandidates(embedding: number[]) {
