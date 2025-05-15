@@ -6,12 +6,12 @@ interface ParagraphProps {
 }
 
 /**
- * Simple paragraph component that accepts a title prop
+ * Simple paragraph component that accepts a text prop
  *
  * @example
  * ```tsx
- * <Paragraph title="Page Title" />
- * <Paragraph title="Custom Title" className="text-blue mb-6" />
+ * <Paragraph text="custom body text"/>
+ * <Paragraph text="custom body text" className="text-blue mb-6" />
  * ```
  */
 export default function Paragraph({ text, className }: ParagraphProps) {
