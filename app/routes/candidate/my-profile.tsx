@@ -12,8 +12,8 @@ import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { Route } from "./+types/my-profile";
 import type { LanguageType } from "~/db/models/Language";
 import { type PromptType } from "~/db/models/Prompt";
-import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
-import ChatBotIntro from "~/components/Chatbot/ChatBotIntro";
+import ChatBox from "~/components/Chatbot/ChatBox";
+
 /*===============================================
 =          Profile page for a candidate          =
 ===============================================*/
@@ -92,7 +92,13 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         viewMode="owner"
       />
       <Outlet />
-      <ChatBotIntro />
+
+      <ChatBox
+        isCandidateMode={true}
+        title="Candidate Coach"
+        avatar="/path/to/avatar.png"
+        placeholder="Type your message..."
+      ></ChatBox>
     </div>
   );
 }
