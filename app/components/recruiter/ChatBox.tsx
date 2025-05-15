@@ -51,7 +51,7 @@ export default function ChatBox({
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="bg-background border-blue/20 fixed right-6 bottom-6 z-100 mx-auto flex max-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
+            className="bg-background border-blue/20 fixed right-6 bottom-6 z-100 mx-auto flex min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
@@ -82,7 +82,7 @@ export default function ChatBox({
               {children}
             </div>
 
-            {/* Input */}
+            {/* Input Form */}
             <fetcher.Form action={action} method="post">
               <div className="flex w-full items-center gap-2">
                 <div className="flex-1">
