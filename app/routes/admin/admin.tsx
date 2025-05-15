@@ -92,13 +92,16 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   return (
     <div className="p-6">
       <Heading1 title="Admin dashboard" />
-      <Paragraph text="Welcome to the admin dashboard. Here you can find an overview of the
-        platform's statistics." className="my-4"/>
-      
+      <Paragraph
+        text="Welcome to the admin dashboard. Here you can find an overview of the
+        platform's statistics."
+        className="my-4"
+      />
+
       <Tabs defaultValue="overview" className="w-full">
         <div className="mb-4 flex flex-row items-end justify-between">
           <div className="w-1/2">
-            <TabsList className="w-full grid grid-cols-3">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="overview" className="text-md">
                 Overview
               </TabsTrigger>
@@ -112,29 +115,27 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           </div>
           <AdminDatePicker />
         </div>
-        
+
         <TabsContent value="overview">
-          <OverviewContent 
+          <OverviewContent
             totalCandidates={totalCandidates}
             publicCandidates={publicCandidates}
             privateCandidates={privateCandidates}
             totalCompanies={totalCompanies}
           />
         </TabsContent>
-        
+
         <TabsContent value="candidates">
-          <CandidatesContent 
+          <CandidatesContent
             internshipCandidates={internshipCandidates}
             partTimeCandidates={partTimeCandidates}
             fullTimeCandidates={fullTimeCandidates}
             educationStats={educationStats}
           />
         </TabsContent>
-        
+
         <TabsContent value="recruiters">
-          <RecruitersContent 
-            totalCompanies={totalCompanies}
-          />
+          <RecruitersContent totalCompanies={totalCompanies} />
         </TabsContent>
       </Tabs>
     </div>

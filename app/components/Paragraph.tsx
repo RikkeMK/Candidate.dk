@@ -16,7 +16,12 @@ interface ParagraphProps {
  */
 export default function Paragraph({ text, className }: ParagraphProps) {
   return (
-    <p className={cn("text-foreground text-sm md:text-base tracking-tight", className)}>
+    <p
+      className={cn(
+        "text-foreground text-sm tracking-tight md:text-base",
+        className,
+      )}
+    >
       {text}
     </p>
   );
