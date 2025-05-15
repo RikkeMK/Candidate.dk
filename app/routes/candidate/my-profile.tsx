@@ -13,7 +13,7 @@ import type { Route } from "./+types/my-profile";
 import type { LanguageType } from "~/db/models/Language";
 import { type PromptType } from "~/db/models/Prompt";
 import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
-
+import ChatBotIntro from "~/components/Chatbot/ChatBotIntro";
 /*===============================================
 =          Profile page for a candidate          =
 ===============================================*/
@@ -92,6 +92,7 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         viewMode="owner"
       />
       <Outlet />
+      <ChatBotIntro />
     </div>
   );
 }
