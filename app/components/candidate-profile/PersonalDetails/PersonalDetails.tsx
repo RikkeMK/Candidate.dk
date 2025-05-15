@@ -18,6 +18,7 @@ interface PersonalDetailsProps {
   externalLinks?: string[];
   editable?: boolean;
   viewMode?: "public" | "owner";
+  isAuthenticated?: boolean;
 }
 
 export default function PersonalDetails({
@@ -34,11 +35,10 @@ export default function PersonalDetails({
   externalLinks = [],
   editable = false,
   viewMode = "public",
+  isAuthenticated = false,
 }: PersonalDetailsProps) {
   const isOwner = viewMode === "owner";
-
-  // Add this inside your PersonalDetails component
-  console.log("Contact Email!!!:", contactEmail);
+  const showContactButton = contactEmail && (isAuthenticated || isOwner);
 
   return (
     <div className="relative pt-20">
@@ -76,13 +76,26 @@ export default function PersonalDetails({
               </a>
             </Button>
           )}
-          {contactEmail && (
+          {showContactButton ? (
             <Button asChild className="mt-4 mb-2">
               <a href={`mailto:${contactEmail}`} rel="noopener noreferrer">
                 Contact
               </a>
             </Button>
-          )}
+          ) : contactEmail && !isAuthenticated && !isOwner ? (
+            <Button
+              variant="outline"
+              asChild
+              className="mt-4 mb-2"
+              onClick={(e) => {
+                e.preventDefault();
+                // You can redirect to login or show a login prompt
+                window.location.href = "/signin";
+              }}
+            >
+              <a href="/signin">Sign in to contact</a>
+            </Button>
+          ) : null}
 
           <div className="mt-3 w-full space-y-2">
             {languages?.length > 0 && (
