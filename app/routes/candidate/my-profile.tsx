@@ -10,9 +10,9 @@ import type { ProgramType } from "~/db/models/Program";
 import type { UserType } from "~/db/models/User";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { Route } from "./+types/my-profile";
-import { Languages } from "lucide-react";
 import type { LanguageType } from "~/db/models/Language";
 import { type PromptType } from "~/db/models/Prompt";
+import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
 
 /*===============================================
 =          Profile page for a candidate          =
@@ -20,6 +20,10 @@ import { type PromptType } from "~/db/models/Prompt";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await requireCandidate(request);
+
+  const chatResponse = await getMistralChatCompletion();
+
+  console.log(chatResponse);
 
   const candidate = await Candidate.findOne({ userId: currentUser._id })
     .populate<{ prompts: PromptType[] }>("prompts.question")
