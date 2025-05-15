@@ -1,24 +1,30 @@
-import { Send, X } from "lucide-react";
+import { LoaderCircle, Send, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "../ui/input";
+import { useFetcher } from "react-router";
 
 export default function ChatBox({
   title = "Recruiter assistant",
   avatar = "/",
   placeholder = "Write your message...",
-  value = "",
-  onChange,
+  action = "",
 }: {
   title?: string;
   avatar?: string;
   placeholder?: string;
-  value?: string;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  action?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-
+  const [inputValue, setInputValue] = useState("");
+  const fetcher = useFetcher();
   const toggleChat = () => setIsOpen(!isOpen);
+
+  useEffect(() => {
+    if (fetcher.state === "idle") {
+      setInputValue("");
+    }
+  }, [fetcher.state]);
 
   return (
     <div className="">
@@ -73,23 +79,30 @@ export default function ChatBox({
             </div>
 
             {/* Input */}
-            <div className="flex w-full items-center gap-2">
-              <div className="flex-1">
-                <Input
-                  type="text"
-                  name="message"
-                  placeholder={placeholder}
-                  onChange={onChange}
-                  className="w-full"
-                />
+            <fetcher.Form action={action} method="post">
+              <div className="flex w-full items-center gap-2">
+                <div className="flex-1">
+                  <Input
+                    type="text"
+                    name="message"
+                    placeholder={placeholder}
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    className="w-full"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="bg-blue flex-shrink-0 rounded-full p-2"
+                >
+                  {fetcher.state === "submitting" ? (
+                    <LoaderCircle className="h-4 w-4 animate-spin text-white" />
+                  ) : (
+                    <Send className="h-4 w-4 text-white" />
+                  )}
+                </button>
               </div>
-              <button
-                type="submit"
-                className="bg-blue flex-shrink-0 rounded-full p-2"
-              >
-                <Send className="h-4 w-4 text-white" />
-              </button>
-            </div>
+            </fetcher.Form>
           </motion.div>
         )}
       </AnimatePresence>
