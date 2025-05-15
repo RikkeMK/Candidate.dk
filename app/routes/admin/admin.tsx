@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { Route } from "./+types/admin";
 import Heading1 from "~/components/Heading1";
+import { AdminDatePicker } from "~/components/admin/DatePicker";
 
 export function meta({}: MetaArgs) {
   return [
@@ -99,6 +100,10 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         Welcome to the admin dashboard. Here you can find an overview of the
         platform's statistics.
       </p>
+      <div className="mb-4 flex flex-row items-end justify-between">
+        <AdminTabs />
+        <AdminDatePicker />
+      </div>
       {/* Candidate Statistics */}
       <h2 className="mb-4 font-bold">Candidates</h2>
       <div className="mb-6 grid gap-4 md:grid-cols-3">
