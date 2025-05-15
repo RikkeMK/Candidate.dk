@@ -1,0 +1,80 @@
+import { useMemo } from "react";
+import type { PopulatedCandidateType } from "~/components/candidate-profile/CandidateProfile";
+
+export function useProfileCompleteness(candidate?: PopulatedCandidateType) {
+  return useMemo(() => {
+    if (!candidate) {
+      return {
+        completionPercentage: 0,
+        completedSections: 0,
+        totalSections: 8,
+        incompleteSections: [],
+      };
+    }
+
+    // Define all sections that can be completed
+    const sections = [
+      {
+        name: "Personal Details",
+        isComplete: Boolean(
+          candidate.userId?.firstName && candidate.userId?.lastName,
+        ),
+        editPath: "general",
+      },
+      {
+        name: "Profile Picture",
+        isComplete: Boolean(candidate.userId?.avatar),
+        editPath: "general",
+      },
+      {
+        name: "Introduction",
+        isComplete: Boolean(candidate.description && candidate.seeking),
+        editPath: "edit-introduction",
+      },
+      {
+        name: "Skills",
+        isComplete: Boolean(candidate.skills && candidate.skills.length > 0),
+        editPath: "edit-skills",
+      },
+      {
+        name: "Tools & Programs",
+        isComplete: Boolean(
+          candidate.programs && candidate.programs.length > 0,
+        ),
+        editPath: "edit-skills",
+      },
+      {
+        name: "Internship Period",
+        isComplete: Boolean(
+          (candidate.internship?.start && candidate.internship?.end) ||
+            candidate.fullTime?.searching ||
+            candidate.partTime?.searching,
+        ),
+        editPath: "edit-internship",
+      },
+      {
+        name: "Project",
+        isComplete: Boolean(
+          candidate.projects && candidate.projects.length > 0,
+        ),
+        editPath: "add-project",
+      },
+      {
+        name: "Get to Know Me",
+        isComplete: Boolean(candidate.prompts && candidate.prompts.length > 0),
+        editPath: "edit-get-to-know-me",
+      },
+    ];
+
+    const completed = sections.filter((section) => section.isComplete);
+    const incomplete = sections.filter((section) => !section.isComplete);
+    const percentage = Math.round((completed.length / sections.length) * 100);
+
+    return {
+      completionPercentage: percentage,
+      completedSections: completed.length,
+      totalSections: sections.length,
+      incompleteSections: incomplete,
+    };
+  }, [candidate]);
+}
