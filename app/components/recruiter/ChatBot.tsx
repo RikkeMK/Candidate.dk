@@ -9,11 +9,13 @@ export default function ChatBox({
   avatar = "/",
   placeholder = "Write your message...",
   action = "",
+  children,
 }: {
   title?: string;
   avatar?: string;
   placeholder?: string;
   action?: string;
+  children?: React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -49,33 +51,35 @@ export default function ChatBox({
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="fixed right-6 bottom-6 z-100 mx-auto flex h-[600px] w-5/6 max-w-sm origin-bottom-right flex-col rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-md"
+            className="bg-background border-blue/20 fixed right-6 bottom-6 z-100 mx-auto flex max-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ duration: 0.2 }}
           >
             {/* Header */}
-            <div className="mb-3 flex items-center border-b pb-2">
-              <div className="flex gap-1">
-                <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full">
+            <div className="border-blue/20 flex items-center justify-between border-b pb-2 lg:pb-4">
+              <div className="flex items-center gap-1 lg:gap-2">
+                <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
                   <img
                     src={avatar}
                     alt="Avatar"
-                    className="h-4 w-4 rounded-full"
+                    className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
                   />
                 </div>
-                <h2 className="font-medium text-gray-800 italic">{title}</h2>
+                <h2 className="text-foreground font-medium italic lg:text-lg">
+                  {title}
+                </h2>
               </div>
               <X
-                className="ml-auto cursor-pointer text-gray-500 hover:text-gray-700"
+                className="text-foreground hover:text-blue cursor-pointer"
                 onClick={toggleChat}
               />
             </div>
 
             {/* Message area */}
-            <div className="flex-1 space-y-2 overflow-y-auto rounded p-2">
-              {/* Messages can be rendered outside this component */}
+            <div className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4">
+              {children}
             </div>
 
             {/* Input */}
@@ -83,17 +87,19 @@ export default function ChatBox({
               <div className="flex w-full items-center gap-2">
                 <div className="flex-1">
                   <Input
+                    className="lg:h-10"
                     type="text"
                     name="message"
                     placeholder={placeholder}
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
-                    className="w-full"
+                    required
+                    autoComplete="off"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="bg-blue flex-shrink-0 rounded-full p-2"
+                  className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
                 >
                   {fetcher.state === "submitting" ? (
                     <LoaderCircle className="h-4 w-4 animate-spin text-white" />
