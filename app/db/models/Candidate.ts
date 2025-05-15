@@ -69,6 +69,11 @@ const candidateSchema = new mongoose.Schema(
       type: String,
       maxLength: [500, "Description must be at most 500 characters long."],
     },
+    contactEmail: {
+      type: String,
+      trim: true,
+      maxLength: [320, "Email must be at most 500 characters long."],
+    },
     seeking: {
       type: String,
       maxLength: [500, "Seeking must be at most 500 characters long."],

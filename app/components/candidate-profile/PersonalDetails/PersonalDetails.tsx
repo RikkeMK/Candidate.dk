@@ -14,6 +14,7 @@ interface PersonalDetailsProps {
   city?: string | null;
   postalCode?: string | null;
   portfolioLink?: string | null;
+  contactEmail?: string | null;
   externalLinks?: string[];
   editable?: boolean;
   viewMode?: "public" | "owner";
@@ -29,11 +30,16 @@ export default function PersonalDetails({
   city,
   postalCode,
   portfolioLink,
+  contactEmail,
   externalLinks = [],
   editable = false,
   viewMode = "public",
 }: PersonalDetailsProps) {
   const isOwner = viewMode === "owner";
+
+  // Add this inside your PersonalDetails component
+  console.log("Contact Email!!!:", contactEmail);
+
   return (
     <div className="relative pt-20">
       <Card className="relative px-6 pt-20 pb-6 text-center">
@@ -67,6 +73,13 @@ export default function PersonalDetails({
             <Button asChild>
               <a href={portfolioLink} target="_blank" rel="noopener noreferrer">
                 Portfolio
+              </a>
+            </Button>
+          )}
+          {contactEmail && (
+            <Button asChild className="mt-4 mb-2">
+              <a href={`mailto:${contactEmail}`} rel="noopener noreferrer">
+                Contact
               </a>
             </Button>
           )}

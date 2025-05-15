@@ -146,6 +146,7 @@ export default function CandidateProfile({
             city={candidate?.city}
             postalCode={candidate?.postalCode}
             portfolioLink={candidate?.portfolioLink}
+            contactEmail={candidate.contactEmail}
             externalLinks={candidate?.externalLinks}
             editable={isOwner}
             avatar={candidate?.userId?.avatar ?? undefined}
@@ -252,6 +253,7 @@ export default function CandidateProfile({
               city={candidate?.city}
               postalCode={candidate?.postalCode}
               portfolioLink={candidate?.portfolioLink}
+              contactEmail={candidate.contactEmail}
               externalLinks={candidate?.externalLinks}
               editable={isOwner}
               avatar={candidate?.userId?.avatar}
