@@ -28,6 +28,7 @@ export default [
     ]),
     route("companies", "routes/companies/index.tsx"),
     route("about", "routes/about.tsx"),
+    route("recruiter-chat", "routes/recruiter/chat.tsx"),
   ]),
   layout("layouts/authLayout.tsx", [
     route("/auth/google/callback", "routes/auth/google-callback.ts"),
