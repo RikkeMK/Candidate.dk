@@ -1,6 +1,8 @@
-import { Button } from "../ui/button";
+import { Send, X } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
+import { useState } from "react";
+import { Input } from "../ui/input";
 
-// src/components/ChatBox.jsx
 export default function ChatBox({
   title = "Recruiter assistant",
   avatar = "/",
@@ -14,52 +16,83 @@ export default function ChatBox({
   value?: string;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const toggleChat = () => setIsOpen(!isOpen);
+
   return (
     <div className="">
       {/* Chat icon */}
-      <div className="bg-blue fixed right-6 bottom-6 z-100 flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full">
-        <img
-          src="logos/small-logo.svg"
-          alt="candidate logo small white"
-          className="w-6"
-        />
-      </div>
+      {!isOpen && (
+        <motion.div
+          className="bg-blue fixed right-6 bottom-6 z-100 flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
+          onClick={toggleChat}
+        >
+          <img
+            src="logos/small-logo.svg"
+            alt="candidate logo small white"
+            className="w-6"
+          />
+        </motion.div>
+      )}
 
       {/* Chat interface */}
-      <div className="mx-auto hidden h-[500px] w-full max-w-sm flex-col rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-md">
-        {/* Header */}
-        <div className="mb-3 flex items-center border-b pb-2">
-          <img
-            src={avatar}
-            alt="Avatar"
-            className="mr-2 h-6 w-6 rounded-full"
-          />
-          <h2 className="font-medium text-gray-800 italic">{title}</h2>
-        </div>
-
-        {/* Message area */}
-        <div className="flex-1 space-y-2 overflow-y-auto rounded bg-white p-2">
-          {/* Messages can be rendered outside this component */}
-        </div>
-
-        {/* Input */}
-        <div className="mt-3 flex">
-          <input
-            type="text"
-            name="message"
-            placeholder={placeholder}
-            value={value}
-            onChange={onChange}
-            className="w-full rounded border border-gray-300 bg-white px-4 py-2 focus:ring focus:ring-blue-300 focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="ml-2 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            className="fixed right-6 bottom-6 z-100 mx-auto flex h-[600px] w-5/6 max-w-sm origin-bottom-right flex-col rounded-xl border border-gray-200 bg-gray-50 p-4 shadow-md"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ duration: 0.2 }}
           >
-            Send
-          </button>
-        </div>
-      </div>
+            {/* Header */}
+            <div className="mb-3 flex items-center border-b pb-2">
+              <div className="flex gap-1">
+                <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full">
+                  <img
+                    src={avatar}
+                    alt="Avatar"
+                    className="h-4 w-4 rounded-full"
+                  />
+                </div>
+                <h2 className="font-medium text-gray-800 italic">{title}</h2>
+              </div>
+              <X
+                className="ml-auto cursor-pointer text-gray-500 hover:text-gray-700"
+                onClick={toggleChat}
+              />
+            </div>
+
+            {/* Message area */}
+            <div className="flex-1 space-y-2 overflow-y-auto rounded p-2">
+              {/* Messages can be rendered outside this component */}
+            </div>
+
+            {/* Input */}
+            <div className="flex w-full items-center gap-2">
+              <div className="flex-1">
+                <Input
+                  type="text"
+                  name="message"
+                  placeholder={placeholder}
+                  onChange={onChange}
+                  className="w-full"
+                />
+              </div>
+              <button
+                type="submit"
+                className="bg-blue flex-shrink-0 rounded-full p-2"
+              >
+                <Send className="h-4 w-4 text-white" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
