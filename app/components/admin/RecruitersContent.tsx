@@ -1,16 +1,15 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { BuildingIcon } from "lucide-react";
+import Heading2 from "../Heading2";
 
 interface RecruitersContentProps {
   totalCompanies: number;
 }
 
-export function RecruitersContent({
-  totalCompanies,
-}: RecruitersContentProps) {
+export function RecruitersContent({ totalCompanies }: RecruitersContentProps) {
   return (
     <>
-      <h2 className="mb-4 font-bold">Recruiter details</h2>
+      <Heading2 title="Recruiter details" className="mb-4 font-bold" />
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         <StatCard
           title="Company profiles"

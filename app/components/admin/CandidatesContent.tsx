@@ -1,8 +1,6 @@
 import { StatCard } from "~/components/admin/StatCard";
-import {
-  GraduationCapIcon,
-  BriefcaseIcon,
-} from "lucide-react";
+import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
+import Heading2 from "../Heading2";
 
 interface CandidatesContentProps {
   internshipCandidates: number;
@@ -23,7 +21,7 @@ export function CandidatesContent({
 }: CandidatesContentProps) {
   return (
     <>
-      <h2 className="mb-4 font-bold">Candidate details</h2>
+      <Heading2 title="Candidate details" className="mb-4 font-bold" />
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         <StatCard
           title="Searching for internships"

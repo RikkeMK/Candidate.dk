@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
+import Paragraph from "../Paragraph";
 
 interface StatCardProps {
   title: string;
@@ -27,7 +28,7 @@ export function StatCard({
       <CardContent className="flex flex-col items-start justify-start gap-2 pt-1">
         <div className="text-blue text-2xl font-bold md:text-3xl">{value}</div>
         {description && (
-          <p className="text-muted-foreground text-base">{description}</p>
+          <Paragraph text={description} className="text-muted-foreground text-sm" />
         )}
       </CardContent>
     </Card>
