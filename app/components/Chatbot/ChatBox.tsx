@@ -132,9 +132,9 @@ const CoachIcon = () => (
 
 export default function ChatBox({
   title = "Recruiter assistant",
-  avatar = "/",
+  avatar = "logos/small-logo.svg",
   placeholder = "Write your message...",
-  action = "",
+  action,
   children,
   isCandidateMode = false,
 }: {
@@ -191,7 +191,7 @@ export default function ChatBox({
     <div className="">
       {!isOpen && (
         <motion.div
-          className="bg-blue fixed right-6 bottom-6 z-100 flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
+          className="bg-blue fixed right-6 bottom-6 z-[var(--z-chat-icon)] flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
