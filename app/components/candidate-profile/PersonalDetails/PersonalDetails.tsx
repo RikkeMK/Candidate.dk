@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import AvatarComponent from "./AvatarComponent";
 import ExternalLinks from "./ExternalLinks";
 import EditButton from "~/components/EditButton";
+import { Link } from "react-router";
 
 interface PersonalDetailsProps {
   avatar?: string;
@@ -83,17 +84,8 @@ export default function PersonalDetails({
               </a>
             </Button>
           ) : contactEmail && !isAuthenticated && !isOwner ? (
-            <Button
-              variant="outline"
-              asChild
-              className="mt-4 mb-2"
-              onClick={(e) => {
-                e.preventDefault();
-                // You can redirect to login or show a login prompt
-                window.location.href = "/signin";
-              }}
-            >
-              <a href="/signin">Sign in to contact</a>
+            <Button variant="outline" asChild className="mt-4 mb-2">
+              <Link to="/signin">Sign in to contact</Link>
             </Button>
           ) : null}
 
