@@ -7,7 +7,7 @@ export function useProfileCompleteness(candidate?: PopulatedCandidateType) {
       return {
         completionPercentage: 0,
         completedSections: 0,
-        totalSections: 8,
+        totalSections: 9,
         incompleteSections: [],
       };
     }
@@ -63,6 +63,13 @@ export function useProfileCompleteness(candidate?: PopulatedCandidateType) {
         isComplete: Boolean(candidate.prompts && candidate.prompts.length > 0),
         editPath: "edit-get-to-know-me",
       },
+      {
+        name: "Attachments",
+        isComplete: Boolean(
+          candidate.attachments && candidate.attachments.length > 0,
+        ),
+        editPath: "edit-attachments",
+      },
     ];
 
     const completed = sections.filter((section) => section.isComplete);
@@ -74,6 +81,7 @@ export function useProfileCompleteness(candidate?: PopulatedCandidateType) {
       completedSections: completed.length,
       totalSections: sections.length,
       incompleteSections: incomplete,
+      completedSectionsList: completed,
     };
   }, [candidate]);
 }
