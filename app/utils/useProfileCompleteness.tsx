@@ -12,7 +12,6 @@ export function useProfileCompleteness(candidate?: PopulatedCandidateType) {
       };
     }
 
-    // Define all sections that can be completed
     const sections = [
       {
         name: "Personal Details",
