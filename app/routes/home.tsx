@@ -210,7 +210,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <div
             className={`mt-6 pb-6 transition-opacity duration-200 ${isLoading ? "opacity-50" : "opacity-100"}`}
           >
-            {candidates.length === 0 ? (
+            {isAnonymous ? (
+              <div className="mt-16 text-center">
+                <p className="mb-8 text-xl">Shuffling candidates…</p>
+                <div className="flex items-center justify-center space-x-1">
+                  <span className="sr-only">Loading...</span>
+                  <div className="h-3 w-3 animate-bounce rounded-full bg-neutral-300 [animation-delay:-0.3s]"></div>
+                  <div className="h-3 w-3 animate-bounce rounded-full bg-neutral-500 [animation-delay:-0.15s]"></div>
+                  <div className="h-3 w-3 animate-bounce rounded-full bg-neutral-600"></div>
+                </div>
+              </div>
+            ) : candidates.length === 0 ? (
               <div className="rounded-lg bg-gray-50 p-8 text-center text-gray-600">
                 <h3 className="mb-2 text-lg font-medium">
                   No candidates available
@@ -219,6 +229,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </div>
             ) : (
               <div className="flex flex-col gap-10">
+                {isAnonymous && (
+                  <div className="rounded-md bg-yellow-50 p-4 text-sm text-yellow-700">
+                    Kandidatliste er anonymiseret og vist i tilfældig
+                    rækkefølge.
+                  </div>
+                )}
                 {candidates.map((candidateItem: any) => (
                   <CandidateCard
                     candidate={candidateItem}
