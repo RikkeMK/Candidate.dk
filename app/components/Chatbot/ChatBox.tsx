@@ -13,6 +13,7 @@ import { Input } from "../ui/input";
 import { useFetcher } from "react-router";
 import { Badge } from "../ui/badge";
 import { cn } from "../../lib/utils";
+import BackButton from "./BackButton";
 
 /*===============================================
 =            ChatBox component            =
@@ -83,7 +84,7 @@ export default function ChatBox({
   const fetcher = useFetcher();
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
-    "chat",
+    isCandidateMode ? "intro" : "chat",
   );
   const [activeBadgeCategory, setActiveBadgeCategory] = useState<string>(
     badgeCategories[0].key,
@@ -117,6 +118,16 @@ export default function ChatBox({
 
   const handleBottomNavClick = (view: "chat" | "settings") =>
     setCurrentView(view);
+
+  const handleBackToIntro = () => setCurrentView("intro");
+
+  const handleBackFromSettings = () => {
+    if (isCandidateMode) {
+      setCurrentView("intro");
+    } else {
+      setCurrentView("chat");
+    }
+  };
 
   return (
     <div className="">
@@ -162,6 +173,38 @@ export default function ChatBox({
                     </p>
                   </div>
                 </div>
+              ) : /*===============================================
+                =          Back button for intro view           =
+                ===============================================*/
+
+              currentView === "chat" ? (
+                <div className="flex flex-1 items-center gap-1 lg:gap-2">
+                  {isCandidateMode && (
+                    <BackButton onClick={handleBackToIntro} />
+                  )}
+                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
+                    <img
+                      src={avatar}
+                      alt="Avatar"
+                      className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
+                    />
+                  </div>
+                  <h2 className="text-foreground font-medium italic lg:text-lg">
+                    {title}
+                  </h2>
+                </div>
+              ) : /*===============================================
+                =          Back button for settings view           =
+                ===============================================*/
+
+              currentView === "settings" ? (
+                <div className="flex flex-1 items-center">
+                  <BackButton onClick={handleBackFromSettings} />
+                  <h2 className="text-foreground flex-grow text-center font-medium lg:text-lg">
+                    Settings
+                  </h2>
+                  <div className="w-6"></div>
+                </div>
               ) : (
                 <div className="flex items-center gap-1 lg:gap-2">
                   <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
@@ -181,6 +224,10 @@ export default function ChatBox({
                 onClick={toggleChat}
               />
             </div>
+
+            {/*===============================================
+              =          Intro view           =
+              ===============================================*/}
 
             {currentView === "intro" && (
               <div className="flex flex-1 flex-col overflow-hidden">
@@ -261,6 +308,10 @@ export default function ChatBox({
               </div>
             )}
 
+            {/*===============================================
+              =          Chat view           =
+              ===============================================*/}
+
             {currentView === "chat" && (
               <>
                 <div className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4">
@@ -296,51 +347,12 @@ export default function ChatBox({
               </>
             )}
 
+            {/*===============================================
+              =          Settings view           =
+              ===============================================*/}
+
             {currentView === "settings" && (
-              <div className="flex flex-1 flex-col py-3">
-                <div className="mb-3 flex items-center border-b border-gray-200 pb-2">
-                  <button
-                    onClick={() =>
-                      setCurrentView(isCandidateMode ? "intro" : "chat")
-                    }
-                    className="mr-2 rounded-md p-1 text-gray-600 hover:bg-gray-200"
-                    aria-label="Back"
-                  >
-                    <ArrowLeft className="h-5 w-5" />
-                  </button>
-                  <p className="text-md text-foreground flex-grow text-center font-semibold lg:text-lg">
-                    Settings
-                  </p>
-                  <div className="w-7"></div>
-                </div>
-                <div className="mt-2 flex-grow text-center text-sm text-gray-600">
-                  Settings content will go here.
-                </div>
-                <div className="mt-auto w-full rounded-lg bg-[#242887] p-0.5 sm:p-1">
-                  <div className="flex w-full justify-evenly">
-                    <button
-                      onClick={() => handleBottomNavClick("chat")}
-                      className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-md p-1.5 text-white transition-colors duration-150 hover:bg-white/10 sm:p-2"
-                    >
-                      <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5" />
-                      <span className="mt-0.5 text-[10px] font-medium sm:text-xs">
-                        Chat
-                      </span>
-                    </button>
-                    <button
-                      onClick={() => {
-                        /* Potentially stay on settings or go to intro */
-                      }}
-                      className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-md bg-white/5 p-1.5 text-white transition-colors duration-150 hover:bg-white/10 sm:p-2"
-                    >
-                      <Settings className="h-4 w-4 sm:h-5 sm:w-5" />
-                      <span className="mt-0.5 text-[10px] font-medium sm:text-xs">
-                        Settings
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <div className="flex flex-1 flex-col py-3"></div>
             )}
           </motion.div>
         )}
