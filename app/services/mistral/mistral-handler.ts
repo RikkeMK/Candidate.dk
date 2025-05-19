@@ -74,6 +74,7 @@ export async function getMistralChatCompletion(
           role: "system",
           content:
             userInfo +
+            "\n" +
             candidateInfo +
             "\nYou are a helpful assistant. Answer the user's questions to the best of your ability and ONLY questions related to their profile. You help people fill out their profile and assist them in optimizing their profile to help them find internships and jobs \n" +
             "How you should respond to the user: \n" +
