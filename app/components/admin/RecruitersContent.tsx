@@ -9,7 +9,7 @@ interface RecruitersContentProps {
 export function RecruitersContent({ totalCompanies }: RecruitersContentProps) {
   return (
     <>
-      <Heading2>Recruiter details" className="mb-4 font-bold"</Heading2>
+      <Heading2 className="mb-4 font-bold">Recruiter details</Heading2>
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         <StatCard
           title="Company profiles"

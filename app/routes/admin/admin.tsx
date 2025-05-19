@@ -91,10 +91,10 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="p-6">
-      <Heading1>"Admin dashboard"</Heading1>
+      <Heading1>Admin dashboard</Heading1>
       <Paragraph className="my-4">
-        "Welcome to the admin dashboard. Here you can find an overview of the
-        platform's statistics."
+        Welcome to the admin dashboard. Here you can find an overview of the
+        platform's statistics.
       </Paragraph>
 
       <Tabs defaultValue="overview" className="w-full">
