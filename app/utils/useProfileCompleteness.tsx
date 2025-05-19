@@ -7,7 +7,7 @@ export function useProfileCompleteness(candidate?: PopulatedCandidateType) {
       return {
         completionPercentage: 0,
         completedSections: 0,
-        totalSections: 9,
+        totalSections: 10,
         incompleteSections: [],
       };
     }
@@ -41,6 +41,13 @@ export function useProfileCompleteness(candidate?: PopulatedCandidateType) {
           candidate.programs && candidate.programs.length > 0,
         ),
         editPath: "edit-skills",
+      },
+      {
+        name: "Experience timeline",
+        isComplete: Boolean(
+          candidate.timeline && candidate.timeline.length > 0,
+        ),
+        editPath: "edit-timeline",
       },
       {
         name: "Internship Period",

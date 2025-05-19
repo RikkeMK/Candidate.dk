@@ -125,7 +125,7 @@ export default function Gamification({
             {/* Completed sections */}
             {showCompletedSections && completedSectionsList.length > 0 && (
               <>
-                <p className="mt-4 mb-2 text-sm font-semibold text-green-600">
+                <p className="mt-4 mb-2 text-sm font-semibold">
                   Completed sections:
                 </p>
                 <ul className="space-y-1">
