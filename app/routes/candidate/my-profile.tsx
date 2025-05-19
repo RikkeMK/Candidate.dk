@@ -100,8 +100,34 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         avatar="/path/to/avatar.png"
         placeholder="Type your message..."
       />
+
+      {/* <ChatBox /> */}
     </div>
   );
+}
+
+// Add this to your my-profile.tsx file or create a new route file
+export async function action({ request }: Route.ActionArgs) {
+  const formData = await request.formData();
+  const message = formData.get("message") as string;
+
+  if (!message) {
+    return { error: "Message is required" };
+  }
+
+  try {
+    const chatResponse = await getMistralChatCompletion(message);
+
+    // Extract the assistant's message from the Mistral response
+    const assistantMessage =
+      chatResponse?.choices?.[0]?.message?.content ||
+      "Sorry, I couldn't process your request.";
+
+    return { response: assistantMessage };
+  } catch (error) {
+    console.error("Error getting chat completion:", error);
+    return { error: "Failed to get response from assistant" };
+  }
 }
 
 export { ErrorBoundary } from "~/root";

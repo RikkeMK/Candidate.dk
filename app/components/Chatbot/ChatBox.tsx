@@ -82,6 +82,10 @@ export default function ChatBox({
   const [inputValue, setInputValue] = useState("");
   const fetcher = useFetcher();
 
+  const [messages, setMessages] = useState<
+    Array<{ role: string; content: string }>
+  >([]);
+
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     "chat",
   );
@@ -101,10 +105,32 @@ export default function ChatBox({
   };
 
   useEffect(() => {
-    if (fetcher.state === "idle") {
-      setInputValue(""); // this resets the input fields value after chat submission
+    if (fetcher.data && fetcher.state === "idle") {
+      if (fetcher.data.response) {
+        // Add assistant's response to messages
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          { role: "assistant", content: fetcher.data.response },
+        ]);
+      }
+      setInputValue(""); // Reset input
     }
-  }, [fetcher.state]);
+  }, [fetcher.data, fetcher.state]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (inputValue.trim() === "") return;
+
+    // Add user message to chat
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      { role: "user", content: inputValue },
+    ]);
+
+    // Submit form using fetcher
+    fetcher.submit({ message: inputValue }, { method: "post", action: action });
+  };
 
   const handleChatWithCoachClick = () => setCurrentView("chat");
   const handleBadgeClick = (categoryKey: string) =>
@@ -264,10 +290,41 @@ export default function ChatBox({
             {currentView === "chat" && (
               <>
                 <div className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4">
-                  {children}
+                  {messages.map((message, index) => (
+                    <div
+                      key={index}
+                      className={`flex ${message.role === "user" ? "justify-end" : "justify-start"} mb-2`}
+                    >
+                      <div
+                        className={`max-w-[75%] rounded-lg p-3 ${
+                          message.role === "user"
+                            ? "bg-blue text-white"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
+                      >
+                        {message.content}
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Show loading indicator when fetching */}
+                  {fetcher.state === "submitting" && (
+                    <div className="mb-2 flex justify-start">
+                      <div className="rounded-lg bg-gray-100 p-3">
+                        <LoaderCircle className="h-5 w-5 animate-spin text-gray-400" />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Add a ref for auto-scrolling */}
+                  <div
+                    ref={(el) => {
+                      if (el) el.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  />
                 </div>
 
-                <fetcher.Form action={action} method="post" className="mt-auto">
+                <form onSubmit={handleSubmit} className="mt-auto">
                   <div className="flex w-full items-center gap-2">
                     <div className="flex-1">
                       <Input
@@ -284,6 +341,7 @@ export default function ChatBox({
                     <button
                       type="submit"
                       className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
+                      disabled={fetcher.state === "submitting"}
                     >
                       {fetcher.state === "submitting" ? (
                         <LoaderCircle className="h-4 w-4 animate-spin text-white" />
@@ -292,7 +350,7 @@ export default function ChatBox({
                       )}
                     </button>
                   </div>
-                </fetcher.Form>
+                </form>
               </>
             )}
 
