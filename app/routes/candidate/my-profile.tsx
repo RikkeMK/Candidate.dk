@@ -2,7 +2,7 @@ import Candidate from "~/db/models/Candidate";
 import CandidateProfile, {
   type ViewMode,
 } from "~/components/candidate-profile/CandidateProfile";
-import { requireCandidate } from "~/services/auth.server";
+import { getUserData, requireCandidate } from "~/services/auth.server";
 import { Outlet, redirect } from "react-router";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
@@ -22,9 +22,7 @@ import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await requireCandidate(request);
 
-  const chatResponse = await getMistralChatCompletion();
-
-  console.log(chatResponse);
+  const userData = await getUserData(request);
 
   const candidate = await Candidate.findOne({ userId: currentUser._id })
     .populate<{ prompts: PromptType[] }>("prompts.question")
@@ -78,6 +76,14 @@ export async function loader({ request }: Route.LoaderArgs) {
       candidateIds.findIndex((id) => id.equals(a._id)) -
       candidateIds.findIndex((id) => id.equals(b._id)),
   );
+
+  const chatResponse = await getMistralChatCompletion(
+    "How can I improve my profile introduction?",
+    userData ?? undefined,
+    candidate,
+  );
+
+  console.log(chatResponse);
 
   return { candidate, similarCandidates };
 }
