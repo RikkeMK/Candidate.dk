@@ -94,6 +94,7 @@ export function AdminDatePicker({
           </div>
           <Calendar
             initialFocus
+            weekStartsOn={1}
             mode="range"
             defaultMonth={date?.from}
             selected={date}
