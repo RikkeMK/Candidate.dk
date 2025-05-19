@@ -2,17 +2,14 @@ import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
-import { StatCard } from "~/components/admin/StatCard";
-import {
-  UsersIcon,
-  EyeIcon,
-  EyeOffIcon,
-  BriefcaseIcon,
-  GraduationCapIcon,
-  BuildingIcon,
-} from "lucide-react";
 import type { Route } from "./+types/admin";
 import Heading1 from "~/components/Heading1";
+import { AdminDatePicker } from "~/components/admin/DatePicker";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { OverviewContent } from "~/components/admin/OverviewContent";
+import { CandidatesContent } from "~/components/admin/CandidatesContent";
+import { RecruitersContent } from "~/components/admin/RecruitersContent";
+import Paragraph from "~/components/Paragraph";
 
 export function meta({}: MetaArgs) {
   return [
@@ -94,66 +91,52 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="p-6">
-      <Heading1 title="Admin Dashboard" />
-      <p className="my-4">
+      <Heading1>Admin dashboard</Heading1>
+      <Paragraph className="my-4">
         Welcome to the admin dashboard. Here you can find an overview of the
         platform's statistics.
-      </p>
-      {/* Candidate Statistics */}
-      <h2 className="mb-4 font-bold">Candidates</h2>
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
-        <StatCard
-          title="Candidate profiles"
-          value={totalCandidates}
-          icon={<UsersIcon className="h-4 w-4" />}
-        />
-        <StatCard
-          title="Visible profiles"
-          value={publicCandidates}
-          icon={<EyeIcon className="h-4 w-4" />}
-        />
-        <StatCard
-          title="Hidden profiles"
-          value={privateCandidates}
-          icon={<EyeOffIcon className="h-4 w-4" />}
-        />
-        <StatCard
-          title="Searching for internships"
-          value={internshipCandidates}
-          icon={<GraduationCapIcon className="h-4 w-4" />}
-        />
-        <StatCard
-          title="Searching for part-time jobs"
-          value={partTimeCandidates}
-          icon={<BriefcaseIcon className="h-4 w-4" />}
-        />
-        <StatCard
-          title="Searching for full-time jobs"
-          value={fullTimeCandidates}
-          icon={<BriefcaseIcon className="h-4 w-4" />}
-        />
-      </div>
+      </Paragraph>
 
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
-        {educationStats.map((education) => (
-          <StatCard
-            key={education._id}
-            title={`Studying ${education.title}`}
-            value={education.count}
-            icon={<GraduationCapIcon className="h-4 w-4" />}
+      <Tabs defaultValue="overview" className="w-full">
+        <div className="mb-4 flex flex-row items-end justify-between">
+          <div className="w-1/2">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="overview" className="text-md">
+                Overview
+              </TabsTrigger>
+              <TabsTrigger value="candidates" className="text-md">
+                Candidates
+              </TabsTrigger>
+              <TabsTrigger value="recruiters" className="text-md">
+                Recruiters
+              </TabsTrigger>
+            </TabsList>
+          </div>
+          <AdminDatePicker />
+        </div>
+
+        <TabsContent value="overview">
+          <OverviewContent
+            totalCandidates={totalCandidates}
+            publicCandidates={publicCandidates}
+            privateCandidates={privateCandidates}
+            totalCompanies={totalCompanies}
           />
-        ))}
-      </div>
+        </TabsContent>
 
-      {/* Company Statistics */}
-      <h2 className="mb-4 font-bold">Companies</h2>
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
-        <StatCard
-          title="Company profiles"
-          value={totalCompanies}
-          icon={<BuildingIcon className="h-4 w-4" />}
-        />
-      </div>
+        <TabsContent value="candidates">
+          <CandidatesContent
+            internshipCandidates={internshipCandidates}
+            partTimeCandidates={partTimeCandidates}
+            fullTimeCandidates={fullTimeCandidates}
+            educationStats={educationStats}
+          />
+        </TabsContent>
+
+        <TabsContent value="recruiters">
+          <RecruitersContent totalCompanies={totalCompanies} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

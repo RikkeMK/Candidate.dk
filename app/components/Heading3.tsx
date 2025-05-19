@@ -1,23 +1,23 @@
 import { cn } from "~/lib/utils";
 
 interface Heading3Props {
-  title: string;
+  children?: React.ReactNode;
   className?: string;
 }
 
 /**
- * Simple H3 heading component that accepts a title prop
+ * Simple H3 heading component that accepts a children prop
  *
  * @example
  * ```tsx
- * <Heading3 title="Page Title" />
- * <Heading3 title="Custom Title" className="text-blue mb-6" />
+ * <Heading3>Custom title</Heading3>
+ * <Heading3 className="text-blue mb-6">Custom Title</Heading3>
  * ```
  */
-export default function Heading3({ title, className }: Heading3Props) {
+export default function Heading3({ children, className }: Heading3Props) {
   return (
     <h3 className={cn("text-md md:text-md tracking-tight", className)}>
-      {title}
+      {children}
     </h3>
   );
 }

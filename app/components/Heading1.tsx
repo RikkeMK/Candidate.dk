@@ -1,20 +1,20 @@
 import { cn } from "~/lib/utils";
 
 interface Heading1Props {
-  title: string;
+  children: string;
   className?: string;
 }
 
 /**
- * Simple H1 heading component that accepts a title prop
+ * Simple H1 heading component that accepts a children prop
  *
  * @example
  * ```tsx
- * <Heading1 title="Page Title" />
- * <Heading1 title="Custom Title" className="text-blue mb-6" />
+ * <Heading1>Custom title</Heading1>
+ * <Heading1 className="text-blue mb-6">Custom Title</Heading1>
  * ```
  */
-export default function Heading1({ title, className }: Heading1Props) {
+export default function Heading1({ children, className }: Heading1Props) {
   return (
     <h3
       className={cn(
@@ -22,7 +22,7 @@ export default function Heading1({ title, className }: Heading1Props) {
         className,
       )}
     >
-      {title}
+      {children}
     </h3>
   );
 }
