@@ -146,36 +146,18 @@ export default function ChatBox({
             transition={{ duration: 0.2 }}
           >
             <div className="border-blue/20 flex items-center justify-between border-b pb-2 lg:pb-4">
-              {currentView === "intro" ? (
-                <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 lg:gap-2">
+                <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
                   <img
-                    src="/logos/coach-icon.svg"
-                    alt="Coach icon"
-                    className="h-8 w-8 object-contain"
+                    src={avatar}
+                    alt="Avatar"
+                    className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
                   />
-                  <div>
-                    <p className="text-md text-foreground leading-tight font-medium lg:text-lg">
-                      Chat with
-                    </p>
-                    <p className="text-md text-foreground leading-tight font-medium lg:text-lg">
-                      Candidate Coach
-                    </p>
-                  </div>
                 </div>
-              ) : (
-                <div className="flex items-center gap-1 lg:gap-2">
-                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
-                    <img
-                      src={avatar}
-                      alt="Avatar"
-                      className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
-                    />
-                  </div>
-                  <h2 className="text-foreground font-medium italic lg:text-lg">
-                    {title}
-                  </h2>
-                </div>
-              )}
+                <h2 className="text-foreground font-medium italic lg:text-lg">
+                  {title}
+                </h2>
+              </div>
               <X
                 className="text-foreground hover:text-blue cursor-pointer"
                 onClick={toggleChat}
