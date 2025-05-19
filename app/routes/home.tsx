@@ -15,7 +15,6 @@ import { Link, useNavigation, useSearchParams } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
-import { isUserRecentlyJoined } from "~/db/models/User";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -40,9 +39,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const programsParams = url.searchParams.getAll("program");
   const educationsParams = url.searchParams.getAll("education");
   const showBookmarked = url.searchParams.has("bookmarked");
-  const showNewOnly = url.searchParams.has("newOnly"); // Add this line for new candidates filter
   const employmentType = url.searchParams.get("employmentType");
-  const isAnonymous = url.searchParams.has("anonymous");
+
+  // Add back employmentType if needed later
 
   // Get current user to check bookmarked status
   const currentUser = await getUserData(request);
@@ -135,38 +134,22 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 =          Fetch Candidates           =
 ===============================================*/
 
-  // When fetching candidates, make sure to include createdAt when populating userId
   const candidates = await Candidate.find(query)
     .populate<{ educationId: EducationType }>("educationId")
-    .populate<{ userId: UserType }>(
-      "userId",
-      "firstName lastName avatar createdAt",
-    ) // Include createdAt
+    .populate<{ userId: UserType }>("userId")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
     .lean();
 
-  // Filter for new users if the newOnly parameter is set
-  let filteredCandidates = [...candidates];
-
-  // Filter for new users if the newOnly parameter is set
-  if (showNewOnly) {
-    filteredCandidates = candidates.filter((candidate) => {
-      return isUserRecentlyJoined(candidate.userId?.createdAt);
-    });
-  }
-
   // If anonymous is set in the URL, shuffle the candidates:
-  if (isAnonymous && filteredCandidates.length > 1) {
-    for (let i = filteredCandidates.length - 1; i > 0; i--) {
+  const isAnonymous = url.searchParams.has("anonymous");
+
+  if (isAnonymous && candidates.length > 1) {
+    for (let i = candidates.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [filteredCandidates[i], filteredCandidates[j]] = [
-        filteredCandidates[j],
-        filteredCandidates[i],
-      ];
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
     }
   }
-
   /*===============================================
   =          Fetch Filter Data            =
   ===============================================*/
@@ -179,7 +162,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   // Return candidates and filter data with bookmarked status
   return {
-    candidates: filteredCandidates.map((candidate) => ({
+    candidates: candidates.map((candidate) => ({
       ...candidate,
       isBookmarked: bookmarkedCandidates.includes(candidate._id.toString()),
     })),

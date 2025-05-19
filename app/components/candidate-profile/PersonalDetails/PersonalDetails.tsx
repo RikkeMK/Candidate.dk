@@ -31,24 +31,27 @@ export default function PersonalDetails({
   portfolioLink,
   externalLinks = [],
   editable = false,
-  viewMode = "public",
+  viewMode = "public", // Default to public if not specified
 }: PersonalDetailsProps) {
+  // Determine if the current user is the owner of the profile
   const isOwner = viewMode === "owner";
   return (
     <div className="relative pt-20">
       <Card className="relative px-6 pt-20 pb-6 text-center">
+        {/* Position EditButton in the absolute top right corner of the component */}
         {editable && (
           <div className="absolute top-0 right-0 z-10 m-4">
             <EditButton to="general" title="Edit general info" />
           </div>
         )}
+        {/* Avatar section */}
         <div className="relative -mt-20 mb-2 overflow-visible md:-mt-26">
           <AvatarComponent
             avatar={avatar}
             firstName={firstName}
             lastName={lastName}
             alt={`${firstName || ""} ${lastName || ""}'s avatar`}
-            isOwner={isOwner}
+            isOwner={isOwner} // Pass isOwner explicitly
           />
         </div>
 
@@ -56,12 +59,16 @@ export default function PersonalDetails({
           <CardTitle>
             {[firstName, lastName].filter(Boolean).join(" ")}
           </CardTitle>
-          {education && (
+          {education ? (
             <div className="text-sm text-gray-500">{education}</div>
+          ) : (
+            <div className="text-sm text-gray-400 italic">
+              No education added
+            </div>
           )}
         </CardHeader>
 
-        <CardContent className="flex flex-col items-center text-sm">
+        <CardContent className="flex flex-col items-center pt-2 text-sm">
           {externalLinks.length > 0 && <ExternalLinks links={externalLinks} />}
           {portfolioLink && (
             <Button asChild>
@@ -72,28 +79,38 @@ export default function PersonalDetails({
           )}
 
           <div className="mt-3 w-full space-y-2">
-            {languages?.length > 0 && (
+            <div>
+              <strong>Languages</strong>
               <div>
-                <strong>Languages</strong>
-                <div>{languages.join(", ")}</div>
+                {languages?.join(", ") || (
+                  <span className="text-gray-400 italic">
+                    No languages added
+                  </span>
+                )}
               </div>
-            )}
+            </div>
 
-            {age && (
+            <div>
+              <strong>Age</strong>
               <div>
-                <strong>Age</strong>
-                <div>{age}</div>
+                {age || (
+                  <span className="text-gray-400 italic">No age added</span>
+                )}
               </div>
-            )}
+            </div>
 
-            {(city || postalCode) && (
+            <div>
+              <strong>Location</strong>
               <div>
-                <strong>Location</strong>
-                <div>
-                  {`${city || ""}${city && postalCode ? ", " : ""}${postalCode || ""}`}
-                </div>
+                {city || postalCode ? (
+                  `${city || ""}${city && postalCode ? ", " : ""}${postalCode || ""}`
+                ) : (
+                  <span className="text-gray-400 italic">
+                    No location added
+                  </span>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </CardContent>
       </Card>
