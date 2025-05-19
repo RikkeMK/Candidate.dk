@@ -100,8 +100,6 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         avatar="/path/to/avatar.png"
         placeholder="Type your message..."
       />
-
-      {/* <ChatBox /> */}
     </div>
   );
 }

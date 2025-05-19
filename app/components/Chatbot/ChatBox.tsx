@@ -8,7 +8,7 @@ import {
   SendHorizontal,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Input } from "../ui/input";
 import { useFetcher } from "react-router";
 import { Badge } from "../ui/badge";
@@ -81,6 +81,7 @@ export default function ChatBox({
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const fetcher = useFetcher();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const [messages, setMessages] = useState<
     Array<{ role: string; content: string }>
@@ -155,6 +156,11 @@ export default function ChatBox({
       setInputValue("");
     }, 100);
   };
+
+  // Auto Scrolling
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, fetcher.state]);
 
   const handleBottomNavClick = (view: "chat" | "settings") =>
     setCurrentView(view);
@@ -304,7 +310,10 @@ export default function ChatBox({
 
             {currentView === "chat" && (
               <>
-                <div className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4">
+                <div
+                  className="no-scrollbar my-2 flex-1 flex-col overflow-x-hidden overflow-y-auto lg:my-4"
+                  style={{ maxHeight: "60vh", display: "flex" }}
+                >
                   {messages.map((message, index) => (
                     <div
                       key={index}
@@ -331,12 +340,8 @@ export default function ChatBox({
                     </div>
                   )}
 
-                  {/* Add a ref for auto-scrolling */}
-                  <div
-                    ref={(el) => {
-                      if (el) el.scrollIntoView({ behavior: "smooth" });
-                    }}
-                  />
+                  {/* This is the element that we'll scroll to */}
+                  <div ref={messagesEndRef} />
                 </div>
 
                 <form onSubmit={handleSubmit} className="mt-auto">
