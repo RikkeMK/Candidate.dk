@@ -64,7 +64,6 @@ export async function getMistralChatCompletion(
     if (candidate.seeking) candidateInfo += `- Seeking: ${candidate.seeking}\n`;
     if (candidate.city) candidateInfo += `- City: ${candidate.city}\n`;
     if (candidate.age) candidateInfo += `- Age: ${candidate.age}\n`;
-    // Add more fields as needed
   }
 
   try {
