@@ -13,6 +13,7 @@ import type { Route } from "./+types/my-profile";
 import type { LanguageType } from "~/db/models/Language";
 import { type PromptType } from "~/db/models/Prompt";
 import ChatBox from "~/components/Chatbot/ChatBox";
+import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
 
 /*===============================================
 =          Profile page for a candidate          =
