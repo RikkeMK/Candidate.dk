@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import BadgeContainer from "~/components/BadgeContainer";
+import NewUserBadge from "~/components/NewUserBadge";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
@@ -110,9 +111,15 @@ export default function CandidateCard({
             className="flex flex-1 flex-col"
           >
             <div className="mb-3">
-              <h3 className="truncate text-lg font-semibold">
-                {candidateName}
-              </h3>
+              <div className="flex items-center gap-2">
+                <h3 className="truncate text-lg font-semibold">
+                  {candidateName}
+                </h3>
+                {/* Add the NewUserBadge here for desktop view */}
+                {!isAnonymous && role === "recruiter" && (
+                  <NewUserBadge createdAt={candidate.userId?.createdAt} />
+                )}
+              </div>
               <div className="text-sm text-gray-600">
                 {employmentTypes.length > 0 && (
                   <div className="mb-2">
@@ -184,10 +191,14 @@ export default function CandidateCard({
               />
             </div>
             <div className="overflow-hidden">
-              <div className="mb-2 flex gap-2">
+              <div className="mb-2 flex flex-wrap gap-2">
                 <h3 className="truncate text-lg font-semibold">
                   {candidateName}
                 </h3>
+                {/* Add the NewUserBadge here for mobile view */}
+                {!isAnonymous && role === "recruiter" && (
+                  <NewUserBadge createdAt={candidate.userId?.createdAt} />
+                )}
                 <Badge
                   variant="default"
                   className="bg-[#252887] px-2 py-1 text-xs text-white"
