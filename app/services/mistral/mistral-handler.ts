@@ -29,7 +29,6 @@ export async function getMistralChatCompletion(
     seeking?: string;
     city?: string;
     age?: number;
-    // Add more fields as needed
   },
 ) {
   if (!client) {
