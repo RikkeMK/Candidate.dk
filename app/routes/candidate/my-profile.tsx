@@ -78,7 +78,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   );
 
   const chatResponse = await getMistralChatCompletion(
-    "How can I improve my profile introduction?",
+    "Please list all the information you have about me",
     userData ?? undefined,
     candidate,
   );

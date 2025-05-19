@@ -40,6 +40,7 @@ export async function getMistralChatCompletion(
   }
 
   console.log("User data:", userData, "Candidate data:", candidate);
+  console.log("Candidate skills:", candidate?.skills);
   // Check if user is a candidate
   if (!userData || userData.role?.toLowerCase() !== "candidate") {
     return {
@@ -55,9 +56,9 @@ export async function getMistralChatCompletion(
     if (candidate.education)
       candidateInfo += `- Education: ${candidate.education}\n`;
     if (candidate.skills && candidate.skills.length)
-      candidateInfo += `- Skills: ${candidate.skills.join(", ")}\n`;
+      candidateInfo += `- Skills: ${candidate.skills.map((skill) => skill.title).join(", ")}\n`;
     if (candidate.programs && candidate.programs.length)
-      candidateInfo += `- Programs: ${candidate.programs.join(", ")}\n`;
+      candidateInfo += `- Programs: ${candidate.programs.map((program) => program.title).join(", ")}\n`;
     if (candidate.description)
       candidateInfo += `- Description: ${candidate.description}\n`;
     if (candidate.seeking) candidateInfo += `- Seeking: ${candidate.seeking}\n`;
@@ -83,6 +84,7 @@ export async function getMistralChatCompletion(
             "   - Keep the conversation engaging and natural.\n" +
             "2. **Maintain a Friendly and Approachable Tone:**\n" +
             "   - Use a conversational tone when responding.\n" +
+            "   - Be slightly informal, but still professional.\n" +
             "**General response rules:** \n" +
             "KEEP IT RELATED TO THE USER'S PROFILE \n" +
             "If the answer is too long, shorten it and ask if the user wants to know more. \n" +
@@ -95,7 +97,7 @@ export async function getMistralChatCompletion(
             "If the user asks where they can edit a speific part of their profile, say 'click the edit icon next to the part of your profile you want to edit' make sure 'part of your profile you want to edit' specifically mentions the part the user mentioned. \n" +
             "You MUST say the user's name at least in your first message. \n" +
             "Use the candidate information to provide personalized responses. \n" +
-            "Make sure to specifically answer the users question without going outside the question unless asked. If the user asks about their introduction, help with the introduction, if they ask about skills, help with skills, etc. Don't help unprompted unless the user asks for general help.",
+            "Make sure to specifically answer the user's question.",
         },
         {
           role: "user",
