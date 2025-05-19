@@ -162,6 +162,20 @@ export default function ChatBox({
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, fetcher.state]);
 
+  // Add this useEffect to show a welcome message
+  useEffect(() => {
+    // If no messages and chat is opened for the first time
+    if (isOpen && messages.length === 0 && currentView === "chat") {
+      setMessages([
+        {
+          role: "assistant",
+          content:
+            "Hello! I'm your Candidate Coach. How can I help with your profile today?",
+        },
+      ]);
+    }
+  }, [isOpen, currentView]);
+
   const handleBottomNavClick = (view: "chat" | "settings") =>
     setCurrentView(view);
 
