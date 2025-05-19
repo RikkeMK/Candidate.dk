@@ -15,6 +15,7 @@ import { Link, useNavigation, useSearchParams } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
+import { isUserRecentlyJoined } from "~/db/models/User";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -39,9 +40,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const programsParams = url.searchParams.getAll("program");
   const educationsParams = url.searchParams.getAll("education");
   const showBookmarked = url.searchParams.has("bookmarked");
+  const showNewOnly = url.searchParams.has("newOnly"); // Add this line for new candidates filter
   const employmentType = url.searchParams.get("employmentType");
-
-  // Add back employmentType if needed later
+  const isAnonymous = url.searchParams.has("anonymous");
 
   // Get current user to check bookmarked status
   const currentUser = await getUserData(request);
@@ -134,22 +135,38 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 =          Fetch Candidates           =
 ===============================================*/
 
+  // When fetching candidates, make sure to include createdAt when populating userId
   const candidates = await Candidate.find(query)
     .populate<{ educationId: EducationType }>("educationId")
-    .populate<{ userId: UserType }>("userId")
+    .populate<{ userId: UserType }>(
+      "userId",
+      "firstName lastName avatar createdAt",
+    ) // Include createdAt
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
     .lean();
 
-  // If anonymous is set in the URL, shuffle the candidates:
-  const isAnonymous = url.searchParams.has("anonymous");
+  // Filter for new users if the newOnly parameter is set
+  let filteredCandidates = [...candidates];
 
-  if (isAnonymous && candidates.length > 1) {
-    for (let i = candidates.length - 1; i > 0; i--) {
+  // Filter for new users if the newOnly parameter is set
+  if (showNewOnly) {
+    filteredCandidates = candidates.filter((candidate) => {
+      return isUserRecentlyJoined(candidate.userId?.createdAt);
+    });
+  }
+
+  // If anonymous is set in the URL, shuffle the candidates:
+  if (isAnonymous && filteredCandidates.length > 1) {
+    for (let i = filteredCandidates.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      [filteredCandidates[i], filteredCandidates[j]] = [
+        filteredCandidates[j],
+        filteredCandidates[i],
+      ];
     }
   }
+
   /*===============================================
   =          Fetch Filter Data            =
   ===============================================*/
@@ -162,7 +179,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   // Return candidates and filter data with bookmarked status
   return {
-    candidates: candidates.map((candidate) => ({
+    candidates: filteredCandidates.map((candidate) => ({
       ...candidate,
       isBookmarked: bookmarkedCandidates.includes(candidate._id.toString()),
     })),
@@ -189,7 +206,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <main>
       {!currentUser && <Hero />}
       <div
-        className={`${currentUser ? "mt-28" : "mt-10"} flex flex-col gap-6 px-4 md:flex-row md:px-10`}
+        className={`${
+          currentUser ? "mt-28" : "mt-10"
+        } flex flex-col gap-6 px-4 md:flex-row md:px-10`}
       >
         <div className="md:sticky md:top-10 md:h-screen md:w-1/3 md:overflow-y-auto">
           <FilterSidebar
@@ -208,7 +227,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           />
 
           <div
-            className={`mt-6 pb-6 transition-opacity duration-200 ${isLoading ? "opacity-50" : "opacity-100"}`}
+            className={`mt-6 pb-6 transition-opacity duration-200 ${
+              isLoading ? "opacity-50" : "opacity-100"
+            }`}
           >
             {candidates.length === 0 ? (
               <div className="rounded-lg bg-gray-50 p-8 text-center text-gray-600">

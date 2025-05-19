@@ -69,5 +69,17 @@ userSchema.pre("save", async function (next) {
 export type UserType = InferSchemaType<typeof userSchema> & {
   _id: Types.ObjectId;
 };
+
 // Export the model
 export default model<UserType>("User", userSchema);
+
+// Helper function to check if a user is recently joined (within last 7 days)
+export function isUserRecentlyJoined(createdAt?: Date | string): boolean {
+  if (!createdAt) return false;
+
+  const userCreationDate = new Date(createdAt);
+  const currentDate = new Date();
+  const oneWeekInMs = 7 * 24 * 60 * 60 * 1000;
+
+  return currentDate.getTime() - userCreationDate.getTime() <= oneWeekInMs;
+}
