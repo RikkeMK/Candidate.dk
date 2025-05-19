@@ -139,6 +139,21 @@ export default function ChatBox({
   const handleQuestionClick = (question: string) => {
     setInputValue(question);
     setCurrentView("chat");
+
+    // Automatically send the question
+    setTimeout(() => {
+      // Add user message to chat
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        { role: "user", content: question },
+      ]);
+
+      // Submit using fetcher
+      fetcher.submit({ message: question }, { method: "post", action: action });
+
+      // Clear input after sending
+      setInputValue("");
+    }, 100);
   };
 
   const handleBottomNavClick = (view: "chat" | "settings") =>
