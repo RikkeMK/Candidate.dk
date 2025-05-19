@@ -290,7 +290,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
               <Input
                 id="contactEmail"
                 name="contactEmail"
-                placeholder="Contact Email URL"
+                placeholder="Contact Email"
                 defaultValue={contactEmail}
               />
             </div>

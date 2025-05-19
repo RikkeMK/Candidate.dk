@@ -37,7 +37,7 @@ export default function PersonalDetails({
   externalLinks = [],
   editable = false,
   viewMode = "public",
-  isAuthenticated = false,
+  isAuthenticated = true,
 }: PersonalDetailsProps) {
   const isOwner = viewMode === "owner";
   const showContactButton = contactEmail && (isAuthenticated || isOwner);
@@ -79,14 +79,22 @@ export default function PersonalDetails({
             </Button>
           )}
 
-          <Button asChild className="mt-4 mb-2">
-            <a
-              href={`mailto:${contactEmail || email}`}
-              rel="noopener noreferrer"
-            >
-              Contact
-            </a>
-          </Button>
+          {(isAuthenticated || isOwner) && (contactEmail || email) && (
+            <Button asChild className="mt-4 mb-2">
+              <a
+                href={`mailto:${contactEmail || email}`}
+                rel="noopener noreferrer"
+              >
+                Contact
+              </a>
+            </Button>
+          )}
+
+          {contactEmail && !showContactButton && (
+            <div className="mt-4 mb-2 text-sm text-gray-500">
+              Sign in to contact this candidate
+            </div>
+          )}
 
           <div className="mt-3 w-full space-y-2">
             {languages?.length > 0 && (
