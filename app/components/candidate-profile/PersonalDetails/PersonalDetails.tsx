@@ -3,12 +3,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import AvatarComponent from "./AvatarComponent";
 import ExternalLinks from "./ExternalLinks";
 import EditButton from "~/components/EditButton";
-import { Link } from "react-router";
 
 interface PersonalDetailsProps {
   avatar?: string;
   firstName?: string;
   lastName?: string;
+  email?: string;
   education?: string;
   languages?: string[];
   age?: number | null;
@@ -26,6 +26,7 @@ export default function PersonalDetails({
   avatar,
   firstName,
   lastName,
+  email,
   education,
   languages,
   age,
@@ -77,17 +78,15 @@ export default function PersonalDetails({
               </a>
             </Button>
           )}
-          {showContactButton ? (
-            <Button asChild className="mt-4 mb-2">
-              <a href={`mailto:${contactEmail}`} rel="noopener noreferrer">
-                Contact
-              </a>
-            </Button>
-          ) : contactEmail && !isAuthenticated && !isOwner ? (
-            <Button variant="outline" asChild className="mt-4 mb-2">
-              <Link to="/signin">Sign in to contact</Link>
-            </Button>
-          ) : null}
+
+          <Button asChild className="mt-4 mb-2">
+            <a
+              href={`mailto:${contactEmail || email}`}
+              rel="noopener noreferrer"
+            >
+              Contact
+            </a>
+          </Button>
 
           <div className="mt-3 w-full space-y-2">
             {languages?.length > 0 && (
