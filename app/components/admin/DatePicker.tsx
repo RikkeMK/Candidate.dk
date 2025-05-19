@@ -20,7 +20,7 @@ export function AdminDatePicker({
     to: new Date(),
   });
 
-  const [activeButton, setActiveButton] = React.useState<string>("");
+  const [activeButton, setActiveButton] = React.useState<string>("7days");
 
   return (
     <div className={cn("grid gap-2", className)}>
@@ -97,7 +97,13 @@ export function AdminDatePicker({
             mode="range"
             defaultMonth={date?.from}
             selected={date}
-            onSelect={setDate}
+            onSelect={(newDate) => {
+              setDate(newDate);
+              // If user manually selects dates, deselect any active preset button
+              if (newDate && activeButton) {
+                setActiveButton("");
+              }
+            }}
             numberOfMonths={2}
             toDate={new Date()} // restrict selection to today and earlier
           />
