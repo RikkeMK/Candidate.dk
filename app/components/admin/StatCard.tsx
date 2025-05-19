@@ -28,10 +28,9 @@ export function StatCard({
       <CardContent className="flex flex-col items-start justify-start gap-2 pt-1">
         <div className="text-blue text-2xl font-bold md:text-3xl">{value}</div>
         {description && (
-          <Paragraph
-            text={description}
-            className="text-muted-foreground text-sm"
-          />
+          <Paragraph className="text-muted-foreground text-sm">
+            {description}
+          </Paragraph>
         )}
       </CardContent>
     </Card>

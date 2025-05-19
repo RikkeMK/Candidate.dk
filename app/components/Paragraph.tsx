@@ -1,20 +1,20 @@
 import { cn } from "~/lib/utils";
 
 interface ParagraphProps {
-  text: string;
   className?: string;
+  children: React.ReactNode;
 }
 
 /**
- * Simple paragraph component that accepts a text prop
+ * Simple paragraph component that accepts a children prop
  *
  * @example
  * ```tsx
- * <Paragraph text="custom body text"/>
- * <Paragraph text="custom body text" className="text-blue mb-6" />
+ * <Paragraph>Custom title</Paragraph>
+ * <Paragraph className="text-blue mb-6">Custom Title</Paragraph>
  * ```
  */
-export default function Paragraph({ text, className }: ParagraphProps) {
+export default function Paragraph({ children, className }: ParagraphProps) {
   return (
     <p
       className={cn(
@@ -22,7 +22,7 @@ export default function Paragraph({ text, className }: ParagraphProps) {
         className,
       )}
     >
-      {text}
+      {children}
     </p>
   );
 }

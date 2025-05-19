@@ -21,7 +21,7 @@ export function CandidatesContent({
 }: CandidatesContentProps) {
   return (
     <>
-      <Heading2 title="Candidate details" className="mb-4 font-bold" />
+      <Heading2 className="mb-4 font-bold">Candidate details</Heading2>
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         <StatCard
           title="Searching for internships"

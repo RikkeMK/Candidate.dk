@@ -38,7 +38,7 @@ const radioGroupVariants = cva("flex", {
 });
 
 const radioGroupItemVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap  text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 outline-none",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap  text-sm font-medium transition-all cursor-pointer disabled:pointer-events-none disabled:opacity-50 outline-none",
   {
     variants: {
       variant: {
