@@ -15,10 +15,10 @@ import { Link, useNavigation, useSearchParams } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { isUserRecentlyJoined } from "~/db/models/User";
-
+import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -31,10 +31,6 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-/*===============================================
-=          Home page Loader (Full Filtering)   =
-===============================================*/
-
 export async function loader({ params, request }: Route.LoaderArgs) {
   // Parse URL search parameters
   const url = new URL(request.url);
@@ -43,11 +39,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const programsParams = url.searchParams.getAll("program");
   const educationsParams = url.searchParams.getAll("education");
   const showBookmarked = url.searchParams.has("bookmarked");
-  const showNewOnly = url.searchParams.has("newOnly"); // Add this line for new candidates filter
+  const showNewOnly = url.searchParams.has("newOnly");
   const employmentType = url.searchParams.get("employmentType");
-  const signedIn = url.searchParams.get("signedIn") === "true"; // Check if the user just signed in
+  const signedIn = url.searchParams.get("signedIn") === "true";
   const isAnonymous = url.searchParams.has("anonymous");
-
 
   // Get current user to check bookmarked status
   const currentUser = await getUserData(request);
@@ -68,7 +63,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     blocked: false,
   };
 
-  // Filter by employment type if provided
   if (employmentType) {
     if (employmentType === "interns") {
       query["internship.searching"] = true;
@@ -79,22 +73,18 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     }
   }
 
-  // Filter by bookmarked candidates
   if (showBookmarked && bookmarkedCandidates.length > 0) {
     query._id = { $in: bookmarkedCandidates };
   }
 
-  // Add skills filter
   if (skillsParams.length > 0) {
     query.skills = { $in: skillsParams };
   }
 
-  // Add programs filter
   if (programsParams.length > 0) {
     query.programs = { $in: programsParams };
   }
 
-  // Add education filter
   if (educationsParams.length > 0) {
     query.educationId = { $in: educationsParams };
   }
@@ -102,7 +92,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // --- Search Query Handling ---
   const getMatchingIdsBySearch = async (searchTerm: string | null) => {
     if (!searchTerm) return null;
-
     try {
       const allCandidates = await Candidate.find({})
         .populate<{ userId: UserType }>("userId")
@@ -127,39 +116,31 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (q) {
     const matchingIds = await getMatchingIdsBySearch(q);
     if (!matchingIds || matchingIds.length === 0) {
-      query._id = { $in: [] }; // Ensure query returns nothing
+      query._id = { $in: [] };
     } else {
       query._id = { $in: matchingIds };
     }
   }
   // --- End Search Query Handling ---
 
-  /*===============================================
-=          Fetch Candidates           =
-===============================================*/
-
-  // When fetching candidates, make sure to include createdAt when populating userId
+  // Fetch candidates for the list
   const candidates = await Candidate.find(query)
     .populate<{ educationId: EducationType }>("educationId")
-    .populate<{ userId: UserType }>(
-      "userId",
-      "firstName lastName avatar createdAt",
-    ) // Include createdAt
+    .populate<{
+      userId: UserType;
+    }>("userId", "firstName lastName avatar createdAt")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
     .lean();
 
-  // Filter for new users if the newOnly parameter is set
   let filteredCandidates = [...candidates];
 
-  // Filter for new users if the newOnly parameter is set
   if (showNewOnly) {
     filteredCandidates = candidates.filter((candidate) => {
       return isUserRecentlyJoined(candidate.userId?.createdAt);
     });
   }
 
-  // If anonymous is set in the URL, shuffle the candidates:
   if (isAnonymous && filteredCandidates.length > 1) {
     for (let i = filteredCandidates.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -170,9 +151,20 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     }
   }
 
-  /*===============================================
-  =          Fetch Filter Data            =
-  ===============================================*/
+  let myCandidate = null;
+  if (currentUser?.role === "candidate") {
+    myCandidate = await Candidate.findOne({
+      userId: currentUser._id,
+    })
+      .populate<{ educationId: EducationType }>("educationId")
+      .populate<{ userId: UserType }>(
+        "userId",
+        "firstName lastName avatar createdAt",
+      )
+      .populate<{ skills: SkillType[] }>("skills")
+      .populate<{ programs: ProgramType[] }>("programs")
+      .lean();
+  }
 
   const [educationsData, skillsData, programsData] = await Promise.all([
     Education.find().lean(),
@@ -180,7 +172,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     Program.find().lean(),
   ]);
 
-  // Return candidates and filter data with bookmarked status
   return {
     candidates: filteredCandidates.map((candidate) => ({
       ...candidate,
@@ -190,19 +181,31 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     skills: skillsData,
     programs: programsData,
     currentUser,
-    signedIn, // Pass the signedIn flag to the component
+    myCandidate,
+    signedIn,
   };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { candidates, educations, skills, programs, currentUser, signedIn } =
-    loaderData;
+  const {
+    candidates,
+    educations,
+    skills,
+    programs,
+    currentUser,
+    myCandidate,
+    signedIn,
+  } = loaderData;
 
   const navigation = useNavigation();
   const [searchParams] = useSearchParams();
   const isAnonymous = searchParams.has("anonymous");
 
   const isLoading = navigation.state === "loading";
+
+  const currentCandidate = myCandidate ?? null;
+
+  const { completionPercentage = 0 } = useProfileCompleteness(currentCandidate);
 
   const toastShownRef = useRef(false);
 
@@ -212,10 +215,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       currentUser?.role === "candidate" &&
       !toastShownRef.current
     ) {
-      toast.success(`Welcome back, ${currentUser.firstName}!`, {
+      toast.info(`Welcome back, ${currentUser.firstName}!`, {
         description: (
           <>
-            <br /> Your profile is ??% completed. <br />
+            <br /> Your profile is <b>{completionPercentage}%</b> completed.{" "}
+            <br />
             Get your completed badge now and stand out!
             <br /> <br />
             Need help? Mascot is here to assist you.
@@ -224,7 +228,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         ),
         duration: 100000,
         style: {
-          backgroundColor: "#D9D9D9",
+          backgroundColor: "#ffffff",
           color: "#000000",
           display: "flex",
           flexDirection: "column",
@@ -270,7 +274,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         `${window.location.pathname}?${params}`,
       );
     }
-  }, [signedIn, currentUser, searchParams]);
+  }, [signedIn, currentUser, searchParams, completionPercentage]);
 
   return (
     <main>
