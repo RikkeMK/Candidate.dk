@@ -201,7 +201,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <br />
           </>
         ),
-        duration: 20000,
+        duration: 100000,
         style: {
           backgroundColor: "#D9D9D9",
           color: "#000000",
