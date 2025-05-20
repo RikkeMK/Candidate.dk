@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Progress } from "./components/progress";
-import { Trophy, Award, CheckCircle, Check } from "lucide-react";
+import { Trophy, Award, CheckCircle, Check, Star } from "lucide-react";
 import { Link } from "react-router";
 import type { PopulatedCandidateType } from "../CandidateProfile";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
@@ -26,7 +26,14 @@ export default function Gamification({
     totalSections,
     incompleteSections,
     completedSectionsList,
+    hasPersonalVideo,
   } = useProfileCompleteness(candidate);
+
+  // Ensure completedSectionsList is an array
+  const safeCompletedSections = completedSectionsList || [];
+
+  // Check if the profile is 100%
+  const isProfileComplete = completionPercentage >= 100;
 
   const getStatusIcon = () => {
     if (completionPercentage >= 100) {
@@ -70,6 +77,96 @@ export default function Gamification({
           {completedSections}/{totalSections} sections complete
         </p>
 
+        {/* Complete Profile Badge Section */}
+        <div className="mt-4 border-t pt-3">
+          <div className="mb-2 flex items-center justify-between">
+            <div className="flex items-center">
+              <Trophy className="mr-2 h-4 w-4 text-yellow-500" />
+              <span className="text-sm font-medium">Profile Badge</span>
+            </div>
+            {isProfileComplete && (
+              <div className="flex items-center">
+                <span className="mr-1 text-xs text-green-800">
+                  Profile Badge Unlocked
+                </span>
+                <img
+                  src="/badges/completed-profile-badge.svg"
+                  alt="Complete Profile Badge"
+                  className="h-6 w-6"
+                />
+              </div>
+            )}
+          </div>
+
+          <div>
+            {!isProfileComplete && editable && (
+              <div className="mt-1 flex items-center p-2 text-xs text-green-600">
+                Complete all sections to earn this badge →
+                <img
+                  src="/badges/completed-profile-badge.svg"
+                  alt="Complete Profile Badge"
+                  className="h-6 w-6"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Display profile completion badge when all sections are complete */}
+        {isProfileComplete && (
+          <div className="mt-4 flex items-center justify-center border-t pt-3">
+            <div className="flex flex-col items-center">
+              <img
+                src="/badges/completed-profile-badge.svg"
+                alt="Completed Profile Badge"
+                className="h-16 w-16"
+              />
+              <p className="mt-2 text-center text-sm font-medium text-green-600">
+                Profile Complete Badge Unlocked!
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Separate Personal Video Feature - show regardless of completion percentage */}
+        <div className="mt-4 border-t pt-3">
+          <div className="mb-2 flex items-center justify-between">
+            <div className="flex items-center">
+              <Star className="mr-2 h-4 w-4 text-purple-500" />
+              <span className="text-sm font-medium">Bonus Feature</span>
+            </div>
+            {hasPersonalVideo && (
+              <div className="flex items-center">
+                <span className="mr-1 text-xs text-purple-800">
+                  Video Badge Unlocked
+                </span>
+                <img
+                  src="/badges/video-badge.svg"
+                  alt="Video Badge"
+                  className="h-6 w-6"
+                />
+              </div>
+            )}
+          </div>
+
+          <div>
+            {!hasPersonalVideo && editable && (
+              <Link
+                to="/my-profile/edit-video"
+                preventScrollReset
+                className="mt-1 flex items-center p-2 text-xs text-purple-600 hover:underline"
+              >
+                Add a video to earn this badge →
+                <img
+                  src="/badges/video-badge.svg"
+                  alt="Video Badge"
+                  className="h-6 w-6"
+                />
+              </Link>
+            )}
+          </div>
+        </div>
+
         {editable && (
           <div className="mt-4">
             <div className="flex items-center justify-between">
@@ -78,7 +175,7 @@ export default function Gamification({
                   ? "Complete these sections:"
                   : "All sections completed! 🎉"}
               </p>
-              {completedSectionsList.length > 0 && (
+              {safeCompletedSections.length > 0 && (
                 <button
                   onClick={() =>
                     setShowCompletedSections(!showCompletedSections)
@@ -123,15 +220,15 @@ export default function Gamification({
             )}
 
             {/* Completed sections */}
-            {showCompletedSections && completedSectionsList.length > 0 && (
+            {showCompletedSections && safeCompletedSections.length > 0 && (
               <>
                 <p className="mt-4 mb-2 text-sm font-semibold">
                   Completed sections:
                 </p>
                 <ul className="space-y-1">
                   {(showAllComplete
-                    ? completedSectionsList
-                    : completedSectionsList.slice(0, 3)
+                    ? safeCompletedSections
+                    : safeCompletedSections.slice(0, 3)
                   ).map((section, index) => (
                     <li key={`complete-${index}`} className="text-sm">
                       <Link
@@ -145,14 +242,14 @@ export default function Gamification({
                     </li>
                   ))}
 
-                  {completedSectionsList.length > 3 && (
+                  {safeCompletedSections.length > 3 && (
                     <li
                       className="mt-1 cursor-pointer text-sm text-gray-500 hover:text-gray-700"
                       onClick={() => setShowAllComplete(!showAllComplete)}
                     >
                       {showAllComplete
                         ? "Show less"
-                        : `And ${completedSectionsList.length - 3} more...`}
+                        : `And ${safeCompletedSections.length - 3} more...`}
                     </li>
                   )}
                 </ul>
