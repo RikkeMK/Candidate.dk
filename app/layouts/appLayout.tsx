@@ -6,6 +6,7 @@ import User from "~/db/models/User";
 import Footer from "~/components/Footer";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import { objectIdToString } from "~/lib/objectId";
+import { LoaderCircle } from "lucide-react";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserData(request);
@@ -112,6 +113,9 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 )}
               </div>
             ),
+          )}
+          {fetcher.state === "submitting" && (
+            <LoaderCircle className="text-blue h-4 w-4 animate-spin" />
           )}
         </ChatBox>
       )}

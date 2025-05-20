@@ -8,7 +8,7 @@ import {
   SendHorizontal,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "../ui/input";
 import { Badge } from "../ui/badge";
 import { cn } from "../../lib/utils";
@@ -86,6 +86,7 @@ export default function ChatBox({
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const fetch = fetcher;
+  const chatContainerRef = useRef<HTMLDivElement>(null); // Reference to the chat container
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     "chat",
@@ -104,6 +105,21 @@ export default function ChatBox({
       }
     }
   };
+
+  // Function to scroll to the bottom of the chat container
+  const scrollToBottom = () => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  };
+
+  // Scroll to the bottom when new messages are added
+  useEffect(() => {
+    setTimeout(scrollToBottom, 100);
+  }, [children]);
 
   useEffect(() => {
     if (fetch && fetch.state === "idle") {
@@ -246,7 +262,10 @@ export default function ChatBox({
 
             {currentView === "chat" && (
               <>
-                <div className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4">
+                <div
+                  ref={chatContainerRef}
+                  className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
+                >
                   {children}
                 </div>
 
@@ -278,11 +297,7 @@ export default function ChatBox({
                       type="submit"
                       className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
                     >
-                      {fetch.state === "submitting" ? (
-                        <LoaderCircle className="h-4 w-4 animate-spin text-white" />
-                      ) : (
-                        <Send className="h-4 w-4 text-white" />
-                      )}
+                      <Send className="h-4 w-4 text-white" />
                     </button>
                   </div>
                 </fetch.Form>
