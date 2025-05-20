@@ -48,11 +48,11 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
 
   // Update the messages state when the fetcher data changes. Updates the chat
   useEffect(() => {
-    if (fetcher.data?.data) {
+    if (fetcher.data) {
       const assistantMessage: ChatMessage = {
         type: "assistant",
-        text: fetcher.data.data.message.response,
-        candidates: fetcher.data.data.similarCandidates || [],
+        text: fetcher.data.message.response,
+        candidates: fetcher.data.similarCandidates || [],
       };
 
       setMessages((prevMessages) => [...prevMessages, assistantMessage]);

@@ -16,9 +16,7 @@ export async function action({ request }: Route.ActionArgs) {
       message,
     });
 
-    return {
-      data: response,
-    };
+    return response;
   } catch (error) {
     console.error("Error generating response:", error);
     return {
