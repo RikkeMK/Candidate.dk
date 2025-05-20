@@ -15,7 +15,10 @@ import { Link, useNavigation, useSearchParams } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
+import { useState, useEffect, useRef } from "react";
+import { toast } from "sonner";
 import { isUserRecentlyJoined } from "~/db/models/User";
+
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -42,7 +45,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const showBookmarked = url.searchParams.has("bookmarked");
   const showNewOnly = url.searchParams.has("newOnly"); // Add this line for new candidates filter
   const employmentType = url.searchParams.get("employmentType");
+  const signedIn = url.searchParams.get("signedIn") === "true"; // Check if the user just signed in
   const isAnonymous = url.searchParams.has("anonymous");
+
 
   // Get current user to check bookmarked status
   const currentUser = await getUserData(request);
@@ -65,7 +70,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   // Filter by employment type if provided
   if (employmentType) {
-    // Map the employment type to the correct fields in your candidate schema
     if (employmentType === "interns") {
       query["internship.searching"] = true;
     } else if (employmentType === "part-time") {
@@ -123,7 +127,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (q) {
     const matchingIds = await getMatchingIdsBySearch(q);
     if (!matchingIds || matchingIds.length === 0) {
-      // If search returns no IDs, no candidates will match overall query
       query._id = { $in: [] }; // Ensure query returns nothing
     } else {
       query._id = { $in: matchingIds };
@@ -187,20 +190,87 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     skills: skillsData,
     programs: programsData,
     currentUser,
+    signedIn, // Pass the signedIn flag to the component
   };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  // Destructure directly - loader errors should be caught by RR error boundaries
-  const { candidates, educations, skills, programs, currentUser } = loaderData;
+  const { candidates, educations, skills, programs, currentUser, signedIn } =
+    loaderData;
 
-  // Reintroduce useNavigation for loading state
   const navigation = useNavigation();
-  // Reintroduce useSearchParams to pass to children for controlled state
   const [searchParams] = useSearchParams();
   const isAnonymous = searchParams.has("anonymous");
 
-  const isLoading = navigation.state === "loading"; // Use navigation state
+  const isLoading = navigation.state === "loading";
+
+  const toastShownRef = useRef(false);
+
+  useEffect(() => {
+    if (
+      signedIn &&
+      currentUser?.role === "candidate" &&
+      !toastShownRef.current
+    ) {
+      toast.success(`Welcome back, ${currentUser.firstName}!`, {
+        description: (
+          <>
+            <br /> Your profile is ??% completed. <br />
+            Get your completed badge now and stand out!
+            <br /> <br />
+            Need help? Mascot is here to assist you.
+            <br />
+          </>
+        ),
+        duration: 100000,
+        style: {
+          backgroundColor: "#D9D9D9",
+          color: "#000000",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          border: "1px solid #242887",
+        },
+        icon: "🎉",
+        action: (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: "8px",
+              marginTop: "16px",
+            }}
+          >
+            <button
+              style={{
+                backgroundColor: "#242887",
+                color: "white",
+                border: "none",
+                padding: "8px 12px",
+                borderRadius: "30px",
+                cursor: "pointer",
+              }}
+              onClick={() => {
+                window.location.href = "http://localhost:5173/my-profile";
+              }}
+            >
+              Continue with Mascot
+            </button>
+          </div>
+        ),
+      });
+
+      toastShownRef.current = true;
+
+      const params = new URLSearchParams(searchParams);
+      params.delete("signedIn");
+      window.history.replaceState(
+        {},
+        "",
+        `${window.location.pathname}?${params}`,
+      );
+    }
+  }, [signedIn, currentUser, searchParams]);
 
   return (
     <main>
@@ -215,17 +285,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             educations={educations as unknown as EducationType[]}
             skills={skills as unknown as SkillType[]}
             programs={programs as unknown as ProgramType[]}
-            // Pass searchParams for defaultChecked state
             currentFilters={searchParams}
           />
         </div>
         <div className="w-full">
           <SearchControls
-            // Pass searchParams for default values
             currentFilters={searchParams}
             role={currentUser?.role}
           />
-
           <div
             className={`mt-6 pb-6 transition-opacity duration-200 ${
               isLoading ? "opacity-50" : "opacity-100"

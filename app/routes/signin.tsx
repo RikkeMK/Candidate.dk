@@ -90,7 +90,7 @@ export async function action({ request }: Route.LoaderArgs) {
       request.headers.get("cookie"),
     );
     session.set("user", user);
-    return redirect("/", {
+    return redirect("/?signedIn=true", {
       headers: { "Set-Cookie": await sessionStorage.commitSession(session) },
     });
   } catch (error) {
