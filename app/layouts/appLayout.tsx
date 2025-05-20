@@ -91,12 +91,21 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                           to={`/candidates/${objectIdToString(candidate._id)}`}
                           key={objectIdToString(candidate._id)}
                         >
-                          <div className="mb-2 flex gap-2 rounded bg-white p-2 text-xs">
-                            <img
-                              src={candidate.avatar}
-                              alt={`${candidate.firstName} ${candidate.lastName}`}
-                              className="h-8 w-8 rounded-full object-cover"
-                            />
+                          <div className="mb-2 flex items-center gap-2 rounded bg-white p-2 text-xs">
+                            {candidate.avatar ? (
+                              <img
+                                src={candidate.avatar}
+                                alt={`${candidate.firstName} ${candidate.lastName}`}
+                                className="h-8 w-8 rounded-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-black">
+                                <p className="text-sm text-white">
+                                  {candidate.firstName[0]}
+                                  {candidate.lastName[0]}
+                                </p>
+                              </div>
+                            )}
                             <div className="">
                               <p className="text-sm font-semibold">
                                 {candidate.firstName} {candidate.lastName}
