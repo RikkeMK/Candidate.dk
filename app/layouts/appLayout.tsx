@@ -79,45 +79,43 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
             ) : (
               <div
                 key={index}
-                className="bg-gray mr-auto mb-3 w-10/12 rounded-lg p-3"
+                className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3"
               >
                 <p className="text-sm">{message.text}</p>
 
                 {message.candidates && message.candidates.length > 0 && (
                   <div className="mt-2 pt-2">
-                    <div className="mt-1 space-y-1">
-                      {message.candidates.map((candidate) => (
-                        <Link
-                          to={`/candidates/${objectIdToString(candidate._id)}`}
-                          key={objectIdToString(candidate._id)}
-                        >
-                          <div className="mb-2 flex items-center gap-2 rounded bg-white p-2 text-xs">
-                            {candidate.avatar ? (
-                              <img
-                                src={candidate.avatar}
-                                alt={`${candidate.firstName} ${candidate.lastName}`}
-                                className="h-8 w-8 rounded-full object-cover"
-                              />
-                            ) : (
-                              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-black">
-                                <p className="text-sm text-white">
-                                  {candidate.firstName[0]}
-                                  {candidate.lastName[0]}
-                                </p>
-                              </div>
-                            )}
-                            <div className="">
-                              <p className="text-sm font-semibold">
-                                {candidate.firstName} {candidate.lastName}
-                              </p>
-                              <p className="text-black/50">
-                                {candidate.education}
+                    {message.candidates.map((candidate) => (
+                      <Link
+                        to={`/candidates/${objectIdToString(candidate._id)}`}
+                        key={objectIdToString(candidate._id)}
+                      >
+                        <div className="border-blue/20 mb-2 flex items-center gap-2 rounded border bg-white p-2 text-xs">
+                          {candidate.avatar ? (
+                            <img
+                              src={candidate.avatar}
+                              alt={`${candidate.firstName} ${candidate.lastName}`}
+                              className="h-8 w-8 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-black">
+                              <p className="text-sm text-white">
+                                {candidate.firstName[0]}
+                                {candidate.lastName[0]}
                               </p>
                             </div>
+                          )}
+                          <div className="">
+                            <p className="text-sm font-semibold">
+                              {candidate.firstName} {candidate.lastName}
+                            </p>
+                            <p className="text-black/50">
+                              {candidate.education}
+                            </p>
                           </div>
-                        </Link>
-                      ))}
-                    </div>
+                        </div>
+                      </Link>
+                    ))}
                   </div>
                 )}
               </div>

@@ -43,8 +43,8 @@ const badgeCategories = [
     ],
   },
   {
-    key: "abilites",
-    label: "Abilites",
+    key: "abilities",
+    label: "Abilities",
     content: [
       "Nævn en situation, hvor du demonstrerede stærke problemløsningsevner.",
       "Hvordan håndterer du typisk feedback?",
@@ -168,7 +168,7 @@ export default function ChatBox({
                   <img
                     src={avatar}
                     alt="Avatar"
-                    className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
+                    className="h-4 w-4 lg:h-5 lg:w-5"
                   />
                 </div>
                 <h2 className="text-foreground font-medium italic lg:text-lg">
