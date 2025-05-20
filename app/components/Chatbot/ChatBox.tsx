@@ -8,11 +8,12 @@ import {
   SendHorizontal,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "../ui/input";
-import { useFetcher } from "react-router";
 import { Badge } from "../ui/badge";
 import { cn } from "../../lib/utils";
+import avatarLogo from "/logos/small-logo.svg";
+import type { ChatMessage } from "~/layouts/appLayout";
 
 /*===============================================
 =            ChatBox component            =
@@ -65,11 +66,13 @@ const badgeCategories = [
 
 export default function ChatBox({
   title = "Recruiter assistant",
-  avatar = "logos/small-logo.svg",
+  avatar = avatarLogo,
   placeholder = "Write your message...",
   action,
   children,
   isCandidateMode = false,
+  fetcher,
+  setMessages,
 }: {
   title?: string;
   avatar?: string;
@@ -77,10 +80,13 @@ export default function ChatBox({
   action?: string;
   children?: React.ReactNode;
   isCandidateMode?: boolean;
+  fetcher?: any;
+  setMessages?: Function;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
-  const fetcher = useFetcher();
+  const fetch = fetcher;
+  const chatContainerRef = useRef<HTMLDivElement>(null); // Reference to the chat container
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     "chat",
@@ -100,11 +106,26 @@ export default function ChatBox({
     }
   };
 
+  // Function to scroll to the bottom of the chat container
+  const scrollToBottom = () => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  };
+
+  // Scroll to the bottom when new messages are added
   useEffect(() => {
-    if (fetcher.state === "idle") {
+    setTimeout(scrollToBottom, 100);
+  }, [children]);
+
+  useEffect(() => {
+    if (fetch && fetch.state === "idle") {
       setInputValue(""); // this resets the input fields value after chat submission
     }
-  }, [fetcher.state]);
+  }, [fetch?.state]);
 
   const handleChatWithCoachClick = () => setCurrentView("chat");
   const handleBadgeClick = (categoryKey: string) =>
@@ -128,54 +149,32 @@ export default function ChatBox({
           animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
           onClick={toggleChat}
         >
-          <img
-            src="logos/small-logo.svg"
-            alt="candidate logo small white"
-            className="w-6"
-          />
+          <img src={avatar} alt="candidate logo small white" className="w-6" />
         </motion.div>
       )}
 
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="bg-background border-blue/20 fixed right-6 bottom-6 z-100 mx-auto flex min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
+            className="bg-background border-blue/20 fixed right-6 bottom-6 z-100 mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ duration: 0.2 }}
           >
             <div className="border-blue/20 flex items-center justify-between border-b pb-2 lg:pb-4">
-              {currentView === "intro" ? (
-                <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 lg:gap-2">
+                <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
                   <img
-                    src="/logos/coach-icon.svg"
-                    alt="Coach icon"
-                    className="h-8 w-8 object-contain"
+                    src={avatar}
+                    alt="Avatar"
+                    className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
                   />
-                  <div>
-                    <p className="text-md text-foreground leading-tight font-medium lg:text-lg">
-                      Chat with
-                    </p>
-                    <p className="text-md text-foreground leading-tight font-medium lg:text-lg">
-                      Candidate Coach
-                    </p>
-                  </div>
                 </div>
-              ) : (
-                <div className="flex items-center gap-1 lg:gap-2">
-                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
-                    <img
-                      src={avatar}
-                      alt="Avatar"
-                      className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
-                    />
-                  </div>
-                  <h2 className="text-foreground font-medium italic lg:text-lg">
-                    {title}
-                  </h2>
-                </div>
-              )}
+                <h2 className="text-foreground font-medium italic lg:text-lg">
+                  {title}
+                </h2>
+              </div>
               <X
                 className="text-foreground hover:text-blue cursor-pointer"
                 onClick={toggleChat}
@@ -263,11 +262,24 @@ export default function ChatBox({
 
             {currentView === "chat" && (
               <>
-                <div className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4">
+                <div
+                  ref={chatContainerRef}
+                  className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
+                >
                   {children}
                 </div>
 
-                <fetcher.Form action={action} method="post" className="mt-auto">
+                <fetch.Form
+                  action={action}
+                  method="post"
+                  className="mt-auto"
+                  onSubmit={() => {
+                    setMessages?.((prevMessages: ChatMessage[]) => [
+                      ...prevMessages,
+                      { type: "user", text: inputValue },
+                    ]);
+                  }}
+                >
                   <div className="flex w-full items-center gap-2">
                     <div className="flex-1">
                       <Input
@@ -285,14 +297,10 @@ export default function ChatBox({
                       type="submit"
                       className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
                     >
-                      {fetcher.state === "submitting" ? (
-                        <LoaderCircle className="h-4 w-4 animate-spin text-white" />
-                      ) : (
-                        <Send className="h-4 w-4 text-white" />
-                      )}
+                      <Send className="h-4 w-4 text-white" />
                     </button>
                   </div>
-                </fetcher.Form>
+                </fetch.Form>
               </>
             )}
 
