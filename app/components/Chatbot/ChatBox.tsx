@@ -70,6 +70,7 @@ export default function ChatBox({
   action,
   children,
   isCandidateMode = false,
+  fetcher,
 }: {
   title?: string;
   avatar?: string;
@@ -77,10 +78,11 @@ export default function ChatBox({
   action?: string;
   children?: React.ReactNode;
   isCandidateMode?: boolean;
+  fetcher?: any;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
-  const fetcher = useFetcher();
+  const fetch = fetcher;
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     "chat",
@@ -101,10 +103,10 @@ export default function ChatBox({
   };
 
   useEffect(() => {
-    if (fetcher.state === "idle") {
+    if (fetch && fetch.state === "idle") {
       setInputValue(""); // this resets the input fields value after chat submission
     }
-  }, [fetcher.state]);
+  }, [fetch?.state]);
 
   const handleChatWithCoachClick = () => setCurrentView("chat");
   const handleBadgeClick = (categoryKey: string) =>
@@ -139,7 +141,7 @@ export default function ChatBox({
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="bg-background border-blue/20 fixed right-6 bottom-6 z-100 mx-auto flex min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
+            className="bg-background border-blue/20 fixed right-6 bottom-6 z-100 mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
@@ -249,7 +251,7 @@ export default function ChatBox({
                   {children}
                 </div>
 
-                <fetcher.Form action={action} method="post" className="mt-auto">
+                <fetch.Form action={action} method="post" className="mt-auto">
                   <div className="flex w-full items-center gap-2">
                     <div className="flex-1">
                       <Input
@@ -267,14 +269,14 @@ export default function ChatBox({
                       type="submit"
                       className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
                     >
-                      {fetcher.state === "submitting" ? (
+                      {fetch.state === "submitting" ? (
                         <LoaderCircle className="h-4 w-4 animate-spin text-white" />
                       ) : (
                         <Send className="h-4 w-4 text-white" />
                       )}
                     </button>
                   </div>
-                </fetcher.Form>
+                </fetch.Form>
               </>
             )}
 
