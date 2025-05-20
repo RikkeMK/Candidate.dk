@@ -10,9 +10,10 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useState } from "react";
 import { Input } from "../ui/input";
-import { useFetcher } from "react-router";
 import { Badge } from "../ui/badge";
 import { cn } from "../../lib/utils";
+import avatarLogo from "/logos/small-logo.svg";
+import type { ChatMessage } from "~/layouts/appLayout";
 
 /*===============================================
 =            ChatBox component            =
@@ -65,12 +66,13 @@ const badgeCategories = [
 
 export default function ChatBox({
   title = "Recruiter assistant",
-  avatar = "logos/small-logo.svg",
+  avatar = avatarLogo,
   placeholder = "Write your message...",
   action,
   children,
   isCandidateMode = false,
   fetcher,
+  setMessages,
 }: {
   title?: string;
   avatar?: string;
@@ -79,6 +81,7 @@ export default function ChatBox({
   children?: React.ReactNode;
   isCandidateMode?: boolean;
   fetcher?: any;
+  setMessages?: Function;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -130,11 +133,7 @@ export default function ChatBox({
           animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
           onClick={toggleChat}
         >
-          <img
-            src="logos/small-logo.svg"
-            alt="candidate logo small white"
-            className="w-6"
-          />
+          <img src={avatar} alt="candidate logo small white" className="w-6" />
         </motion.div>
       )}
 
@@ -251,7 +250,17 @@ export default function ChatBox({
                   {children}
                 </div>
 
-                <fetch.Form action={action} method="post" className="mt-auto">
+                <fetch.Form
+                  action={action}
+                  method="post"
+                  className="mt-auto"
+                  onSubmit={() => {
+                    setMessages?.((prevMessages: ChatMessage[]) => [
+                      ...prevMessages,
+                      { type: "user", text: inputValue },
+                    ]);
+                  }}
+                >
                   <div className="flex w-full items-center gap-2">
                     <div className="flex-1">
                       <Input
