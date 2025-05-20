@@ -56,7 +56,7 @@ export function useProfileCompleteness(candidate?: PopulatedCandidateType) {
             candidate.fullTime?.searching ||
             candidate.partTime?.searching,
         ),
-        editPath: "edit-internship",
+        editPath: "edit-internship-period",
       },
       {
         name: "Project",
@@ -83,12 +83,15 @@ export function useProfileCompleteness(candidate?: PopulatedCandidateType) {
     const incomplete = sections.filter((section) => !section.isComplete);
     const percentage = Math.round((completed.length / sections.length) * 100);
 
+    const hasPersonalVideo = Boolean(candidate.video);
+
     return {
       completionPercentage: percentage,
       completedSections: completed.length,
       totalSections: sections.length,
       incompleteSections: incomplete,
       completedSectionsList: completed,
+      hasPersonalVideo,
     };
   }, [candidate]);
 }
