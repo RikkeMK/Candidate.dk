@@ -67,6 +67,10 @@ export default [
       "routes/endpoints/recruiter/toggleBookmark.tsx",
     ),
     route(
+      "/candidate/log-hide-reason/:id",
+      "routes/endpoints/candidate/logHideReason.tsx",
+    ),
+    route(
       "/admin/toggle-blocked/:id",
       "routes/endpoints/admin/toggleBlocked.tsx",
     ),
