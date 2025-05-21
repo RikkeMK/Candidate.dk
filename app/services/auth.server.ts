@@ -42,6 +42,9 @@ authenticator.use(
         googleUser.picture, // Profile picture
       );
 
+      // Track login time
+      await updateLastLogin(userId);
+
       return { _id: userId };
     },
   ),
@@ -72,6 +75,9 @@ authenticator.use(
         linkedinUser.picture, // Profile picture
       );
 
+      // Track login time
+      await updateLastLogin(userId);
+
       return { _id: userId };
     },
   ),
@@ -98,6 +104,9 @@ authenticator.use(
 
     // verify the user
     const userId = await verifyUser(email, password);
+    // Track login time
+    await updateLastLogin(userId);
+
     return { _id: userId };
   }),
   "form",
@@ -193,6 +202,11 @@ async function verifyUser(email: string, password: string) {
   return user._id.toString();
 }
 
+//Helper function to track last login time
+async function updateLastLogin(userId: string) {
+  await User.findByIdAndUpdate(userId, { lastLogin: new Date() });
+}
+
 // _____________________ AUTH UTIL FUNCTIONS ______________________
 
 type SessionUser = {
@@ -218,12 +232,30 @@ export type UserData = Pick<
   candidateId?: CandidateType["_id"];
 };
 
+// Cache to store user activity timestamps
+const userActivityCache = new Map<string, number>();
+//Rate limit for user activity
+const THROTTLE_INTERVAL = 1000 * 60 * 5; // 5 minutes
+
 export async function getUserData(request: Request): Promise<UserData | null> {
   const userFromSession = await getUser(request);
 
   if (!userFromSession || !userFromSession._id) {
     return null;
   }
+  // THROTTLE START
+  const userId = userFromSession._id;
+  const now = Date.now();
+  const lastUpdated = userActivityCache.get(userId) || 0;
+
+  if (now - lastUpdated > THROTTLE_INTERVAL) {
+    await User.findByIdAndUpdate(userId, {
+      lastActive: now,
+    });
+    userActivityCache.set(userId, now);
+    console.log("User last active time updated");
+  }
+  // THROTTLE END
 
   const user = await User.findById(userFromSession._id)
     .select("_id firstName lastName email avatar role cover")

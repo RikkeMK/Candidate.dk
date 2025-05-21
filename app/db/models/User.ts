@@ -45,6 +45,10 @@ const userSchema = new Schema(
     cover: {
       type: String,
     },
+    lastActive: {
+      type: Date,
+      default: Date.now,
+    },
   },
   { timestamps: true },
 );
