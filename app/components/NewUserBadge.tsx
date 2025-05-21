@@ -1,5 +1,5 @@
 import { memo, useState, useRef, useId } from "react";
-import { isUserRecentlyJoined } from "~/utils/userUtils"; // Updated import path
+import { isUserRecentlyJoined } from "~/utils/userUtils";
 
 interface NewUserBadgeProps {
   createdAt?: Date | string;
@@ -60,7 +60,7 @@ const NewUserBadge: React.FC<NewUserBadgeProps> = ({
         onKeyDown={handleKeyDown}
       >
         {/* Your custom NEW svg logo */}
-        <img src="/logos/new-badge.svg" alt="NEW" className="h-8 w-8" />
+        <img src="/logos/new-user-badge.svg" alt="NEW" className="h-8 w-8" />
       </div>
 
       {/* Accessible tooltip */}
