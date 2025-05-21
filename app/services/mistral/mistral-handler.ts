@@ -10,8 +10,6 @@ const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY;
 
 if (!MISTRAL_API_KEY) {
   console.error("MISTRAL_API_KEY is not defined in environment variables.");
-  // You might want to throw an error here or handle it appropriately
-  // throw new Error("MISTRAL_API_KEY is not defined.");
 }
 
 // Initialize the client, only if API key is present
