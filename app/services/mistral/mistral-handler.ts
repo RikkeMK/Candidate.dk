@@ -25,6 +25,7 @@ export async function getMistralChatCompletion(
     education?: string;
     skills?: string[];
     programs?: string[];
+    personalCompetences?: string[];
     description?: string;
     seeking?: string;
     city?: string;
@@ -58,6 +59,10 @@ export async function getMistralChatCompletion(
       candidateInfo += `- Skills: ${candidate.skills.map((skill) => skill.title).join(", ")}\n`;
     if (candidate.programs && candidate.programs.length)
       candidateInfo += `- Programs: ${candidate.programs.map((program) => program.title).join(", ")}\n`;
+    if (candidate.personalCompetences && candidate.personalCompetences.length)
+      candidateInfo += `- Personal Competences: ${candidate.personalCompetences
+        .map((competence) => competence.title)
+        .join(", ")}\n`;
     if (candidate.description)
       candidateInfo += `- Description: ${candidate.description}\n`;
     if (candidate.seeking) candidateInfo += `- Seeking: ${candidate.seeking}\n`;
@@ -66,6 +71,7 @@ export async function getMistralChatCompletion(
   }
 
   try {
+    console.log("Candidate info:", candidateInfo);
     console.log("Attempting to get chat completion from Mistral...");
     const chatResponse = await client.chat.complete({
       model: "mistral-small-latest",
