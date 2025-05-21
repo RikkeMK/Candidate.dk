@@ -22,7 +22,7 @@ import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { isUserRecentlyJoined } from "~/db/models/User";
+import { isUserRecentlyJoined } from "~/utils/userUtils";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
 
 export function meta({}: Route.MetaArgs) {
