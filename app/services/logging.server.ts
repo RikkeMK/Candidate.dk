@@ -1,6 +1,7 @@
 import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import type { EducationType } from "~/db/models/Education";
 import Recruiter from "~/db/models/Recruiter";
+import Snapshots from "~/db/models/Snapshots";
 
 export async function createStatSnapshot() {
   // get all users from the database
@@ -71,12 +72,26 @@ export async function createStatSnapshot() {
   });
 
   const educations = countStrings(educationsList);
+  const educationsProcessed = Object.entries(educations).map(
+    ([key, value]) => ({ [key]: value }),
+  );
 
   // const candidateCount = candidates.length();
   console.log("candidates");
   console.log(candidates);
   console.log("educations");
-  console.log(educations);
+  console.log(educationsProcessed);
   console.log("recruiters");
   console.log(recruiters);
+
+  try {
+    const newSnapshot = await Snapshots.create({
+      time: Date.now().toString(),
+      candidates: candidates,
+      recruiters: recruiters,
+      educations: educationsProcessed,
+    });
+  } catch (error) {
+    console.error(error);
+  }
 }

@@ -18,12 +18,7 @@ const snapshotSchema = new mongoose.Schema(
       count: Number,
       activeCount: Number,
     },
-    educations: [
-      {
-        title: String,
-        count: Number,
-      },
-    ],
+    educations: [{ type: Object }],
   },
   {
     timestamps: true,
