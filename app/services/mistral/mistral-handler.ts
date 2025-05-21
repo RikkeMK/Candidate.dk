@@ -46,7 +46,6 @@ export async function getMistralChatCompletion(
     role: currentUser.role,
   };
 
-  console.log("User data:", userData, "Candidate data:", candidate);
   // Check if user is a candidate
   if (!userData || userData.role?.toLowerCase() !== "candidate") {
     return {
@@ -77,7 +76,6 @@ export async function getMistralChatCompletion(
   }
 
   try {
-    console.log("Candidate info:", candidateInfo);
     console.log("Attempting to get chat completion from Mistral...");
     const chatResponse = await client.chat.complete({
       model: "mistral-small-latest",
