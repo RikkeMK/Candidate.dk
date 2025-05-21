@@ -86,6 +86,20 @@ export default function ChatBox({
     }
   }, [fetch?.state]);
 
+  // function to handle back navigation
+  const handleBackNavigation = () => {
+    if (currentView === "chat") {
+      // In chat view, back button only appears if isCandidateMode is true
+      setCurrentView("intro");
+    } else if (currentView === "settings") {
+      if (isCandidateMode) {
+        setCurrentView("intro");
+      } else {
+        setCurrentView("chat");
+      }
+    }
+  };
+
   const handleChatWithCoachClick = () => setCurrentView("chat");
   const handleBadgeClick = (categoryKey: string) =>
     setActiveBadgeCategory(categoryKey);
@@ -97,16 +111,6 @@ export default function ChatBox({
 
   const handleBottomNavClick = (view: "chat" | "settings") =>
     setCurrentView(view);
-
-  const handleBackToIntro = () => setCurrentView("intro");
-
-  const handleBackFromSettings = () => {
-    if (isCandidateMode) {
-      setCurrentView("intro");
-    } else {
-      setCurrentView("chat");
-    }
-  };
 
   return (
     <div className="">
@@ -149,7 +153,7 @@ export default function ChatBox({
               currentView === "chat" ? (
                 <div className="flex flex-1 items-center gap-1 lg:gap-2">
                   {isCandidateMode && (
-                    <BackButton onClick={handleBackToIntro} />
+                    <BackButton onClick={handleBackNavigation} />
                   )}
                   <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
                     <img
@@ -168,7 +172,7 @@ export default function ChatBox({
 
               currentView === "settings" ? (
                 <div className="flex flex-1 items-center">
-                  <BackButton onClick={handleBackFromSettings} />
+                  <BackButton onClick={handleBackNavigation} />
                   <h2 className="text-foreground flex-grow text-center font-medium lg:text-lg">
                     Settings
                   </h2>
