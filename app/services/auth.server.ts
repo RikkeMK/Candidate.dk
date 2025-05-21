@@ -42,6 +42,9 @@ authenticator.use(
         googleUser.picture, // Profile picture
       );
 
+      // Track login time
+      await updateLastLogin(userId);
+
       return { _id: userId };
     },
   ),
@@ -72,6 +75,9 @@ authenticator.use(
         linkedinUser.picture, // Profile picture
       );
 
+      // Track login time
+      await updateLastLogin(userId);
+
       return { _id: userId };
     },
   ),
@@ -98,6 +104,9 @@ authenticator.use(
 
     // verify the user
     const userId = await verifyUser(email, password);
+    // Track login time
+    await updateLastLogin(userId);
+
     return { _id: userId };
   }),
   "form",
@@ -191,6 +200,11 @@ async function verifyUser(email: string, password: string) {
   }
 
   return user._id.toString();
+}
+
+//Helper function to track last login time
+async function updateLastLogin(userId: string) {
+  await User.findByIdAndUpdate(userId, { lastLogin: new Date() });
 }
 
 // _____________________ AUTH UTIL FUNCTIONS ______________________
