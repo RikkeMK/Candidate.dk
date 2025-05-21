@@ -40,7 +40,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 px-2 py-1 text-sm font-medium whitespace-nowrap transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex cursor-pointer items-center justify-center gap-1.5 px-2 py-1 text-sm font-medium whitespace-nowrap transition-all focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
         "border-b-2 border-transparent hover:text-slate-800 dark:hover:text-slate-200",
         "data-[state=active]:border-b-blue data-[state=active]:text-slate-800 dark:data-[state=active]:text-slate-200",
         "pb-2 text-slate-400",

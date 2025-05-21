@@ -1,23 +1,23 @@
 import { cn } from "~/lib/utils";
 
 interface Heading2Props {
-  title: string;
+  children?: React.ReactNode;
   className?: string;
 }
 
 /**
- * Simple H2 heading component that accepts a title prop
+ * Simple H2 heading component that accepts a children prop
  *
  * @example
  * ```tsx
- * <Heading2 title="Page Title" />
- * <Heading2 title="Custom Title" className="text-blue mb-6" />
+ * <Heading2>Custom title</Heading2>
+ * <Heading2 className="text-blue mb-6">Custom Title</Heading2>
  * ```
  */
-export default function Heading2({ title, className }: Heading2Props) {
+export default function Heading2({ children, className }: Heading2Props) {
   return (
     <h2 className={cn("text-md tracking-tight md:text-lg", className)}>
-      {title}
+      {children}
     </h2>
   );
 }
