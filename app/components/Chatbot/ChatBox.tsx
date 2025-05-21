@@ -1,5 +1,4 @@
 import {
-  LoaderCircle,
   Send,
   X,
   MessageCircle,
