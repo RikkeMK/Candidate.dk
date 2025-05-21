@@ -188,8 +188,6 @@ export async function action({ request }: Route.ActionArgs) {
 
     return {
       response: assistantMessage,
-      similarCandidates: [], // Return empty array if you don't need candidates in responses
-      // If you do want candidates in responses, you'd need to fetch them here
     };
   } catch (error) {
     console.error("Error getting chat completion:", error);
