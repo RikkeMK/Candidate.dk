@@ -1,12 +1,4 @@
-import {
-  Send,
-  X,
-  // MessageCircle,
-  // Settings,
-  // ArrowLeft,
-  // SendHorizontal,
-  // LoaderCircle,
-} from "lucide-react";
+import { Send, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "../ui/input";
