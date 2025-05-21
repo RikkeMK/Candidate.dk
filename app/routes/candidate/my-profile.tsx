@@ -178,7 +178,6 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   try {
-    // No need to fetch user/candidate here anymore
     const chatResponse = await getMistralChatCompletion(message, request);
 
     // Extract the assistant's message from the Mistral response
