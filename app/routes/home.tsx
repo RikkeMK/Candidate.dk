@@ -11,7 +11,13 @@ import type { UserType } from "~/db/models/User";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import FilterSidebar from "~/components/FilterSidebar";
-import { Link, useNavigation, useSearchParams } from "react-router";
+import {
+  Link,
+  Navigate,
+  useNavigate,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
@@ -197,6 +203,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     signedIn,
   } = loaderData;
 
+  const navigate = useNavigate();
   const navigation = useNavigation();
   const [searchParams] = useSearchParams();
   const isAnonymous = searchParams.has("anonymous");
@@ -258,7 +265,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 cursor: "pointer",
               }}
               onClick={() => {
-                window.location.href = "http://localhost:5173/my-profile";
+                navigate("/my-profile");
               }}
             >
               Continue with Mascot
@@ -325,8 +332,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 cursor: "pointer",
               }}
               onClick={() => {
-                window.location.href =
-                  "http://localhost:5173/my-profile/edit-video";
+                navigate("/my-profile/edit-video");
               }}
             >
               Add Video
