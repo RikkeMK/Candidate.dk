@@ -20,6 +20,7 @@ import {
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
+
 import { useEffect, useRef, useState } from "react";
 import { isUserRecentlyJoined } from "~/db/models/User";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
