@@ -11,7 +11,12 @@ import type { UserType } from "~/db/models/User";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import FilterSidebar from "~/components/FilterSidebar";
-import { Link, useNavigation, useSearchParams } from "react-router";
+import {
+  Link,
+  useNavigate,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
@@ -197,6 +202,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     signedIn,
   } = loaderData;
 
+  const navigate = useNavigate();
   const navigation = useNavigation();
   const [searchParams] = useSearchParams();
   const isAnonymous = searchParams.has("anonymous");
@@ -205,10 +211,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   const currentCandidate = myCandidate ?? null;
 
-  const { completionPercentage = 0 } = useProfileCompleteness(currentCandidate);
+  const { completionPercentage = 0, hasPersonalVideo } =
+    useProfileCompleteness(currentCandidate);
 
   const toastShownRef = useRef(false);
+  const videoToastShownRef = useRef(false);
 
+  // Welcome toast on sign in
   useEffect(() => {
     if (
       signedIn &&
@@ -255,7 +264,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 cursor: "pointer",
               }}
               onClick={() => {
-                window.location.href = "http://localhost:5173/my-profile";
+                navigate("/my-profile");
               }}
             >
               Continue with Mascot
@@ -275,6 +284,64 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       );
     }
   }, [signedIn, currentUser, searchParams, completionPercentage]);
+
+  // Toast for missing personal video
+  useEffect(() => {
+    if (
+      currentUser?.role === "candidate" &&
+      !hasPersonalVideo &&
+      !videoToastShownRef.current &&
+      !searchParams.has("signedIn")
+    ) {
+      toast.info("Add a personal video to your profile!", {
+        description: (
+          <>
+            <br />
+            Stand out to recruiters by uploading a short introduction video and
+            receive the video badge.
+            <br />
+          </>
+        ),
+        duration: 15000,
+        style: {
+          backgroundColor: "#ffffff",
+          color: "#000000",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          border: "1px solid #242887",
+        },
+        icon: "🎥",
+        action: (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: "8px",
+              marginTop: "16px",
+            }}
+          >
+            <button
+              style={{
+                backgroundColor: "#242887",
+                color: "white",
+                border: "none",
+                padding: "8px 12px",
+                borderRadius: "30px",
+                cursor: "pointer",
+              }}
+              onClick={() => {
+                navigate("/my-profile/edit-video");
+              }}
+            >
+              Add Video
+            </button>
+          </div>
+        ),
+      });
+      videoToastShownRef.current = true;
+    }
+  }, [currentUser, hasPersonalVideo, searchParams]);
 
   return (
     <main>
