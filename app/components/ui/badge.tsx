@@ -9,6 +9,7 @@ import { cn } from "~/lib/utils";
 Default variant: black text, black border
 Secondary variant: blue text, blue border
 Destructive variant: red text, red border
+Blue variant: blue text, blue border
 Outline variant: same as default variant, but without border
 
 =
@@ -25,6 +26,7 @@ const badgeVariants = cva(
           "border-transparent bg-destructive text-destructive-foreground",
         outline: "text-foreground",
         success: "border-transparent bg-green-500 text-white",
+        blue: "border-transparent bg-blue text-white",
       },
     },
     defaultVariants: {
