@@ -13,7 +13,6 @@ import type { ProgramType } from "~/db/models/Program";
 import FilterSidebar from "~/components/FilterSidebar";
 import {
   Link,
-  Navigate,
   useNavigate,
   useNavigation,
   useSearchParams,
