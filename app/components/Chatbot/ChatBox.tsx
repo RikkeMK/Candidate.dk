@@ -78,18 +78,8 @@ export default function ChatBox({
     }
   }, [fetch?.state]);
 
-  // function to handle back navigation
   const handleBackNavigation = () => {
-    if (currentView === "chat") {
-      // In chat view, back button only appears if isCandidateMode is true
-      setCurrentView("intro");
-    } else if (currentView === "settings") {
-      if (isCandidateMode) {
-        setCurrentView("intro");
-      } else {
-        setCurrentView("chat");
-      }
-    }
+    setCurrentView("intro");
   };
 
   const handleChatWithCoachClick = () => setCurrentView("chat");
