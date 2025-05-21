@@ -1,11 +1,11 @@
 import {
   Send,
   X,
-  MessageCircle,
-  Settings,
-  ArrowLeft,
-  SendHorizontal,
-  LoaderCircle,
+  // MessageCircle,
+  // Settings,
+  // ArrowLeft,
+  // SendHorizontal,
+  // LoaderCircle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -13,7 +13,6 @@ import { Input } from "../ui/input";
 import BackButton from "./BackButton";
 import ChatBoxIntroView from "./ChatBoxIntroView";
 import ChatBoxSettingsView from "./ChatBoxSettingsView";
-import { Badge } from "../ui/badge";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
 
