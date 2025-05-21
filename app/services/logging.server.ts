@@ -72,17 +72,11 @@ export async function createStatSnapshot() {
   });
 
   const educations = countStrings(educationsList);
+
+  // transform into an array so it can be stored in the schema correctly
   const educationsProcessed = Object.entries(educations).map(
     ([key, value]) => ({ [key]: value }),
   );
-
-  // const candidateCount = candidates.length();
-  console.log("candidates");
-  console.log(candidates);
-  console.log("educations");
-  console.log(educationsProcessed);
-  console.log("recruiters");
-  console.log(recruiters);
 
   try {
     const newSnapshot = await Snapshots.create({
