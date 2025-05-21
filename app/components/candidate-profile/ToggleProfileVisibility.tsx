@@ -15,50 +15,65 @@ export default function ToggleProfileVisibility({
 }) {
   const [isPublic, setIsPublic] = useState(visible || false);
   const [showHideModal, setShowHideModal] = useState(false);
-  const visibilityFetcher = useFetcher();
-  const reasonLogFetcher = useFetcher();
+  const profileManagerFetcher = useFetcher();
 
   // Update local state when visibility changes from the server response
   useEffect(() => {
-    if (visibilityFetcher.data?.success) {
-      setIsPublic(visibilityFetcher.data?.visible);
+    if (profileManagerFetcher.data?.success) {
+      setIsPublic(profileManagerFetcher.data?.visible);
     }
-  }, [visibilityFetcher.data]);
+  }, [profileManagerFetcher.data]);
 
+  // Handle initial check when trying to hide profile
   const handleVisibilityChange = (checked: boolean) => {
     if (isPublic && !checked) {
-      // If hiding profile, show modal
-      setShowHideModal(true);
+      // User is trying to hide profile - check if we should show modal
+      profileManagerFetcher.load(
+        `/endpoints/candidate/profileHideManager/${candidateId}`,
+      );
     } else {
-      // If making profile visible, just submit
+      // User is making profile visible
       submitVisibilityChange(checked);
     }
   };
 
+  // Check if we should show modal after loading data
+  useEffect(() => {
+    if (profileManagerFetcher.state === "idle" && profileManagerFetcher.data) {
+      if (profileManagerFetcher.data.shouldShow) {
+        // Show the hide reason modal
+        setShowHideModal(true);
+      } else {
+        // Don't show modal, just update visibility
+        submitVisibilityChange(false);
+      }
+    }
+  }, [profileManagerFetcher.data]);
+
+  // Submit visibility change without reason
   const submitVisibilityChange = (checked: boolean) => {
-    visibilityFetcher.submit(
-      { visible: checked },
+    profileManagerFetcher.submit(
+      { visible: checked.toString() },
       {
         method: "post",
-        action: `/admin/toggle-visibility/${candidateId}`,
+        action: `/endpoints/candidate/profileHideManager/${candidateId}`,
       },
     );
   };
 
+  // Submit visibility change with reason
   const handleHideReasonSubmit = (reason: string) => {
-    // First update visibility
-    submitVisibilityChange(false);
-
-    // Then log the reason
-    reasonLogFetcher.submit(
-      { reason },
+    profileManagerFetcher.submit(
+      {
+        visible: "false",
+        reason,
+      },
       {
         method: "post",
-        action: `/candidate/log-hide-reason/${candidateId}`,
+        action: `/endpoints/candidate/profileHideManager/${candidateId}`,
       },
     );
 
-    // Close the modal
     setShowHideModal(false);
   };
 
@@ -119,7 +134,11 @@ export default function ToggleProfileVisibility({
 
       <HideProfileModal
         isOpen={showHideModal}
-        onClose={() => setShowHideModal(false)}
+        onClose={() => {
+          setShowHideModal(false);
+          // If they close the modal without choosing, still hide the profile
+          submitVisibilityChange(false);
+        }}
         onSubmit={handleHideReasonSubmit}
       />
     </>
