@@ -178,45 +178,8 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   try {
-    // Get current user and candidate
-    const currentUser = await requireCandidate(request);
-    const candidate = await Candidate.findOne({ userId: currentUser._id })
-      .populate<{ educationId: EducationType }>("educationId")
-      .populate<{ skills: SkillType[] }>("skills")
-      .populate<{ programs: ProgramType[] }>("programs")
-      .populate<{
-        personalCompetences: PersonalCompetenceType[];
-      }>("personalCompetences")
-      .lean();
-
-    // Prepare userData and candidateData for the handler
-    const userData = {
-      firstName: currentUser.firstName,
-      lastName: currentUser.lastName,
-      email: currentUser.email,
-      role: currentUser.role,
-    };
-
-    const candidateData = candidate
-      ? {
-          education: candidate.educationId?.title,
-          skills: candidate.skills?.map((s) => ({ title: s.title })),
-          programs: candidate.programs?.map((p) => ({ title: p.title })),
-          personalCompetences: candidate.personalCompetences?.map((pc) => ({
-            title: pc.title,
-          })),
-          description: candidate.description,
-          seeking: candidate.seeking,
-          city: candidate.city,
-          age: candidate.age,
-        }
-      : undefined;
-
-    const chatResponse = await getMistralChatCompletion(
-      message,
-      userData,
-      candidateData,
-    );
+    // No need to fetch user/candidate here anymore
+    const chatResponse = await getMistralChatCompletion(message, request);
 
     // Extract the assistant's message from the Mistral response
     const assistantMessage =

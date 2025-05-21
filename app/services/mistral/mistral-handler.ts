@@ -1,4 +1,10 @@
 import { Mistral } from "@mistralai/mistralai";
+import { requireCandidate } from "~/services/auth.server";
+import Candidate from "~/db/models/Candidate";
+import type { EducationType } from "~/db/models/Education";
+import type { SkillType } from "~/db/models/Skill";
+import type { ProgramType } from "~/db/models/Program";
+import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 
 const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY;
 
@@ -15,22 +21,7 @@ const client = MISTRAL_API_KEY
 
 export async function getMistralChatCompletion(
   userContent: string,
-  userData?: {
-    firstName?: string;
-    lastName?: string;
-    email?: string;
-    role?: string;
-  },
-  candidate?: {
-    education?: string;
-    skills?: string[];
-    programs?: string[];
-    personalCompetences?: string[];
-    description?: string;
-    seeking?: string;
-    city?: string;
-    age?: number;
-  },
+  request: Request,
 ) {
   if (!client) {
     console.error(
@@ -39,8 +30,25 @@ export async function getMistralChatCompletion(
     return null;
   }
 
+  // Get current user and candidate
+  const currentUser = await requireCandidate(request);
+  const candidate = await Candidate.findOne({ userId: currentUser._id })
+    .populate<{ educationId: EducationType }>("educationId")
+    .populate<{ skills: SkillType[] }>("skills")
+    .populate<{ programs: ProgramType[] }>("programs")
+    .populate<{
+      personalCompetences: PersonalCompetenceType[];
+    }>("personalCompetences")
+    .lean();
+
+  const userData = {
+    firstName: currentUser.firstName,
+    lastName: currentUser.lastName,
+    email: currentUser.email,
+    role: currentUser.role,
+  };
+
   console.log("User data:", userData, "Candidate data:", candidate);
-  console.log("Candidate skills:", candidate?.skills);
   // Check if user is a candidate
   if (!userData || userData.role?.toLowerCase() !== "candidate") {
     return {
