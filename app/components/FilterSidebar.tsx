@@ -1,22 +1,17 @@
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Form, useSubmit } from "react-router";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
-import mongoose from "mongoose";
 import { objectIdToString } from "~/lib/objectId";
-
-/*===============================================
-=         This filter sidebar is hardcoded for now, but needs to be 
-updated with skills and programs from the database.            =
-===============================================*/
 
 interface FilterSidebarProps {
   educations: EducationType[];
   skills: SkillType[];
   programs: ProgramType[];
   currentFilters: URLSearchParams;
+  role?: string;
 }
 
 export default function FilterSidebar({
@@ -24,6 +19,7 @@ export default function FilterSidebar({
   skills,
   programs,
   currentFilters,
+  role,
 }: FilterSidebarProps) {
   const [showAllEducations, setShowAllEducations] = useState(false);
   const [showAllSkills, setShowAllSkills] = useState(false);
@@ -35,6 +31,17 @@ export default function FilterSidebar({
   const handleFormChange = (event: React.FormEvent<HTMLFormElement>) => {
     submit(event.currentTarget, { preventScrollReset: true, replace: true });
   };
+
+  // Get the completeness value from URL params
+  const selectedCompleteness = currentFilters.get("minCompleteness") || "";
+
+  // Define completeness levels
+  const completenessLevels = [
+    { value: "25", label: "At least 25% complete" },
+    { value: "50", label: "At least 50% complete" },
+    { value: "75", label: "At least 75% complete" },
+    { value: "100", label: "100% complete profiles" },
+  ];
 
   return (
     <Form
@@ -146,6 +153,26 @@ export default function FilterSidebar({
           </button>
         )}
       </div>
+
+      {/* Profile Completeness Section */}
+      {role === "recruiter" && (
+        <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
+          <h3 className="mb-4 text-lg font-medium">Profile Completeness</h3>
+          <div className="space-y-3">
+            {completenessLevels.map((level) => (
+              <label key={level.value} className="flex items-center gap-2">
+                <Checkbox
+                  id={`completeness-${level.value}`}
+                  name="minCompleteness"
+                  value={level.value}
+                  defaultChecked={selectedCompleteness === level.value}
+                />
+                <span className="text-sm">{level.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
     </Form>
   );
 }
