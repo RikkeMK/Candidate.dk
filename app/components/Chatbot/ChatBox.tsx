@@ -1,63 +1,16 @@
-import {
-  Send,
-  X,
-  MessageCircle,
-  Settings,
-  ArrowLeft,
-  SendHorizontal,
-} from "lucide-react";
+import { Send, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "../ui/input";
-import { Badge } from "../ui/badge";
-import { cn } from "../../lib/utils";
+import BackButton from "./BackButton";
+import ChatBoxIntroView from "./ChatBoxIntroView";
+import ChatBoxSettingsView from "./ChatBoxSettingsView";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
 
 /*===============================================
 =            ChatBox component            =
 ===============================================*/
-
-/*===============================================
-=            Badge categories  (Pre-prompt questions)         =
-===============================================*/
-
-const badgeCategories = [
-  {
-    key: "generelle",
-    label: "Generelle",
-    content: [
-      "Hvad er vigtigt for dig i dit arbejdsliv?",
-      "Hvad er dine styrker, og hvordan bruger du dem i dag?",
-      "Hvad vil du gerne opnå i løbet af det næste år – og hvad forhindrer dig i det?",
-      "Hvordan ser dit ideelle arbejdsliv ud?",
-    ],
-  },
-  {
-    key: "skills",
-    label: "Skills",
-    content: [
-      "Hvilke 3 færdigheder er du mest stolt af?",
-      "Beskriv et projekt, hvor du anvendte dine tekniske færdigheder effektivt.",
-    ],
-  },
-  {
-    key: "abilities",
-    label: "Abilities",
-    content: [
-      "Nævn en situation, hvor du demonstrerede stærke problemløsningsevner.",
-      "Hvordan håndterer du typisk feedback?",
-    ],
-  },
-  {
-    key: "profileOptimization",
-    label: "Profile optimization",
-    content: [
-      "Hvordan kan jeg gøre min LinkedIn-profil mere attraktiv for rekrutteringsfolk?",
-      "Hvilke nøgleord er vigtige for min branche?",
-    ],
-  },
-];
 
 /*===============================================
 =            ChatBox component with props         =
@@ -88,11 +41,10 @@ export default function ChatBox({
   const chatContainerRef = useRef<HTMLDivElement>(null); // Reference to the chat container
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
-    "chat",
+    isCandidateMode ? "intro" : "chat",
   );
-  const [activeBadgeCategory, setActiveBadgeCategory] = useState<string>(
-    badgeCategories[0].key,
-  );
+  const [activeBadgeCategory, setActiveBadgeCategory] =
+    useState<string>("generelle");
 
   const toggleChat = () => {
     setIsOpen(!isOpen);
@@ -125,6 +77,10 @@ export default function ChatBox({
       setInputValue(""); // this resets the input fields value after chat submission
     }
   }, [fetch?.state]);
+
+  const handleBackNavigation = () => {
+    setCurrentView("intro");
+  };
 
   const handleChatWithCoachClick = () => setCurrentView("chat");
   const handleBadgeClick = (categoryKey: string) =>
@@ -162,102 +118,85 @@ export default function ChatBox({
             transition={{ duration: 0.2 }}
           >
             <div className="border-blue/20 flex items-center justify-between border-b pb-2 lg:pb-4">
-              <div className="flex items-center gap-1 lg:gap-2">
-                <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
-                  <img
-                    src={avatar}
-                    alt="Avatar"
-                    className="h-4 w-4 lg:h-5 lg:w-5"
-                  />
+              {currentView === "intro" ? (
+                <div className="flex items-center gap-1 lg:gap-2">
+                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
+                    <img
+                      src={avatar}
+                      alt="Avatar"
+                      className="h-4 w-4 lg:h-5 lg:w-5"
+                    />
+                  </div>
                 </div>
-                <h2 className="text-foreground font-medium italic lg:text-lg">
-                  {title}
-                </h2>
-              </div>
+              ) : /*===============================================
+                =          Back button for intro view           =
+                ===============================================*/
+
+              currentView === "chat" ? (
+                <div className="flex flex-1 items-center gap-1 lg:gap-2">
+                  {isCandidateMode && (
+                    <BackButton onClick={handleBackNavigation} />
+                  )}
+                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
+                    <img
+                      src={avatar}
+                      alt="Avatar"
+                      className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
+                    />
+                  </div>
+                  <h2 className="text-foreground font-medium italic lg:text-lg">
+                    {title}
+                  </h2>
+                </div>
+              ) : /*===============================================
+                =          Back button for settings view           =
+                ===============================================*/
+
+              currentView === "settings" ? (
+                <div className="flex flex-1 items-center">
+                  <BackButton onClick={handleBackNavigation} />
+                  <h2 className="text-foreground flex-grow text-center font-medium lg:text-lg">
+                    Settings
+                  </h2>
+                  <div className="w-6"></div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1 lg:gap-2">
+                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
+                    <img
+                      src={avatar}
+                      alt="Avatar"
+                      className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
+                    />
+                  </div>
+                  <h2 className="text-foreground font-medium italic lg:text-lg">
+                    {title}
+                  </h2>
+                </div>
+              )}
               <X
                 className="text-foreground hover:text-blue cursor-pointer"
                 onClick={toggleChat}
               />
             </div>
 
+            {/*===============================================
+              =          Intro view           =
+              ===============================================*/}
+
             {currentView === "intro" && (
-              <div className="flex flex-1 flex-col overflow-hidden">
-                <div className="flex-grow overflow-y-auto py-3 pr-1">
-                  <div className="mb-4 rounded-lg bg-[#242887] p-4 text-left text-white shadow-sm">
-                    <p className="text-md mb-3 text-center leading-relaxed font-normal sm:text-sm">
-                      As a career coach, I can optimize your profile, provide
-                      personal career guidance, and create value in your job
-                      search.
-                    </p>
-                    <button
-                      onClick={handleChatWithCoachClick}
-                      className="inline-flex w-full items-center justify-center rounded-md bg-white px-3 py-4 text-xs font-medium text-[#242887] shadow-sm transition-colors hover:bg-gray-50 sm:text-sm"
-                    >
-                      Chat with Coach
-                      <SendHorizontal className="ml-1.5 h-5 w-5 text-[#242887]" />
-                    </button>
-                  </div>
-
-                  <div className="mb-4 flex flex-wrap gap-1.5 sm:gap-2">
-                    {badgeCategories.map((category) => (
-                      <Badge
-                        key={category.key}
-                        variant={
-                          activeBadgeCategory === category.key
-                            ? "default"
-                            : "outline"
-                        }
-                        className={cn(
-                          "cursor-pointer px-3 py-1 text-[11px] whitespace-nowrap shadow-sm transition-colors sm:text-xs",
-                          activeBadgeCategory === category.key
-                            ? "bg-[#242887] text-white hover:bg-[#1c2065]"
-                            : "border-gray-300 bg-white text-gray-600 hover:bg-gray-100",
-                        )}
-                        onClick={() => handleBadgeClick(category.key)}
-                      >
-                        {category.label}
-                      </Badge>
-                    ))}
-                  </div>
-
-                  <div className="space-y-1 sm:space-y-1.5">
-                    {badgeCategories
-                      .find((cat) => cat.key === activeBadgeCategory)
-                      ?.content.map((item, index) => (
-                        <p
-                          key={`${activeBadgeCategory}-${index}`}
-                          onClick={() => handleQuestionClick(item)}
-                          className="cursor-pointer border-b border-gray-200 p-1.5 text-[11px] text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 sm:p-2 sm:text-xs"
-                        >
-                          {item}
-                        </p>
-                      ))}
-                  </div>
-                </div>
-                <div className="mt-auto w-full rounded-lg bg-[#242887] p-0.5 sm:p-1">
-                  <div className="flex w-full justify-evenly">
-                    <button
-                      onClick={() => handleBottomNavClick("chat")}
-                      className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-md p-1.5 text-white transition-colors duration-150 hover:bg-white/10 sm:p-2"
-                    >
-                      <MessageCircle className="h-7 w-7" />
-                      <span className="mt-0.5 text-[10px] font-medium sm:text-xs">
-                        Chat
-                      </span>
-                    </button>
-                    <button
-                      onClick={() => handleBottomNavClick("settings")}
-                      className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-md p-1.5 text-white transition-colors duration-150 hover:bg-white/10 sm:p-2"
-                    >
-                      <Settings className="h-7 w-7" />
-                      <span className="mt-0.5 text-[10px] font-medium sm:text-xs">
-                        Settings
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <ChatBoxIntroView
+                activeBadgeCategory={activeBadgeCategory}
+                onChatWithCoachClick={handleChatWithCoachClick}
+                onBadgeClick={handleBadgeClick}
+                onQuestionClick={handleQuestionClick}
+                onBottomNavClick={handleBottomNavClick}
+              />
             )}
+
+            {/*===============================================
+              =          Chat view           =
+              ===============================================*/}
 
             {currentView === "chat" && (
               <>
@@ -303,52 +242,11 @@ export default function ChatBox({
               </>
             )}
 
-            {currentView === "settings" && (
-              <div className="flex flex-1 flex-col py-3">
-                <div className="mb-3 flex items-center border-b border-gray-200 pb-2">
-                  <button
-                    onClick={() =>
-                      setCurrentView(isCandidateMode ? "intro" : "chat")
-                    }
-                    className="mr-2 rounded-md p-1 text-gray-600 hover:bg-gray-200"
-                    aria-label="Back"
-                  >
-                    <ArrowLeft className="h-5 w-5" />
-                  </button>
-                  <p className="text-md text-foreground flex-grow text-center font-semibold lg:text-lg">
-                    Settings
-                  </p>
-                  <div className="w-7"></div>
-                </div>
-                <div className="mt-2 flex-grow text-center text-sm text-gray-600">
-                  Settings content will go here.
-                </div>
-                <div className="mt-auto w-full rounded-lg bg-[#242887] p-0.5 sm:p-1">
-                  <div className="flex w-full justify-evenly">
-                    <button
-                      onClick={() => handleBottomNavClick("chat")}
-                      className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-md p-1.5 text-white transition-colors duration-150 hover:bg-white/10 sm:p-2"
-                    >
-                      <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5" />
-                      <span className="mt-0.5 text-[10px] font-medium sm:text-xs">
-                        Chat
-                      </span>
-                    </button>
-                    <button
-                      onClick={() => {
-                        /* Potentially stay on settings or go to intro */
-                      }}
-                      className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-md bg-white/5 p-1.5 text-white transition-colors duration-150 hover:bg-white/10 sm:p-2"
-                    >
-                      <Settings className="h-4 w-4 sm:h-5 sm:w-5" />
-                      <span className="mt-0.5 text-[10px] font-medium sm:text-xs">
-                        Settings
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+            {/*===============================================
+              =          Settings view           =
+              ===============================================*/}
+
+            {currentView === "settings" && <ChatBoxSettingsView />}
           </motion.div>
         )}
       </AnimatePresence>
