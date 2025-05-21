@@ -20,10 +20,19 @@ import {
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
-import { useEffect, useRef } from "react";
-import { toast } from "sonner";
-import { isUserRecentlyJoined } from "~/utils/userUtils";
+
+import { useEffect, useRef, useState } from "react";
+import { isUserRecentlyJoined } from "~/db/models/User";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -214,46 +223,67 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const { completionPercentage = 0, hasPersonalVideo } =
     useProfileCompleteness(currentCandidate);
 
-  const toastShownRef = useRef(false);
-  const videoToastShownRef = useRef(false);
+  // Dialog state
+  const [welcomeDialogOpen, setWelcomeDialogOpen] = useState(false);
+  const [videoDialogOpen, setVideoDialogOpen] = useState(false);
 
-  // Welcome toast on sign in
+  const dialogShownRef = useRef(false);
+  const videoDialogShownRef = useRef(false);
+
+  // Show welcome dialog on sign in
   useEffect(() => {
     if (
       signedIn &&
       currentUser?.role === "candidate" &&
-      !toastShownRef.current
+      !dialogShownRef.current
     ) {
-      toast.info(`Welcome back, ${currentUser.firstName}!`, {
-        description: (
-          <>
-            <br /> Your profile is <b>{completionPercentage}%</b> completed.{" "}
-            <br />
-            Get your completed badge now and stand out!
-            <br /> <br />
-            Need help? Mascot is here to assist you.
-            <br />
-          </>
-        ),
-        duration: 100000,
-        style: {
-          backgroundColor: "#ffffff",
-          color: "#000000",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          border: "1px solid #242887",
-        },
-        icon: "🎉",
-        action: (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "8px",
-              marginTop: "16px",
-            }}
-          >
+      setWelcomeDialogOpen(true);
+      dialogShownRef.current = true;
+
+      const params = new URLSearchParams(searchParams);
+      params.delete("signedIn");
+      window.history.replaceState(
+        {},
+        "",
+        `${window.location.pathname}?${params}`,
+      );
+    }
+  }, [signedIn, currentUser, searchParams, completionPercentage]);
+
+  // Show video dialog if missing personal video
+  useEffect(() => {
+    if (
+      currentUser?.role === "candidate" &&
+      !hasPersonalVideo &&
+      !videoDialogShownRef.current &&
+      !searchParams.has("signedIn")
+    ) {
+      setVideoDialogOpen(true);
+      videoDialogShownRef.current = true;
+    }
+  }, [currentUser, hasPersonalVideo, searchParams]);
+
+  return (
+    <main>
+      {/* Welcome Dialog */}
+      <Dialog open={welcomeDialogOpen} onOpenChange={setWelcomeDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              🎉 Welcome back, {currentUser?.firstName}!
+            </DialogTitle>
+            <DialogDescription>
+              <div style={{ marginTop: 8 }}>
+                Your profile is <b>{completionPercentage}%</b> completed.
+                <br />
+                Get your completed badge now and stand out!
+                <br />
+                <br />
+                Need help? Mascot is here to assist you.
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
             <button
               style={{
                 backgroundColor: "#242887",
@@ -269,58 +299,36 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             >
               Continue with Mascot
             </button>
-          </div>
-        ),
-      });
+            <DialogClose asChild>
+              <button
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#242887",
+                  cursor: "pointer",
+                  marginLeft: 8,
+                }}
+              >
+                Close
+              </button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-      toastShownRef.current = true;
-
-      const params = new URLSearchParams(searchParams);
-      params.delete("signedIn");
-      window.history.replaceState(
-        {},
-        "",
-        `${window.location.pathname}?${params}`,
-      );
-    }
-  }, [signedIn, currentUser, searchParams, completionPercentage]);
-
-  // Toast for missing personal video
-  useEffect(() => {
-    if (
-      currentUser?.role === "candidate" &&
-      !hasPersonalVideo &&
-      !videoToastShownRef.current &&
-      !searchParams.has("signedIn")
-    ) {
-      toast.info("Add a personal video to your profile!", {
-        description: (
-          <>
-            <br />
-            Stand out to recruiters by uploading a short introduction video and
-            receive the video badge.
-            <br />
-          </>
-        ),
-        duration: 15000,
-        style: {
-          backgroundColor: "#ffffff",
-          color: "#000000",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          border: "1px solid #242887",
-        },
-        icon: "🎥",
-        action: (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "8px",
-              marginTop: "16px",
-            }}
-          >
+      {/* Video Dialog */}
+      <Dialog open={videoDialogOpen} onOpenChange={setVideoDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>🎥 Add a personal video to your profile!</DialogTitle>
+            <DialogDescription>
+              <div style={{ marginTop: 8 }}>
+                Stand out to recruiters by uploading a short introduction video
+                and receive the video badge.
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
             <button
               style={{
                 backgroundColor: "#242887",
@@ -336,15 +344,23 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             >
               Add Video
             </button>
-          </div>
-        ),
-      });
-      videoToastShownRef.current = true;
-    }
-  }, [currentUser, hasPersonalVideo, searchParams]);
+            <DialogClose asChild>
+              <button
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#242887",
+                  cursor: "pointer",
+                  marginLeft: 8,
+                }}
+              >
+                Close
+              </button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-  return (
-    <main>
       {!currentUser && <Hero />}
       <div
         className={`${
