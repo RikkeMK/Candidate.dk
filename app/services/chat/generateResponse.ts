@@ -32,6 +32,9 @@ export async function generateResponse({ message }: { message?: string }) {
   )[] = [{ role: "system", content: systemPrompt }];
 
   // Get response from Mistral
+  // Wait 1 seconds before sending request
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
   const response = await mistral.chat.parse({
     model: "mistral-small-latest",
     messages: messages,
@@ -57,11 +60,11 @@ async function getEmbedding(query: string) {
       inputs: query,
     });
 
-    if (!response.data[0].embedding) {
+    if (!response.data?.[0].embedding) {
       throw new Error("Could not embed the query");
     }
 
-    return response.data[0].embedding;
+    return response.data?.[0].embedding;
   } catch (error) {
     console.error("Error getting embedding:", error);
     throw new Error("Failed to get embedding");
@@ -74,10 +77,16 @@ async function findSimilarCandidates(embedding: number[]) {
       {
         $vectorSearch: {
           queryVector: embedding,
-          path: "description_embedding",
+          path: "embeddings",
           numCandidates: 50,
           limit: 3,
-          index: "cadidateDescriptionIndex",
+          index: "embeddingsIndex",
+        },
+      },
+      {
+        $match: {
+          visible: true,
+          blocked: false,
         },
       },
       {
@@ -108,6 +117,7 @@ async function findSimilarCandidates(embedding: number[]) {
           firstName: "$user.firstName",
           lastName: "$user.lastName",
           education: "$education.title",
+          avatar: "$user.avatar",
         },
       },
     ]);

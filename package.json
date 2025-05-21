@@ -51,6 +51,7 @@
     "isbot": "^5.1.27",
     "lucide-react": "^0.479.0",
     "mongoose": "^8.14.2",
+    "motion": "^12.11.3",
     "react": "^19.1.0",
     "react-day-picker": "^8.10.1",
     "react-dom": "^19.1.0",

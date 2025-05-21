@@ -16,11 +16,7 @@ export async function action({ request }: Route.ActionArgs) {
       message,
     });
 
-    console.log("Response from Mistral:", response);
-
-    return {
-      data: response,
-    };
+    return response;
   } catch (error) {
     console.error("Error generating response:", error);
     return {
