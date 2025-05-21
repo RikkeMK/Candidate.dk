@@ -253,7 +253,6 @@ export async function getUserData(request: Request): Promise<UserData | null> {
       lastActive: now,
     });
     userActivityCache.set(userId, now);
-    console.log("User last active time updated");
   }
   // THROTTLE END
 
