@@ -47,7 +47,7 @@ export async function getMistralChatCompletion(
   };
 
   // Check if user is a candidate
-  if (!userData || userData.role?.toLowerCase() !== "candidate") {
+  if (userData.role?.toLowerCase() !== "candidate") {
     return {
       message: "Sorry, I'm only available to candidates.",
     };
