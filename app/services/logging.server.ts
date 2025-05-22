@@ -97,7 +97,7 @@ export async function createStatSnapshot() {
       recruiters: recruiters,
       educations: educationsProcessed,
     });
-    console.log("attempting to create databse snapshot...");
+    console.log("attempting to create database snapshot...");
     console.log("snapshot time: " + newSnapshot.time);
   } catch (error) {
     console.error(error);
