@@ -38,7 +38,6 @@ export default function PersonalDetails({
   editable = false,
   viewMode = "public",
   isAuthenticated = true,
-
 }: PersonalDetailsProps) {
   // Determine if the current user is the owner of the profile
   const isOwner = viewMode === "owner";
