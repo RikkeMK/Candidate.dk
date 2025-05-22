@@ -58,8 +58,8 @@ export async function getMistralChatCompletion(
   let candidateInfo = "";
   if (candidate) {
     candidateInfo += `Candidate profile:\n`;
-    if (candidate.education)
-      candidateInfo += `- Education: ${candidate.education}\n`;
+    if (candidate.educationId)
+      candidateInfo += `- Education: ${candidate.educationId.title ?? "N/A"}\n`;
     if (candidate.skills && candidate.skills.length)
       candidateInfo += `- Skills: ${candidate.skills.map((skill) => skill.title).join(", ")}\n`;
     if (candidate.programs && candidate.programs.length)
