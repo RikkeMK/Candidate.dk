@@ -2,7 +2,19 @@ import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import type { EducationType } from "~/db/models/Education";
 import Recruiter from "~/db/models/Recruiter";
 import Snapshots from "~/db/models/Snapshots";
+import cron from "node-cron";
 
+// CRON SETUP
+
+export async function startCron() {
+  console.log("starting cron logging...");
+  // "0 0 * * 0" = once per week for prod / "* * * * *" = once per min, for testing
+  const logging = cron.schedule("0 0 * * 0", function () {
+    createStatSnapshot();
+  });
+}
+
+// SNAPSHOTTING SCRIPT
 export async function createStatSnapshot() {
   // get all users from the database
   const fetchedCandidates = await Candidate.find()
@@ -85,6 +97,8 @@ export async function createStatSnapshot() {
       recruiters: recruiters,
       educations: educationsProcessed,
     });
+    console.log("attempting to create databse snapshot...");
+    console.log("snapshot time: " + newSnapshot.time);
   } catch (error) {
     console.error(error);
   }
