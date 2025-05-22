@@ -7,8 +7,6 @@ import { isbot } from "isbot";
 import type { RenderToPipeableStreamOptions } from "react-dom/server";
 import { renderToPipeableStream } from "react-dom/server";
 import connectDb from "./db/database.server";
-import seedDatabase from "./db/seedDatabase.server";
-import { startCron } from "./services/logging.server";
 
 connectDb();
 // Uncomment this line to seed the database, but beware of top-level await
