@@ -14,6 +14,7 @@ export async function action({ request }: Route.ActionArgs) {
   try {
     const response = await generateResponse({
       message,
+      request,
     });
 
     return response;
