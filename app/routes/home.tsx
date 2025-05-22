@@ -149,12 +149,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   let filteredCandidates = [...candidates];
 
-  if (showNewOnly) {
-    filteredCandidates = candidates.filter((candidate) => {
-      return isUserRecentlyJoined(candidate.userId?.createdAt);
-    });
-  }
-
   if (isAnonymous && filteredCandidates.length > 1) {
     for (let i = filteredCandidates.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
