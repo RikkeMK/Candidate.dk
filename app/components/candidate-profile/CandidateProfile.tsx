@@ -146,10 +146,13 @@ export default function CandidateProfile({
             city={candidate?.city}
             postalCode={candidate?.postalCode}
             portfolioLink={candidate?.portfolioLink}
+            contactEmail={candidate.contactEmail}
+            email={candidate?.userId?.email}
             externalLinks={candidate?.externalLinks}
             editable={isOwner}
             avatar={candidate?.userId?.avatar ?? undefined}
             viewMode={viewMode}
+            isAuthenticated={!!currentUser}
           />
         </div>
 
@@ -252,10 +255,13 @@ export default function CandidateProfile({
               city={candidate?.city}
               postalCode={candidate?.postalCode}
               portfolioLink={candidate?.portfolioLink}
+              contactEmail={candidate.contactEmail}
+              email={candidate?.userId?.email}
               externalLinks={candidate?.externalLinks}
               editable={isOwner}
               avatar={candidate?.userId?.avatar}
               viewMode={viewMode}
+              isAuthenticated={!!currentUser}
             />
           </div>
           {isOwner && (

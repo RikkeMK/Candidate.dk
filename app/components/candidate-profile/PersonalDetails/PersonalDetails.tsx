@@ -8,32 +8,40 @@ interface PersonalDetailsProps {
   avatar?: string;
   firstName?: string;
   lastName?: string;
+  email?: string;
   education?: string;
   languages?: string[];
   age?: number | null;
   city?: string | null;
   postalCode?: string | null;
   portfolioLink?: string | null;
+  contactEmail?: string | null;
   externalLinks?: string[];
   editable?: boolean;
   viewMode?: "public" | "owner";
+  isAuthenticated?: boolean;
 }
 
 export default function PersonalDetails({
   avatar,
   firstName,
   lastName,
+  email,
   education,
   languages,
   age,
   city,
   postalCode,
   portfolioLink,
+  contactEmail,
   externalLinks = [],
   editable = false,
   viewMode = "public",
+  isAuthenticated = true,
 }: PersonalDetailsProps) {
   const isOwner = viewMode === "owner";
+  const showContactButton = contactEmail && (isAuthenticated || isOwner);
+
   return (
     <div className="relative pt-20">
       <Card className="relative px-6 pt-20 pb-6 text-center">
@@ -69,6 +77,23 @@ export default function PersonalDetails({
                 Portfolio
               </a>
             </Button>
+          )}
+
+          {(isAuthenticated || isOwner) && (contactEmail || email) && (
+            <Button asChild className="mt-4 mb-2">
+              <a
+                href={`mailto:${contactEmail || email}`}
+                rel="noopener noreferrer"
+              >
+                Contact
+              </a>
+            </Button>
+          )}
+
+          {contactEmail && !showContactButton && (
+            <div className="mt-4 mb-2 text-sm text-gray-500">
+              Sign in to contact this candidate
+            </div>
           )}
 
           <div className="mt-3 w-full space-y-2">
