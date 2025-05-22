@@ -15,8 +15,6 @@ connectDb();
 // errors when deploying:
 // await seedDatabase();
 
-startCron();
-
 export const streamTimeout = 5_000;
 
 export default function handleRequest(
