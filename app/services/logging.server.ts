@@ -8,8 +8,8 @@ import cron from "node-cron";
 
 export async function startCron() {
   console.log("starting cron logging...");
-  // "0 0 * * 0" = once per week for prod / "* * * * *" = once per min, for testing
-  const logging = cron.schedule("0 0 * * 0", function () {
+  // "0 0 * * *" = once per day for prod / "* * * * *" = once per min, for testing
+  const logging = cron.schedule("0 0 * * *", function () {
     createStatSnapshot();
   });
 }
