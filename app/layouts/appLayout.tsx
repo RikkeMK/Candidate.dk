@@ -88,12 +88,14 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 {message.candidates && message.candidates.length > 0 && (
                   <div className="mt-2 pt-2">
                     {message.candidates.map((candidate) => {
-                      console.log("Rendering candidate in chat:", {
-                        _id: candidate._id,
-                        isBookmarked: candidate.isBookmarked,
-                        firstName: candidate.firstName,
-                        lastName: candidate.lastName,
-                      });
+                      if (process.env.NODE_ENV === "development") {
+                        console.log("Rendering candidate in chat:", {
+                          _id: candidate._id,
+                          isBookmarked: candidate.isBookmarked,
+                          firstName: candidate.firstName,
+                          lastName: candidate.lastName,
+                        });
+                      }
                       return (
                         <div
                           className="border-blue/20 relative mb-2 flex items-center gap-2 rounded border bg-white p-2 text-xs"
@@ -108,7 +110,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                           <Link
                             to={`/candidates/${objectIdToString(candidate._id)}`}
                             className="flex flex-1 items-center gap-2"
-                            tabIndex={-1} // so the link doesn't get focus when tabbing to the button
+                            aria-hidden="true" // hides the link from assistive technologies while keeping it in the DOM
                           >
                             {candidate.avatar ? (
                               <img
