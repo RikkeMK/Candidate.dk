@@ -1,4 +1,3 @@
-// Dashboard.tsx
 import {
   ChartContainer,
   ChartTooltip,
@@ -18,234 +17,124 @@ import {
   PieChart,
   Pie,
   Cell,
-  AreaChart,
-  Area,
-  RadarChart,
-  Radar,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  RadialBarChart,
-  RadialBar,
-  ComposedChart,
-  ScatterChart,
-  Scatter,
-  ZAxis,
-  Tooltip,
-  Legend,
 } from "recharts";
 
-const lineData = [
-  { name: "Januar", salg: 400 },
-  { name: "Februar", salg: 300 },
-  { name: "Marts", salg: 500 },
+import { PieChartCom } from "app/components/ui/charts/pie-chart";
+import { BarChartCom } from "app/components/ui/charts/bar-chart";
+import { AreaChartStackedCom } from "app/components/ui/charts/area-chart-staked";
+import { BarChartHzCom } from "app/components/ui/charts/bar-chart-label";
+
+import { Card, CardContent } from "app/components/ui/card";
+
+// --- MOCK DATA ---
+const userActivityData = [
+  { uge: "Uge 16", recruiter: 12, candidate: 20 },
+  { uge: "Uge 17", recruiter: 15, candidate: 23 },
+  { uge: "Uge 18", recruiter: 10, candidate: 18 },
+  { uge: "Uge 19", recruiter: 18, candidate: 26 },
+  { uge: "Uge 20", recruiter: 22, candidate: 31 },
+  { uge: "Uge 21", recruiter: 25, candidate: 28 },
 ];
 
-const barData = [
-  { måned: "Januar", omsætning: 12000, udgifter: 8000 },
-  { måned: "Februar", omsætning: 15000, udgifter: 9500 },
-  { måned: "Marts", omsætning: 17000, udgifter: 11000 },
+const visibilityData = [
+  { status: "Synlig", antal: 68 },
+  { status: "Skjult", antal: 12 },
 ];
 
-const pieData = [
-  { kategori: "Salg", værdi: 45000 },
-  { kategori: "Marketing", værdi: 15000 },
-  { kategori: "Support", værdi: 8000 },
+const praktikStatusData = [
+  { uddannelse: "Webudvikling", iPraktik: 15, ikkeIPraktik: 10 },
+  { uddannelse: "Multimediedesign", iPraktik: 22, ikkeIPraktik: 5 },
+  { uddannelse: "Digital Koncept", iPraktik: 8, ikkeIPraktik: 6 },
 ];
 
-const areaData = [
-  { måned: "Jan", trafik: 200, mobil: 120 },
-  { måned: "Feb", trafik: 300, mobil: 180 },
-  { måned: "Mar", trafik: 250, mobil: 160 },
+const uddannelsesFordeling = [
+  { navn: "Multimediedesign", antal: 40 },
+  { navn: "Webudvikling", antal: 25 },
+  { navn: "Digital Koncept", antal: 18 },
 ];
 
-const radarData = [
-  { emne: "UX", score: 120 },
-  { emne: "UI", score: 98 },
-  { emne: "Performance", score: 86 },
-  { emne: "Accessibility", score: 99 },
-  { emne: "SEO", score: 85 },
+const top10Kandidater = [
+  { navn: "Fatima K.", visninger: 72 },
+  { navn: "Jonas M.", visninger: 65 },
+  { navn: "Lukas H.", visninger: 60 },
+  { navn: "Amina B.", visninger: 57 },
+  { navn: "Sebastian J.", visninger: 54 },
+  { navn: "Clara T.", visninger: 51 },
+  { navn: "Mads F.", visninger: 48 },
+  { navn: "Emilie R.", visninger: 45 },
+  { navn: "Noah L.", visninger: 41 },
+  { navn: "Laura W.", visninger: 39 },
 ];
 
-const radialBarData = [
-  { name: "Mål 1", uv: 31 },
-  { name: "Mål 2", uv: 78 },
-  { name: "Mål 3", uv: 45 },
+const populæreSøgeord = [
+  "React",
+  "UX",
+  "Figma",
+  "JavaScript",
+  "Frontend",
+  "Webflow",
+  "Design",
+  "TypeScript",
+  "Illustrator",
+  "HTML/CSS",
 ];
 
-const composedData = [
-  { name: "Uge 1", salg: 400, omkostninger: 240, total: 240 },
-  { name: "Uge 2", salg: 300, omkostninger: 139, total: 221 },
-  { name: "Uge 3", salg: 200, omkostninger: 980, total: 229 },
+const populæreSkills = [
+  "Teamwork",
+  "JavaScript",
+  "React",
+  "Photoshop",
+  "Accessibility",
+  "Figma",
+  "Node.js",
+  "Tailwind",
+  "Next.js",
+  "Kommunikation",
 ];
 
-const scatterData = [
-  { x: 100, y: 200, z: 200 },
-  { x: 120, y: 100, z: 260 },
-  { x: 170, y: 300, z: 400 },
+const praktikFund = [
+  { kanal: "Candidate.dk", antal: 35 },
+  { kanal: "Ansøgning", antal: 28 },
+  { kanal: "Andet", antal: 9 },
 ];
 
 const chartConfig = {
-  salg: { label: "Salg", color: "#3b82f6" },
-  omsætning: { label: "Omsætning", color: "#10b981" },
-  udgifter: { label: "Udgifter", color: "#ef4444" },
-  trafik: { label: "Trafik", color: "#6366f1" },
-  mobil: { label: "Mobil", color: "#06b6d4" },
-  score: { label: "Score", color: "#f59e0b" },
-  total: { label: "Total", color: "#a855f7" },
-  Salg: { label: "Salg", color: "#3b82f6" },
-  Marketing: { label: "Marketing", color: "#f59e0b" },
-  Support: { label: "Support", color: "#6366f1" },
+  recruiter: { label: "Recruiter", color: "#f59e0b" },
+  candidate: { label: "Candidate", color: "#10b981" },
+  Synlig: { label: "Synlig", color: "#3b82f6" },
+  Skjult: { label: "Skjult", color: "#ef4444" },
+  "I Praktik": { label: "I Praktik", color: "#10b981" },
+  "Ikke i Praktik": { label: "Ikke i Praktik", color: "#f87171" },
+  Multimediedesign: { label: "Multimediedesign", color: "#6366f1" },
+  Webudvikling: { label: "Webudvikling", color: "#3b82f6" },
+  "Digital Koncept": { label: "Digital Koncept", color: "#f59e0b" },
+  "Candidate.dk": { label: "Candidate.dk", color: "#10b981" },
+  Ansøgning: { label: "Ansøgning", color: "#6366f1" },
+  Andet: { label: "Andet", color: "#f43f5e" },
 };
 
 export default function Dashboard() {
+  const totalActiveUsers = userActivityData.reduce(
+    (sum, row) => sum + row.recruiter + row.candidate,
+    0,
+  );
+  const totalInPraktik = praktikStatusData.reduce(
+    (sum, row) => sum + row.iPraktik,
+    0,
+  );
+  const totalViews = top10Kandidater.reduce(
+    (sum, row) => sum + row.visninger,
+    0,
+  );
+
   return (
-    <main className="grid gap-8 p-8 md:grid-cols-2 lg:grid-cols-3">
-      {/* Line Chart */}
-      <ChartContainer config={chartConfig}>
-        <LineChart data={lineData}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="name" />
-          <YAxis />
-          <ChartTooltip content={<ChartTooltipContent />} />
-          <ChartLegend content={<ChartLegendContent />} />
-          <Line type="monotone" dataKey="salg" stroke="var(--color-salg)" />
-        </LineChart>
-      </ChartContainer>
-
-      {/* Bar Chart */}
-      <ChartContainer config={chartConfig}>
-        <BarChart data={barData}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="måned" />
-          <YAxis />
-          <ChartTooltip content={<ChartTooltipContent />} />
-          <ChartLegend content={<ChartLegendContent />} />
-          <Bar dataKey="omsætning" fill="var(--color-omsætning)" />
-          <Bar dataKey="udgifter" fill="var(--color-udgifter)" />
-        </BarChart>
-      </ChartContainer>
-
-      {/* Pie Chart */}
-      <ChartContainer config={chartConfig}>
-        <PieChart>
-          <ChartTooltip content={<ChartTooltipContent nameKey="kategori" />} />
-          <ChartLegend content={<ChartLegendContent nameKey="kategori" />} />
-          <Pie
-            data={pieData}
-            dataKey="værdi"
-            nameKey="kategori"
-            cx="50%"
-            cy="50%"
-            outerRadius={80}
-          >
-            {pieData.map((entry, index) => (
-              <Cell key={index} fill={`var(--color-${entry.kategori})`} />
-            ))}
-          </Pie>
-        </PieChart>
-      </ChartContainer>
-
-      {/* Area Chart */}
-      <ChartContainer config={chartConfig}>
-        <AreaChart data={areaData}>
-          <XAxis dataKey="måned" />
-          <YAxis />
-          <CartesianGrid strokeDasharray="3 3" />
-          <ChartTooltip content={<ChartTooltipContent />} />
-          <ChartLegend content={<ChartLegendContent />} />
-          <Area
-            type="monotone"
-            dataKey="trafik"
-            stroke="var(--color-trafik)"
-            fill="var(--color-trafik)"
-          />
-          <Area
-            type="monotone"
-            dataKey="mobil"
-            stroke="var(--color-mobil)"
-            fill="var(--color-mobil)"
-          />
-        </AreaChart>
-      </ChartContainer>
-
-      {/* Radar Chart */}
-      <ChartContainer config={chartConfig}>
-        <RadarChart data={radarData}>
-          <PolarGrid />
-          <PolarAngleAxis dataKey="emne" />
-          <PolarRadiusAxis />
-          <Radar
-            dataKey="score"
-            stroke="var(--color-score)"
-            fill="var(--color-score)"
-            fillOpacity={0.6}
-          />
-          <ChartLegend content={<ChartLegendContent nameKey="emne" />} />
-        </RadarChart>
-      </ChartContainer>
-
-      {/* RadialBar Chart */}
-      <ChartContainer config={chartConfig}>
-        <RadialBarChart
-          width={250}
-          height={250}
-          innerRadius="30%"
-          outerRadius="80%"
-          data={radialBarData}
-          startAngle={180}
-          endAngle={0}
-        >
-          <RadialBar
-            minAngle={15}
-            label={{ position: "insideStart", fill: "#fff" }}
-            background
-            dataKey="uv"
-          />
-          <Legend
-            iconSize={10}
-            layout="vertical"
-            verticalAlign="middle"
-            wrapperStyle={{ right: 0 }}
-          />
-          <Tooltip />
-        </RadialBarChart>
-      </ChartContainer>
-
-      {/* Composed Chart */}
-      <ChartContainer config={chartConfig}>
-        <ComposedChart data={composedData}>
-          <CartesianGrid stroke="#f5f5f5" />
-          <XAxis dataKey="name" />
-          <YAxis />
-          <ChartTooltip content={<ChartTooltipContent />} />
-          <ChartLegend content={<ChartLegendContent />} />
-          <Area
-            type="monotone"
-            dataKey="omkostninger"
-            fill="var(--color-udgifter)"
-            stroke="var(--color-udgifter)"
-          />
-          <Bar dataKey="total" barSize={20} fill="var(--color-total)" />
-          <Line type="monotone" dataKey="salg" stroke="var(--color-salg)" />
-        </ComposedChart>
-      </ChartContainer>
-
-      {/* Scatter Chart */}
-      <ChartContainer config={chartConfig}>
-        <ScatterChart width={300} height={200}>
-          <CartesianGrid />
-          <XAxis type="number" dataKey="x" name="Omkostning" />
-          <YAxis type="number" dataKey="y" name="Indtjening" />
-          <ZAxis type="number" dataKey="z" range={[60, 400]} />
-          <Tooltip cursor={{ strokeDasharray: "3 3" }} />
-          <Scatter
-            name="Data points"
-            data={scatterData}
-            fill="var(--color-salg)"
-          />
-        </ScatterChart>
-      </ChartContainer>
-    </main>
+    <>
+      <main className="flex flex-col gap-4 p-4">
+        <PieChartCom />
+        <BarChartCom />
+        <AreaChartStackedCom />
+        <BarChartHzCom />
+      </main>
+    </>
   );
 }

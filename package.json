@@ -57,6 +57,7 @@
     "react-dom": "^19.1.0",
     "react-email": "^4.0.11",
     "react-router": "^7.6.0",
+    "recharts": "^2.15.3",
     "remix-auth": "^4.2.0",
     "remix-auth-form": "^3.0.0",
     "remix-auth-linkedin-next": "^3.0.0",
