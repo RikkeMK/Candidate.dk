@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { LoaderCircle } from "lucide-react";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import Candidate from "~/db/models/Candidate";
+import Language from "~/db/models/Language";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import { requireCandidate } from "~/services/auth.server";
 import { Outlet, redirect } from "react-router";
@@ -38,6 +39,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!candidate) {
     return redirect("/onboarding/candidate-info");
   }
+
+  // Fetch all languages from database
+  const allLanguages = await Language.find().lean();
 
   // Get all candidate IDs with matching skills, sorted by most skills in common
   const candidateSkillIds = candidate.skills.map((skill) => skill._id);
@@ -76,7 +80,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       candidateIds.findIndex((id) => id.equals(b._id)),
   );
 
-  return { candidate, similarCandidates };
+  return { candidate, similarCandidates, allLanguages };
 }
 
 export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
@@ -113,6 +117,7 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         action="/my-profile"
         fetcher={fetcher}
         setMessages={setMessages}
+        allLanguages={loaderData.allLanguages}
       >
         {/* Render messages directly here */}
         {messages.map((message, index) =>

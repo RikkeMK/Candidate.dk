@@ -25,6 +25,7 @@ export default function ChatBox({
   isCandidateMode = false,
   fetcher,
   setMessages,
+  allLanguages = [],
 }: {
   title?: string;
   avatar?: string;
@@ -34,6 +35,7 @@ export default function ChatBox({
   isCandidateMode?: boolean;
   fetcher?: any;
   setMessages?: Function;
+  allLanguages?: LanguageType[];
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -246,7 +248,9 @@ export default function ChatBox({
               =          Settings view           =
               ===============================================*/}
 
-            {currentView === "settings" && <ChatBoxSettingsView />}
+            {currentView === "settings" && (
+              <ChatBoxSettingsView allLanguages={allLanguages} />
+            )}
           </motion.div>
         )}
       </AnimatePresence>
