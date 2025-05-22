@@ -73,6 +73,7 @@ const candidateSchema = new mongoose.Schema(
       type: String,
       trim: true,
       lowercase: true,
+      match: [/@/, "Please provide a valid email address containing '@'."],
     },
     seeking: {
       type: String,
