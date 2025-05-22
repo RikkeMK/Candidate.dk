@@ -6,6 +6,7 @@ import Candidate from "~/db/models/Candidate";
 import Education from "~/db/models/Education";
 import Skill from "~/db/models/Skill";
 import Program from "~/db/models/Program";
+import User from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
 import type { UserType } from "~/db/models/User";
 import type { SkillType } from "~/db/models/Skill";
@@ -22,7 +23,6 @@ import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
 
 import { useEffect, useRef, useState } from "react";
-import { isUserRecentlyJoined } from "~/utils/userUtils";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
 import {
   Dialog,
@@ -103,11 +103,43 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     query.educationId = { $in: educationsParams };
   }
 
+  // Handle newOnly filter at database level (for non-search queries)
+  if (showNewOnly && !q) {
+    const recentThreshold = new Date();
+    recentThreshold.setDate(recentThreshold.getDate() - 7);
+
+    const recentUsers = await User.find({
+      createdAt: { $gte: recentThreshold },
+    })
+      .select("_id")
+      .lean();
+
+    const recentUserIds = recentUsers.map((user) => user._id);
+    query.userId = { $in: recentUserIds };
+  }
+
   // --- Search Query Handling ---
   const getMatchingIdsBySearch = async (searchTerm: string | null) => {
     if (!searchTerm) return null;
     try {
-      const allCandidates = await Candidate.find({})
+      // Handle newOnly filter for search queries
+      let searchQuery: any = {};
+
+      if (showNewOnly) {
+        const recentThreshold = new Date();
+        recentThreshold.setDate(recentThreshold.getDate() - 7);
+
+        const recentUsers = await User.find({
+          createdAt: { $gte: recentThreshold },
+        })
+          .select("_id")
+          .lean();
+
+        const recentUserIds = recentUsers.map((user) => user._id);
+        searchQuery.userId = { $in: recentUserIds };
+      }
+
+      const allCandidates = await Candidate.find(searchQuery)
         .populate<{ userId: UserType }>("userId")
         .lean();
 
