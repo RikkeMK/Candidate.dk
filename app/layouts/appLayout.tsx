@@ -106,6 +106,11 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                             isBookmarked={candidate.isBookmarked ?? false}
                             candidateName={`${candidate.firstName} ${candidate.lastName}`}
                             className="absolute top-2 right-2 z-10"
+                            aria-label={
+                              candidate.isBookmarked
+                                ? `Remove ${candidate.firstName} ${candidate.lastName} from bookmarks`
+                                : `Bookmark ${candidate.firstName} ${candidate.lastName}`
+                            }
                           />
                           <Link
                             to={`/candidates/${objectIdToString(candidate._id)}`}
