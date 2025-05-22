@@ -87,62 +87,52 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
 
                 {message.candidates && message.candidates.length > 0 && (
                   <div className="mt-2 pt-2">
-                    {message.candidates.map((candidate) => {
-                      if (process.env.NODE_ENV === "development") {
-                        console.log("Rendering candidate in chat:", {
-                          _id: candidate._id,
-                          isBookmarked: candidate.isBookmarked,
-                          firstName: candidate.firstName,
-                          lastName: candidate.lastName,
-                        });
-                      }
-                      return (
-                        <div
-                          className="border-blue/20 relative mb-2 flex items-center gap-2 rounded border bg-white p-2 text-xs"
-                          key={objectIdToString(candidate._id)}
+                    {message.candidates.map((candidate) => (
+                      <div
+                        className="border-blue/20 relative mb-2 flex items-center gap-2 rounded border bg-white p-2 text-xs"
+                        key={objectIdToString(candidate._id)}
+                      >
+                        <BookmarkButton
+                          candidateId={objectIdToString(candidate._id)}
+                          isBookmarked={candidate.isBookmarked ?? false}
+                          candidateName={`${candidate.firstName} ${candidate.lastName}`}
+                          className="absolute top-2 right-2 z-10"
+                          aria-label={
+                            candidate.isBookmarked
+                              ? `Remove ${candidate.firstName} ${candidate.lastName} from bookmarks`
+                              : `Bookmark ${candidate.firstName} ${candidate.lastName}`
+                          }
+                        />
+                        <Link
+                          to={`/candidates/${objectIdToString(candidate._id)}`}
+                          className="flex flex-1 items-center gap-2"
+                          aria-hidden="true"
                         >
-                          <BookmarkButton
-                            candidateId={objectIdToString(candidate._id)}
-                            isBookmarked={candidate.isBookmarked ?? false}
-                            candidateName={`${candidate.firstName} ${candidate.lastName}`}
-                            className="absolute top-2 right-2 z-10"
-                            aria-label={
-                              candidate.isBookmarked
-                                ? `Remove ${candidate.firstName} ${candidate.lastName} from bookmarks`
-                                : `Bookmark ${candidate.firstName} ${candidate.lastName}`
-                            }
-                          />
-                          <Link
-                            to={`/candidates/${objectIdToString(candidate._id)}`}
-                            className="flex flex-1 items-center gap-2"
-                            aria-hidden="true" // hides the link from assistive technologies while keeping it in the DOM
-                          >
-                            {candidate.avatar ? (
-                              <img
-                                src={candidate.avatar}
-                                alt={`${candidate.firstName} ${candidate.lastName}`}
-                                className="h-8 w-8 rounded-full object-cover"
-                              />
-                            ) : (
-                              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-black">
-                                <p className="text-sm text-white">
-                                  {candidate.firstName[0]}
-                                  {candidate.lastName[0]}
-                                </p>
-                              </div>
-                            )}
-                            <div>
-                              <p className="text-sm font-semibold">
-                                {candidate.firstName} {candidate.lastName}
-                              </p>
-                              <p className="text-black/50">
-                                {candidate.education}
+                          {candidate.avatar ? (
+                            <img
+                              src={candidate.avatar}
+                              alt={`${candidate.firstName} ${candidate.lastName}`}
+                              className="h-8 w-8 rounded-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-black">
+                              <p className="text-sm text-white">
+                                {candidate.firstName[0]}
+                                {candidate.lastName[0]}
                               </p>
                             </div>
-                          </Link>
-                        </div>
-                      );
-                    })}
+                          )}
+                          <div>
+                            <p className="text-sm font-semibold">
+                              {candidate.firstName} {candidate.lastName}
+                            </p>
+                            <p className="text-black/50">
+                              {candidate.education}
+                            </p>
+                          </div>
+                        </Link>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
