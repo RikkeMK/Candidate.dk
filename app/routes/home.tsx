@@ -11,10 +11,28 @@ import type { UserType } from "~/db/models/User";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import FilterSidebar from "~/components/FilterSidebar";
-import { Link, useNavigation, useSearchParams } from "react-router";
+import {
+  Link,
+  useNavigate,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
+
+import { useEffect, useRef, useState } from "react";
+import { isUserRecentlyJoined } from "~/utils/userUtils";
+import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -27,10 +45,6 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-/*===============================================
-=          Home page Loader (Full Filtering)   =
-===============================================*/
-
 export async function loader({ params, request }: Route.LoaderArgs) {
   // Parse URL search parameters
   const url = new URL(request.url);
@@ -39,9 +53,10 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const programsParams = url.searchParams.getAll("program");
   const educationsParams = url.searchParams.getAll("education");
   const showBookmarked = url.searchParams.has("bookmarked");
+  const showNewOnly = url.searchParams.has("newOnly");
   const employmentType = url.searchParams.get("employmentType");
-
-  // Add back employmentType if needed later
+  const signedIn = url.searchParams.get("signedIn") === "true";
+  const isAnonymous = url.searchParams.has("anonymous");
 
   // Get current user to check bookmarked status
   const currentUser = await getUserData(request);
@@ -62,9 +77,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     blocked: false,
   };
 
-  // Filter by employment type if provided
   if (employmentType) {
-    // Map the employment type to the correct fields in your candidate schema
     if (employmentType === "interns") {
       query["internship.searching"] = true;
     } else if (employmentType === "part-time") {
@@ -74,22 +87,18 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     }
   }
 
-  // Filter by bookmarked candidates
   if (showBookmarked && bookmarkedCandidates.length > 0) {
     query._id = { $in: bookmarkedCandidates };
   }
 
-  // Add skills filter
   if (skillsParams.length > 0) {
     query.skills = { $in: skillsParams };
   }
 
-  // Add programs filter
   if (programsParams.length > 0) {
     query.programs = { $in: programsParams };
   }
 
-  // Add education filter
   if (educationsParams.length > 0) {
     query.educationId = { $in: educationsParams };
   }
@@ -97,7 +106,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // --- Search Query Handling ---
   const getMatchingIdsBySearch = async (searchTerm: string | null) => {
     if (!searchTerm) return null;
-
     try {
       const allCandidates = await Candidate.find({})
         .populate<{ userId: UserType }>("userId")
@@ -122,37 +130,49 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (q) {
     const matchingIds = await getMatchingIdsBySearch(q);
     if (!matchingIds || matchingIds.length === 0) {
-      // If search returns no IDs, no candidates will match overall query
-      query._id = { $in: [] }; // Ensure query returns nothing
+      query._id = { $in: [] };
     } else {
       query._id = { $in: matchingIds };
     }
   }
   // --- End Search Query Handling ---
 
-  /*===============================================
-=          Fetch Candidates           =
-===============================================*/
-
+  // Fetch candidates for the list
   const candidates = await Candidate.find(query)
     .populate<{ educationId: EducationType }>("educationId")
-    .populate<{ userId: UserType }>("userId")
+    .populate<{
+      userId: UserType;
+    }>("userId", "firstName lastName avatar createdAt")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
     .lean();
 
-  // If anonymous is set in the URL, shuffle the candidates:
-  const isAnonymous = url.searchParams.has("anonymous");
+  let filteredCandidates = [...candidates];
 
-  if (isAnonymous && candidates.length > 1) {
-    for (let i = candidates.length - 1; i > 0; i--) {
+  if (isAnonymous && filteredCandidates.length > 1) {
+    for (let i = filteredCandidates.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      [filteredCandidates[i], filteredCandidates[j]] = [
+        filteredCandidates[j],
+        filteredCandidates[i],
+      ];
     }
   }
-  /*===============================================
-  =          Fetch Filter Data            =
-  ===============================================*/
+
+  let myCandidate = null;
+  if (currentUser?.role === "candidate") {
+    myCandidate = await Candidate.findOne({
+      userId: currentUser._id,
+    })
+      .populate<{ educationId: EducationType }>("educationId")
+      .populate<{ userId: UserType }>(
+        "userId",
+        "firstName lastName avatar createdAt",
+      )
+      .populate<{ skills: SkillType[] }>("skills")
+      .populate<{ programs: ProgramType[] }>("programs")
+      .lean();
+  }
 
   const [educationsData, skillsData, programsData] = await Promise.all([
     Education.find().lean(),
@@ -160,9 +180,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     Program.find().lean(),
   ]);
 
-  // Return candidates and filter data with bookmarked status
   return {
-    candidates: candidates.map((candidate) => ({
+    candidates: filteredCandidates.map((candidate) => ({
       ...candidate,
       isBookmarked: bookmarkedCandidates.includes(candidate._id.toString()),
     })),
@@ -170,45 +189,195 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     skills: skillsData,
     programs: programsData,
     currentUser,
+    myCandidate,
+    signedIn,
   };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  // Destructure directly - loader errors should be caught by RR error boundaries
-  const { candidates, educations, skills, programs, currentUser } = loaderData;
+  const {
+    candidates,
+    educations,
+    skills,
+    programs,
+    currentUser,
+    myCandidate,
+    signedIn,
+  } = loaderData;
 
-  // Reintroduce useNavigation for loading state
+  const navigate = useNavigate();
   const navigation = useNavigation();
-  // Reintroduce useSearchParams to pass to children for controlled state
   const [searchParams] = useSearchParams();
   const isAnonymous = searchParams.has("anonymous");
 
-  const isLoading = navigation.state === "loading"; // Use navigation state
+  const isLoading = navigation.state === "loading";
+
+  const currentCandidate = myCandidate ?? null;
+
+  const { completionPercentage = 0, hasPersonalVideo } =
+    useProfileCompleteness(currentCandidate);
+
+  // Dialog state
+  const [welcomeDialogOpen, setWelcomeDialogOpen] = useState(false);
+  const [videoDialogOpen, setVideoDialogOpen] = useState(false);
+
+  const dialogShownRef = useRef(false);
+  const videoDialogShownRef = useRef(false);
+
+  // Show welcome dialog on sign in
+  useEffect(() => {
+    if (
+      signedIn &&
+      currentUser?.role === "candidate" &&
+      !dialogShownRef.current
+    ) {
+      setWelcomeDialogOpen(true);
+      dialogShownRef.current = true;
+
+      const params = new URLSearchParams(searchParams);
+      params.delete("signedIn");
+      window.history.replaceState(
+        {},
+        "",
+        `${window.location.pathname}?${params}`,
+      );
+    }
+  }, [signedIn, currentUser, searchParams, completionPercentage]);
+
+  // Show video dialog if missing personal video
+  useEffect(() => {
+    if (
+      currentUser?.role === "candidate" &&
+      !hasPersonalVideo &&
+      !videoDialogShownRef.current &&
+      !searchParams.has("signedIn")
+    ) {
+      setVideoDialogOpen(true);
+      videoDialogShownRef.current = true;
+    }
+  }, [currentUser, hasPersonalVideo, searchParams]);
 
   return (
     <main>
+      {/* Welcome Dialog */}
+      <Dialog open={welcomeDialogOpen} onOpenChange={setWelcomeDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              🎉 Welcome back, {currentUser?.firstName}!
+            </DialogTitle>
+            <DialogDescription>
+              <div style={{ marginTop: 8 }}>
+                Your profile is <b>{completionPercentage}%</b> completed.
+                <br />
+                Get your completed badge now and stand out!
+                <br />
+                <br />
+                Need help? Mascot is here to assist you.
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              style={{
+                backgroundColor: "#242887",
+                color: "white",
+                border: "none",
+                padding: "8px 12px",
+                borderRadius: "30px",
+                cursor: "pointer",
+              }}
+              onClick={() => {
+                navigate("/my-profile");
+              }}
+            >
+              Continue with Mascot
+            </button>
+            <DialogClose asChild>
+              <button
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#242887",
+                  cursor: "pointer",
+                  marginLeft: 8,
+                }}
+              >
+                Close
+              </button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Video Dialog */}
+      <Dialog open={videoDialogOpen} onOpenChange={setVideoDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>🎥 Add a personal video to your profile!</DialogTitle>
+            <DialogDescription>
+              <div style={{ marginTop: 8 }}>
+                Stand out to recruiters by uploading a short introduction video
+                and receive the video badge.
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              style={{
+                backgroundColor: "#242887",
+                color: "white",
+                border: "none",
+                padding: "8px 12px",
+                borderRadius: "30px",
+                cursor: "pointer",
+              }}
+              onClick={() => {
+                navigate("/my-profile/edit-video");
+              }}
+            >
+              Add Video
+            </button>
+            <DialogClose asChild>
+              <button
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#242887",
+                  cursor: "pointer",
+                  marginLeft: 8,
+                }}
+              >
+                Close
+              </button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {!currentUser && <Hero />}
       <div
-        className={`${currentUser ? "mt-28" : "mt-10"} flex flex-col gap-6 px-4 md:flex-row md:px-10`}
+        className={`${
+          currentUser ? "mt-28" : "mt-10"
+        } flex flex-col gap-6 px-4 md:flex-row md:px-10`}
       >
         <div className="md:sticky md:top-10 md:h-screen md:w-1/3 md:overflow-y-auto">
           <FilterSidebar
             educations={educations as unknown as EducationType[]}
             skills={skills as unknown as SkillType[]}
             programs={programs as unknown as ProgramType[]}
-            // Pass searchParams for defaultChecked state
             currentFilters={searchParams}
           />
         </div>
         <div className="w-full">
           <SearchControls
-            // Pass searchParams for default values
             currentFilters={searchParams}
             role={currentUser?.role}
           />
-
           <div
-            className={`mt-6 pb-6 transition-opacity duration-200 ${isLoading ? "opacity-50" : "opacity-100"}`}
+            className={`mt-6 pb-6 transition-opacity duration-200 ${
+              isLoading ? "opacity-50" : "opacity-100"
+            }`}
           >
             {candidates.length === 0 ? (
               <div className="rounded-lg bg-gray-50 p-8 text-center text-gray-600">

@@ -74,5 +74,6 @@ userSchema.pre("save", async function (next) {
 export type UserType = InferSchemaType<typeof userSchema> & {
   _id: Types.ObjectId;
 };
+
 // Export the model
 export default model<UserType>("User", userSchema);
