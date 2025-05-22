@@ -16,6 +16,7 @@ const client = MISTRAL_API_KEY
 // Export a function to make the chat completion request
 export async function getMistralChatCompletion(
   userContent: string = "How old would JFK be today?", // Default content for testing
+  language: string = "english" // Add language parameter
 ) {
   if (!client) {
     console.error(
@@ -24,15 +25,22 @@ export async function getMistralChatCompletion(
     return null; // Or throw an error
   }
 
+  // Create language instruction based on selected language
+  let languageInstruction = "";
+  
+  if (language !== "english") {
+    languageInstruction = `Respond in ${language}. All your responses should be written in ${language}, not in English.`;
+  }
+
   try {
-    console.log("Attempting to get chat completion from Mistral...");
+    console.log(`Attempting to get chat completion from Mistral in ${language}...`);
     const chatResponse = await client.chat.complete({
       model: "mistral-small-latest",
       messages: [
         {
           role: "system",
           content:
-            "You are a helpful assistant. Answer the user's questions to the best of your ability and ONLY questions related to their profile. You help people fill out their profile and assist them in optimizing their profile to help them find internships and jobs \n" +
+            `You are a helpful assistant. ${languageInstruction} Answer the user's questions to the best of your ability and ONLY questions related to their profile. You help people fill out their profile and assist them in optimizing their profile to help them find internships and jobs \n` +
             "How you should respond to the user: \n" +
             "1. **Answer Questions Clearly:**\n" +
             "   - Provide helpful and accurate answers without overloading the user with unnecessary details.\n" +

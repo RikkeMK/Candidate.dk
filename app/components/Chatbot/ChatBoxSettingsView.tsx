@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Select,
   SelectContent,
@@ -10,17 +10,32 @@ import type { LanguageType } from "~/db/models/Language";
 
 interface ChatBoxSettingsViewProps {
   allLanguages?: LanguageType[];
+  initialLanguage?: string;
+  onLanguageChange?: (language: string) => void;
 }
 
 export default function ChatBoxSettingsView({
   allLanguages = [],
+  initialLanguage = "english",
+  onLanguageChange,
 }: ChatBoxSettingsViewProps) {
-  const [selectedLanguage, setSelectedLanguage] = useState("english");
+  const [selectedLanguage, setSelectedLanguage] = useState(initialLanguage);
 
   const handleLanguageChange = (value: string) => {
     setSelectedLanguage(value);
-    // You might want to store this selection in localStorage or send to API
+    localStorage.setItem("chatbot-language", value);
+    if (onLanguageChange) {
+      onLanguageChange(value);
+    }
   };
+
+  // Add useEffect to load the saved language on component mount
+  useEffect(() => {
+    const savedLanguage = localStorage.getItem("chatbot-language");
+    if (savedLanguage) {
+      setSelectedLanguage(savedLanguage);
+    }
+  }, []);
 
   return (
     <div className="flex flex-1 flex-col px-4 py-3">

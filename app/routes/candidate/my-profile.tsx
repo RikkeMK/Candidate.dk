@@ -177,21 +177,23 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const message = formData.get("message") as string;
-
-  if (!message) {
-    return { error: "Message is required" };
-  }
+  const language = (formData.get("language") as string) || "english";
 
   try {
+    // Pass the language to the API handler
+    const response = await getMistralChatCompletion(message, language);
+
+    // Rest of action handler
     const chatResponse = await getMistralChatCompletion(message);
 
     // Extract the assistant's message from the Mistral response
     const assistantMessage =
       chatResponse?.choices?.[0]?.message?.content ||
-      "Sorry, I couldn't process your request.";
+      "Sorry, I couldn't process yo request.";
 
     return {
-      response: assistantMessage,
+      response: response.choices[0].message.content,
+      assistantMessage,
     };
   } catch (error) {
     console.error("Error getting chat completion:", error);

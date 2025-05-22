@@ -48,6 +48,29 @@ export default function ChatBox({
   const [activeBadgeCategory, setActiveBadgeCategory] =
     useState<string>("generelle");
 
+  const [selectedLanguage, setSelectedLanguage] = useState("english");
+
+  // Load saved language preference when component mounts
+  useEffect(() => {
+    const savedLanguage = localStorage.getItem("chatbot-language");
+    if (savedLanguage) {
+      setSelectedLanguage(savedLanguage);
+    }
+  }, []);
+
+  // Listen for language changes from settings component
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const savedLanguage = localStorage.getItem("chatbot-language");
+      if (savedLanguage) {
+        setSelectedLanguage(savedLanguage);
+      }
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
   const toggleChat = () => {
     setIsOpen(!isOpen);
     if (!isOpen) {
@@ -220,6 +243,7 @@ export default function ChatBox({
                     ]);
                   }}
                 >
+                  <input type="hidden" name="language" value={selectedLanguage} />
                   <div className="flex w-full items-center gap-2">
                     <div className="flex-1">
                       <Input
@@ -249,7 +273,11 @@ export default function ChatBox({
               ===============================================*/}
 
             {currentView === "settings" && (
-              <ChatBoxSettingsView allLanguages={allLanguages} />
+              <ChatBoxSettingsView
+                allLanguages={allLanguages}
+                initialLanguage={selectedLanguage}
+                onLanguageChange={setSelectedLanguage}
+              />
             )}
           </motion.div>
         )}
