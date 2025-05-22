@@ -10,6 +10,7 @@ import {
 } from "../ui/dialog";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
+import Paragraph from "../Paragraph";
 
 const HIDE_REASONS = [
   "to update my information",
@@ -52,14 +53,17 @@ export function HideProfileModal({
           {HIDE_REASONS.map((reason) => (
             <div key={reason} className="flex items-center space-x-2">
               <RadioGroupItem value={reason} id={reason} />
-              <Label htmlFor={reason} className="capitalize">
-                {reason}
-              </Label>
+              <Paragraph>
+                {reason.charAt(0).toUpperCase() + reason.slice(1)}
+              </Paragraph>
             </div>
           ))}
         </RadioGroup>
 
         <DialogFooter>
+          <Button variant="outline" onClick={onClose} className="mr-2">
+            Skip
+          </Button>
           <Button type="submit" onClick={handleSubmit}>
             Submit
           </Button>
