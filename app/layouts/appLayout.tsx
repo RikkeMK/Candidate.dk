@@ -110,7 +110,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                           <Link
                             to={`/candidates/${objectIdToString(candidate._id)}`}
                             className="flex flex-1 items-center gap-2"
-                            tabIndex={-1} // so the link doesn't get focus when tabbing to the button
+                            aria-hidden="true" // hides the link from assistive technologies while keeping it in the DOM
                           >
                             {candidate.avatar ? (
                               <img
