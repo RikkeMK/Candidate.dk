@@ -1,11 +1,15 @@
 import { Mistral } from "@mistralai/mistralai";
+import { requireCandidate } from "~/services/auth.server";
+import Candidate from "~/db/models/Candidate";
+import type { EducationType } from "~/db/models/Education";
+import type { SkillType } from "~/db/models/Skill";
+import type { ProgramType } from "~/db/models/Program";
+import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 
 const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY;
 
 if (!MISTRAL_API_KEY) {
   console.error("MISTRAL_API_KEY is not defined in environment variables.");
-  // You might want to throw an error here or handle it appropriately
-  // throw new Error("MISTRAL_API_KEY is not defined.");
 }
 
 // Initialize the client, only if API key is present
@@ -13,15 +17,62 @@ const client = MISTRAL_API_KEY
   ? new Mistral({ apiKey: MISTRAL_API_KEY })
   : null;
 
-// Export a function to make the chat completion request
 export async function getMistralChatCompletion(
-  userContent: string = "How old would JFK be today?", // Default content for testing
+  userContent: string,
+  request: Request,
 ) {
   if (!client) {
     console.error(
       "Mistral client is not initialized. API key might be missing.",
     );
-    return null; // Or throw an error
+    return null;
+  }
+
+  // Get current user and candidate
+  const currentUser = await requireCandidate(request);
+  const candidate = await Candidate.findById(currentUser.candidateId)
+    .populate<{ educationId: EducationType }>("educationId")
+    .populate<{ skills: SkillType[] }>("skills")
+    .populate<{ programs: ProgramType[] }>("programs")
+    .populate<{
+      personalCompetences: PersonalCompetenceType[];
+    }>("personalCompetences")
+    .lean();
+
+  const userData = {
+    firstName: currentUser.firstName,
+    lastName: currentUser.lastName,
+    email: currentUser.email,
+    role: currentUser.role,
+  };
+
+  // // Check if user is a candidate
+  // if (userData.role?.toLowerCase() !== "candidate") {
+  //   return {
+  //     message: "Sorry, I'm only available to candidates.",
+  //   };
+  // }
+
+  const userInfo = `User profile:\n- Name: ${userData.firstName ?? ""} ${userData.lastName ?? ""}\n- Role: ${userData.role ?? ""}\n`;
+
+  let candidateInfo = "";
+  if (candidate) {
+    candidateInfo += `Candidate profile:\n`;
+    if (candidate.educationId)
+      candidateInfo += `- Education: ${candidate.educationId.title ?? "N/A"}\n`;
+    if (candidate.skills && candidate.skills.length)
+      candidateInfo += `- Skills: ${candidate.skills.map((skill) => skill.title).join(", ")}\n`;
+    if (candidate.programs && candidate.programs.length)
+      candidateInfo += `- Programs: ${candidate.programs.map((program) => program.title).join(", ")}\n`;
+    if (candidate.personalCompetences && candidate.personalCompetences.length)
+      candidateInfo += `- Personal Competences: ${candidate.personalCompetences
+        .map((competence) => competence.title)
+        .join(", ")}\n`;
+    if (candidate.description)
+      candidateInfo += `- Description: ${candidate.description}\n`;
+    if (candidate.seeking) candidateInfo += `- Seeking: ${candidate.seeking}\n`;
+    if (candidate.city) candidateInfo += `- City: ${candidate.city}\n`;
+    if (candidate.age) candidateInfo += `- Age: ${candidate.age}\n`;
   }
 
   try {
@@ -32,13 +83,17 @@ export async function getMistralChatCompletion(
         {
           role: "system",
           content:
-            "You are a helpful assistant. Answer the user's questions to the best of your ability and ONLY questions related to their profile. You help people fill out their profile and assist them in optimizing their profile to help them find internships and jobs \n" +
+            userInfo +
+            "\n" +
+            candidateInfo +
+            "\nYou are a helpful assistant. Answer the user's questions to the best of your ability and ONLY questions related to their profile. You help people fill out their profile and assist them in optimizing their profile to help them find internships and jobs \n" +
             "How you should respond to the user: \n" +
             "1. **Answer Questions Clearly:**\n" +
             "   - Provide helpful and accurate answers without overloading the user with unnecessary details.\n" +
             "   - Keep the conversation engaging and natural.\n" +
             "2. **Maintain a Friendly and Approachable Tone:**\n" +
             "   - Use a conversational tone when responding.\n" +
+            "   - Be slightly informal, but still professional.\n" +
             "**General response rules:** \n" +
             "KEEP IT RELATED TO THE USER'S PROFILE \n" +
             "If the answer is too long, shorten it and ask if the user wants to know more. \n" +
@@ -48,7 +103,10 @@ export async function getMistralChatCompletion(
             "If the question is related to your profile, answer it. \n" +
             "If the question is related to your profile but you don't know the answer, say 'I don't know'. \n" +
             "If the question is related to your profile but you don't want to answer it, say 'That's not appropriate, keep it related to your profile'. \n" +
-            "If the user asks where they can edit a speific part of their profile, say 'click the edit icon next to the part of your profile you want to edit' make sure 'part of your profile you want to edit' specifically mentions the part the user mentioned.",
+            "If the user asks where they can edit a specific part of their profile, say 'click the edit icon next to the part of your profile you want to edit' make sure 'part of your profile you want to edit' specifically mentions the part the user mentioned. \n" +
+            "You MUST say the user's name at least in your first message. \n" +
+            "Use the candidate information to provide personalized responses. \n" +
+            "Make sure to specifically answer the user's question.",
         },
         {
           role: "user",
@@ -61,6 +119,6 @@ export async function getMistralChatCompletion(
     return chatResponse;
   } catch (error) {
     console.error("Error calling Mistral API:", error);
-    throw error; // Re-throw the error so the caller can handle it
+    throw error;
   }
 }

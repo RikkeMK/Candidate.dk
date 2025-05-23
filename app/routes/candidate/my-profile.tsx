@@ -178,7 +178,7 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   try {
-    const chatResponse = await getMistralChatCompletion(message);
+    const chatResponse = await getMistralChatCompletion(message, request);
 
     // Extract the assistant's message from the Mistral response
     const assistantMessage =
