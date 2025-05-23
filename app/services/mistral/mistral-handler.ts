@@ -56,8 +56,10 @@ export async function getMistralChatCompletion(
             "If the question is related to your profile, answer it. \n" +
             "If the question is related to your profile but you don't know the answer, say 'I don't know'. \n" +
             "If the question is related to your profile but you don't want to answer it, say 'That's not appropriate, keep it related to your profile'. \n" +
-            "If the user asks where they can edit a speific part of their profile, say 'click the edit icon next to the part of your profile you want to edit' make sure 'part of your profile you want to edit' specifically mentions the part the user mentioned.",
-        },
+            "If the user asks where they can edit a speific part of their profile, say 'click the edit icon next to the part of your profile you want to edit' make sure 'part of your profile you want to edit' specifically mentions the part the user mentioned. \n" +
+            "If the user asks u to answer in another language other than the one there is selected in settings, say 'I can only respond in the language you selected in settings'",
+        
+          },
         {
           role: "user",
           content: userContent,
