@@ -11,7 +11,6 @@ import { CandidatesContent } from "~/components/admin/CandidatesContent";
 import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/Paragraph";
 import { Button } from "~/components/ui/button";
-import { createStatSnapshot } from "~/services/logging.server";
 
 export function meta({}: MetaArgs) {
   return [
@@ -94,9 +93,6 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   return (
     <div className="p-6">
       <Heading1>Admin dashboard</Heading1>
-      <Form method="post">
-        <Button type="submit">Create log snapshot</Button>
-      </Form>
       <Paragraph className="my-4">
         Welcome to the admin dashboard. Here you can find an overview of the
         platform's statistics.
@@ -144,13 +140,4 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       </Tabs>
     </div>
   );
-}
-
-export async function action() {
-  try {
-    console.log("attempting snapshot");
-    createStatSnapshot();
-  } catch (error) {
-    console.error(error);
-  }
 }

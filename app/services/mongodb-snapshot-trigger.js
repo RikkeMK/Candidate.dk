@@ -12,8 +12,6 @@ exports = async function createStatSnapshot() {
   // Assuming 'educations' is the collection name for EducationType documents
   // const educationsCollection = db.collection("educations");
 
-  console.log("Starting to create stat snapshot...");
-
   // Fetching candidates and populating education data using an aggregation pipeline
   const fetchedCandidates = await candidatesCollection
     .aggregate([
@@ -115,21 +113,20 @@ exports = async function createStatSnapshot() {
   );
 
   try {
+    console.log("Attempting to create database snapshot...");
+
     const newSnapshot = {
-      time: new Date().toISOString(), // Using ISO string format for the timestamp
+      time: new Date(),
       candidates: candidatesStats,
       recruiters: recruitersStats,
       educations: educationsProcessed,
-      createdAt: new Date(), // Recommended: Add a timestamp for when the snapshot doc was created
     };
 
     const result = await snapshotsCollection.insertOne(newSnapshot);
-    console.log("Attempting to create database snapshot...");
     console.log(
       "Database snapshot created successfully. Inserted ID:",
       result.insertedId,
     );
-    console.log("Snapshot time: " + newSnapshot.time);
   } catch (error) {
     console.error("Error creating database snapshot:", error);
     // It's good practice to rethrow the error so Atlas can log it properly
