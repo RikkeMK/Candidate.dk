@@ -36,7 +36,7 @@ export async function extractTextFromPDF(pdfUrl: string): Promise<string> {
     );
     return cleanedText;
   } catch (error) {
-    console.error(`Error extracting text from PDF: ${error}`);
+    console.error(`Error extracting text from PDF: ${pdfUrl}`, error);
     // Return empty string instead of throwing to prevent upload failures
     return "";
   }

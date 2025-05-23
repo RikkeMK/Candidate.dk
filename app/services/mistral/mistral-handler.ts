@@ -86,15 +86,15 @@ export async function getMistralChatCompletion(
         );
 
         if (extractedTexts.length > 0) {
-          candidateInfo += `- Documents:\n`;
+          candidateInfo += `# Documents:\n\n`;
           for (const { title, extractedText } of extractedTexts) {
-            candidateInfo += `  • ${title}`;
+            candidateInfo += `## ${title}`;
             if (extractedText && extractedText.trim().length > 0) {
               // Summarize the PDF content to keep context manageable
               const summarizedText = summarizePDFText(extractedText, 500);
               candidateInfo += `: ${summarizedText}`;
             }
-            candidateInfo += `\n`;
+            candidateInfo += `\n\n`; // Double newline for better separation
           }
         }
       } catch (error) {
