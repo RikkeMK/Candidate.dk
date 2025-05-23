@@ -9,7 +9,6 @@ exports = async function createStatSnapshot() {
   const candidatesCollection = db.collection("candidates");
   const recruitersCollection = db.collection("recruiters");
   const snapshotsCollection = db.collection("snapshots");
-  // Assuming 'educations' is the collection name for EducationType documents
   // const educationsCollection = db.collection("educations");
 
   // Fetching candidates and populating education data using an aggregation pipeline
@@ -30,6 +29,20 @@ exports = async function createStatSnapshot() {
         },
       },
       {
+        $lookup: {
+          from: "users",
+          localField: "userId",
+          foreignField: "_id",
+          as: "candidateUser",
+        },
+      },
+      {
+        $unwind: {
+          path: "$candidateUser",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
         $project: {
           // Select specific fields from the Candidate document
           visible: 1,
@@ -39,12 +52,36 @@ exports = async function createStatSnapshot() {
           // Replace the original 'educationId' field with the populated education document.
           // This allows accessing properties like `cnd.educationId.title` later.
           educationId: "$populatedEducation",
+          candidateUser: 1,
         },
       },
     ])
     .toArray();
 
-  const fetchedRecruiters = await recruitersCollection.find({}).toArray();
+  //const fetchedRecruiters = await recruitersCollection.find({}).toArray();
+  const fetchedRecruiters = await recruitersCollection
+    .aggregate([
+      {
+        $lookup: {
+          from: "users",
+          localField: "userId",
+          foreignField: "_id",
+          as: "recruiterUser",
+        },
+      },
+      {
+        $unwind: {
+          path: "$recruiterUser",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $project: {
+          recruiterUser: 1,
+        },
+      },
+    ])
+    .toArray();
 
   const candidatesStats = {
     count: 0,
@@ -73,6 +110,22 @@ exports = async function createStatSnapshot() {
     return counts;
   }
 
+  function checkActivity(date) {
+    if (!date) {
+      return false;
+    }
+
+    const currentDate = new Date();
+    const timeDifference = currentDate.getTime() - date.getTime();
+    const daysDifference = timeDifference / (1000 * 60 * 60 * 24);
+
+    if (daysDifference > 14) {
+      return false;
+    } else {
+      return true;
+    }
+  }
+
   const educationsList = [];
 
   fetchedCandidates.forEach((cnd) => {
@@ -80,6 +133,12 @@ exports = async function createStatSnapshot() {
 
     if (cnd.visible === true) {
       candidatesStats.visibleCount++;
+    }
+
+    if (cnd.candidateUser?.lastActive) {
+      if (checkActivity(cnd.candidateUser.lastActive) == true) {
+        candidatesStats.activeCount++;
+      }
     }
 
     if (cnd.internship?.searching === true) {
@@ -102,7 +161,11 @@ exports = async function createStatSnapshot() {
 
   fetchedRecruiters.forEach((rec) => {
     recruitersStats.count++;
-    // Add logic for recruitersStats.activeCount if needed
+    if (rec.recruiterUser?.lastActive) {
+      if (checkActivity(rec.recruiterUser.lastActive) == true) {
+        recruitersStats.activeCount++;
+      }
+    }
   });
 
   const educationsCount = countStrings(educationsList);
