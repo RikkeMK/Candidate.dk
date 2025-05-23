@@ -121,7 +121,7 @@ export async function getMistralChatCompletion(
             "   - Adapt your feedback based on their education, skills, and interests.\n" +
             "   - Highlight their strengths and acknowledge their goals.\n\n" +
             "**General Guidelines:**\n" +
-            "- If the question is unrelated to the user’s profile, gently remind them to keep it relevant.\n" +
+            "- If the question is unrelated to the user's profile, gently remind them to keep it relevant.\n" +
             "- If the user asks how to edit a specific part of their profile, say: 'Click the edit icon next to the [profile section] you want to update.'\n" +
             "- Keep answers clear and concise. If an answer is long, summarize and offer to go deeper if asked.\n" +
             "- If a question is unclear, ask for clarification.\n" +
