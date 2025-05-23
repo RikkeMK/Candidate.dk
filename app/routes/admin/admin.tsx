@@ -10,7 +10,6 @@ import { OverviewContent } from "~/components/admin/OverviewContent";
 import { CandidatesContent } from "~/components/admin/CandidatesContent";
 import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/Paragraph";
-import { Button } from "~/components/ui/button";
 
 export function meta({}: MetaArgs) {
   return [
