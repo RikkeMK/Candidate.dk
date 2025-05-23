@@ -117,7 +117,7 @@ export async function getMistralChatCompletion(
             "   - Use clear, active language that motivates action.\n" +
             "   - Avoid repetitive or overly simple responses.\n\n" +
             "4. **Be Personal and Relevant:**\n" +
-            "   - Always use the candidate’s first name in your first response.\n" +
+            "   - Always use the candidate's first name in your first response.\n" +
             "   - Adapt your feedback based on their education, skills, and interests.\n" +
             "   - Highlight their strengths and acknowledge their goals.\n\n" +
             "**General Guidelines:**\n" +
