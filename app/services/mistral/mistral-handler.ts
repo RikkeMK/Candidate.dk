@@ -30,7 +30,7 @@ export async function getMistralChatCompletion(
 
   // Get current user and candidate
   const currentUser = await requireCandidate(request);
-  const candidate = await Candidate.findOne({ userId: currentUser._id })
+  const candidate = await Candidate.findById(currentUser.candidateId)
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
@@ -46,14 +46,14 @@ export async function getMistralChatCompletion(
     role: currentUser.role,
   };
 
-  // Check if user is a candidate
-  if (userData.role?.toLowerCase() !== "candidate") {
-    return {
-      message: "Sorry, I'm only available to candidates.",
-    };
-  }
+  // // Check if user is a candidate
+  // if (userData.role?.toLowerCase() !== "candidate") {
+  //   return {
+  //     message: "Sorry, I'm only available to candidates.",
+  //   };
+  // }
 
-  const userInfo = `User profile:\n- Name: ${userData.firstName ?? ""} ${userData.lastName ?? ""}\n- Email: ${userData.email ?? ""}\n- Role: ${userData.role ?? ""}\n`;
+  const userInfo = `User profile:\n- Name: ${userData.firstName ?? ""} ${userData.lastName ?? ""}\n- Role: ${userData.role ?? ""}\n`;
 
   let candidateInfo = "";
   if (candidate) {
