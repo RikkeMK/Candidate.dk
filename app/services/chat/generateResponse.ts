@@ -1,6 +1,8 @@
 import { z } from "zod";
 import mistral from "~/mistral.server";
 import Candidate from "~/db/models/Candidate";
+import { getUserData, requireRecruiter } from "../auth.server";
+import Recruiter from "~/db/models/Recruiter";
 
 const responseSchema = z.object({
   response: z.string(),
@@ -8,10 +10,18 @@ const responseSchema = z.object({
 
 export type Response = z.infer<typeof responseSchema>;
 
-export async function generateResponse({ message }: { message?: string }) {
+export async function generateResponse({
+  message,
+  request,
+}: {
+  message?: string;
+  request: Request;
+}) {
   if (!message) {
     throw new Error("Message is required");
   }
+
+  await requireRecruiter(request);
 
   // Get embedding for the message
   const embedding = await getEmbedding(message);
@@ -19,12 +29,26 @@ export async function generateResponse({ message }: { message?: string }) {
   // Find similar candidates using the embedding
   const similarCandidates = await findSimilarCandidates(embedding);
 
+  const userData = await getUserData(request);
+  if (!userData) {
+    throw new Error("User data not found");
+  }
+
+  const user = await Recruiter.findOne({
+    userId: userData._id,
+  });
+
   const systemPrompt = `
-    You are a helpful assistant that helps recruiters find the best candidates for their internship and job openings.
-    
-    The recruiter is searching for candidates and I've found ${similarCandidates.length} potential matches.
-    Please respond in a friendly and helpful manner to their query, mentioning that we have found some potential candidates that match their query.
-  `;
+You are a helpful and professional assistant that supports recruiters in finding the best candidates for their internship and job openings.
+
+Respond in the same language as the recruiter's query. The recruiter may write in English or Danish.
+
+We have found ${similarCandidates.length} potential matches based on their query.
+
+The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}, representing the company ${user?.companyName}, located in ${user?.address}.
+
+Please greet the recruiter by name and mention that you've found some strong potential candidates. Be helpful and informative. Offer to assist further if they'd like to refine their search or explore the matches. The tone should be friendly, professional, and supportive.
+`;
 
   const messages: (
     | { role: "system"; content: string }
@@ -32,6 +56,9 @@ export async function generateResponse({ message }: { message?: string }) {
   )[] = [{ role: "system", content: systemPrompt }];
 
   // Get response from Mistral
+  // Wait 1 seconds before sending request
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
   const response = await mistral.chat.parse({
     model: "mistral-small-latest",
     messages: messages,
@@ -57,11 +84,11 @@ async function getEmbedding(query: string) {
       inputs: query,
     });
 
-    if (!response.data[0].embedding) {
+    if (!response.data?.[0].embedding) {
       throw new Error("Could not embed the query");
     }
 
-    return response.data[0].embedding;
+    return response.data?.[0].embedding;
   } catch (error) {
     console.error("Error getting embedding:", error);
     throw new Error("Failed to get embedding");
@@ -74,10 +101,16 @@ async function findSimilarCandidates(embedding: number[]) {
       {
         $vectorSearch: {
           queryVector: embedding,
-          path: "description_embedding",
+          path: "embeddings",
           numCandidates: 50,
           limit: 3,
-          index: "cadidateDescriptionIndex",
+          index: "embeddingsIndex",
+        },
+      },
+      {
+        $match: {
+          visible: true,
+          blocked: false,
         },
       },
       {
@@ -108,6 +141,7 @@ async function findSimilarCandidates(embedding: number[]) {
           firstName: "$user.firstName",
           lastName: "$user.lastName",
           education: "$education.title",
+          avatar: "$user.avatar",
         },
       },
     ]);

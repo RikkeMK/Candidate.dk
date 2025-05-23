@@ -14,13 +14,10 @@ export async function action({ request }: Route.ActionArgs) {
   try {
     const response = await generateResponse({
       message,
+      request,
     });
 
-    console.log("Response from Mistral:", response);
-
-    return {
-      data: response,
-    };
+    return response;
   } catch (error) {
     console.error("Error generating response:", error);
     return {
