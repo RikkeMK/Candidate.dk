@@ -1,6 +1,10 @@
 import { Mistral } from "@mistralai/mistralai";
 import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
+import {
+  summarizePDFText,
+  extractTextFromAttachments,
+} from "~/services/fileHandler/pdf-text-extractor.server";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
@@ -73,6 +77,31 @@ export async function getMistralChatCompletion(
     if (candidate.seeking) candidateInfo += `- Seeking: ${candidate.seeking}\n`;
     if (candidate.city) candidateInfo += `- City: ${candidate.city}\n`;
     if (candidate.age) candidateInfo += `- Age: ${candidate.age}\n`;
+
+    // Extract and add PDF document content dynamically
+    if (candidate.attachments && candidate.attachments.length > 0) {
+      try {
+        const extractedTexts = await extractTextFromAttachments(
+          candidate.attachments,
+        );
+
+        if (extractedTexts.length > 0) {
+          candidateInfo += `- Documents:\n`;
+          for (const { title, extractedText } of extractedTexts) {
+            candidateInfo += `  • ${title}`;
+            if (extractedText && extractedText.trim().length > 0) {
+              // Summarize the PDF content to keep context manageable
+              const summarizedText = summarizePDFText(extractedText, 500);
+              candidateInfo += `: ${summarizedText}`;
+            }
+            candidateInfo += `\n`;
+          }
+        }
+      } catch (error) {
+        console.error("Error extracting text from attachments:", error);
+        // Continue without PDF content rather than failing
+      }
+    }
   }
 
   try {
@@ -94,6 +123,11 @@ export async function getMistralChatCompletion(
             "2. **Maintain a Friendly and Approachable Tone:**\n" +
             "   - Use a conversational tone when responding.\n" +
             "   - Be slightly informal, but still professional.\n" +
+            "3. **Format Your Responses Clearly:**\n" +
+            "   - Use numbered points (1., 2., 3.) for multiple suggestions or advice.\n" +
+            "   - Use **bold text** for section headers and important points.\n" +
+            "   - Break up long responses into shorter, digestible paragraphs.\n" +
+            "   - Add line breaks between different topics or sections.\n" +
             "**General response rules:** \n" +
             "KEEP IT RELATED TO THE USER'S PROFILE \n" +
             "If the answer is too long, shorten it and ask if the user wants to know more. \n" +

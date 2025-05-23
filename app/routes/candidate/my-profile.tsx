@@ -8,6 +8,7 @@ import { requireCandidate } from "~/services/auth.server";
 import { Outlet, redirect } from "react-router";
 import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
 import { objectIdToString } from "~/lib/objectId";
+import { formatMessageSimple } from "~/lib/messageFormatter";
 import type { ChatMessage } from "~/layouts/appLayout";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
@@ -128,7 +129,7 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
               key={index}
               className="bg-gray mr-auto mb-3 w-10/12 rounded-lg p-3"
             >
-              <p className="text-sm">{message.text}</p>
+              {formatMessageSimple(message.text)}
 
               {message.candidates && message.candidates.length > 0 && (
                 <div className="mt-2 pt-2">
