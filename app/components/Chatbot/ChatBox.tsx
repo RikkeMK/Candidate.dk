@@ -25,6 +25,7 @@ export default function ChatBox({
   isCandidateMode = false,
   fetcher,
   setMessages,
+  messages = [],
 }: {
   title?: string;
   avatar?: string;
@@ -34,6 +35,7 @@ export default function ChatBox({
   isCandidateMode?: boolean;
   fetcher?: any;
   setMessages?: Function;
+  messages?: ChatMessage[];
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -218,6 +220,17 @@ export default function ChatBox({
                     ]);
                   }}
                 >
+                  {/* Hidden input for message history */}
+                  <input
+                    type="hidden"
+                    name="messagesHistory"
+                    value={JSON.stringify(
+                      messages.map((msg) => ({
+                        type: msg.type,
+                        text: msg.text,
+                      })),
+                    )}
+                  />
                   <div className="flex w-full items-center gap-2">
                     <div className="flex-1">
                       <Input
