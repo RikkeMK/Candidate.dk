@@ -9,6 +9,7 @@ import { requireCandidate } from "~/services/auth.server";
 import { Outlet, redirect } from "react-router";
 import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
 import { objectIdToString } from "~/lib/objectId";
+import { getTheme } from "~/utils/chatThemes";
 import type { ChatMessage } from "~/layouts/appLayout";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
@@ -87,6 +88,46 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
   const { candidate, similarCandidates } = loaderData;
   const fetcher = useFetcher();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [selectedTheme, setSelectedTheme] = useState("default-blue");
+
+  // Load saved theme preference
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("chatbot-theme");
+    if (savedTheme) {
+      setSelectedTheme(savedTheme);
+    }
+  }, []);
+
+  // Listen for theme changes
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const savedTheme = localStorage.getItem("chatbot-theme");
+      if (savedTheme) {
+        setSelectedTheme(savedTheme);
+      }
+    };
+
+    // Listen for changes within the same tab
+    window.addEventListener("storage", handleStorageChange);
+
+    // Also listen for custom events (for same-tab changes)
+    const handleThemeChange = (event: CustomEvent) => {
+      setSelectedTheme(event.detail.theme);
+    };
+
+    window.addEventListener("themeChanged", handleThemeChange as EventListener);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener(
+        "themeChanged",
+        handleThemeChange as EventListener,
+      );
+    };
+  }, []);
+
+  // Get current theme
+  const currentTheme = getTheme(selectedTheme);
 
   // Update messages when fetcher data changes
   useEffect(() => {
@@ -119,19 +160,24 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         setMessages={setMessages}
         allLanguages={loaderData.allLanguages}
       >
-        {/* Render messages directly here */}
+        {/* Render messages with dynamic theming */}
         {messages.map((message, index) =>
           message.type === "user" ? (
             <div
               key={index}
-              className="bg-blue mb-3 ml-auto w-fit max-w-10/12 rounded-lg p-3 text-white"
+              className="mb-3 ml-auto w-fit max-w-10/12 rounded-lg p-3 text-white"
+              style={{ backgroundColor: currentTheme.colors.accent }}
             >
               <p className="text-sm">{message.text}</p>
             </div>
           ) : (
             <div
               key={index}
-              className="bg-gray mr-auto mb-3 w-10/12 rounded-lg p-3"
+              className="mr-auto mb-3 w-10/12 rounded-lg p-3"
+              style={{
+                backgroundColor: currentTheme.colors.secondary,
+                color: currentTheme.colors.text,
+              }}
             >
               <p className="text-sm">{message.text}</p>
 
@@ -143,17 +189,37 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
                         to={`/candidates/${objectIdToString(candidate._id)}`}
                         key={objectIdToString(candidate._id)}
                       >
-                        <div className="mb-2 flex gap-2 rounded bg-white p-2 text-xs">
+                        <div
+                          className="mb-2 flex gap-2 rounded p-2 text-xs transition-colors"
+                          style={{
+                            backgroundColor: currentTheme.colors.primary,
+                            borderColor: currentTheme.colors.border,
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.backgroundColor =
+                              currentTheme.colors.hover;
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor =
+                              currentTheme.colors.primary;
+                          }}
+                        >
                           <img
                             src={candidate.avatar}
                             alt={`${candidate.firstName} ${candidate.lastName}`}
                             className="h-8 w-8 rounded-full object-cover"
                           />
                           <div className="">
-                            <p className="text-sm font-semibold">
+                            <p
+                              className="text-sm font-semibold"
+                              style={{ color: currentTheme.colors.text }}
+                            >
                               {candidate.firstName} {candidate.lastName}
                             </p>
-                            <p className="text-black/50">
+                            <p
+                              className=""
+                              style={{ color: currentTheme.colors.muted }}
+                            >
                               {candidate.education}
                             </p>
                           </div>
@@ -167,7 +233,10 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
           ),
         )}
         {fetcher.state === "submitting" && (
-          <LoaderCircle className="text-blue h-4 w-4 animate-spin" />
+          <LoaderCircle
+            className="h-4 w-4 animate-spin"
+            style={{ color: currentTheme.colors.accent }}
+          />
         )}
       </ChatBox>
     </div>

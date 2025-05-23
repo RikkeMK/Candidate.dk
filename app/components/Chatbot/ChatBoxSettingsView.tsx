@@ -7,19 +7,25 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import type { LanguageType } from "~/db/models/Language";
+import { colorThemes, getTheme } from "~/utils/chatThemes";
 
 interface ChatBoxSettingsViewProps {
   allLanguages?: LanguageType[];
   initialLanguage?: string;
   onLanguageChange?: (language: string) => void;
+  initialTheme?: string;
+  onThemeChange?: (theme: string) => void;
 }
 
 export default function ChatBoxSettingsView({
   allLanguages = [],
   initialLanguage = "english",
   onLanguageChange,
+  initialTheme = "default-blue",
+  onThemeChange,
 }: ChatBoxSettingsViewProps) {
   const [selectedLanguage, setSelectedLanguage] = useState(initialLanguage);
+  const [selectedTheme, setSelectedTheme] = useState(initialTheme);
 
   const handleLanguageChange = (value: string) => {
     setSelectedLanguage(value);
@@ -29,75 +35,138 @@ export default function ChatBoxSettingsView({
     }
   };
 
-  // Add useEffect to load the saved language on component mount
+  const handleThemeChange = (value: string) => {
+    setSelectedTheme(value);
+    localStorage.setItem("chatbot-theme", value);
+
+    // Dispatch custom event for same-tab updates
+    window.dispatchEvent(
+      new CustomEvent("themeChanged", {
+        detail: { theme: value },
+      }),
+    );
+
+    if (onThemeChange) {
+      onThemeChange(value);
+    }
+  };
+
+  // Load saved preferences when component mounts
   useEffect(() => {
     const savedLanguage = localStorage.getItem("chatbot-language");
+    const savedTheme = localStorage.getItem("chatbot-theme");
+
     if (savedLanguage) {
       setSelectedLanguage(savedLanguage);
     }
+    if (savedTheme) {
+      setSelectedTheme(savedTheme);
+    }
   }, []);
 
-  return (
-    <div className="flex flex-1 flex-col px-4 py-3">
-      <h3 className="mb-4 text-lg font-medium">Chat Settings</h3>
+  const currentTheme = getTheme(selectedTheme);
 
+  return (
+    <div
+      className="flex flex-1 flex-col px-4 py-3"
+      style={{
+        backgroundColor: currentTheme.colors.primary,
+        color: currentTheme.colors.text,
+      }}
+    >
+      <h3
+        className="mb-4 text-lg font-medium"
+        style={{ color: currentTheme.colors.text }}
+      >
+        Chat Settings
+      </h3>
+
+      {/* Language Selection */}
       <div className="mb-4">
         <label
           htmlFor="language-select"
-          className="mb-1 block text-sm font-medium text-gray-700"
+          className="mb-1 block text-sm font-medium"
+          style={{ color: currentTheme.colors.text }}
         >
           Chatbot Language
         </label>
 
         <Select value={selectedLanguage} onValueChange={handleLanguageChange}>
-          <SelectTrigger className="w-full" id="language-select">
+          <SelectTrigger
+            className="w-full"
+            id="language-select"
+            style={{
+              backgroundColor: currentTheme.colors.secondary,
+              borderColor: currentTheme.colors.border,
+              color: currentTheme.colors.text,
+            }}
+          >
             <SelectValue placeholder="Select language" />
           </SelectTrigger>
           <SelectContent
             position="popper"
-            className="z-[100] border border-gray-200 bg-white shadow-lg"
+            className="z-[100] shadow-lg"
             sideOffset={5}
+            style={{
+              backgroundColor: currentTheme.colors.primary,
+              borderColor: currentTheme.colors.border,
+            }}
           >
             {allLanguages.length > 0 ? (
               allLanguages.map((language) => (
                 <SelectItem
                   key={language._id.toString()}
                   value={language.title.toLowerCase()}
-                  className="cursor-pointer hover:bg-gray-100"
+                  className="cursor-pointer"
+                  style={{
+                    color: currentTheme.colors.text,
+                    backgroundColor: "transparent",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor =
+                      currentTheme.colors.hover;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = "transparent";
+                  }}
                 >
                   {language.title}
                 </SelectItem>
               ))
             ) : (
-              // Fallback options if no languages are available from the database
               <>
                 <SelectItem
                   value="english"
-                  className="cursor-pointer hover:bg-gray-100"
+                  className="cursor-pointer"
+                  style={{ color: currentTheme.colors.text }}
                 >
                   English
                 </SelectItem>
                 <SelectItem
                   value="danish"
-                  className="cursor-pointer hover:bg-gray-100"
+                  className="cursor-pointer"
+                  style={{ color: currentTheme.colors.text }}
                 >
                   Danish
                 </SelectItem>
                 <SelectItem
                   value="spanish"
-                  className="cursor-pointer hover:bg-gray-100"
+                  className="cursor-pointer"
+                  style={{ color: currentTheme.colors.text }}
                 >
                   Spanish
                 </SelectItem>
                 <SelectItem
                   value="french"
-                  className="cursor-pointer hover:bg-gray-100"
+                  className="cursor-pointer"
+                  style={{ color: currentTheme.colors.text }}
                 >
                   French
                 </SelectItem>
                 <SelectItem
                   value="german"
-                  className="cursor-pointer hover:bg-gray-100"
+                  className="cursor-pointer"
+                  style={{ color: currentTheme.colors.text }}
                 >
                   German
                 </SelectItem>
@@ -106,8 +175,82 @@ export default function ChatBoxSettingsView({
           </SelectContent>
         </Select>
 
-        <p className="mt-1 text-sm text-gray-500">
+        <p
+          className="mt-1 text-sm"
+          style={{ color: currentTheme.colors.muted }}
+        >
           Select the language for the chatbot interface
+        </p>
+      </div>
+
+      {/* Theme Selection */}
+      <div className="mb-4">
+        <label
+          htmlFor="theme-select"
+          className="mb-1 block text-sm font-medium"
+          style={{ color: currentTheme.colors.text }}
+        >
+          Color Theme
+        </label>
+
+        <Select value={selectedTheme} onValueChange={handleThemeChange}>
+          <SelectTrigger
+            className="w-full"
+            id="theme-select"
+            style={{
+              backgroundColor: currentTheme.colors.secondary,
+              borderColor: currentTheme.colors.border,
+              color: currentTheme.colors.text,
+            }}
+          >
+            <SelectValue placeholder="Select theme" />
+          </SelectTrigger>
+          <SelectContent
+            position="popper"
+            className="z-[100] shadow-lg"
+            sideOffset={5}
+            style={{
+              backgroundColor: currentTheme.colors.primary,
+              borderColor: currentTheme.colors.border,
+            }}
+          >
+            {colorThemes.map((theme) => (
+              <SelectItem
+                key={theme.value}
+                value={theme.value}
+                className="flex cursor-pointer items-center gap-2"
+                style={{
+                  color: currentTheme.colors.text,
+                  backgroundColor: "transparent",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor =
+                    currentTheme.colors.hover;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = "transparent";
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <div
+                    className="h-3 w-3 rounded-full border"
+                    style={{
+                      backgroundColor: theme.colors.accent,
+                      borderColor: theme.colors.border,
+                    }}
+                  />
+                  {theme.name}
+                </div>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <p
+          className="mt-1 text-sm"
+          style={{ color: currentTheme.colors.muted }}
+        >
+          Choose your preferred color scheme
         </p>
       </div>
     </div>
