@@ -193,8 +193,8 @@ export default function Gamification({
                 {(showAllIncomplete
                   ? incompleteSections
                   : incompleteSections.slice(0, 3)
-                ).map((section, index) => (
-                  <li key={`incomplete-${index}`} className="text-sm">
+                ).map((section) => (
+                  <li key={section.editPath} className="text-sm">
                     <Link
                       to={section.editPath}
                       preventScrollReset

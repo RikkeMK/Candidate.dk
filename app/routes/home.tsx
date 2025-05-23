@@ -6,19 +6,33 @@ import Candidate from "~/db/models/Candidate";
 import Education from "~/db/models/Education";
 import Skill from "~/db/models/Skill";
 import Program from "~/db/models/Program";
+import User from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
 import type { UserType } from "~/db/models/User";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import FilterSidebar from "~/components/FilterSidebar";
-import { Link, useNavigation, useSearchParams } from "react-router";
+import {
+  Link,
+  useNavigate,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
-import { useEffect, useRef } from "react";
-import { toast } from "sonner";
-import { isUserRecentlyJoined } from "~/db/models/User";
+
+import { useEffect, useRef, useState } from "react";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -92,11 +106,43 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     query.educationId = { $in: educationsParams };
   }
 
+  // Handle newOnly filter at database level (for non-search queries)
+  if (showNewOnly && !q) {
+    const recentThreshold = new Date();
+    recentThreshold.setDate(recentThreshold.getDate() - 7);
+
+    const recentUsers = await User.find({
+      createdAt: { $gte: recentThreshold },
+    })
+      .select("_id")
+      .lean();
+
+    const recentUserIds = recentUsers.map((user) => user._id);
+    query.userId = { $in: recentUserIds };
+  }
+
   // --- Search Query Handling ---
   const getMatchingIdsBySearch = async (searchTerm: string | null) => {
     if (!searchTerm) return null;
     try {
-      const allCandidates = await Candidate.find({})
+      // Handle newOnly filter for search queries
+      let searchQuery: any = {};
+
+      if (showNewOnly) {
+        const recentThreshold = new Date();
+        recentThreshold.setDate(recentThreshold.getDate() - 7);
+
+        const recentUsers = await User.find({
+          createdAt: { $gte: recentThreshold },
+        })
+          .select("_id")
+          .lean();
+
+        const recentUserIds = recentUsers.map((user) => user._id);
+        searchQuery.userId = { $in: recentUserIds };
+      }
+
+      const allCandidates = await Candidate.find(searchQuery)
         .populate<{ userId: UserType }>("userId")
         .lean();
 
@@ -264,6 +310,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     signedIn,
   } = loaderData;
 
+  const navigate = useNavigate();
   const navigation = useNavigation();
   const [searchParams] = useSearchParams();
   const isAnonymous = searchParams.has("anonymous");
@@ -275,66 +322,22 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const { completionPercentage = 0, hasPersonalVideo } =
     useProfileCompleteness(currentCandidate);
 
-  const toastShownRef = useRef(false);
-  const videoToastShownRef = useRef(false);
+  // Dialog state
+  const [welcomeDialogOpen, setWelcomeDialogOpen] = useState(false);
+  const [videoDialogOpen, setVideoDialogOpen] = useState(false);
 
-  // Welcome toast on sign in
+  const dialogShownRef = useRef(false);
+  const videoDialogShownRef = useRef(false);
+
+  // Show welcome dialog on sign in
   useEffect(() => {
     if (
       signedIn &&
       currentUser?.role === "candidate" &&
-      !toastShownRef.current
+      !dialogShownRef.current
     ) {
-      toast.info(`Welcome back, ${currentUser.firstName}!`, {
-        description: (
-          <>
-            <br /> Your profile is <b>{completionPercentage}%</b> completed.{" "}
-            <br />
-            Get your completed badge now and stand out!
-            <br /> <br />
-            Need help? Mascot is here to assist you.
-            <br />
-          </>
-        ),
-        duration: 100000,
-        style: {
-          backgroundColor: "#ffffff",
-          color: "#000000",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          border: "1px solid #242887",
-        },
-        icon: "🎉",
-        action: (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "8px",
-              marginTop: "16px",
-            }}
-          >
-            <button
-              style={{
-                backgroundColor: "#242887",
-                color: "white",
-                border: "none",
-                padding: "8px 12px",
-                borderRadius: "30px",
-                cursor: "pointer",
-              }}
-              onClick={() => {
-                window.location.href = "http://localhost:5173/my-profile";
-              }}
-            >
-              Continue with Mascot
-            </button>
-          </div>
-        ),
-      });
-
-      toastShownRef.current = true;
+      setWelcomeDialogOpen(true);
+      dialogShownRef.current = true;
 
       const params = new URLSearchParams(searchParams);
       params.delete("signedIn");
@@ -346,42 +349,40 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     }
   }, [signedIn, currentUser, searchParams, completionPercentage]);
 
-  // Toast for missing personal video
+  // Show video dialog if missing personal video
   useEffect(() => {
     if (
       currentUser?.role === "candidate" &&
       !hasPersonalVideo &&
-      !videoToastShownRef.current &&
+      !videoDialogShownRef.current &&
       !searchParams.has("signedIn")
     ) {
-      toast.info("Add a personal video to your profile!", {
-        description: (
-          <>
-            <br />
-            Stand out to recruiters by uploading a short introduction video and
-            receive the video badge.
-            <br />
-          </>
-        ),
-        duration: 15000,
-        style: {
-          backgroundColor: "#ffffff",
-          color: "#000000",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          border: "1px solid #242887",
-        },
-        icon: "🎥",
-        action: (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              gap: "8px",
-              marginTop: "16px",
-            }}
-          >
+      setVideoDialogOpen(true);
+      videoDialogShownRef.current = true;
+    }
+  }, [currentUser, hasPersonalVideo, searchParams]);
+
+  return (
+    <main>
+      {/* Welcome Dialog */}
+      <Dialog open={welcomeDialogOpen} onOpenChange={setWelcomeDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              🎉 Welcome back, {currentUser?.firstName}!
+            </DialogTitle>
+            <DialogDescription>
+              <div style={{ marginTop: 8 }}>
+                Your profile is <b>{completionPercentage}%</b> completed.
+                <br />
+                Get your completed badge now and stand out!
+                <br />
+                <br />
+                Need help? Mascot is here to assist you.
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
             <button
               style={{
                 backgroundColor: "#242887",
@@ -392,21 +393,73 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 cursor: "pointer",
               }}
               onClick={() => {
-                window.location.href =
-                  "http://localhost:5173/my-profile/edit-video";
+                navigate("/my-profile");
+              }}
+            >
+              Continue with Mascot
+            </button>
+            <DialogClose asChild>
+              <button
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#242887",
+                  cursor: "pointer",
+                  marginLeft: 8,
+                }}
+              >
+                Close
+              </button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Video Dialog */}
+      <Dialog open={videoDialogOpen} onOpenChange={setVideoDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>🎥 Add a personal video to your profile!</DialogTitle>
+            <DialogDescription>
+              <div style={{ marginTop: 8 }}>
+                Stand out to recruiters by uploading a short introduction video
+                and receive the video badge.
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              style={{
+                backgroundColor: "#242887",
+                color: "white",
+                border: "none",
+                padding: "8px 12px",
+                borderRadius: "30px",
+                cursor: "pointer",
+              }}
+              onClick={() => {
+                navigate("/my-profile/edit-video");
               }}
             >
               Add Video
             </button>
-          </div>
-        ),
-      });
-      videoToastShownRef.current = true;
-    }
-  }, [currentUser, hasPersonalVideo, searchParams]);
+            <DialogClose asChild>
+              <button
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: "#242887",
+                  cursor: "pointer",
+                  marginLeft: 8,
+                }}
+              >
+                Close
+              </button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-  return (
-    <main>
       {!currentUser && <Hero />}
       <div
         className={`${
