@@ -1,10 +1,6 @@
 import { Mistral } from "@mistralai/mistralai";
 import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
-import {
-  summarizePDFText,
-  extractTextFromAttachments,
-} from "~/services/fileHandler/pdf-text-extractor.server";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
@@ -77,30 +73,34 @@ export async function getMistralChatCompletion(
     if (candidate.seeking) candidateInfo += `- Seeking: ${candidate.seeking}\n`;
     if (candidate.city) candidateInfo += `- City: ${candidate.city}\n`;
     if (candidate.age) candidateInfo += `- Age: ${candidate.age}\n`;
+  }
 
-    // Extract and add PDF document content dynamically
-    if (candidate.attachments && candidate.attachments.length > 0) {
-      try {
-        const extractedTexts = await extractTextFromAttachments(
-          candidate.attachments,
-        );
+  // Prepare message content array for Mistral API
+  const messageContent: any[] = [
+    {
+      type: "text",
+      text: userContent,
+    },
+  ];
 
-        if (extractedTexts.length > 0) {
-          candidateInfo += `# Documents:\n\n`;
-          for (const { title, extractedText } of extractedTexts) {
-            candidateInfo += `## ${title}`;
-            if (extractedText && extractedText.trim().length > 0) {
-              // Summarize the PDF content to keep context manageable
-              const summarizedText = summarizePDFText(extractedText, 500);
-              candidateInfo += `: ${summarizedText}`;
-            }
-            candidateInfo += `\n\n`; // Double newline for better separation
-          }
-        }
-      } catch (error) {
-        console.error("Error extracting text from attachments:", error);
-        // Continue without PDF content rather than failing
-      }
+  // Add PDF documents directly to the message content using Mistral's document understanding
+  if (candidate?.attachments && candidate.attachments.length > 0) {
+    const pdfAttachments = candidate.attachments.filter(
+      (attachment) =>
+        attachment.file && attachment.file.toLowerCase().includes(".pdf"),
+    );
+
+    if (pdfAttachments.length > 0) {
+      candidateInfo += `\n# Documents:\n\nThe candidate has uploaded ${pdfAttachments.length} PDF document(s). You can analyze these documents to provide personalized advice:\n`;
+
+      pdfAttachments.forEach((attachment) => {
+        candidateInfo += `## ${attachment.title || "Untitled Document"}\n`;
+        // Add document URL to message content for Mistral's document understanding
+        messageContent.push({
+          type: "document_url",
+          documentUrl: attachment.file,
+        });
+      });
     }
   }
 
@@ -144,7 +144,7 @@ export async function getMistralChatCompletion(
         },
         {
           role: "user",
-          content: userContent,
+          content: messageContent,
         },
       ],
     });
