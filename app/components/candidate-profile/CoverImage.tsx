@@ -14,7 +14,7 @@ export default function CoverImage({
   isOwner = false,
 }: CoverImageProps) {
   return (
-    <div className="relative max-h-[50vh] w-full overflow-hidden object-cover">
+    <div className="relative mt-14 max-h-[40vh] w-full overflow-hidden object-cover">
       <img
         src={src}
         alt={alt || "Cover Image"}

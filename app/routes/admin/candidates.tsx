@@ -1,22 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { useFetcher } from "react-router";
-
-import {
-  type ColumnDef,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
-import { MoreHorizontal } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
+import { Form, useFetcher, useSubmit } from "react-router";
+import { Search } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -25,8 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import type { EducationType } from "~/db/models/Education";
-import User, { type UserType } from "~/db/models/User";
 import {
   Select,
   SelectContent,
@@ -54,144 +38,132 @@ export function meta({}: MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 
-  const candidates = await Candidate.find()
-    .populate<{ educationId: EducationType }>("educationId")
-    .populate<{ userId: any }>("userId")
-    .lean();
-  return candidates;
+  const url = new URL(request.url);
+  const q = url.searchParams.get("q");
+  const visible = url.searchParams.get("visible");
+  const education = url.searchParams.get("education");
+  const blocked = url.searchParams.get("blocked");
+
+  let dbQuery = {};
+
+  if (q) {
+    dbQuery = {
+      $or: [
+        { "userId.firstName": { $regex: q, $options: "i" } },
+        { "userId.lastName": { $regex: q, $options: "i" } },
+        { "userId.email": { $regex: q, $options: "i" } },
+        {
+          $expr: {
+            $regexMatch: {
+              input: {
+                $concat: ["$userId.firstName", " ", "$userId.lastName"],
+              },
+              regex: q,
+              options: "i",
+            },
+          },
+        },
+      ],
+    };
+  }
+
+  if (visible) {
+    if (visible === "true") {
+      dbQuery = { ...dbQuery, visible: true };
+    } else if (visible === "false") {
+      dbQuery = { ...dbQuery, visible: false };
+    }
+  }
+
+  if (blocked) {
+    if (blocked === "true") {
+      dbQuery = { ...dbQuery, blocked: true };
+    } else if (blocked === "false") {
+      dbQuery = { ...dbQuery, blocked: false };
+    }
+  }
+
+  if (education && education !== "all") {
+    dbQuery = { ...dbQuery, "educationId.title": education };
+  }
+
+  const candidates = await Candidate.aggregate([
+    {
+      $lookup: {
+        from: "users",
+        localField: "userId",
+        foreignField: "_id",
+        as: "userId",
+      },
+    },
+    {
+      $unwind: "$userId",
+    },
+    {
+      $lookup: {
+        from: "educations",
+        localField: "educationId",
+        foreignField: "_id",
+        as: "educationId",
+      },
+    },
+    {
+      $unwind: {
+        path: "$educationId",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+    {
+      $match: dbQuery,
+    },
+    {
+      $sort: { "userId.firstName": 1 },
+    },
+  ]);
+
+  return { candidates, q, visible, education, blocked };
 }
 
 // Main Admin Component
 export default function AdminCandidatesDashboard({
   loaderData,
 }: Route.ComponentProps) {
-  const candidates = loaderData;
-  const [nameFilter, setNameFilter] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [currentPage, setCurrentPage] = useState(0);
-  const pageSize = 10; // Limit to 10 items per page
+  const { candidates, q, visible, education, blocked } = loaderData;
   const switchFetcher = useFetcher();
+  const submit = useSubmit();
 
-  // Simulate loading for demonstration purposes
-  useEffect(() => {
-    setIsLoading(true);
-    const timer = setTimeout(() => setIsLoading(false), 2000); // Simulate 2 seconds of loading
-    return () => clearTimeout(timer);
-  }, []);
+  // State variables for search and filter
+  const [searchQuery, setSearchQuery] = useState(q || "");
+  const [visibleFilter, setVisibleFilter] = useState(visible || "all");
+  const [educationFilter, setEducationFilter] = useState(education || "all");
+  const [blockedFilter, setBlockedFilter] = useState(blocked || "all");
 
-  // Column definitions
-  const columns = [
-    {
-      accessorKey: "firstName",
-      header: "First Name",
-      cell: ({ row }: any) => (
-        <div className="text-left">{row.getValue("firstName")}</div>
-      ),
-      size: 150,
-    },
-    {
-      accessorKey: "lastName",
-      header: "Last Name",
-      cell: ({ row }: any) => (
-        <div className="text-left">{row.getValue("lastName")}</div>
-      ),
-      size: 150,
-    },
-    {
-      accessorKey: "education",
-      header: "Education",
-      cell: ({ row }: any) => (
-        <div className="text-left">{row.getValue("education")}</div>
-      ),
-      size: 200,
-    },
-    {
-      accessorKey: "email",
-      header: "Email",
-      cell: ({ row }: any) => (
-        <div className="text-left">{row.getValue("email")}</div>
-      ),
-      size: 250,
-    },
-    {
-      accessorKey: "actions",
-      header: "Actions",
-      cell: ({ row }: any) => {
-        const email = row.getValue("email") as string;
-
-        return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem
-                onClick={() => {
-                  navigator.clipboard.writeText(email);
-                  alert("Email copied to clipboard!");
-                }}
-              >
-                Copy email
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => {
-                  navigator.clipboard.writeText(email);
-                  alert("Email copied to clipboard!");
-                }}
-              >
-                View user
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-red-500"
-                onClick={() => {
-                  navigator.clipboard.writeText(email);
-                  alert("Email copied to clipboard!");
-                }}
-              >
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        );
-      },
-      size: 150,
-    },
-  ];
-
-  const table = useReactTable({
-    data: loaderData,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    state: {
-      globalFilter: nameFilter,
-      pagination: {
-        pageIndex: currentPage,
-        pageSize: pageSize,
-      },
-    },
-    onGlobalFilterChange: setNameFilter,
-    globalFilterFn: (row, columnId, filterValue) => {
-      const value = row.getValue(columnId) as string;
-      return value.toLowerCase().includes(filterValue.toLowerCase());
-    },
-    onPaginationChange: (updater) => {
-      if (typeof updater === "function") {
-        const newPaginationState = updater({
-          pageIndex: currentPage,
-          pageSize,
-        });
-        setCurrentPage(newPaginationState.pageIndex);
-      }
-    },
-  });
-
+  // State variables for copy actions
   const [emailsCopied, setEmailsCopied] = useState<boolean>(false);
   const [checkboxesCopied, setCheckboxesCopied] = useState<boolean>(false);
   const [checkedEmails, setCheckedEmails] = useState<string[]>([]);
+
+  // Add pagination state
+  const [currentPage, setCurrentPage] = useState(0);
+  const pageSize = 10; // Items per page
+
+  // Calculate pagination variables
+  const pageCount = Math.ceil(candidates.length / pageSize);
+  const candidatesToDisplay = candidates.slice(
+    currentPage * pageSize,
+    (currentPage + 1) * pageSize,
+  );
+
+  // Toggle a candidate email in the checkedEmails array based on whether it's checked or not
+  const handleCheck = (email: string, checked: boolean) => {
+    if (checked) {
+      if (!checkedEmails.includes(email)) {
+        setCheckedEmails([...checkedEmails, email]);
+      }
+    } else {
+      setCheckedEmails(checkedEmails.filter((e) => e !== email));
+    }
+  };
 
   // Function to gather all candidate emails and copy them to the clipboard
   const gatherAllEmails = () => {
@@ -218,81 +190,188 @@ export default function AdminCandidatesDashboard({
       .catch((err) => console.error("Could not copy checked emails: ", err));
   };
 
-  // Toggle a candidate email in the checkedEmails array based on whether it's checked or not
-  const handleCheck = (email: string, checked: boolean) => {
-    if (checked) {
-      if (!checkedEmails.includes(email)) {
-        setCheckedEmails([...checkedEmails, email]);
-      }
-    } else {
-      setCheckedEmails(checkedEmails.filter((e) => e !== email));
-    }
+  // Filter handlers
+  const handleVisibility = (value: string) => {
+    setVisibleFilter(value);
+    updateFilters("visible", value);
   };
 
-  // Get the filtered candidates for the current page
-  const filteredCandidates = table.getFilteredRowModel().rows;
-  const pageCount = Math.ceil(filteredCandidates.length / pageSize);
-  // Get the current page's candidates
-  const paginatedCandidates = table.getRowModel().rows;
-  const candidatesToDisplay = paginatedCandidates.map((row) => row.original);
+  const handleBlocked = (value: string) => {
+    setBlockedFilter(value);
+    updateFilters("blocked", value);
+  };
+
+  const handleEducation = (value: string) => {
+    setEducationFilter(value);
+    updateFilters("education", value);
+  };
+
+  // Update filters and submit form
+  const updateFilters = (paramName: string, value: string) => {
+    const formData = new FormData();
+
+    // Add all current filters
+    if (q) formData.append("q", q);
+    if (visibleFilter !== "all" && paramName !== "visible")
+      formData.append("visible", visibleFilter);
+    if (educationFilter !== "all" && paramName !== "education")
+      formData.append("education", educationFilter);
+    if (blockedFilter !== "all" && paramName !== "blocked")
+      formData.append("blocked", blockedFilter);
+
+    // Add or update the changed filter
+    if (value !== "all") formData.append(paramName, value);
+
+    // Reset pagination when filters change
+    setCurrentPage(0);
+
+    submit(formData, { replace: true });
+  };
+
+  // Reset filters to default values
+  const resetFilters = () => {
+    // Update local state
+    setVisibleFilter("all");
+    setEducationFilter("all");
+    setBlockedFilter("all");
+    setSearchQuery("");
+
+    setCurrentPage(0);
+
+    const formData = new FormData();
+    submit(formData, { replace: true });
+  };
+
+  // Handle text search form submission
+  const handleTextSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    const isFirstSearch = q === null;
+    const formData = new FormData(event.currentTarget);
+
+    // Keep all filter values when searching
+    if (visibleFilter !== "all") formData.append("visible", visibleFilter);
+    if (educationFilter !== "all")
+      formData.append("education", educationFilter);
+    if (blockedFilter !== "all") formData.append("blocked", blockedFilter);
+
+    // Reset pagination when search changes
+    setCurrentPage(0);
+
+    submit(formData, {
+      replace: !isFirstSearch,
+    });
+  };
+
+  // Update search bar and reset pagination when URL params change
+  useEffect(() => {
+    const searchBar = document.getElementById("q");
+    if (searchBar instanceof HTMLInputElement) {
+      searchBar.value = q || "";
+    }
+
+    // Reset current page when filter criteria change
+    setCurrentPage(0);
+  }, [visibleFilter, educationFilter, blockedFilter, q]);
 
   return (
     <div className="h-full w-full p-6">
-      <h1 className="mb-4 text-2xl font-bold text-gray-800">Candidate</h1>
-      <div className="flex gap-2">
-        <Button onClick={gatherCheckedBoxes}>
-          {checkboxesCopied
-            ? "Checkbox emails Copied!"
-            : "Gather Checked Emails"}
-        </Button>
-        <Button onClick={gatherAllEmails}>
-          {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
-        </Button>
+      <div className="mb-4 space-y-4">
+        <h1 className="mb-4 text-2xl font-bold text-gray-800">Candidates</h1>
+        <div className="flex justify-between">
+          <div className="flex gap-2">
+            <Button onClick={gatherCheckedBoxes}>
+              {checkboxesCopied
+                ? "Checkbox emails Copied!"
+                : "Gather Checked Emails"}
+            </Button>
+            <Button onClick={gatherAllEmails}>
+              {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+            </Button>
+          </div>
+          <Button variant="outline" onClick={resetFilters}>
+            Reset Filters
+          </Button>
+        </div>
+        <div className="">
+          <Form onChange={handleTextSearch} className="w-full">
+            <div className="flex items-center justify-between gap-10">
+              <div className="w-full">
+                <label htmlFor="q" className="mb-1 text-sm">
+                  Search
+                </label>
+                <div className="relative">
+                  <Input
+                    type="text"
+                    name="q"
+                    id="q"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by name or email"
+                    className="w-full"
+                  />
+                  <div className="absolute inset-y-0 right-3 flex items-center">
+                    <Search size={20} className="text-gray-500" />
+                  </div>
+                </div>
+              </div>
+              <div className="my-4 flex justify-between gap-4">
+                <div className="">
+                  <p className="mb-1 text-sm">Education</p>
+                  <Select
+                    onValueChange={handleEducation}
+                    value={educationFilter}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="All Educations" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All educations</SelectItem>
+                      <SelectItem value="Multimedia Design">
+                        Multimediedesigner
+                      </SelectItem>
+                      <SelectItem value="Digital Concept Development">
+                        Digital Concept Development
+                      </SelectItem>
+                      <SelectItem value="Web Development">
+                        Web Development
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="">
+                  <p className="mb-1 text-sm">Visible status</p>
+                  <Select
+                    onValueChange={handleVisibility}
+                    value={visibleFilter}
+                  >
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="All Candidates" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All candidates</SelectItem>
+                      <SelectItem value="true">Visible</SelectItem>
+                      <SelectItem value="false">Not visible</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="">
+                  <p className="mb-1 text-sm">Blocked status</p>
+                  <Select onValueChange={handleBlocked} value={blockedFilter}>
+                    <SelectTrigger className="w-[180px]">
+                      <SelectValue placeholder="All Candidates" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All candidates</SelectItem>
+                      <SelectItem value="true">Blocked</SelectItem>
+                      <SelectItem value="false">Not blocked</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          </Form>
+        </div>
       </div>
       <div className="w-full">
-        {/* Add filter input */}
-        <div className="mt-4 mb-4">
-          <Input
-            placeholder="Filter by first name or last name..."
-            value={nameFilter}
-            onChange={(e) => setNameFilter(e.target.value)}
-            className="max-w-sm"
-          />
-        </div>
-        <div className="my-4 flex justify-between gap-4">
-          <Select>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="All Educations" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All educations</SelectItem>
-              <SelectItem value="mmd">Multimediedesigner</SelectItem>
-              <SelectItem value="dicon">Digital Concept Development</SelectItem>
-              <SelectItem value="web">Web Development</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="All Users" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="public">Public</SelectItem>
-              <SelectItem value="private">Private</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="All Jobtypes" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All</SelectItem>
-              <SelectItem value="partime">Part Time</SelectItem>
-              <SelectItem value="fulltime">Full time</SelectItem>
-              <SelectItem value="intern">Internship</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
         <Table>
           <TableHeader>
             <TableRow>
@@ -328,6 +407,7 @@ export default function AdminCandidatesDashboard({
                 <TableCell>{candidate.userId?.email}</TableCell>
                 <TableCell>
                   <Switch
+                    className="cursor-pointer"
                     checked={candidate.visible}
                     onCheckedChange={(checked) => {
                       switchFetcher.submit(
@@ -344,6 +424,7 @@ export default function AdminCandidatesDashboard({
                 </TableCell>
                 <TableCell>
                   <Switch
+                    className="cursor-pointer"
                     checked={candidate.blocked}
                     variant="destructive"
                     onCheckedChange={(checked) => {
@@ -370,13 +451,16 @@ export default function AdminCandidatesDashboard({
           </TableBody>
         </Table>
 
-        <CustomPagination
-          currentPage={currentPage}
-          pageCount={pageCount}
-          totalItems={filteredCandidates.length}
-          pageSize={pageSize}
-          onPageChange={setCurrentPage}
-        />
+        {/* Add pagination component */}
+        {candidates.length > pageSize && (
+          <CustomPagination
+            currentPage={currentPage}
+            pageCount={pageCount}
+            totalItems={candidates.length}
+            pageSize={pageSize}
+            onPageChange={setCurrentPage}
+          />
+        )}
       </div>
     </div>
   );

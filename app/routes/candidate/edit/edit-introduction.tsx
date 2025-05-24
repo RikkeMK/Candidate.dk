@@ -1,4 +1,5 @@
 import { useNavigate, Form, redirect, data } from "react-router";
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -13,6 +14,7 @@ import type { Route } from "../+types/candidate";
 import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import mongoose from "mongoose";
+import { ScrollArea } from "~/components/ui/scroll-area";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
@@ -31,12 +33,18 @@ export default function EditIntroductionDialog({
 }: Route.ComponentProps) {
   const navigate = useNavigate();
   const { candidate } = loaderData;
+  const [descriptionCount, setDescriptionCount] = useState(
+    candidate.description?.toString().length || 0,
+  );
+  const [seekingCount, setSeekingCount] = useState(
+    candidate.seeking?.toString().length || 0,
+  );
 
   return (
     <Dialog
       open
       onOpenChange={() => {
-        navigate("/my-profile");
+        navigate("/my-profile", { preventScrollReset: true });
       }}
     >
       <DialogContent>
@@ -44,46 +52,79 @@ export default function EditIntroductionDialog({
           <DialogTitle>Edit introduction</DialogTitle>
         </DialogHeader>
 
-        <Form method="post">
-          {/* --- Introduction --- */}
-          <section className="mb-6">
-            <h3 className="mb-1 font-semibold">Introduction</h3>
-            <Textarea
-              name="description"
-              defaultValue={candidate.description?.toString()}
-              placeholder="Write your introduction here..."
-              className="w-full rounded border p-2"
-              aria-invalid={actionData?.errors?.description ? "true" : "false"}
-            />
-            <p className="m-2 text-xs text-red-600">
-              {actionData?.errors?.description?.message}
-            </p>
-          </section>
+        <ScrollArea className="h-[500px] w-full sm:h-[calc(80vh-200px)]">
+          <Form method="post">
+            {/* --- Introduction --- */}
+            <section className="mb-6">
+              <h3 className="mb-1 font-semibold">Introduction</h3>
+              <p className="my-2 text-sm text-gray-500">
+                Write a brief introduction about yourself.{" "}
+              </p>
+              <Textarea
+                name="description"
+                defaultValue={candidate.description?.toString()}
+                placeholder="Write your introduction here..."
+                className="w-full rounded border p-2"
+                maxLength={500}
+                onChange={(e) => setDescriptionCount(e.target.value.length)}
+                aria-invalid={
+                  actionData?.errors?.description ? "true" : "false"
+                }
+              />
+              <div className="mt-1 flex justify-end">
+                <p
+                  className={`text-xs ${
+                    descriptionCount >= 500 ? "text-red-600" : "text-gray-500"
+                  }`}
+                >
+                  {descriptionCount}/500
+                </p>
+              </div>
+              <p className="m-2 text-xs text-red-600">
+                {actionData?.errors?.description?.message}
+              </p>
+            </section>
 
-          {/* --- Seeking --- */}
-          <section className="mb-6">
-            <h3 className="mb-1 font-semibold">What I'm looking for</h3>
-            <Textarea
-              name="seeking"
-              placeholder="Write what you're seeking here..."
-              defaultValue={candidate.seeking?.toString()}
-              aria-invalid={actionData?.errors?.seeking ? "true" : "false"}
-              className="w-full rounded border p-2"
-            />
-            <p className="m-2 text-xs text-red-600">
-              {actionData?.errors?.seeking?.message}
-            </p>
-          </section>
+            {/* --- Seeking --- */}
+            <section className="mb-6">
+              <h3 className="mb-1 font-semibold">What I'm looking for</h3>
+              <p className="my-2 text-sm text-gray-500">
+                Share your preferences and expectations for an internship or
+                job.
+              </p>
+              <Textarea
+                name="seeking"
+                placeholder="Write what you're seeking here..."
+                defaultValue={candidate.seeking?.toString()}
+                maxLength={500}
+                onChange={(e) => setSeekingCount(e.target.value.length)}
+                aria-invalid={actionData?.errors?.seeking ? "true" : "false"}
+                className="w-full rounded border p-2"
+              />
+              <div className="mt-1 flex justify-end">
+                <p
+                  className={`text-xs ${
+                    seekingCount >= 500 ? "text-red-600" : "text-gray-500"
+                  }`}
+                >
+                  {seekingCount}/500
+                </p>
+              </div>
+              <p className="m-2 text-xs text-red-600">
+                {actionData?.errors?.seeking?.message}
+              </p>
+            </section>
 
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button variant="secondary" type="button">
-                Close
-              </Button>
-            </DialogClose>
-            <Button type="submit">Save</Button>´{" "}
-          </DialogFooter>
-        </Form>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="secondary" type="button">
+                  Close
+                </Button>
+              </DialogClose>
+              <Button type="submit">Save</Button>´{" "}
+            </DialogFooter>
+          </Form>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );

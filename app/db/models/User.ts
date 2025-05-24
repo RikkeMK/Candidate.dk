@@ -9,6 +9,7 @@ const userSchema = new Schema(
       required: [true, "Email is required"],
       trim: true,
       unique: true,
+      match: [/@/, "Please provide a valid email address containing '@'."],
     },
     password: {
       type: String,
@@ -45,8 +46,9 @@ const userSchema = new Schema(
     cover: {
       type: String,
     },
-    resetToken: {
-      type: String,
+    lastActive: {
+      type: Date,
+      default: Date.now,
     },
   },
   { timestamps: true },

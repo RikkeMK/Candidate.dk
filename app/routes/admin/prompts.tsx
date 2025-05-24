@@ -44,7 +44,7 @@ export default function AdminPromptsDashboard({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
-        <Heading1 title="Prompts" />
+        <Heading1>Prompts</Heading1>
 
         <AdminItemListAddButton
           label="prompt"

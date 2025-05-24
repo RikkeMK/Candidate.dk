@@ -68,7 +68,7 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) navigate("/my-profile");
+        if (!open) navigate("/my-profile", { preventScrollReset: true });
       }}
     >
       <DialogContent>

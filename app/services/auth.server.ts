@@ -3,9 +3,11 @@ import { FormStrategy } from "remix-auth-form";
 import { CodeChallengeMethod, OAuth2Strategy } from "remix-auth-oauth2";
 import { LinkedInStrategy } from "remix-auth-linkedin-next";
 import bcrypt from "bcryptjs";
-import User from "~/db/models/User";
+import User, { type UserType } from "~/db/models/User";
 import { sessionStorage } from "./session.server";
-import { redirect } from "react-router";
+import Recruiter, { type RecruiterType } from "~/db/models/Recruiter";
+import Candidate, { type CandidateType } from "~/db/models/Candidate";
+import Admin, { type AdminType } from "~/db/models/Admin";
 
 // Create instance of the authenticator
 export const authenticator = new Authenticator<{ _id: string }>();
@@ -40,6 +42,9 @@ authenticator.use(
         googleUser.picture, // Profile picture
       );
 
+      // Track login time
+      await updateLastLogin(userId);
+
       return { _id: userId };
     },
   ),
@@ -70,6 +75,9 @@ authenticator.use(
         linkedinUser.picture, // Profile picture
       );
 
+      // Track login time
+      await updateLastLogin(userId);
+
       return { _id: userId };
     },
   ),
@@ -96,6 +104,9 @@ authenticator.use(
 
     // verify the user
     const userId = await verifyUser(email, password);
+    // Track login time
+    await updateLastLogin(userId);
+
     return { _id: userId };
   }),
   "form",
@@ -191,21 +202,95 @@ async function verifyUser(email: string, password: string) {
   return user._id.toString();
 }
 
+//Helper function to track last login time
+async function updateLastLogin(userId: string) {
+  await User.findByIdAndUpdate(userId, { lastLogin: new Date() });
+}
+
 // _____________________ AUTH UTIL FUNCTIONS ______________________
 
+type SessionUser = {
+  _id: string;
+};
+
 // Get the user from the session
-export async function getUser(request: Request) {
+export async function getUser(
+  request: Request,
+): Promise<SessionUser | undefined> {
   const session = await sessionStorage.getSession(
     request.headers.get("Cookie"),
   );
   return session.get("user");
 }
 
-export async function getUserData(request: Request) {
-  const _id = await getUser(request);
-  const user = await User.findOne({ _id })
+export type UserData = Pick<
+  UserType,
+  "_id" | "firstName" | "lastName" | "email" | "avatar" | "role" | "cover"
+> & {
+  adminId?: AdminType["_id"];
+  recruiterId?: RecruiterType["_id"];
+  candidateId?: CandidateType["_id"];
+};
+
+// Cache to store user activity timestamps
+const userActivityCache = new Map<string, number>();
+//Rate limit for user activity
+const THROTTLE_INTERVAL = 1000 * 60 * 360; // Every sixth hour
+
+export async function getUserData(request: Request): Promise<UserData | null> {
+  const userFromSession = await getUser(request);
+
+  if (!userFromSession || !userFromSession._id) {
+    return null;
+  }
+  // THROTTLE START
+  const userId = userFromSession._id;
+  const now = Date.now();
+  const lastUpdated = userActivityCache.get(userId) || 0;
+
+  if (now - lastUpdated > THROTTLE_INTERVAL) {
+    await User.findByIdAndUpdate(userId, {
+      lastActive: now,
+    });
+    userActivityCache.set(userId, now);
+    console.log("User last active time updated");
+  }
+  // THROTTLE END
+
+  const user = await User.findById(userFromSession._id)
     .select("_id firstName lastName email avatar role cover")
     .lean();
+
+  if (!user) {
+    return null;
+  }
+
+  switch (user.role) {
+    case "admin":
+      const admin = await Admin.exists({
+        userId: user._id,
+      });
+      if (admin) {
+        return { ...user, adminId: admin._id };
+      }
+      break;
+    case "recruiter":
+      const recruiter = await Recruiter.exists({
+        userId: user._id,
+      });
+      if (recruiter) {
+        return { ...user, recruiterId: recruiter._id };
+      }
+      break;
+    case "candidate":
+      const candidate = await Candidate.exists({
+        userId: user._id,
+      });
+      if (candidate) {
+        return { ...user, candidateId: candidate._id };
+      }
+      break;
+  }
   return user;
 }
 
@@ -223,13 +308,7 @@ export async function requireUser(request: Request) {
 }
 
 export async function requireAdmin(request: Request) {
-  const user = await getUserData(request);
-  if (!user) {
-    throw new Response("You must be signed in to view this page.", {
-      status: 401,
-      statusText: "Unauthorized",
-    });
-  }
+  const user = await requireUser(request);
 
   if (user.role !== "admin") {
     throw new Response("You must be signed in as an admin to view this page.", {
@@ -241,13 +320,7 @@ export async function requireAdmin(request: Request) {
 }
 
 export async function requireCandidate(request: Request) {
-  const user = await getUserData(request);
-  if (!user) {
-    throw new Response("You must be signed in to view this page.", {
-      status: 401,
-      statusText: "Unauthorized",
-    });
-  }
+  const user = await requireUser(request);
 
   if (user.role !== "candidate") {
     throw new Response(
@@ -262,13 +335,7 @@ export async function requireCandidate(request: Request) {
 }
 
 export async function requireRecruiter(request: Request) {
-  const user = await getUserData(request);
-  if (!user) {
-    throw new Response("You must be signed in to view this page.", {
-      status: 401,
-      statusText: "Unauthorized",
-    });
-  }
+  const user = await requireUser(request);
 
   if (user.role !== "recruiter") {
     throw new Response(

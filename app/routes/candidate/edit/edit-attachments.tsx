@@ -56,7 +56,7 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
     <Dialog
       open
       onOpenChange={() => {
-        navigate("/my-profile");
+        navigate("/my-profile", { preventScrollReset: true });
       }}
     >
       <DialogContent>

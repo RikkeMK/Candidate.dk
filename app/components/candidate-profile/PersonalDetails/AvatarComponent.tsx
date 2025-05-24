@@ -6,12 +6,16 @@ import EditButton from "~/components/EditButton";
 
 export default function AvatarComponent({
   avatar,
+  firstName,
+  lastName,
   alt = "User Avatar",
   className,
   editable = false,
   isOwner = false,
 }: {
   editable?: boolean;
+  firstName?: string;
+  lastName?: string;
   avatar?: string | null;
   alt?: string;
   className?: string;
@@ -28,8 +32,8 @@ export default function AvatarComponent({
         >
           {avatar ? <AvatarImage avatar={avatar} alt={alt} /> : null}
 
-          <AvatarFallback className="bg-gray-200">
-            <UserIcon className="h-12 w-12 text-gray-400" />
+          <AvatarFallback className="text-4xl">
+            {`${firstName?.[0]}${lastName?.[0]}`}
           </AvatarFallback>
         </Avatar>
 

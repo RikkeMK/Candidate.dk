@@ -1,0 +1,25 @@
+import mongoose, { Types, model, type InferSchemaType } from "mongoose";
+
+export const resetTokenSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    token: {
+      type: String,
+      required: true,
+    },
+    expireAt: { type: Date, expires: 900 }, // Set to 15 minutes to match forgot-password action
+  },
+  { timestamps: true },
+);
+
+// Infer the TS type
+export type ResetTokenType = InferSchemaType<typeof resetTokenSchema> & {
+  _id: Types.ObjectId;
+};
+
+// Export the model
+export default model<ResetTokenType>("ResetToken", resetTokenSchema);

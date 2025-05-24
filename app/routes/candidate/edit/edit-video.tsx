@@ -9,6 +9,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
@@ -56,8 +57,8 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
   return (
     <Dialog
       open
-      onOpenChange={(open) => {
-        if (!open) navigate("/my-profile");
+      onOpenChange={() => {
+        navigate("/my-profile", { preventScrollReset: true });
       }}
     >
       <DialogContent className="sm:max-w-[600px]">
@@ -79,15 +80,22 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
               ></video>
             </div>
 
-            <div className="flex justify-end gap-4">
+            <DialogFooter className="flex justify-end gap-4">
               <Form method="post" encType="multipart/form-data">
                 <input type="hidden" name="action" value="remove" />
                 <Button type="submit" variant="destructive">
                   Remove video
                 </Button>
               </Form>
-              <Button onClick={() => navigate("/my-profile")}>Close</Button>
-            </div>
+              <Button
+                type="button"
+                onClick={() =>
+                  navigate("/my-profile", { preventScrollReset: true })
+                }
+              >
+                Close
+              </Button>
+            </DialogFooter>
           </>
         ) : (
           <Form method="post" encType="multipart/form-data">
