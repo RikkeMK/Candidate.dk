@@ -153,6 +153,8 @@ export default function CandidateProfile({
             avatar={candidate?.userId?.avatar ?? undefined}
             viewMode={viewMode}
             isAuthenticated={!!currentUser}
+            candidateId={objectIdToString(candidate._id)}
+            userRole={currentUser?.role}
           />
         </div>
 
@@ -262,6 +264,8 @@ export default function CandidateProfile({
               avatar={candidate?.userId?.avatar}
               viewMode={viewMode}
               isAuthenticated={!!currentUser}
+              candidateId={objectIdToString(candidate._id)}
+              userRole={currentUser?.role}
             />
           </div>
           {isOwner && (
