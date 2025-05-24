@@ -1,5 +1,5 @@
 import { Pencil } from "lucide-react";
-import { useFetcher } from "react-router";
+import { useFetcher, useActionData } from "react-router";
 import {
   Dialog,
   DialogContent,
@@ -25,6 +25,7 @@ export default function EditItemForm({
   maxLength?: number;
 }) {
   let fetcher = useFetcher();
+  const actionData = useActionData();
 
   useEffect(() => {
     if (fetcher.data) {
@@ -68,6 +69,11 @@ export default function EditItemForm({
               maxLength={maxLength || 50}
               className="w-full"
             ></Input>
+            {actionData?.error && (
+              <div id="name-error" className="text-destructive text-sm">
+                {actionData.error}
+              </div>
+            )}
 
             <div className="flex w-full flex-row gap-4">
               <DialogTrigger className="w-full" asChild>

@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import type { MetaArgs } from "react-router";
 import { toast } from "sonner";
-import AdminItemList from "~/components/admin/AdminItemList";
-import AdminItemListAddButton from "~/components/admin/AdminItemListAddForm";
+import AdminItemList from "~/components/admin/ItemList";
+import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import Education from "~/db/models/Education";
 import type { Route } from "./+types/skills";
 import { requireAdmin } from "~/services/auth.server";

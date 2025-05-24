@@ -7,7 +7,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import DeleteItemForm from "~/components/DeleteItemForm";
-import EditItemForm from "~/components/admin/EditItemForm";
+import EditItemForm from "~/components/admin/ItemListEditForm";
 import { objectIdToString } from "~/lib/objectId";
 import { useState } from "react";
 import { CustomPagination } from "~/components/Pagination";
