@@ -68,6 +68,9 @@ export async function createContactLog(
   }
 }
 
+// Completion logic is potentially to be replaced with a calculation the gamification
+// is working on
+
 /**
  * Calculate profile completion percentage based on filled candidate fields
  * @param candidate - The candidate document with populated fields
