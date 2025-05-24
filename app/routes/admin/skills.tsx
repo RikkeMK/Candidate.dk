@@ -44,11 +44,7 @@ export default function AdminSkillsDashboard({
         />
       </div>
 
-      <AdminItemList
-        list={skills}
-        location="skill"
-        title="Skill name"
-      />
+      <AdminItemList list={skills} location="skill" title="Skill name" />
     </div>
   );
 }
@@ -79,6 +75,6 @@ export async function action({ request }: Route.ActionArgs) {
     if (error instanceof Error) {
       return { error: error.message };
     }
-    return { error: 'An unexpected error occurred' };
+    return { error: "An unexpected error occurred" };
   }
 }

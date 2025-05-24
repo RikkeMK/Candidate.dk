@@ -64,9 +64,9 @@ export default function AdminItemListAddButton({
               )}
             </div>
             <div className="flex w-full flex-row gap-4">
-              <Button 
-                type="button" 
-                className="w-full" 
+              <Button
+                type="button"
+                className="w-full"
                 variant="outline"
                 onClick={() => setOpen(false)}
               >

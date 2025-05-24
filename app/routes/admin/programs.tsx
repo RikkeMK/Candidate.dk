@@ -79,6 +79,6 @@ export async function action({ request }: Route.ActionArgs) {
     if (error instanceof Error) {
       return { error: error.message };
     }
-    return { error: 'An unexpected error occurred' };
+    return { error: "An unexpected error occurred" };
   }
 }
