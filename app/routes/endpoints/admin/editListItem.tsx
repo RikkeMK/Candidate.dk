@@ -13,6 +13,17 @@ export async function action({ request, params }: Route.ActionArgs) {
   const itemId = params.id;
   const formData = await request.formData();
   const newTitle = formData.get("newtitle") as string;
+  
+  // Basic validation
+  if (!newTitle || newTitle.trim() === "") {
+    return { error: `Please add a ${listType} name` };
+  }
+
+  // Length validation
+  if (newTitle && newTitle.length > 50) {
+    return { error: `${listType} name too long` };
+  }
+  
   try {
     // Map list types to their corresponding models
     const modelMap = {
@@ -26,7 +37,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
     // Check if the list type is valid
     if (!listType || !(listType in modelMap)) {
-      throw new Error(`Invalid list type: ${listType}`);
+      return { error: `Invalid list type: ${listType}` };
     }
 
     // Perform the update on the appropriate model
@@ -34,10 +45,17 @@ export async function action({ request, params }: Route.ActionArgs) {
       listType as keyof typeof modelMap
     ].updateOne({ _id: itemId }, { title: newTitle }, { runValidators: true });
 
-    return response;
+    // Return a success message on successful update
+    if (response.modifiedCount === 1) {
+      return { success: `${listType} updated successfully` };
+    } else {
+      return { error: `No changes made to ${listType}` };
+    }
   } catch (error) {
+    // Handle Mongoose errors
     if (error instanceof Error) {
       return { error: error.message };
     }
+    return { error: "An unexpected error occurred" };
   }
 }
