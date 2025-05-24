@@ -255,7 +255,7 @@ export default function AdminRecruitersDashboard({
             </Button>
           </div>
           <Button variant="outline" onClick={resetFilters}>
-            Reset Filters
+            Reset filters
           </Button>
         </div>
         <div className="">

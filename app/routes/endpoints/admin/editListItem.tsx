@@ -13,7 +13,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const itemId = params.id;
   const formData = await request.formData();
   const newTitle = formData.get("newtitle") as string;
-  
+
   // Basic validation
   if (!newTitle || newTitle.trim() === "") {
     return { error: `Please add a ${listType} name` };
@@ -23,7 +23,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (newTitle && newTitle.length > 50) {
     return { error: `${listType} name too long` };
   }
-  
+
   try {
     // Map list types to their corresponding models
     const modelMap = {
