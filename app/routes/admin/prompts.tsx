@@ -34,11 +34,6 @@ export default function AdminPromptsDashboard({
     if (actionData?.success) {
       toast.success(actionData.success);
     }
-    if (actionData?.error) {
-      toast.error(actionData.error, {
-        duration: Infinity,
-      });
-    }
   }, [actionData]);
 
   return (
@@ -66,22 +61,30 @@ export default function AdminPromptsDashboard({
 
 export async function action({ request }: Route.ActionArgs) {
   await requireAdmin(request);
-
   const label = "prompt";
   try {
-    // pull out submitted prompt as a string
+    // pull out submitted item as a string to allow for length checking without type errors
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
 
-    // submit to database and inform frontend of success
+    if (!newItem || newItem.trim() === "") {
+      return { error: `Please add a ${label} name` };
+    }
+
+    // temporary: can be done on the database model instead
+    if (newItem && newItem.length > 50) {
+      return { error: `${label} name too long` };
+    }
+
+    // Submit to database and let the model handle duplicate validation
     const response = await Prompt.create({ title: newItem });
     if (response) {
-      return { success: `${label} submitted` };
+      return { success: `New ${label} added successfully!` };
     }
   } catch (error) {
-    // this should also handle errors from the database model
     if (error instanceof Error) {
       return { error: error.message };
     }
+    return { error: 'An unexpected error occurred' };
   }
 }

@@ -31,11 +31,6 @@ export default function AdminProgramsDashboard({
     if (actionData?.success) {
       toast.success(actionData.success);
     }
-    if (actionData?.error) {
-      toast.error(actionData.error, {
-        duration: Infinity,
-      });
-    }
   }, [actionData]);
   return (
     <div className="h-full w-full p-6">
@@ -60,28 +55,30 @@ export default function AdminProgramsDashboard({
 
 export async function action({ request }: Route.ActionArgs) {
   await requireAdmin(request);
-
   const label = "program";
   try {
-    // pull out submitted skill as a string to allow for length checking without type errors
+    // pull out submitted item as a string to allow for length checking without type errors
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
+
+    if (!newItem || newItem.trim() === "") {
+      return { error: `Please add a ${label} name` };
+    }
 
     // temporary: can be done on the database model instead
     if (newItem && newItem.length > 50) {
       return { error: `${label} name too long` };
     }
 
-    // submit to database and inform frontend of success
-    // EDIT MODEL HERE PER PAGE
+    // Submit to database and let the model handle duplicate validation
     const response = await Program.create({ title: newItem });
     if (response) {
-      return { success: `${label} submitted` };
+      return { success: `New ${label} added successfully!` };
     }
   } catch (error) {
-    // this should also handle errors from the database model
     if (error instanceof Error) {
       return { error: error.message };
     }
+    return { error: 'An unexpected error occurred' };
   }
 }
