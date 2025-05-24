@@ -42,7 +42,6 @@ export async function createContactLog(
       throw new Error(`Candidate with ID ${candidateId} not found`);
     }
 
-    
     // Calculate profile completion percentage
     const completionPercentage = calculateProfileCompletion(candidate);
 
@@ -82,16 +81,16 @@ function calculateProfileCompletion(candidate: any): number {
     "userId",
     "educationId",
     "skills",
-    "programs", 
+    "programs",
     "description",
-    "city", 
-    "postalCode", 
-    "video", 
-    "prompts", 
-    "timeline", 
-    "attachments", 
-    "portfolioLink", 
-    "contactEmail", 
+    "city",
+    "postalCode",
+    "video",
+    "prompts",
+    "timeline",
+    "attachments",
+    "portfolioLink",
+    "contactEmail",
     "seeking",
   ];
 
