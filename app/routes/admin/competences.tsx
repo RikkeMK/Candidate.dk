@@ -52,7 +52,7 @@ export default function AdminCompetencesDashboard({
       <AdminItemList
         list={competences}
         location="competence"
-        title="Competence Name"
+        title="Competence name"
       ></AdminItemList>
     </div>
   );

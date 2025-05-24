@@ -47,7 +47,7 @@ export default function AdminEducationsDashboard({
       <AdminItemList
         list={educations}
         location="education"
-        title="Education Name"
+        title="Education name"
       ></AdminItemList>
     </div>
   );

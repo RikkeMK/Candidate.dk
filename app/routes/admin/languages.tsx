@@ -47,7 +47,7 @@ export default function AdminLanguagesDashboard({
       <AdminItemList
         list={languages}
         location="language"
-        title="Language Name"
+        title="Language name"
       ></AdminItemList>
     </div>
   );
