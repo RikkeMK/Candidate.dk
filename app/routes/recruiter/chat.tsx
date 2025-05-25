@@ -12,17 +12,8 @@ export async function action({ request }: Route.ActionArgs) {
     throw new Error("Message is required");
   }
 
-  // Parse previous messages if provided
-  let previousMessages: Array<{ type: "user" | "assistant"; text: string }> =
-    [];
-  if (messagesHistory) {
-    try {
-      previousMessages = JSON.parse(messagesHistory);
-    } catch (error) {
-      console.error("Error parsing messages history:", error);
-      // Continue without previous messages if parsing fails
-    }
-  }
+  // Parse the messages history from the form data
+  const previousMessages = messagesHistory ? JSON.parse(messagesHistory) : [];
 
   try {
     const response = await generateResponse({
