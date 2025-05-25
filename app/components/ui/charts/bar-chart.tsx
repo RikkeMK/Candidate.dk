@@ -17,39 +17,36 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "app/components/ui/chart";
-const chartData = [
-  { month: "January", desktop: 186, mobile: 80 },
-  { month: "February", desktop: 305, mobile: 200 },
-  { month: "March", desktop: 237, mobile: 120 },
-  { month: "April", desktop: 73, mobile: 190 },
-  { month: "May", desktop: 209, mobile: 130 },
-  { month: "June", desktop: 214, mobile: 140 },
-];
 
-const chartConfig = {
-  desktop: {
-    label: "Desktop",
-    color: "hsl(var(--chart-1))",
-  },
-  mobile: {
-    label: "Mobile",
-    color: "hsl(var(--chart-2))",
-  },
-} satisfies ChartConfig;
+type Props = {
+  data: any[];
+  config: ChartConfig;
+  xKey: string;
+  yKeys: string[];
+  title?: string;
+  description?: string;
+};
 
-export function BarChartCom() {
+export function BarChartCom({
+  data,
+  config,
+  xKey,
+  yKeys,
+  title = "Bar Chart",
+  description = "",
+}: Props) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Bar Chart - Multiple</CardTitle>
-        <CardDescription>January - June 2024</CardDescription>
+        <CardTitle>{title}</CardTitle>
+        {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig}>
-          <BarChart accessibilityLayer data={chartData}>
+        <ChartContainer config={config}>
+          <BarChart accessibilityLayer data={data}>
             <CartesianGrid vertical={false} />
             <XAxis
-              dataKey="month"
+              dataKey={xKey}
               tickLine={false}
               tickMargin={10}
               axisLine={false}
@@ -59,8 +56,14 @@ export function BarChartCom() {
               cursor={false}
               content={<ChartTooltipContent indicator="dashed" />}
             />
-            <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
-            <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
+            {yKeys.map((key) => (
+              <Bar
+                key={key}
+                dataKey={key}
+                fill={config[key]?.color}
+                radius={4}
+              />
+            ))}
           </BarChart>
         </ChartContainer>
       </CardContent>
@@ -69,7 +72,7 @@ export function BarChartCom() {
           Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
         </div>
         <div className="text-muted-foreground leading-none">
-          Showing total visitors for the last 6 months
+          Showing visibility status per month
         </div>
       </CardFooter>
     </Card>

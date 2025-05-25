@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ChartContainer,
   ChartTooltip,
@@ -23,94 +25,116 @@ import { PieChartCom } from "app/components/ui/charts/pie-chart";
 import { BarChartCom } from "app/components/ui/charts/bar-chart";
 import { AreaChartStackedCom } from "app/components/ui/charts/area-chart-staked";
 import { BarChartHzCom } from "app/components/ui/charts/bar-chart-label";
+import { AreaChartLinear } from "app/components/ui/charts/area-chart-linear";
+import { BarChartStacked } from "app/components/ui/charts/bar-chart-stacked";
+import { TopListChart } from "app/components/ui/charts/top10";
 
 import { Card, CardContent } from "app/components/ui/card";
 
-// --- MOCK DATA ---
+// --- MOCK DATA (ENGLISH) ---
 const userActivityData = [
-  { uge: "Uge 16", recruiter: 12, candidate: 20 },
-  { uge: "Uge 17", recruiter: 15, candidate: 23 },
-  { uge: "Uge 18", recruiter: 10, candidate: 18 },
-  { uge: "Uge 19", recruiter: 18, candidate: 26 },
-  { uge: "Uge 20", recruiter: 22, candidate: 31 },
-  { uge: "Uge 21", recruiter: 25, candidate: 28 },
+  { month: "January", recruiter: 8, candidate: 12 },
+  { month: "February", recruiter: 10, candidate: 15 },
+  { month: "March", recruiter: 14, candidate: 18 },
+  { month: "April", recruiter: 8, candidate: 15 },
+  { month: "May", recruiter: 15, candidate: 10 },
+  { month: "June", recruiter: 2, candidate: 10 },
 ];
 
-const visibilityData = [
-  { status: "Synlig", antal: 68 },
-  { status: "Skjult", antal: 12 },
+const educationDistribution = [
+  { name: "Multimedia Design", count: 40 },
+  { name: "Web Development", count: 25 },
+  { name: "Digital Concept", count: 18 },
 ];
 
-const praktikStatusData = [
-  { uddannelse: "Webudvikling", iPraktik: 15, ikkeIPraktik: 10 },
-  { uddannelse: "Multimediedesign", iPraktik: 22, ikkeIPraktik: 5 },
-  { uddannelse: "Digital Koncept", iPraktik: 8, ikkeIPraktik: 6 },
+const visibilityPerMonth = [
+  { month: "January", Visible: 20, Hidden: 5 },
+  { month: "February", Visible: 24, Hidden: 3 },
+  { month: "March", Visible: 30, Hidden: 2 },
+  { month: "April", Visible: 28, Hidden: 4 },
+  { month: "May", Visible: 22, Hidden: 6 },
+  { month: "June", Visible: 18, Hidden: 7 },
 ];
 
-const uddannelsesFordeling = [
-  { navn: "Multimediedesign", antal: 40 },
-  { navn: "Webudvikling", antal: 25 },
-  { navn: "Digital Koncept", antal: 18 },
+const internshipStatusData = [
+  { education: "Multimedia Design", inInternship: 2, notInInternship: 12 },
+  { education: "Web Development", inInternship: 10, notInInternship: 10 },
+  { education: "Digital Concept", inInternship: 5, notInInternship: 15 },
 ];
 
-const top10Kandidater = [
-  { navn: "Fatima K.", visninger: 72 },
-  { navn: "Jonas M.", visninger: 65 },
-  { navn: "Lukas H.", visninger: 60 },
-  { navn: "Amina B.", visninger: 57 },
-  { navn: "Sebastian J.", visninger: 54 },
-  { navn: "Clara T.", visninger: 51 },
-  { navn: "Mads F.", visninger: 48 },
-  { navn: "Emilie R.", visninger: 45 },
-  { navn: "Noah L.", visninger: 41 },
-  { navn: "Laura W.", visninger: 39 },
+const internshipSources = [
+  { channel: "Candidate.dk", count: 35 },
+  { channel: "Application", count: 28 },
+  { channel: "Network", count: 17 },
+  { channel: "Other", count: 9 },
 ];
 
-const populæreSøgeord = [
-  "React",
-  "UX",
-  "Figma",
-  "JavaScript",
-  "Frontend",
-  "Webflow",
-  "Design",
-  "TypeScript",
-  "Illustrator",
-  "HTML/CSS",
+const top10Candidates = [
+  { label: "Fatima K.", value: 72 },
+  { label: "Jonas M.", value: 65 },
+  { label: "Lukas H.", value: 60 },
+  { label: "Amina B.", value: 57 },
+  { label: "Sebastian J.", value: 54 },
+  { label: "Clara T.", value: 51 },
+  { label: "Mads F.", value: 48 },
+  { label: "Emilie R.", value: 45 },
+  { label: "Noah L.", value: 41 },
+  { label: "Laura W.", value: 39 },
 ];
 
-const populæreSkills = [
-  "Teamwork",
-  "JavaScript",
-  "React",
-  "Photoshop",
-  "Accessibility",
-  "Figma",
-  "Node.js",
-  "Tailwind",
-  "Next.js",
-  "Kommunikation",
+const topSearchTerms = [
+  { label: "React", value: 120 },
+  { label: "UX", value: 110 },
+  { label: "Figma", value: 102 },
+  { label: "JavaScript", value: 98 },
+  { label: "Frontend", value: 92 },
+  { label: "Webflow", value: 85 },
+  { label: "Design", value: 80 },
+  { label: "TypeScript", value: 76 },
+  { label: "Illustrator", value: 70 },
+  { label: "HTML/CSS", value: 67 },
 ];
 
-const praktikFund = [
-  { kanal: "Candidate.dk", antal: 35 },
-  { kanal: "Ansøgning", antal: 28 },
-  { kanal: "Andet", antal: 9 },
+const topSkillsTerms = [
+  { label: "React", value: 120 },
+  { label: "UX", value: 110 },
+  { label: "Figma", value: 102 },
+  { label: "JavaScript", value: 98 },
+  { label: "Frontend", value: 92 },
+  { label: "Webflow", value: 85 },
+  { label: "Design", value: 80 },
+  { label: "TypeScript", value: 76 },
+  { label: "Illustrator", value: 70 },
+  { label: "HTML/CSS", value: 67 },
 ];
 
 const chartConfig = {
-  recruiter: { label: "Recruiter", color: "#f59e0b" },
-  candidate: { label: "Candidate", color: "#10b981" },
-  Synlig: { label: "Synlig", color: "#3b82f6" },
-  Skjult: { label: "Skjult", color: "#ef4444" },
-  "I Praktik": { label: "I Praktik", color: "#10b981" },
-  "Ikke i Praktik": { label: "Ikke i Praktik", color: "#f87171" },
-  Multimediedesign: { label: "Multimediedesign", color: "#6366f1" },
-  Webudvikling: { label: "Webudvikling", color: "#3b82f6" },
-  "Digital Koncept": { label: "Digital Koncept", color: "#f59e0b" },
-  "Candidate.dk": { label: "Candidate.dk", color: "#10b981" },
-  Ansøgning: { label: "Ansøgning", color: "#6366f1" },
-  Andet: { label: "Andet", color: "#f43f5e" },
+  // User roles
+  recruiter: { label: "Recruiter", color: "#0ea5e9" }, // blå-grøn
+  candidate: { label: "Candidate", color: "#6366f1" }, // lilla
+
+  // Visibility
+  Visible: { label: "Visible", color: "#10b981" }, // grøn
+  Hidden: { label: "Hidden", color: "#ef4444" }, // rød
+
+  // Internship status
+  inInternship: { label: "In Internship", color: "#10b981" }, // grøn
+  notInInternship: { label: "Not in Internship", color: "#f43f5e" }, // rød
+
+  // Education
+  "Multimedia Design": { label: "Multimedia Design", color: "#6366f1" },
+  "Web Development": { label: "Web Development", color: "#3b82f6" },
+  "Digital Concept": { label: "Digital Concept", color: "#f59e0b" },
+
+  // Internship sources
+  "Candidate.dk": { label: "Candidate.dk", color: "#10b981" }, // grøn
+  Application: { label: "Application", color: "#3b82f6" }, // blå
+  Network: { label: "Network", color: "#6366f1" }, // lilla
+  Other: { label: "Other", color: "#f87171" }, // lys rød
+
+  // Generic
+  count: { label: "Internship Count", color: "#10b981" },
+  label: { color: "hsl(var(--background))" },
 };
 
 export default function Dashboard() {
@@ -118,22 +142,74 @@ export default function Dashboard() {
     (sum, row) => sum + row.recruiter + row.candidate,
     0,
   );
-  const totalInPraktik = praktikStatusData.reduce(
-    (sum, row) => sum + row.iPraktik,
-    0,
-  );
-  const totalViews = top10Kandidater.reduce(
-    (sum, row) => sum + row.visninger,
-    0,
-  );
 
   return (
     <>
-      <main className="flex flex-col gap-4 p-4">
-        <PieChartCom />
-        <BarChartCom />
-        <AreaChartStackedCom />
-        <BarChartHzCom />
+      <main className="grid grid-cols-3 gap-4 p-4">
+        <PieChartCom
+          data={educationDistribution}
+          config={chartConfig}
+          dataKey="count"
+          nameKey="name"
+          title="Education Distribution"
+          description="Distribution of candidate educations"
+          unit="Candidates"
+        />
+
+        <AreaChartStackedCom
+          data={userActivityData}
+          config={chartConfig}
+          xKey="month"
+          yKeys={["recruiter", "candidate"]}
+          title="User Activity by Role"
+          description="Active recruiters and candidates"
+        />
+
+        <BarChartCom
+          data={visibilityPerMonth}
+          config={chartConfig}
+          xKey="month"
+          yKeys={["Visible", "Hidden"]}
+          title="Visibility Over Time"
+          description="Profiles marked as visible or hidden per month"
+        />
+
+        <BarChartStacked
+          data={internshipStatusData}
+          config={chartConfig}
+          xKey="education"
+          yKeys={["notInInternship", "inInternship"]}
+          title="Internship Status by Education"
+          description="Number of students in and not in internship per education"
+        />
+
+        <BarChartHzCom
+          data={internshipSources}
+          config={chartConfig}
+          xKey="channel"
+          yKey="count"
+          title="Internship Sources"
+          description="How candidates found their internships"
+        />
+        <TopListChart
+          data={top10Candidates}
+          title="Top 10 Candidates"
+          description="Ranked by profile views"
+          unit="views"
+        />
+
+        <TopListChart
+          data={topSearchTerms}
+          title="Top 10 Search Terms"
+          description="Ranked by profile views"
+          unit="used"
+        />
+        <TopListChart
+          data={topSkillsTerms}
+          title="Top 10 Skills"
+          description="Ranked by profile views"
+          unit="used"
+        />
       </main>
     </>
   );
