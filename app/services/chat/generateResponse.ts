@@ -129,14 +129,14 @@ The tone should be friendly, professional, and supportive.
   // Extract the tool call details
   const toolCall = assistantMessage.toolCalls[0];
 
-  // Parse and validate the tool function arguments to extract the search query
+  // Parse and validate the tool function arguments to extract the search query that the ai has generated from the user message
   const functionParams = searchCandidatesSchema.parse(
     typeof toolCall.function.arguments === "string" // Check if arguments are a string
       ? JSON.parse(toolCall.function.arguments) // Parse if it's a string
       : toolCall.function.arguments, // Use directly if it's already an object
   );
 
-  // Find similar candidates based on the search query using the searchCandidates function
+  // Find similar candidates based on the search query from the tool call using the searchCandidates function
   const similarCandidates = await searchCandidates(functionParams.query);
 
   // Add the assistant's tool call message to conversation history for context
