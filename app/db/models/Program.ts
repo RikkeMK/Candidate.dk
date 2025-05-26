@@ -6,6 +6,7 @@ export const programsSchema = new mongoose.Schema(
       type: String,
       required: [true, "Title is required"],
       trim: true,
+      unique: [true, "A program with this title already exists"],
     },
   },
   { timestamps: true },
