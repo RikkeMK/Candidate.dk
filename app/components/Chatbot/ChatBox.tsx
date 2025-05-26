@@ -12,10 +12,6 @@ import type { ChatMessage } from "~/layouts/appLayout";
 =            ChatBox component            =
 ===============================================*/
 
-/*===============================================
-=            ChatBox component with props         =
-===============================================*/
-
 export default function ChatBox({
   title = "Recruiter assistant",
   avatar = avatarLogo,
@@ -25,6 +21,8 @@ export default function ChatBox({
   isCandidateMode = false,
   fetcher,
   setMessages,
+  routeContext, // New prop for route context
+  currentPath, // New prop for current path
 }: {
   title?: string;
   avatar?: string;
@@ -34,6 +32,8 @@ export default function ChatBox({
   isCandidateMode?: boolean;
   fetcher?: any;
   setMessages?: Function;
+  routeContext?: string; // Add route context prop
+  currentPath?: string; // Add current path prop
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -45,6 +45,29 @@ export default function ChatBox({
   );
   const [activeBadgeCategory, setActiveBadgeCategory] =
     useState<string>("generelle");
+
+  // Update placeholder based on route context
+  const getContextualPlaceholder = () => {
+    switch (routeContext) {
+      case "general-info":
+        return "Ask about editing your general information...";
+      case "skills-editing":
+        return "Ask about your skills and how to improve them...";
+      case "project-creation":
+      case "project-editing":
+        return "Ask about showcasing your projects...";
+      case "timeline-editing":
+        return "Ask about your experience timeline...";
+      case "introduction-editing":
+        return "Ask about writing a compelling introduction...";
+      case "video-editing":
+        return "Ask about creating an effective video introduction...";
+      default:
+        return placeholder;
+    }
+  };
+
+  const contextualPlaceholder = getContextualPlaceholder();
 
   const toggleChat = () => {
     setIsOpen(!isOpen);
@@ -98,7 +121,7 @@ export default function ChatBox({
     <div className="">
       {!isOpen && (
         <motion.div
-          className="bg-blue fixed right-6 bottom-6 z-[var(--z-chat-icon)] flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
+          className="bg-blue fixed right-6 bottom-6 z-[60] flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
@@ -111,13 +134,20 @@ export default function ChatBox({
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="bg-background border-blue/20 fixed right-6 bottom-6 z-100 mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
+            className="bg-background border-blue/20 fixed right-6 bottom-6 z-[60] mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ duration: 0.2 }}
           >
             <div className="border-blue/20 flex items-center justify-between border-b pb-2 lg:pb-4">
+              {/* Add route context indicator if needed */}
+              {routeContext && routeContext !== "profile-overview" && (
+                <div className="mb-1 text-xs text-gray-500">
+                  Context: {routeContext.replace("-", " ")}
+                </div>
+              )}
+
               {currentView === "intro" ? (
                 <div className="flex items-center gap-1 lg:gap-2">
                   <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
@@ -218,13 +248,21 @@ export default function ChatBox({
                     ]);
                   }}
                 >
+                  {/* Hidden field to pass route context */}
+                  <input
+                    type="hidden"
+                    name="routeContext"
+                    value={routeContext}
+                  />
+                  <input type="hidden" name="currentPath" value={currentPath} />
+
                   <div className="flex w-full items-center gap-2">
                     <div className="flex-1">
                       <Input
                         className="lg:h-10"
                         type="text"
                         name="message"
-                        placeholder={placeholder}
+                        placeholder={contextualPlaceholder}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
                         required
