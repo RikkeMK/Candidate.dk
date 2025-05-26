@@ -73,7 +73,6 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       candidates: [],
     },
   ]);
-  console.log(user);
 
   // Update the messages state when the fetcher data changes. Updates the chat
   useEffect(() => {
