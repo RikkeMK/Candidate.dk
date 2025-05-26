@@ -43,6 +43,17 @@ export default function FilterSidebar({
       id="filter-form"
       onChange={handleFormChange}
     >
+      {Array.from(currentFilters.entries()).map(([key, value]) => {
+        if (["skill", "education", "program"].includes(key)) return null;
+        return (
+          <input
+            key={`${key}-${value}`}
+            type="hidden"
+            name={key}
+            value={value}
+          />
+        );
+      })}
       {/* Education Section */}
       <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
         <h3 className="mb-4 text-lg font-medium">Educations</h3>
