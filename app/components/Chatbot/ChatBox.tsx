@@ -69,7 +69,16 @@ export default function ChatBox({
 
   const contextualPlaceholder = getContextualPlaceholder();
 
-  const toggleChat = () => {
+  const toggleChat = (e?: React.MouseEvent) => {
+    console.log("ChatBox toggle clicked!", e); // Debug log
+
+    // Prevent the click from bubbling up to parent elements (like dialog overlay)
+    if (e) {
+      e.stopPropagation();
+      e.preventDefault();
+      e.nativeEvent.stopImmediatePropagation(); // Stop all event propagation
+    }
+
     setIsOpen(!isOpen);
     if (!isOpen) {
       if (isCandidateMode) {
@@ -121,11 +130,14 @@ export default function ChatBox({
     <div className="">
       {!isOpen && (
         <motion.div
-          className="bg-blue fixed right-6 bottom-6 z-[60] flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
+          className="bg-blue fixed right-6 bottom-6 flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
+          style={{ zIndex: 99999 }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
-          onClick={toggleChat}
+          onClick={(e) => toggleChat(e)}
+          onMouseDown={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
         >
           <img src={avatar} alt="candidate logo small white" className="w-6" />
         </motion.div>
@@ -134,11 +146,15 @@ export default function ChatBox({
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="bg-background border-blue/20 fixed right-6 bottom-6 z-[60] mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
+            className="bg-background border-blue/20 fixed right-6 bottom-6 mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
+            style={{ zIndex: 99999 }}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ duration: 0.2 }}
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
           >
             <div className="border-blue/20 flex items-center justify-between border-b pb-2 lg:pb-4">
               {/* Add route context indicator if needed */}
@@ -206,7 +222,10 @@ export default function ChatBox({
               )}
               <X
                 className="text-foreground hover:text-blue cursor-pointer"
-                onClick={toggleChat}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleChat(e);
+                }}
               />
             </div>
 
