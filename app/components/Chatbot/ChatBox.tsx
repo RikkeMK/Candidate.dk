@@ -48,7 +48,7 @@ export default function ChatBox({
     isCandidateMode ? "intro" : "chat",
   );
   const [activeBadgeCategory, setActiveBadgeCategory] =
-    useState<string>("generelle");
+    useState<string>("general");
   const [selectedLanguage, setSelectedLanguage] = useState("english");
   const [selectedTheme, setSelectedTheme] = useState("default-blue");
 
@@ -269,6 +269,7 @@ export default function ChatBox({
                 onQuestionClick={handleQuestionClick}
                 onBottomNavClick={handleBottomNavClick}
                 theme={currentTheme}
+                language={selectedLanguage}
               />
             )}
 
