@@ -185,6 +185,7 @@ async function searchCandidates(query: string) {
   }
 }
 
+// get embedding based on the the query that is passed to the searchCandidates function
 async function getEmbedding(query: string) {
   try {
     const response = await mistral.embeddings.create({
