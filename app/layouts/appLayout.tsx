@@ -66,7 +66,14 @@ export type ChatMessage = {
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const user = loaderData?.user;
   const fetcher = useFetcher();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      type: "assistant",
+      text: `👋 Hello ${user?.firstName ?? ""}! I'm your recruitment assistant. How can I help you find candidates today?`,
+      candidates: [],
+    },
+  ]);
+  console.log(user);
 
   // Update the messages state when the fetcher data changes. Updates the chat
   useEffect(() => {
@@ -103,9 +110,27 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
             message.type === "user" ? (
               <div
                 key={index}
-                className="bg-blue mb-3 ml-auto w-fit max-w-10/12 rounded-lg p-3 text-white"
+                className="mb-3 flex items-center justify-end gap-2"
               >
-                <p className="text-sm">{message.text}</p>
+                <div className="bg-blue w-fit max-w-10/12 rounded-lg p-3 text-white">
+                  <p className="text-sm">{message.text}</p>
+                </div>
+                <div className="flex-shrink-0">
+                  {user?.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt={`${user.firstName} ${user.lastName}`}
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200">
+                      <p className="text-blue text-sm font-semibold">
+                        {user?.firstName?.[0]}
+                        {user?.lastName?.[0]}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
             ) : (
               <div
