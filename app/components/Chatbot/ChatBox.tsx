@@ -21,8 +21,8 @@ export default function ChatBox({
   isCandidateMode = false,
   fetcher,
   setMessages,
-  routeContext, // New prop for route context
-  currentPath, // New prop for current path
+  routeContext, //  route context
+  currentPath, //  current path
 }: {
   title?: string;
   avatar?: string;
@@ -32,8 +32,8 @@ export default function ChatBox({
   isCandidateMode?: boolean;
   fetcher?: any;
   setMessages?: Function;
-  routeContext?: string; // Add route context prop
-  currentPath?: string; // Add current path prop
+  routeContext?: string; //  route context prop
+  currentPath?: string; //  current path prop
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
