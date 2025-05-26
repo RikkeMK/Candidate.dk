@@ -108,67 +108,93 @@ The tone should be friendly, professional, and supportive.
 
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
-  // Send the conversation to Mistral for response generation (first call)
-  const response = await mistral.chat.complete({
-    model: "mistral-small-latest",
-    messages: messages,
-    tools: tools,
-    toolChoice: "auto", // Mistral decides wether to use the tool or not
-  });
+  try {
+    // Send the conversation to Mistral for response generation (first call)
+    const response = await mistral.chat.complete({
+      model: "mistral-small-latest",
+      messages: messages,
+      tools: tools,
+      toolChoice: "auto", // Mistral decides wether to use the tool or not
+    });
 
-  // Extract the assistant's message from the response
-  const assistantMessage = response.choices?.[0].message;
+    // Extract the assistant's message from the response
+    const assistantMessage = response.choices?.[0].message;
 
-  // If no tools were called, return the response directly
-  if (!assistantMessage?.toolCalls?.length) {
+    // If no tools were called, return the response directly
+    if (!assistantMessage?.toolCalls?.length) {
+      return {
+        message: { response: assistantMessage?.content || "" },
+      };
+    }
+
+    // Extract the tool call details
+    const toolCall = assistantMessage.toolCalls[0];
+
+    // Parse and validate the tool function arguments to extract the search query that the ai has generated from the user message
+    const functionParams = searchCandidatesSchema.parse(
+      typeof toolCall.function.arguments === "string" // Check if arguments are a string
+        ? JSON.parse(toolCall.function.arguments) // Parse if it's a string
+        : toolCall.function.arguments, // Use directly if it's already an object
+    );
+
+    // Find similar candidates based on the search query from the tool call using the searchCandidates function
+    const similarCandidates = await searchCandidates(functionParams.query);
+
+    // Add the assistant's tool call message to conversation history for context
+    messages.push({
+      ...assistantMessage,
+      role: "assistant" as const, // Ensure role is set to "assistant" as it is optinal in the type from Mistral
+    });
+
+    // Add the tool response output to the conversation history for context
+    messages.push({
+      role: "tool" as const, // Ensure role is set to "tool" as it is optional in the type from Mistral
+      name: "search_candidates",
+      content: JSON.stringify({
+        count: similarCandidates.length,
+        message: `Found ${similarCandidates.length} potential candidates matching the search criteria. The candidates are displayed in the interface for the recruiter to review.`,
+      }),
+      toolCallId: toolCall.id,
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    // Send the updated conversation to Mistral to get a final response with context
+    const finalResponse = await mistral.chat.complete({
+      model: "mistral-small-latest",
+      messages: messages,
+    });
+
+    // Return the final response and the similar candidates found
     return {
-      message: { response: assistantMessage?.content || "" },
+      message: { response: finalResponse.choices?.[0].message.content || "" },
+      similarCandidates: similarCandidates,
+    };
+  } catch (error) {
+    console.error("Error generating response:", error);
+
+    // If error is due to too many requests
+    if (
+      error instanceof Error &&
+      "statusCode" in error &&
+      error.statusCode === 429
+    ) {
+      return {
+        message: {
+          response:
+            "The system is currently receiving too many requests. Please try again in a moment.",
+        },
+      };
+    }
+
+    // Otherwise return a generic error message
+    return {
+      message: {
+        response:
+          "An error occurred while processing your request. Please try again.",
+      },
     };
   }
-
-  // Extract the tool call details
-  const toolCall = assistantMessage.toolCalls[0];
-
-  // Parse and validate the tool function arguments to extract the search query that the ai has generated from the user message
-  const functionParams = searchCandidatesSchema.parse(
-    typeof toolCall.function.arguments === "string" // Check if arguments are a string
-      ? JSON.parse(toolCall.function.arguments) // Parse if it's a string
-      : toolCall.function.arguments, // Use directly if it's already an object
-  );
-
-  // Find similar candidates based on the search query from the tool call using the searchCandidates function
-  const similarCandidates = await searchCandidates(functionParams.query);
-
-  // Add the assistant's tool call message to conversation history for context
-  messages.push({
-    ...assistantMessage,
-    role: "assistant" as const, // Ensure role is set to "assistant" as it is optinal in the type from Mistral
-  });
-
-  // Add the tool response output to the conversation history for context
-  messages.push({
-    role: "tool" as const, // Ensure role is set to "tool" as it is optional in the type from Mistral
-    name: "search_candidates",
-    content: JSON.stringify({
-      count: similarCandidates.length,
-      message: `Found ${similarCandidates.length} potential candidates matching the search criteria. The candidates are displayed in the interface for the recruiter to review.`,
-    }),
-    toolCallId: toolCall.id,
-  });
-
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-
-  // Send the updated conversation to Mistral to get a final response with context
-  const finalResponse = await mistral.chat.complete({
-    model: "mistral-small-latest",
-    messages: messages,
-  });
-
-  // Return the final response and the similar candidates found
-  return {
-    message: { response: finalResponse.choices?.[0].message.content || "" },
-    similarCandidates: similarCandidates,
-  };
 }
 
 async function searchCandidates(query: string) {
