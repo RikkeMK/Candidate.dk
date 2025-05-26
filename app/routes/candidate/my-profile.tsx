@@ -91,13 +91,19 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const message = formData.get("message") as string;
+  const routeContext = formData.get("routeContext") as string;
+  const currentPath = formData.get("currentPath") as string;
 
   if (!message) {
     return { error: "Message is required" };
   }
 
   try {
-    const chatResponse = await getMistralChatCompletion(message, request);
+    // Pass route context to the chat completion function
+    const chatResponse = await getMistralChatCompletion(message, request, {
+      routeContext,
+      currentPath,
+    });
 
     // Extract the assistant's message from the Mistral response
     const assistantMessage =
@@ -106,6 +112,7 @@ export async function action({ request }: Route.ActionArgs) {
 
     return {
       response: assistantMessage,
+      routeContext, // Optional: return context for debugging
     };
   } catch (error) {
     console.error("Error getting chat completion:", error);

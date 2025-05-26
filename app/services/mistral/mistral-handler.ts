@@ -20,6 +20,10 @@ const client = MISTRAL_API_KEY
 export async function getMistralChatCompletion(
   userContent: string,
   request: Request,
+  context?: {
+    routeContext?: string;
+    currentPath?: string;
+  },
 ) {
   if (!client) {
     console.error(
