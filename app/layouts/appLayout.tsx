@@ -67,6 +67,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           action="/recruiter-chat"
           fetcher={fetcher}
           setMessages={setMessages}
+          messages={messages}
         >
           {messages.map((message, index) =>
             message.type === "user" ? (
