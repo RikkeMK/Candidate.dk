@@ -69,7 +69,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       type: "assistant",
-      text: `👋 Hello ${user?.firstName ?? ""}! I'm your recruitment assistant. How can I help you find candidates today?`,
+      text: `👋 Hello ${user?.firstName ?? "there"}! I'm your recruitment assistant. How can I help you find candidates today?`,
       candidates: [],
     },
   ]);
