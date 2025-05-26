@@ -26,6 +26,7 @@ export default function ChatBox({
   fetcher,
   setMessages,
   messages = [],
+  onSubmit,
 }: {
   title?: string;
   avatar?: string;
@@ -36,6 +37,7 @@ export default function ChatBox({
   fetcher?: any;
   setMessages?: Function;
   messages?: ChatMessage[];
+  onSubmit?: (input: string) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -210,49 +212,90 @@ export default function ChatBox({
                   {children}
                 </div>
 
-                <fetch.Form
-                  action={action}
-                  method="post"
-                  className="mt-auto"
-                  onSubmit={() => {
-                    setMessages?.((prevMessages: ChatMessage[]) => [
-                      ...prevMessages,
-                      { type: "user", text: inputValue },
-                    ]);
-                  }}
-                >
-                  {/* Hidden input for message history */}
-                  <input
-                    type="hidden"
-                    name="messagesHistory"
-                    value={JSON.stringify(
-                      messages.map((msg) => ({
-                        type: msg.type,
-                        text: msg.text,
-                      })),
-                    )}
-                  />
-                  <div className="flex w-full items-center gap-2">
-                    <div className="flex-1">
-                      <Input
-                        className="lg:h-10"
-                        type="text"
-                        name="message"
-                        placeholder={placeholder}
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
-                        required
-                        autoComplete="off"
-                      />
+                {onSubmit ? (
+                  // Use custom streaming submission
+                  <form
+                    className="mt-auto"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (inputValue.trim() === "") return;
+                      // Optimistic update moved to parent (my-profile.tsx handleStreamingSubmit)
+                      // setMessages?.((prevMessages: ChatMessage[]) => [
+                      //   ...prevMessages,
+                      //   { type: "user", text: inputValue, candidates: [] },
+                      // ]);
+                      onSubmit(inputValue);
+                      setInputValue("");
+                    }}
+                  >
+                    <div className="flex w-full items-center gap-2">
+                      <div className="flex-1">
+                        <Input
+                          className="lg:h-10"
+                          type="text"
+                          name="message"
+                          placeholder={placeholder}
+                          value={inputValue}
+                          onChange={(e) => setInputValue(e.target.value)}
+                          required
+                          autoComplete="off"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
+                      >
+                        <Send className="h-4 w-4 text-white" />
+                      </button>
                     </div>
-                    <button
-                      type="submit"
-                      className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
-                    >
-                      <Send className="h-4 w-4 text-white" />
-                    </button>
-                  </div>
-                </fetch.Form>
+                  </form>
+                ) : (
+                  // Use regular fetcher form
+                  <fetch.Form
+                    action={action}
+                    method="post"
+                    className="mt-auto"
+                    onSubmit={() => {
+                      if (inputValue.trim() === "") return;
+                      setMessages?.((prevMessages: ChatMessage[]) => [
+                        ...prevMessages,
+                        { type: "user", text: inputValue, candidates: [] },
+                      ]);
+                    }}
+                  >
+                    {/* Hidden input for message history (for non-streaming form) */}
+                    <input
+                      type="hidden"
+                      name="messagesHistory"
+                      value={JSON.stringify(
+                        messages.map((msg) => ({
+                          type: msg.type,
+                          text: msg.text,
+                        })),
+                      )}
+                    />
+                    <div className="flex w-full items-center gap-2">
+                      <div className="flex-1">
+                        <Input
+                          className="lg:h-10"
+                          type="text"
+                          name="message"
+                          placeholder={placeholder}
+                          value={inputValue}
+                          onChange={(e) => setInputValue(e.target.value)}
+                          required
+                          autoComplete="off"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
+                      >
+                        <Send className="h-4 w-4 text-white" />
+                      </button>
+                    </div>
+                  </fetch.Form>
+                )}
               </>
             )}
 
