@@ -15,66 +15,57 @@ export default function ToggleProfileVisibility({
 }) {
   const [isPublic, setIsPublic] = useState(visible || false);
   const [showHideModal, setShowHideModal] = useState(false);
-  const profileManagerFetcher = useFetcher();
+  const fetcher = useFetcher();
 
-  // Update local state when visibility changes from the server response
+  // Handle server response
   useEffect(() => {
-    if (profileManagerFetcher.data?.success) {
-      setIsPublic(profileManagerFetcher.data?.visible);
-    }
-  }, [profileManagerFetcher.data]);
+    if (fetcher.data?.success) {
+      setIsPublic(fetcher.data.visible);
 
-  // Handle initial check when trying to hide profile
-  const handleVisibilityChange = (checked: boolean) => {
-    if (isPublic && !checked) {
-      // User is trying to hide profile - check if we should show modal
-      profileManagerFetcher.load(
-        `/endpoints/candidate/profileHideManager/${candidateId}`,
-      );
-    } else {
-      // User is making profile visible
-      submitVisibilityChange(checked);
-    }
-  };
-
-  // Check if we should show modal after loading data
-  useEffect(() => {
-    if (profileManagerFetcher.state === "idle" && profileManagerFetcher.data) {
-      if (profileManagerFetcher.data.shouldShow) {
-        // Show the hide reason modal
+      // Show modal if server says we should
+      if (fetcher.data.showModal) {
         setShowHideModal(true);
-      } else {
-        // Don't show modal, just update visibility
-        submitVisibilityChange(false);
       }
     }
-  }, [profileManagerFetcher.data]);
+  }, [fetcher.data]);
 
-  // Submit visibility change without reason
-  const submitVisibilityChange = (checked: boolean) => {
-    profileManagerFetcher.submit(
-      { visible: checked.toString() },
-      {
-        method: "post",
-        action: `/endpoints/candidate/profileHideManager/${candidateId}`,
-      },
-    );
+  const handleVisibilityChange = (checked: boolean) => {
+    // Always submit the change immediately
+    submitVisibilityChange(checked);
   };
 
-  // Submit visibility change with reason
-  const handleHideReasonSubmit = (reason: string) => {
-    profileManagerFetcher.submit(
-      {
-        visible: "false",
-        reason,
-      },
-      {
-        method: "post",
-        action: `/endpoints/candidate/profileHideManager/${candidateId}`,
-      },
-    );
+  const submitVisibilityChange = (
+    checked: boolean,
+    reason?: string,
+    skipModal = false,
+  ) => {
+    const formData = new FormData();
+    formData.set("visible", checked.toString());
 
+    if (reason) {
+      formData.set("reason", reason);
+    }
+
+    if (skipModal) {
+      formData.set("skipModal", "true");
+    }
+
+    fetcher.submit(formData, {
+      method: "post",
+      action: `/endpoints/candidate/profileHideManager/${candidateId}`,
+    });
+  };
+
+  const handleHideReasonSubmit = (reason: string) => {
     setShowHideModal(false);
+    // Submit with the reason
+    submitVisibilityChange(false, reason);
+  };
+
+  const handleModalClose = () => {
+    setShowHideModal(false);
+    // User closed modal without selecting - profile is already hidden, just skip future modals
+    submitVisibilityChange(false, undefined, true);
   };
 
   return (
@@ -95,6 +86,7 @@ export default function ToggleProfileVisibility({
               className="cursor-pointer"
               checked={isPublic}
               onCheckedChange={handleVisibilityChange}
+              disabled={fetcher.state === "submitting"}
             />
             <Eye
               size={18}
@@ -105,8 +97,7 @@ export default function ToggleProfileVisibility({
           {isPublic ? (
             <>
               <p className="mb-2">
-                Recruiters and other candidates can now access your
-                profile.{" "}
+                Recruiters and other candidates can now access your profile.
               </p>
               <p className="mb-2">
                 Make sure to
@@ -134,11 +125,7 @@ export default function ToggleProfileVisibility({
 
       <HideProfileModal
         isOpen={showHideModal}
-        onClose={() => {
-          setShowHideModal(false);
-          // If they close the modal without choosing, still hide the profile
-          submitVisibilityChange(false);
-        }}
+        onClose={handleModalClose}
         onSubmit={handleHideReasonSubmit}
       />
     </>
