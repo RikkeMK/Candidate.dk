@@ -7,7 +7,7 @@ import Footer from "~/components/Footer";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import { objectIdToString } from "~/lib/objectId";
 import { LoaderCircle } from "lucide-react";
-import BookmarkButton from "~/components/BookmarkButton";
+import BookmarkToggle from "~/components/BookmarkToggle";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserData(request);
@@ -92,16 +92,11 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                         className="border-blue/20 relative mb-2 flex items-center gap-2 rounded border bg-white p-2 text-xs"
                         key={objectIdToString(candidate._id)}
                       >
-                        <BookmarkButton
+                        <BookmarkToggle
                           candidateId={objectIdToString(candidate._id)}
                           isBookmarked={candidate.isBookmarked ?? false}
                           candidateName={`${candidate.firstName} ${candidate.lastName}`}
                           className="absolute top-2 right-2 z-10"
-                          aria-label={
-                            candidate.isBookmarked
-                              ? `Remove ${candidate.firstName} ${candidate.lastName} from bookmarks`
-                              : `Bookmark ${candidate.firstName} ${candidate.lastName}`
-                          }
                         />
                         <Link
                           to={`/candidates/${objectIdToString(candidate._id)}`}

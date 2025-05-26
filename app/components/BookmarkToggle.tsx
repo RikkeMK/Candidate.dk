@@ -1,0 +1,65 @@
+import { useState, useEffect } from "react";
+import { Bookmark } from "lucide-react";
+import { useFetcher } from "react-router";
+import { toast } from "sonner";
+
+interface BookmarkToggleProps {
+  candidateId: string;
+  isBookmarked: boolean;
+  candidateName?: string;
+  className?: string;
+}
+
+export default function BookmarkToggle({
+  candidateId,
+  isBookmarked,
+  candidateName = "this candidate",
+  className = "",
+}: BookmarkToggleProps) {
+  const fetcher = useFetcher();
+  const [bookmarked, setBookmarked] = useState(isBookmarked); // Local state for visual toggle
+  const busy = fetcher.state !== "idle";
+
+  // Show toast messages and update local state
+  useEffect(() => {
+    if (fetcher.data) {
+      if (fetcher.data.ok) {
+        setBookmarked(fetcher.data.isBookmarked); // Update local state
+        if (fetcher.data.isBookmarked) {
+          toast.success(`Added ${candidateName} to bookmarks!`);
+        } else {
+          toast.success(`Removed ${candidateName} from bookmarks!`);
+        }
+      } else {
+        toast.error(
+          `Failed to ${bookmarked ? "remove" : "add"} ${candidateName} ${
+            bookmarked ? "from" : "to"
+          } bookmarks`,
+          { duration: 5000 },
+        );
+      }
+    }
+  }, [fetcher.data, candidateName, bookmarked]);
+
+  return (
+    <fetcher.Form method="post" action={`/bookmarks/toggle/${candidateId}`}>
+      <button
+        type="submit"
+        className={`transition-colors ${
+          bookmarked ? "text-blue-600" : "text-gray-400"
+        } hover:text-blue-600 ${className}`}
+        aria-label={
+          bookmarked
+            ? `Remove ${candidateName} from bookmarks`
+            : `Bookmark ${candidateName}`
+        }
+        disabled={busy}
+      >
+        <Bookmark
+          className="h-5 w-5"
+          fill={bookmarked ? "currentColor" : "none"}
+        />
+      </button>
+    </fetcher.Form>
+  );
+}
