@@ -16,12 +16,12 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   // Basic validation
   if (!newTitle || newTitle.trim() === "") {
-    return { error: `Please add a ${listType} name` };
+    return { error: `Please add a ${listType} title` };
   }
 
   // Length validation
   if (newTitle && newTitle.length > 50) {
-    return { error: `${listType} name too long` };
+    return { error: `${listType} title too long` };
   }
 
   try {
