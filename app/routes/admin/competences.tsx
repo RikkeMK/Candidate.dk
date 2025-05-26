@@ -52,7 +52,7 @@ export default function AdminCompetencesDashboard({
       <AdminItemList
         list={competences}
         location="competence"
-        title="Competence name"
+        title="Competence title"
       ></AdminItemList>
     </div>
   );
@@ -69,12 +69,12 @@ export async function action({ request }: Route.ActionArgs) {
 
     // Check for empty submission
     if (!newItem || newItem.trim() === "") {
-      return { error: `Please enter a ${label} name` };
+      return { error: `Please enter a ${label} title` };
     }
 
     // Check length
     if (newItem.length > 50) {
-      return { error: `${label} name cannot be longer than 50 characters` };
+      return { error: `${label} title cannot be longer than 50 characters` };
     }
 
     // Check for duplicates
@@ -83,7 +83,7 @@ export async function action({ request }: Route.ActionArgs) {
     });
 
     if (existingItem) {
-      return { error: `A ${label} with this name already exists` };
+      return { error: `A ${label} with this title already exists` };
     }
 
     // Submit to database

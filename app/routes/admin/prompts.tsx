@@ -52,7 +52,7 @@ export default function AdminPromptsDashboard({
       <AdminItemList
         list={prompts}
         location="prompt"
-        title="Prompt name"
+        title="Prompt title"
         maxLength={maxLength}
       ></AdminItemList>
     </div>
@@ -68,12 +68,12 @@ export async function action({ request }: Route.ActionArgs) {
     const newItem = formData.get(`new${label}`) as string;
 
     if (!newItem || newItem.trim() === "") {
-      return { error: `Please add a ${label} name` };
+      return { error: `Please add a ${label} title` };
     }
 
     // temporary: can be done on the database model instead
     if (newItem && newItem.length > 50) {
-      return { error: `${label} name too long` };
+      return { error: `${label} title too long` };
     }
 
     // Submit to database and let the model handle duplicate validation

@@ -51,7 +51,7 @@ export default function AdminItemListAddButton({
                 type="text"
                 id={`new${label}`}
                 name={`new${label}`}
-                placeholder={`${label.charAt(0).toUpperCase() + label.slice(1)} name`}
+                placeholder={`${label.charAt(0).toUpperCase() + label.slice(1)} title`}
                 maxLength={maxLength === null ? undefined : maxLength}
                 className="w-full"
                 aria-invalid={actionData?.error ? true : undefined}
