@@ -6,7 +6,15 @@ import User from "~/db/models/User";
 import Footer from "~/components/Footer";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import { objectIdToString } from "~/lib/objectId";
-import { LoaderCircle, User as UserIcon, Globe, MapPin, Briefcase, Link2 } from "lucide-react";
+
+import {
+  LoaderCircle,
+  User as UserIcon,
+  Globe,
+  MapPin,
+  Briefcase,
+  Link2,
+} from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -106,11 +114,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 <p className="text-sm">{message.text}</p>
 
                 {message.candidates && message.candidates.length > 0 && (
-                  <Accordion
-                    type="single"
-                    collapsible
-                    className="mt-2 w-full"
-                  >
+                  <Accordion type="single" collapsible className="mt-2 w-full">
                     {message.candidates.map((candidate, candidateIndex) => (
                       <AccordionItem
                         key={objectIdToString(candidate._id)}
@@ -119,69 +123,72 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                       >
                         <AccordionTrigger className="px-3 py-2 hover:no-underline">
                           <div className="flex w-full items-center justify-between">
-                            <div className="flex items-center gap-2 max-w-[60%]">
+                            <Link
+                              to={`/candidates/${objectIdToString(candidate._id)}`}
+                              className="flex max-w-[60%] items-center gap-2 hover:underline"
+                            >
                               {candidate.avatar ? (
                                 <img
                                   src={candidate.avatar}
                                   alt={`${candidate.firstName} ${candidate.lastName}`}
-                                  className="h-8 w-8 rounded-full object-cover flex-shrink-0"
+                                  className="h-8 w-8 flex-shrink-0 rounded-full object-cover"
                                 />
                               ) : (
-                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-black flex-shrink-0">
+                                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-black">
                                   <p className="text-sm text-white">
                                     {candidate.firstName[0]}
                                     {candidate.lastName[0]}
                                   </p>
                                 </div>
                               )}
-                              <div className="text-left overflow-hidden">
-                                <p className="text-sm font-semibold truncate">
+                              <div className="overflow-hidden text-left">
+                                <p className="truncate text-sm font-semibold">
                                   {candidate.firstName} {candidate.lastName}
                                 </p>
-                                <p className="text-xs text-black/50 truncate">
+                                <p className="truncate text-xs text-black/50">
                                   {candidate.education}
                                 </p>
                               </div>
-                            </div>
+                            </Link>
                           </div>
                         </AccordionTrigger>
                         <AccordionContent className="px-3 pb-3">
                           <div className="ml-10 space-y-2">
                             {candidate.city && (
                               <div className="flex items-center gap-2 text-sm text-black/70">
-                                <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue/10">
-                                  <MapPin className="h-3 w-3 text-blue" />
+                                <div className="bg-blue/10 flex h-5 w-5 items-center justify-center rounded-full">
+                                  <MapPin className="text-blue h-3 w-3" />
                                 </div>
                                 <span>{candidate.city}</span>
                               </div>
                             )}
                             {getJobPreferences(candidate).length > 0 && (
                               <div className="flex items-center gap-2 text-sm text-black/70">
-                                <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue/10">
-                                  <Briefcase className="h-3 w-3 text-blue" />
+                                <div className="bg-blue/10 flex h-5 w-5 items-center justify-center rounded-full">
+                                  <Briefcase className="text-blue h-3 w-3" />
                                 </div>
                                 <span className="text-sm text-black/70">
-                                 {getJobPreferences(candidate).join(" / ")}
+                                  {getJobPreferences(candidate).join(" / ")}
                                 </span>
                               </div>
                             )}
                             {(candidate.seeking || candidate.description) && (
                               <p className="text-sm text-black/70">
-                                {candidate.seeking || candidate.description}
+                                {(
+                                  candidate.seeking ||
+                                  candidate.description ||
+                                  ""
+                                ).substring(0, 90)}
+                                {(
+                                  candidate.seeking ||
+                                  candidate.description ||
+                                  ""
+                                ).length > 90
+                                  ? "..."
+                                  : ""}
                               </p>
                             )}
                             <div className="flex gap-4 pt-3">
-                              <Link
-                                to={`/candidates/${objectIdToString(
-                                  candidate._id
-                                )}`}
-                                className="flex items-center gap-2 text-sm"
-                              >
-                                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-blue/10">
-                                  <UserIcon className="h-3 w-3 text-blue" />
-                                </div>
-                                <span className="text-blue hover:underline">Profile</span>
-                              </Link>
                               {candidate.linkedinLink && (
                                 <a
                                   href={candidate.linkedinLink}
@@ -189,10 +196,12 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                                   rel="noopener noreferrer"
                                   className="flex items-center gap-2 text-sm"
                                 >
-                                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-blue/10">
-                                    <Link2 className="h-3 w-3 text-blue" />
+                                  <div className="bg-blue/10 flex h-6 w-6 items-center justify-center rounded-full">
+                                    <Link2 className="text-blue h-3 w-3" />
                                   </div>
-                                  <span className="text-blue hover:underline">LinkedIn</span>
+                                  <span className="text-blue hover:underline">
+                                    LinkedIn
+                                  </span>
                                 </a>
                               )}
                               {candidate.portfolioLink && (
@@ -202,10 +211,12 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                                   rel="noopener noreferrer"
                                   className="flex items-center gap-2 text-sm"
                                 >
-                                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-blue/10">
-                                    <Globe className="h-3 w-3 text-blue" />
+                                  <div className="bg-blue/10 flex h-6 w-6 items-center justify-center rounded-full">
+                                    <Globe className="text-blue h-3 w-3" />
                                   </div>
-                                  <span className="text-blue hover:underline">Portfolio</span>
+                                  <span className="text-blue hover:underline">
+                                    Portfolio
+                                  </span>
                                 </a>
                               )}
                             </div>
