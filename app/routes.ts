@@ -83,27 +83,29 @@ export default [
     route("/admin/educations", "routes/admin/educations.tsx"),
     route("/admin/posts", "routes/admin/posts.tsx"),
   ]),
-  route("/my-profile/", "routes/candidate/my-profile.tsx", [
-    route("general", "routes/candidate/edit/general-info.tsx"),
-    route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
-    route("add-project", "routes/candidate/edit/add-project.tsx"),
-    route("edit-project/:slug", "routes/candidate/edit/edit-project.tsx"),
-    route("edit-timeline", "routes/candidate/edit/edit-timeline.tsx", [
-      index("routes/candidate/edit/add-timeline-event.tsx"),
-      route("update/:id", "routes/candidate/edit/edit-timeline-event.tsx"),
+  layout("layouts/candidateProfileLayout.tsx", [
+    route("/my-profile/", "routes/candidate/my-profile.tsx", [
+      route("general", "routes/candidate/edit/general-info.tsx"),
+      route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),
+      route("add-project", "routes/candidate/edit/add-project.tsx"),
+      route("edit-project/:slug", "routes/candidate/edit/edit-project.tsx"),
+      route("edit-timeline", "routes/candidate/edit/edit-timeline.tsx", [
+        index("routes/candidate/edit/add-timeline-event.tsx"),
+        route("update/:id", "routes/candidate/edit/edit-timeline-event.tsx"),
+      ]),
+      route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
+      route("edit-attachments", "routes/candidate/edit/edit-attachments.tsx"),
+      route(
+        "edit-get-to-know-me",
+        "routes/candidate/edit/edit-get-to-know-me.tsx",
+      ),
+      route("edit-video", "routes/candidate/edit/edit-video.tsx"),
+      route("edit-avatarimage", "routes/candidate/edit/edit-avatarimage.tsx"),
+      route("edit-coverimage", "routes/candidate/edit/edit-coverimage.tsx"),
+      route(
+        "edit-internship-period",
+        "routes/candidate/edit/edit-internship-period.tsx",
+      ),
     ]),
-    route("edit-introduction", "routes/candidate/edit/edit-introduction.tsx"),
-    route("edit-attachments", "routes/candidate/edit/edit-attachments.tsx"),
-    route(
-      "edit-get-to-know-me",
-      "routes/candidate/edit/edit-get-to-know-me.tsx",
-    ),
-    route("edit-video", "routes/candidate/edit/edit-video.tsx"),
-    route("edit-avatarimage", "routes/candidate/edit/edit-avatarimage.tsx"),
-    route("edit-coverimage", "routes/candidate/edit/edit-coverimage.tsx"),
-    route(
-      "edit-internship-period",
-      "routes/candidate/edit/edit-internship-period.tsx",
-    ),
   ]),
 ] satisfies RouteConfig;
