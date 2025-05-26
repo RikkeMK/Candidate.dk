@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { Route } from "./+types/appLayout";
 import { getUserData } from "~/services/auth.server";
 import User from "~/db/models/User";
+import Recruiter from "~/db/models/Recruiter";
 import Footer from "~/components/Footer";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import { objectIdToString } from "~/lib/objectId";
@@ -24,7 +25,18 @@ export async function loader({ request }: Route.LoaderArgs) {
     return redirect("/onboarding/role");
   }
 
-  return { user };
+  // Get bookmarked candidates if user is a recruiter
+  let bookmarkedCandidateIds: string[] = [];
+  if (currentUser.role === "recruiter") {
+    const recruiter = await Recruiter.findOne({ userId: user._id });
+    if (recruiter && recruiter.bookmarkedCandidates) {
+      bookmarkedCandidateIds = recruiter.bookmarkedCandidates.map((id) =>
+        id.toString(),
+      );
+    }
+  }
+
+  return { user, bookmarkedCandidateIds };
 }
 
 // Define Types
@@ -45,6 +57,7 @@ export type ChatMessage = {
 
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const user = loaderData?.user;
+  const bookmarkedCandidateIds = loaderData?.bookmarkedCandidateIds || [];
   const fetcher = useFetcher();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
 
@@ -54,12 +67,32 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       const assistantMessage: ChatMessage = {
         type: "assistant",
         text: fetcher.data.message.response,
-        candidates: fetcher.data.similarCandidates || [],
+        candidates: (fetcher.data.similarCandidates || []).map((candidate) => ({
+          ...candidate,
+          isBookmarked: bookmarkedCandidateIds.includes(
+            objectIdToString(candidate._id),
+          ),
+        })),
       };
 
       setMessages((prevMessages) => [...prevMessages, assistantMessage]);
     }
-  }, [fetcher.data]);
+  }, [fetcher.data]); // Remove bookmarkedCandidateIds from dependency array
+
+  // Separate effect to update bookmark status in existing messages
+  useEffect(() => {
+    setMessages((prevMessages) =>
+      prevMessages.map((message) => ({
+        ...message,
+        candidates: message.candidates?.map((candidate) => ({
+          ...candidate,
+          isBookmarked: bookmarkedCandidateIds.includes(
+            objectIdToString(candidate._id),
+          ),
+        })),
+      })),
+    );
+  }, [bookmarkedCandidateIds]);
 
   return (
     <>
