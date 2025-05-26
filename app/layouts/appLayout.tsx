@@ -115,22 +115,6 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 <div className="bg-blue w-fit max-w-10/12 rounded-lg p-3 text-white">
                   <p className="text-sm">{message.text}</p>
                 </div>
-                <div className="flex-shrink-0">
-                  {user?.avatar ? (
-                    <img
-                      src={user.avatar}
-                      alt={`${user.firstName} ${user.lastName}`}
-                      className="h-8 w-8 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200">
-                      <p className="text-blue text-sm font-semibold">
-                        {user?.firstName?.[0]}
-                        {user?.lastName?.[0]}
-                      </p>
-                    </div>
-                  )}
-                </div>
               </div>
             ) : (
               <div
