@@ -21,8 +21,8 @@ export default function ChatBox({
   isCandidateMode = false,
   fetcher,
   setMessages,
-  routeContext, //  route context
-  currentPath, //  current path
+  routeContext, // New prop for route context
+  currentPath, // New prop for current path
 }: {
   title?: string;
   avatar?: string;
@@ -32,8 +32,8 @@ export default function ChatBox({
   isCandidateMode?: boolean;
   fetcher?: any;
   setMessages?: Function;
-  routeContext?: string; //  route context prop
-  currentPath?: string; //  current path prop
+  routeContext?: string; // Add route context prop
+  currentPath?: string; // Add current path prop
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -266,6 +266,8 @@ export default function ChatBox({
                       { type: "user", text: inputValue },
                     ]);
                   }}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onFocus={(e) => e.stopPropagation()}
                 >
                   {/* Hidden field to pass route context */}
                   <input
@@ -286,6 +288,11 @@ export default function ChatBox({
                         onChange={(e) => setInputValue(e.target.value)}
                         required
                         autoComplete="off"
+                        onFocus={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.stopPropagation()}
+                        onMouseDown={(e) => e.stopPropagation()}
+                        tabIndex={0}
+                        autoFocus={false}
                       />
                     </div>
                     <button
