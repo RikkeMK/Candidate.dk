@@ -7,6 +7,7 @@ import {
 
 export default [
   layout("layouts/appLayout.tsx", [
+    route("graphs", "routes/graphsTest.tsx"),
     index("routes/home.tsx"),
     route("/candidates/:id", "routes/candidate/candidate.tsx"),
     route("/recruiter/:id", "routes/recruiter/recruiter-profile.tsx", [
