@@ -93,6 +93,35 @@ export async function getMistralChatCompletion(
     }
   }
 
+  // Prepare message content array for Mistral API
+  const messageContent: any[] = [
+    {
+      type: "text",
+      text: userContent,
+    },
+  ];
+
+  // Add PDF documents directly to the message content using Mistral's document understanding
+  if (candidate?.attachments && candidate.attachments.length > 0) {
+    const pdfAttachments = candidate.attachments.filter(
+      (attachment) =>
+        attachment.file && attachment.file.toLowerCase().includes(".pdf"),
+    );
+
+    if (pdfAttachments.length > 0) {
+      candidateInfo += `\n# Documents:\n\nThe candidate has uploaded ${pdfAttachments.length} PDF document(s). You can analyze these documents to provide personalized advice:\n`;
+
+      pdfAttachments.forEach((attachment) => {
+        candidateInfo += `## ${attachment.title || "Untitled Document"}\n`;
+        // Add document URL to message content for Mistral's document understanding
+        messageContent.push({
+          type: "document_url",
+          documentUrl: attachment.file,
+        });
+      });
+    }
+  }
+
   try {
     console.log("Attempting to get chat completion from Mistral...");
     const chatResponse = await client.chat.complete({
@@ -120,6 +149,11 @@ export async function getMistralChatCompletion(
             "   - Always use the candidate's first name in your first response.\n" +
             "   - Adapt your feedback based on their education, skills, and interests.\n" +
             "   - Highlight their strengths and acknowledge their goals.\n\n" +
+            "5. **Format Your Responses Clearly:**\n" +
+            "   - Use numbered points (1., 2., 3.) for multiple suggestions or advice.\n" +
+            "   - Use **bold text** for section headers and important points.\n" +
+            "   - Break up long responses into shorter, digestible paragraphs.\n" +
+            "   - Add line breaks between different topics or sections.\n" +
             "**General Guidelines:**\n" +
             "- If the question is unrelated to the user's profile, gently remind them to keep it relevant.\n" +
             "- If the user asks how to edit a specific part of their profile, say: 'Click the edit icon next to the [profile section] you want to update.'\n" +
@@ -129,7 +163,7 @@ export async function getMistralChatCompletion(
         },
         {
           role: "user",
-          content: userContent,
+          content: messageContent,
         },
       ],
     });

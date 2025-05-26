@@ -45,6 +45,7 @@ export default function ChatBox({
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     isCandidateMode ? "intro" : "chat",
   );
+
   const [activeBadgeCategory, setActiveBadgeCategory] =
     useState<string>("generelle");
 
