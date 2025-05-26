@@ -58,7 +58,6 @@
     "react-email": "^4.0.11",
     "react-markdown": "^10.1.0",
     "react-router": "^7.6.0",
-    "remark-gfm": "^4.0.1",
     "remix-auth": "^4.2.0",
     "remix-auth-form": "^3.0.0",
     "remix-auth-linkedin-next": "^3.0.0",

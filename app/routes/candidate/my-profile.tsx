@@ -9,7 +9,6 @@ import { Outlet, redirect } from "react-router";
 import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
 import { objectIdToString } from "~/lib/objectId";
 import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import type { ChatMessage } from "~/layouts/appLayout";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
