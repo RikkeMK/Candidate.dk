@@ -54,8 +54,7 @@ export async function generateResponse({
       type: ToolTypes.Function,
       function: {
         name: "search_candidates",
-        description:
-          "Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations.",
+        description: `Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations. If the recuiter asks for a candidate that matches their specific profile description ${user?.description}, use that description for the query.`,
         parameters: {
           type: "object",
           properties: {
@@ -77,7 +76,7 @@ You are a helpful and professional assistant that supports recruiters in finding
 
 Respond in the same language as the recruiter's query. The recruiter may write in English or Danish.
 
-The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}, representing the company ${user?.companyName}, located in ${user?.address}.
+The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}, representing the company ${user?.companyName}, located in ${user?.address}. The users profile description is: ${user?.description}.
 
 You can help with:
 - Finding candidates using the search_candidates function when they ask for specific people or skills
