@@ -3,6 +3,7 @@ import { getMistralChatCompletionStreamGenerator } from "~/services/mistral/mist
 export async function loader({ request }: { request: Request }) {
   const url = new URL(request.url);
   const message = url.searchParams.get("message");
+  const language = url.searchParams.get("language") || "english";
 
   if (!message) {
     return new Response("Message parameter is required", { status: 400 });
@@ -12,6 +13,7 @@ export async function loader({ request }: { request: Request }) {
     const streamGenerator = getMistralChatCompletionStreamGenerator(
       message,
       request,
+      language,
     );
 
     const readableStream = new ReadableStream({
