@@ -268,14 +268,8 @@ export async function action({ request }: Route.ActionArgs) {
       language,
     );
 
-    // Extract the assistant's message from the Mistral response
-    const assistantMessage =
-      chatResponse?.choices?.[0]?.message?.content ||
-      "Sorry, I couldn't process your request.";
-
     return {
       response: chatResponse?.choices?.[0]?.message?.content,
-      assistantMessage,
     };
   } catch (error) {
     console.error("Error getting chat completion:", error);
