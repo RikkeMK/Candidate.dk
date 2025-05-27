@@ -158,7 +158,7 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         action="/my-profile"
         fetcher={fetcher}
         setMessages={setMessages}
-        allLanguages={loaderData.allLanguages}
+        allLanguages={loaderData.allLanguages as unknown as LanguageType[]} // We aight with this?
       >
         {/* Render messages with dynamic theming */}
         {messages.map((message, index) =>
@@ -261,7 +261,7 @@ export async function action({ request }: Route.ActionArgs) {
       "Sorry, I couldn't process yo request.";
 
     return {
-      response: response.choices[0].message.content,
+      response: response?.choices?.[0]?.message?.content,
       assistantMessage,
     };
   } catch (error) {
