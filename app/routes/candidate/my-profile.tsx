@@ -259,7 +259,7 @@ export async function action({ request }: Route.ActionArgs) {
     // Extract the assistant's message from the Mistral response
     const assistantMessage =
       chatResponse?.choices?.[0]?.message?.content ||
-      "Sorry, I couldn't process yo request.";
+      "Sorry, I couldn't process your request.";
 
     return {
       response: chatResponse?.choices?.[0]?.message?.content,
