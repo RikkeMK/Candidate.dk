@@ -14,6 +14,12 @@ import { getTheme } from "~/utils/chatThemes";
 =            ChatBox component            =
 ===============================================*/
 
+// Define a flexible language type that works with both full and lean documents
+type FlexibleLanguage = {
+  _id: any;
+  title: string;
+};
+
 /*===============================================
 =            ChatBox component with props         =
 ===============================================*/
@@ -38,7 +44,7 @@ export default function ChatBox({
   isCandidateMode?: boolean;
   fetcher?: any;
   setMessages?: Function;
-  allLanguages?: LanguageType[];
+  allLanguages?: FlexibleLanguage[];
   messages?: ChatMessage[];
 }) {
   const [isOpen, setIsOpen] = useState(false);

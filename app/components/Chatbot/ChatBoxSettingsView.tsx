@@ -9,8 +9,14 @@ import {
 import type { LanguageType } from "~/db/models/Language";
 import { colorThemes, getTheme } from "~/utils/chatThemes";
 
+// Define a flexible language type that works with both full and lean documents
+type FlexibleLanguage = {
+  _id: any;
+  title: string;
+};
+
 interface ChatBoxSettingsViewProps {
-  allLanguages?: LanguageType[];
+  allLanguages?: FlexibleLanguage[];
   initialLanguage?: string;
   onLanguageChange?: (language: string) => void;
   initialTheme?: string;
@@ -167,14 +173,7 @@ export default function ChatBoxSettingsView({
                 >
                   Spanish
                 </SelectItem>
-                <SelectItem
-                  key="french"
-                  value="french"
-                  className="cursor-pointer"
-                  style={{ color: currentTheme.colors.text }}
-                >
-                  French
-                </SelectItem>
+
                 <SelectItem
                   key="german"
                   value="german"

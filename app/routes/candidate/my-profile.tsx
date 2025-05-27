@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { LoaderCircle } from "lucide-react";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import Candidate from "~/db/models/Candidate";
+import type { CandidateType } from "~/db/models/Candidate";
 import Language from "~/db/models/Language";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import { requireCandidate } from "~/services/auth.server";
@@ -24,6 +25,17 @@ import type { Route } from "./+types/my-profile";
 =          Profile page for a candidate          =
 ===============================================*/
 
+// Define types for lean documents
+type LeanLanguage = {
+  _id: any;
+  title: string;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// Use the existing PopulatedCandidateType from CandidateProfile
+import type { PopulatedCandidateType } from "~/components/candidate-profile/CandidateProfile";
+
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await requireCandidate(request);
 
@@ -43,7 +55,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   // Fetch all languages from database
-  const allLanguages = await Language.find().lean();
+  const allLanguages = (await Language.find().lean()) as LeanLanguage[];
 
   // Get all candidate IDs with matching skills, sorted by most skills in common
   const candidateSkillIds = candidate.skills.map((skill) => skill._id);
@@ -147,7 +159,7 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
     <div>
       <CandidateProfile
         candidate={candidate}
-        similarCandidates={similarCandidates}
+        similarCandidates={similarCandidates} // TODO: fix this
         viewMode="owner"
       />
       <Outlet />
@@ -159,7 +171,7 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         action="/my-profile"
         fetcher={fetcher}
         setMessages={setMessages}
-        allLanguages={loaderData.allLanguages as unknown as LanguageType[]} // We aight with this?
+        allLanguages={loaderData.allLanguages}
       >
         {/* Render messages with dynamic theming */}
         {messages.map((message, index) =>
