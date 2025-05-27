@@ -1,36 +1,42 @@
 import { Mistral } from "@mistralai/mistralai";
 import { requireCandidate } from "~/services/auth.server";
-import Candidate from "~/db/models/Candidate";
+import Candidate, {
+  type CandidateType,
+  type TimelineItemType,
+  type AttachmentType,
+} from "~/db/models/Candidate";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
+import type { Types } from "mongoose";
 
 // --- Helper Types ---
-interface AttachmentType {
-  file?: string;
-  title?: string;
-  // add other fields if necessary
-}
 
 /*===============================================
-=          Candidate type definition            =
+=          Lean Candidate type definition       =
 ===============================================*/
 
-interface LeanCandidateType {
-  _id: any; // Consider using mongoose.Types.ObjectId if imported
+// Type for what Mongoose .lean() returns - a plain object version of CandidateType
+type LeanCandidateType = Omit<
+  CandidateType,
+  | "_id"
+  | "userId"
+  | "educationId"
+  | "skills"
+  | "programs"
+  | "personalCompetences"
+  | "timeline"
+> & {
+  _id: Types.ObjectId;
+  userId?: any; // We don't populate this in the handler
   educationId?: EducationType | null;
   skills?: SkillType[];
   programs?: ProgramType[];
   personalCompetences?: PersonalCompetenceType[];
-  description?: string;
-  seeking?: string;
-  city?: string;
-  age?: number;
-  timeline?: any[]; // Define more specifically if possible, e.g., TimelineEventType[]
-  attachments?: AttachmentType[];
-  // Include other fields from the Candidate model that are accessed by the functions
-}
+  timeline?: TimelineItemType[];
+};
+
 // --- End Helper Types ---
 
 const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY;
@@ -74,12 +80,12 @@ function buildMessageContent(
 
   if (candidate?.attachments && candidate.attachments.length > 0) {
     const pdfAttachments = candidate.attachments.filter(
-      (attachment: AttachmentType) =>
+      (attachment) =>
         attachment.file && attachment.file.toLowerCase().includes(".pdf"),
     );
 
     if (pdfAttachments.length > 0) {
-      pdfAttachments.forEach((attachment: AttachmentType) => {
+      pdfAttachments.forEach((attachment) => {
         messageContent.push({
           type: "document_url",
           documentUrl: attachment.file,
@@ -99,13 +105,13 @@ function buildFinalCandidateInfo(
 
   if (candidate?.attachments && candidate.attachments.length > 0) {
     const pdfAttachments = candidate.attachments.filter(
-      (attachment: AttachmentType) =>
+      (attachment) =>
         attachment.file && attachment.file.toLowerCase().includes(".pdf"),
     );
 
     if (pdfAttachments.length > 0) {
-      finalCandidateInfo += `\\n# Documents:\\n\\nThe candidate has uploaded ${pdfAttachments.length} PDF document(s). You can analyze these documents to provide personalized advice:\\n`;
-      pdfAttachments.forEach((attachment: AttachmentType) => {
+      finalCandidateInfo += `\\n# Documents:\\n\\nThe candidate has uploaded ${pdfAttachments.length} PDF document(s). You can analyze these documents to provide personalized advice. But only if the question is related to the documents. Otherwise, ignore them.\\n`;
+      pdfAttachments.forEach((attachment) => {
         finalCandidateInfo += `## ${attachment.title || "Untitled Document"}\\n`;
       });
     }
@@ -153,6 +159,10 @@ export async function getMistralChatContext(request: Request) {
     email: currentUser.email,
     role: currentUser.role,
   };
+
+  /*===============================================
+=         Gather Candidate Info           =
+===============================================*/
 
   const userInfo = `User profile:\\n- Name: ${userData.firstName ?? ""} ${userData.lastName ?? ""}\\n- Role: ${userData.role ?? ""}\\n`;
 
@@ -231,56 +241,6 @@ export async function getMistralChatContext(request: Request) {
     baseCandidateInfo,
     corePromptText,
   };
-}
-
-// --- API Functions ---
-export async function getMistralChatCompletion(
-  userContent: string,
-  request: Request,
-  language: string,
-) {
-  if (!client) {
-    console.error(
-      "Mistral client is not initialized. API key might be missing.",
-    );
-    return null;
-  }
-
-  const targetLanguage = getTargetLanguage(language);
-  const { candidate, userInfo, baseCandidateInfo, corePromptText } =
-    await getMistralChatContext(request);
-
-  const languageInstruction = createLanguageInstruction(
-    language,
-    targetLanguage,
-  );
-  const finalCandidateInfo = buildFinalCandidateInfo(
-    baseCandidateInfo,
-    candidate,
-  );
-  const messageContent = buildMessageContent(userContent, candidate);
-  const systemMessage = buildSystemMessage(
-    languageInstruction,
-    userInfo,
-    finalCandidateInfo,
-    corePromptText,
-    targetLanguage,
-  );
-
-  try {
-    const chatResponse = await client.chat.complete({
-      model: "mistral-small-latest",
-      messages: [
-        { role: "system", content: systemMessage },
-        { role: "user", content: messageContent },
-      ],
-    });
-
-    return chatResponse;
-  } catch (error) {
-    console.error("Error calling Mistral API:", error);
-    throw error;
-  }
 }
 
 /*===============================================
