@@ -1,18 +1,29 @@
 import { ArrowLeft } from "lucide-react";
 import React from "react";
+import type { ColorTheme } from "~/utils/chatThemes";
 
 interface BackButtonProps {
   onClick: () => void;
+  theme: ColorTheme;
 }
 
-const BackButton: React.FC<BackButtonProps> = ({ onClick }) => {
+const BackButton: React.FC<BackButtonProps> = ({ onClick, theme }) => {
   return (
     <button
       onClick={onClick}
-      className="mr-1 rounded-md p-1 text-gray-600 hover:bg-gray-200 lg:mr-2"
-      aria-label="Back"
+      className="flex h-6 w-6 items-center justify-center rounded-full transition-colors"
+      style={{
+        color: theme.colors.text,
+        backgroundColor: "transparent",
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.backgroundColor = theme.colors.hover;
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.backgroundColor = "transparent";
+      }}
     >
-      <ArrowLeft className="h-5 w-5" />
+      <ArrowLeft className="h-4 w-4 cursor-pointer" />
     </button>
   );
 };

@@ -7,10 +7,18 @@ import ChatBoxIntroView from "./ChatBoxIntroView";
 import ChatBoxSettingsView from "./ChatBoxSettingsView";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
+import type { LanguageType } from "~/db/models/Language";
+import { getTheme } from "~/utils/chatThemes";
 
 /*===============================================
 =            ChatBox component            =
 ===============================================*/
+
+// Define a flexible language type that works with both full and lean documents
+type FlexibleLanguage = {
+  _id: any;
+  title: string;
+};
 
 /*===============================================
 =            ChatBox component with props         =
@@ -25,6 +33,7 @@ export default function ChatBox({
   isCandidateMode = false,
   fetcher,
   setMessages,
+  allLanguages = [],
   messages = [],
 }: {
   title?: string;
@@ -35,19 +44,72 @@ export default function ChatBox({
   isCandidateMode?: boolean;
   fetcher?: any;
   setMessages?: Function;
+  allLanguages?: FlexibleLanguage[];
   messages?: ChatMessage[];
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const fetch = fetcher;
-  const chatContainerRef = useRef<HTMLDivElement>(null); // Reference to the chat container
+  const chatContainerRef = useRef<HTMLDivElement>(null);
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     isCandidateMode ? "intro" : "chat",
   );
 
   const [activeBadgeCategory, setActiveBadgeCategory] =
-    useState<string>("generelle");
+    useState<string>("general");
+  const [selectedLanguage, setSelectedLanguage] = useState("english");
+  const [selectedTheme, setSelectedTheme] = useState("default-blue");
+
+  // Load saved preferences when component mounts
+  useEffect(() => {
+    const savedLanguage = localStorage.getItem("chatbot-language");
+    const savedTheme = localStorage.getItem("chatbot-theme");
+
+    if (savedLanguage) {
+      setSelectedLanguage(savedLanguage);
+    }
+    if (savedTheme) {
+      setSelectedTheme(savedTheme);
+    }
+  }, []);
+
+  // Listen for changes from settings component
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const savedLanguage = localStorage.getItem("chatbot-language");
+      const savedTheme = localStorage.getItem("chatbot-theme");
+
+      if (savedLanguage) {
+        setSelectedLanguage(savedLanguage);
+      }
+      if (savedTheme) {
+        setSelectedTheme(savedTheme);
+      }
+    };
+
+    // Also listen for custom events (for same-tab changes)
+    const handleLanguageChange = (event: CustomEvent) => {
+      setSelectedLanguage(event.detail.language);
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener(
+      "languageChanged",
+      handleLanguageChange as EventListener,
+    );
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener(
+        "languageChanged",
+        handleLanguageChange as EventListener,
+      );
+    };
+  }, []);
+
+  // Get current theme
+  const currentTheme = getTheme(selectedTheme);
 
   const toggleChat = () => {
     setIsOpen(!isOpen);
@@ -88,12 +150,10 @@ export default function ChatBox({
   const handleChatWithCoachClick = () => setCurrentView("chat");
   const handleBadgeClick = (categoryKey: string) =>
     setActiveBadgeCategory(categoryKey);
-
   const handleQuestionClick = (question: string) => {
     setInputValue(question);
     setCurrentView("chat");
   };
-
   const handleBottomNavClick = (view: "chat" | "settings") =>
     setCurrentView(view);
 
@@ -101,7 +161,8 @@ export default function ChatBox({
     <div className="">
       {!isOpen && (
         <motion.div
-          className="bg-blue fixed right-6 bottom-6 z-[var(--z-chat-icon)] flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
+          className="fixed right-6 bottom-6 z-[var(--z-chat-icon)] flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
+          style={{ backgroundColor: currentTheme.colors.accent }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
@@ -114,16 +175,26 @@ export default function ChatBox({
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="bg-background border-blue/20 fixed right-6 bottom-6 z-100 mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
+            className="fixed right-6 bottom-6 z-100 mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
+            style={{
+              backgroundColor: currentTheme.colors.primary,
+              borderColor: currentTheme.colors.border,
+            }}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ duration: 0.2 }}
           >
-            <div className="border-blue/20 flex items-center justify-between border-b pb-2 lg:pb-4">
+            <div
+              className="flex items-center justify-between border-b pb-2 lg:pb-4"
+              style={{ borderColor: currentTheme.colors.border }}
+            >
               {currentView === "intro" ? (
                 <div className="flex items-center gap-1 lg:gap-2">
-                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
+                  <div
+                    className="flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7"
+                    style={{ backgroundColor: currentTheme.colors.accent }}
+                  >
                     <img
                       src={avatar}
                       alt="Avatar"
@@ -138,16 +209,25 @@ export default function ChatBox({
               currentView === "chat" ? (
                 <div className="flex flex-1 items-center gap-1 lg:gap-2">
                   {isCandidateMode && (
-                    <BackButton onClick={handleBackNavigation} />
+                    <BackButton
+                      onClick={handleBackNavigation}
+                      theme={currentTheme}
+                    />
                   )}
-                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
+                  <div
+                    className="flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7"
+                    style={{ backgroundColor: currentTheme.colors.accent }}
+                  >
                     <img
                       src={avatar}
                       alt="Avatar"
                       className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
                     />
                   </div>
-                  <h2 className="text-foreground font-medium italic lg:text-lg">
+                  <h2
+                    className="font-medium italic lg:text-lg"
+                    style={{ color: currentTheme.colors.text }}
+                  >
                     {title}
                   </h2>
                 </div>
@@ -157,28 +237,47 @@ export default function ChatBox({
 
               currentView === "settings" ? (
                 <div className="flex flex-1 items-center">
-                  <BackButton onClick={handleBackNavigation} />
-                  <h2 className="text-foreground flex-grow text-center font-medium lg:text-lg">
+                  <BackButton
+                    onClick={handleBackNavigation}
+                    theme={currentTheme}
+                  />
+                  <h2
+                    className="flex-grow text-center font-medium lg:text-lg"
+                    style={{ color: currentTheme.colors.text }}
+                  >
                     Settings
                   </h2>
                   <div className="w-6"></div>
                 </div>
               ) : (
                 <div className="flex items-center gap-1 lg:gap-2">
-                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
+                  <div
+                    className="flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7"
+                    style={{ backgroundColor: currentTheme.colors.accent }}
+                  >
                     <img
                       src={avatar}
                       alt="Avatar"
                       className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
                     />
                   </div>
-                  <h2 className="text-foreground font-medium italic lg:text-lg">
+                  <h2
+                    className="font-medium italic lg:text-lg"
+                    style={{ color: currentTheme.colors.text }}
+                  >
                     {title}
                   </h2>
                 </div>
               )}
               <X
-                className="text-foreground hover:text-blue cursor-pointer"
+                className="cursor-pointer"
+                style={{ color: currentTheme.colors.text }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = currentTheme.colors.accent;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = currentTheme.colors.text;
+                }}
                 onClick={toggleChat}
               />
             </div>
@@ -194,6 +293,8 @@ export default function ChatBox({
                 onBadgeClick={handleBadgeClick}
                 onQuestionClick={handleQuestionClick}
                 onBottomNavClick={handleBottomNavClick}
+                theme={currentTheme}
+                language={selectedLanguage}
               />
             )}
 
@@ -221,6 +322,11 @@ export default function ChatBox({
                     ]);
                   }}
                 >
+                  <input
+                    type="hidden"
+                    name="language"
+                    value={selectedLanguage}
+                  />
                   {/* Hidden input for message history */}
                   <input
                     type="hidden"
@@ -236,6 +342,11 @@ export default function ChatBox({
                     <div className="flex-1">
                       <Input
                         className="lg:h-10"
+                        style={{
+                          backgroundColor: currentTheme.colors.secondary,
+                          borderColor: currentTheme.colors.border,
+                          color: currentTheme.colors.text,
+                        }}
                         type="text"
                         name="message"
                         placeholder={placeholder}
@@ -247,7 +358,8 @@ export default function ChatBox({
                     </div>
                     <button
                       type="submit"
-                      className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
+                      className="flex items-center justify-center rounded-full p-2 lg:p-3"
+                      style={{ backgroundColor: currentTheme.colors.accent }}
                     >
                       <Send className="h-4 w-4 text-white" />
                     </button>
@@ -260,7 +372,15 @@ export default function ChatBox({
               =          Settings view           =
               ===============================================*/}
 
-            {currentView === "settings" && <ChatBoxSettingsView />}
+            {currentView === "settings" && (
+              <ChatBoxSettingsView
+                allLanguages={allLanguages}
+                initialLanguage={selectedLanguage}
+                onLanguageChange={setSelectedLanguage}
+                initialTheme={selectedTheme}
+                onThemeChange={setSelectedTheme}
+              />
+            )}
           </motion.div>
         )}
       </AnimatePresence>
