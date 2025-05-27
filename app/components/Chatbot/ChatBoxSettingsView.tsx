@@ -30,6 +30,14 @@ export default function ChatBoxSettingsView({
   const handleLanguageChange = (value: string) => {
     setSelectedLanguage(value);
     localStorage.setItem("chatbot-language", value);
+
+    // Dispatch custom event for same-tab updates
+    window.dispatchEvent(
+      new CustomEvent("languageChanged", {
+        detail: { language: value },
+      }),
+    );
+
     if (onLanguageChange) {
       onLanguageChange(value);
     }
@@ -113,9 +121,9 @@ export default function ChatBoxSettingsView({
             }}
           >
             {allLanguages.length > 0 ? (
-              allLanguages.map((language) => (
+              allLanguages.map((language, index) => (
                 <SelectItem
-                  key={language._id.toString()}
+                  key={`language-${index}-${language.title?.toLowerCase() || "unknown"}`}
                   value={language.title.toLowerCase()}
                   className="cursor-pointer"
                   style={{
@@ -136,6 +144,7 @@ export default function ChatBoxSettingsView({
             ) : (
               <>
                 <SelectItem
+                  key="english"
                   value="english"
                   className="cursor-pointer"
                   style={{ color: currentTheme.colors.text }}
@@ -143,6 +152,7 @@ export default function ChatBoxSettingsView({
                   English
                 </SelectItem>
                 <SelectItem
+                  key="danish"
                   value="danish"
                   className="cursor-pointer"
                   style={{ color: currentTheme.colors.text }}
@@ -150,6 +160,7 @@ export default function ChatBoxSettingsView({
                   Danish
                 </SelectItem>
                 <SelectItem
+                  key="spanish"
                   value="spanish"
                   className="cursor-pointer"
                   style={{ color: currentTheme.colors.text }}
@@ -157,6 +168,7 @@ export default function ChatBoxSettingsView({
                   Spanish
                 </SelectItem>
                 <SelectItem
+                  key="french"
                   value="french"
                   className="cursor-pointer"
                   style={{ color: currentTheme.colors.text }}
@@ -164,6 +176,7 @@ export default function ChatBoxSettingsView({
                   French
                 </SelectItem>
                 <SelectItem
+                  key="german"
                   value="german"
                   className="cursor-pointer"
                   style={{ color: currentTheme.colors.text }}
