@@ -7,6 +7,7 @@ import ChatBoxIntroView from "./ChatBoxIntroView";
 import ChatBoxSettingsView from "./ChatBoxSettingsView";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
+import { Dialog, DialogContent } from "@radix-ui/react-dialog";
 
 /*===============================================
 =            ChatBox component            =
@@ -131,163 +132,148 @@ export default function ChatBox({
         </motion.div>
       )}
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            className="bg-background border-blue/20 fixed right-6 bottom-6 z-[60] mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.2 }}
-          >
-            <div className="border-blue/20 flex items-center justify-between border-b pb-2 lg:pb-4">
-              {/* Add route context indicator if needed */}
-              {routeContext && routeContext !== "profile-overview" && (
-                <div className="mb-1 text-xs text-gray-500">
-                  Context: {routeContext.replace("-", " ")}
-                </div>
-              )}
-
-              {currentView === "intro" ? (
-                <div className="flex items-center gap-1 lg:gap-2">
-                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
-                    <img
-                      src={avatar}
-                      alt="Avatar"
-                      className="h-4 w-4 lg:h-5 lg:w-5"
-                    />
-                  </div>
-                </div>
-              ) : /*===============================================
-                =          Back button for intro view           =
-                ===============================================*/
-
-              currentView === "chat" ? (
-                <div className="flex flex-1 items-center gap-1 lg:gap-2">
-                  {isCandidateMode && (
-                    <BackButton onClick={handleBackNavigation} />
-                  )}
-                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
-                    <img
-                      src={avatar}
-                      alt="Avatar"
-                      className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
-                    />
-                  </div>
-                  <h2 className="text-foreground font-medium italic lg:text-lg">
-                    {title}
-                  </h2>
-                </div>
-              ) : /*===============================================
-                =          Back button for settings view           =
-                ===============================================*/
-
-              currentView === "settings" ? (
-                <div className="flex flex-1 items-center">
-                  <BackButton onClick={handleBackNavigation} />
-                  <h2 className="text-foreground flex-grow text-center font-medium lg:text-lg">
-                    Settings
-                  </h2>
-                  <div className="w-6"></div>
-                </div>
-              ) : (
-                <div className="flex items-center gap-1 lg:gap-2">
-                  <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
-                    <img
-                      src={avatar}
-                      alt="Avatar"
-                      className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
-                    />
-                  </div>
-                  <h2 className="text-foreground font-medium italic lg:text-lg">
-                    {title}
-                  </h2>
-                </div>
-              )}
-              <X
-                className="text-foreground hover:text-blue cursor-pointer"
-                onClick={toggleChat}
-              />
-            </div>
-
-            {/*===============================================
-              =          Intro view           =
-              ===============================================*/}
-
-            {currentView === "intro" && (
-              <ChatBoxIntroView
-                activeBadgeCategory={activeBadgeCategory}
-                onChatWithCoachClick={handleChatWithCoachClick}
-                onBadgeClick={handleBadgeClick}
-                onQuestionClick={handleQuestionClick}
-                onBottomNavClick={handleBottomNavClick}
-              />
+      {/* Convert ChatBox content to Dialog */}
+      <Dialog open={isOpen} modal={false}>
+        <DialogContent
+          className="bg-background border-blue/20 fixed right-6 bottom-6 z-[60] mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
+          onPointerDownOutside={(e) => e.preventDefault()}
+          onInteractOutside={(e) => e.preventDefault()}
+        >
+          <div className="border-blue/20 flex items-center justify-between border-b pb-2 lg:pb-4">
+            {/* Add route context indicator if needed */}
+            {routeContext && routeContext !== "profile-overview" && (
+              <div className="mb-1 text-xs text-gray-500">
+                Context: {routeContext.replace("-", " ")}
+              </div>
             )}
 
-            {/*===============================================
-              =          Chat view           =
-              ===============================================*/}
-
-            {currentView === "chat" && (
-              <>
-                <div
-                  ref={chatContainerRef}
-                  className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
-                >
-                  {children}
-                </div>
-
-                <fetch.Form
-                  action={action}
-                  method="post"
-                  className="mt-auto"
-                  onSubmit={() => {
-                    setMessages?.((prevMessages: ChatMessage[]) => [
-                      ...prevMessages,
-                      { type: "user", text: inputValue },
-                    ]);
-                  }}
-                >
-                  {/* Hidden field to pass route context */}
-                  <input
-                    type="hidden"
-                    name="routeContext"
-                    value={routeContext}
+            {currentView === "intro" ? (
+              <div className="flex items-center gap-1 lg:gap-2">
+                <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
+                  <img
+                    src={avatar}
+                    alt="Avatar"
+                    className="h-4 w-4 lg:h-5 lg:w-5"
                   />
-                  <input type="hidden" name="currentPath" value={currentPath} />
-
-                  <div className="flex w-full items-center gap-2">
-                    <div className="flex-1">
-                      <Input
-                        className="lg:h-10"
-                        type="text"
-                        name="message"
-                        placeholder={contextualPlaceholder}
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
-                        required
-                        autoComplete="off"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
-                    >
-                      <Send className="h-4 w-4 text-white" />
-                    </button>
-                  </div>
-                </fetch.Form>
-              </>
+                </div>
+              </div>
+            ) : currentView === "chat" ? (
+              <div className="flex flex-1 items-center gap-1 lg:gap-2">
+                {isCandidateMode && (
+                  <BackButton onClick={handleBackNavigation} />
+                )}
+                <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
+                  <img
+                    src={avatar}
+                    alt="Avatar"
+                    className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
+                  />
+                </div>
+                <h2 className="text-foreground font-medium italic lg:text-lg">
+                  {title}
+                </h2>
+              </div>
+            ) : currentView === "settings" ? (
+              <div className="flex flex-1 items-center">
+                <BackButton onClick={handleBackNavigation} />
+                <h2 className="text-foreground flex-grow text-center font-medium lg:text-lg">
+                  Settings
+                </h2>
+                <div className="w-6"></div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 lg:gap-2">
+                <div className="bg-blue flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7">
+                  <img
+                    src={avatar}
+                    alt="Avatar"
+                    className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
+                  />
+                </div>
+                <h2 className="text-foreground font-medium italic lg:text-lg">
+                  {title}
+                </h2>
+              </div>
             )}
+            <X
+              className="text-foreground hover:text-blue cursor-pointer"
+              onClick={toggleChat}
+            />
+          </div>
 
-            {/*===============================================
-              =          Settings view           =
-              ===============================================*/}
+          {/*===============================================
+          =          Intro view           =
+          ===============================================*/}
 
-            {currentView === "settings" && <ChatBoxSettingsView />}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          {currentView === "intro" && (
+            <ChatBoxIntroView
+              activeBadgeCategory={activeBadgeCategory}
+              onChatWithCoachClick={handleChatWithCoachClick}
+              onBadgeClick={handleBadgeClick}
+              onQuestionClick={handleQuestionClick}
+              onBottomNavClick={handleBottomNavClick}
+            />
+          )}
+
+          {/*===============================================
+          =          Chat view           =
+          ===============================================*/}
+
+          {currentView === "chat" && (
+            <>
+              <div
+                ref={chatContainerRef}
+                className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
+              >
+                {children}
+              </div>
+
+              <fetch.Form
+                action={action}
+                method="post"
+                className="mt-auto"
+                onSubmit={() => {
+                  setMessages?.((prevMessages: ChatMessage[]) => [
+                    ...prevMessages,
+                    { type: "user", text: inputValue },
+                  ]);
+                }}
+              >
+                {/* Hidden field to pass route context */}
+                <input type="hidden" name="routeContext" value={routeContext} />
+                <input type="hidden" name="currentPath" value={currentPath} />
+
+                <div className="flex w-full items-center gap-2">
+                  <div className="flex-1">
+                    <Input
+                      className="lg:h-10"
+                      type="text"
+                      name="message"
+                      placeholder={contextualPlaceholder}
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
+                      required
+                      autoComplete="off"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
+                  >
+                    <Send className="h-4 w-4 text-white" />
+                  </button>
+                </div>
+              </fetch.Form>
+            </>
+          )}
+
+          {/*===============================================
+          =          Settings view           =
+          ===============================================*/}
+
+          {currentView === "settings" && <ChatBoxSettingsView />}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

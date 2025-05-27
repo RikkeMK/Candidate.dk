@@ -53,18 +53,23 @@ export default function CandidateProfileLayout() {
   );
 
   // Create a dedicated portal container
+  // In your candidateProfileLayout.tsx - simplify the portal container:
   useEffect(() => {
     const container = document.createElement("div");
     container.id = "chatbox-portal";
+    container.setAttribute("data-chatbox-portal", "true");
     container.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 999999;
-    `;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999999;
+    isolation: isolate;
+  `;
+
+    // Remove all the event listeners - FocusScope should handle this
     document.body.appendChild(container);
     setPortalContainer(container);
 

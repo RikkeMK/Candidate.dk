@@ -20,7 +20,8 @@ import { requireCandidate } from "~/services/auth.server";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/general-info";
 import SelectComboBox from "~/components/SelectComboBox";
-
+import { ChatBoxCompatibleDialogContent } from "~/components/ui/chatbox-compatible-dialog";
+// import { FocusScope } from "@radix-ui/react-focus-scope";
 export async function loader({ request }: Route.LoaderArgs) {
   try {
     // Get the authenticated user from the session
@@ -147,7 +148,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
         if (!open) navigate(-1);
       }}
     >
-      <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
+      <ChatBoxCompatibleDialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
             Edit general details
@@ -155,7 +156,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
         </DialogHeader>
 
         <Form method="post" className="space-y-6">
-          {/* Personal details */}
+          {/* All your existing form content stays exactly the same */}
           <fieldset className="space-y-3">
             <legend className="mb-2 text-lg font-bold">Personal details</legend>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -184,7 +185,6 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             </div>
           </fieldset>
 
-          {/* Age */}
           <fieldset className="space-y-3">
             <legend className="mb-2 text-lg font-bold">Age</legend>
             <Input
@@ -194,12 +194,11 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
               min="0"
               max="120"
               placeholder="Age"
-              className="w-24" // Limit width to be appropriate for age values
+              className="w-24"
               defaultValue={age ?? undefined}
             />
           </fieldset>
 
-          {/* Location */}
           <fieldset className="space-y-3">
             <legend className="mb-2 text-lg font-bold">Location</legend>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -228,7 +227,6 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             </div>
           </fieldset>
 
-          {/* Languages */}
           <fieldset className="space-y-3">
             <legend className="mb-2 text-lg font-bold">Language</legend>
             <div className="flex flex-col gap-2">
@@ -245,7 +243,6 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             </div>
           </fieldset>
 
-          {/* Education */}
           <fieldset className="space-y-3">
             <legend className="mb-2 text-lg font-bold">
               Current education
@@ -269,7 +266,6 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             </div>
           </fieldset>
 
-          {/* Links */}
           <fieldset className="space-y-3">
             <legend className="mb-2 text-lg font-bold">Links</legend>
             <div>
@@ -320,7 +316,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             </DialogClose>
           </DialogFooter>
         </Form>
-      </DialogContent>
+      </ChatBoxCompatibleDialogContent>
     </Dialog>
   );
 }
