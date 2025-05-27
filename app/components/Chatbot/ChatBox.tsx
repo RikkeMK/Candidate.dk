@@ -28,6 +28,7 @@ export default function ChatBox({
   fetcher,
   setMessages,
   allLanguages = [],
+  messages = [],
 }: {
   title?: string;
   avatar?: string;
@@ -38,6 +39,7 @@ export default function ChatBox({
   fetcher?: any;
   setMessages?: Function;
   allLanguages?: LanguageType[];
+  messages?: ChatMessage[];
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -47,6 +49,7 @@ export default function ChatBox({
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     isCandidateMode ? "intro" : "chat",
   );
+
   const [activeBadgeCategory, setActiveBadgeCategory] =
     useState<string>("general");
   const [selectedLanguage, setSelectedLanguage] = useState("english");
@@ -79,8 +82,24 @@ export default function ChatBox({
       }
     };
 
+    // Also listen for custom events (for same-tab changes)
+    const handleLanguageChange = (event: CustomEvent) => {
+      setSelectedLanguage(event.detail.language);
+    };
+
     window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
+    window.addEventListener(
+      "languageChanged",
+      handleLanguageChange as EventListener,
+    );
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener(
+        "languageChanged",
+        handleLanguageChange as EventListener,
+      );
+    };
   }, []);
 
   // Get current theme
@@ -301,6 +320,17 @@ export default function ChatBox({
                     type="hidden"
                     name="language"
                     value={selectedLanguage}
+                  />
+                  {/* Hidden input for message history */}
+                  <input
+                    type="hidden"
+                    name="messagesHistory"
+                    value={JSON.stringify(
+                      messages.map((msg) => ({
+                        type: msg.type,
+                        text: msg.text,
+                      })),
+                    )}
                   />
                   <div className="flex w-full items-center gap-2">
                     <div className="flex-1">

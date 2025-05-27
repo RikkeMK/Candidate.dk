@@ -6,6 +6,7 @@ export const personalCompetencesSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      unique: [true, "A personal competence with this title already exists"],
     },
   },
   { timestamps: true },

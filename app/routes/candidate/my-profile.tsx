@@ -10,6 +10,7 @@ import { Outlet, redirect } from "react-router";
 import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
 import { objectIdToString } from "~/lib/objectId";
 import { getTheme } from "~/utils/chatThemes";
+import Markdown from "react-markdown";
 import type { ChatMessage } from "~/layouts/appLayout";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
@@ -173,13 +174,13 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
           ) : (
             <div
               key={index}
-              className="mr-auto mb-3 w-10/12 rounded-lg p-3"
+              className="bg-gray mr-auto mb-3 w-10/12 rounded-lg p-3 [&>h1]:mt-4 [&>h1]:mb-3 [&>h1]:text-lg [&>h1]:font-bold [&>h1]:text-gray-900 [&>h1:first-child]:mt-0 [&>h2]:mt-3 [&>h2]:mb-2 [&>h2]:text-base [&>h2]:font-semibold [&>h2]:text-gray-800 [&>li]:text-sm [&>li]:leading-relaxed [&>ol]:mb-3 [&>ol]:ml-4 [&>ol]:list-decimal [&>ol]:space-y-2 [&>ol]:text-sm [&>ol]:text-gray-700 [&>p]:mb-3 [&>p]:text-sm [&>p]:leading-relaxed [&>p]:text-gray-700 [&>strong]:font-semibold [&>strong]:text-gray-900 [&>ul]:mb-3 [&>ul]:ml-4 [&>ul]:list-disc [&>ul]:space-y-1 [&>ul]:text-sm [&>ul]:text-gray-700"
               style={{
                 backgroundColor: currentTheme.colors.secondary,
                 color: currentTheme.colors.text,
               }}
             >
-              <p className="text-sm">{message.text}</p>
+              <Markdown>{message.text}</Markdown>
 
               {message.candidates && message.candidates.length > 0 && (
                 <div className="mt-2 pt-2">
@@ -249,11 +250,11 @@ export async function action({ request }: Route.ActionArgs) {
   const language = (formData.get("language") as string) || "english";
 
   try {
-    // Pass the language to the API handler
-    const response = await getMistralChatCompletion(message, language);
-
-    // Rest of action handler
-    const chatResponse = await getMistralChatCompletion(message);
+    const chatResponse = await getMistralChatCompletion(
+      message,
+      request,
+      language,
+    );
 
     // Extract the assistant's message from the Mistral response
     const assistantMessage =
@@ -261,7 +262,7 @@ export async function action({ request }: Route.ActionArgs) {
       "Sorry, I couldn't process yo request.";
 
     return {
-      response: response?.choices?.[0]?.message?.content,
+      response: chatResponse?.choices?.[0]?.message?.content,
       assistantMessage,
     };
   } catch (error) {

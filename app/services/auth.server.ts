@@ -235,7 +235,7 @@ export type UserData = Pick<
 // Cache to store user activity timestamps
 const userActivityCache = new Map<string, number>();
 //Rate limit for user activity
-const THROTTLE_INTERVAL = 1000 * 60 * 5; // 5 minutes
+const THROTTLE_INTERVAL = 1000 * 60 * 360; // Every sixth hour
 
 export async function getUserData(request: Request): Promise<UserData | null> {
   const userFromSession = await getUser(request);
@@ -253,7 +253,6 @@ export async function getUserData(request: Request): Promise<UserData | null> {
       lastActive: now,
     });
     userActivityCache.set(userId, now);
-    console.log("User last active time updated");
   }
   // THROTTLE END
 
