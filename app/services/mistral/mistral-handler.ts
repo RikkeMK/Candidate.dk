@@ -294,8 +294,7 @@ export async function* getMistralChatCompletionStreamGenerator(
     });
 
     for await (const chunk of stream) {
-      // Assuming chunk.data.choices[0].delta.content based on previous working version
-      const content = (chunk as any).data?.choices?.[0]?.delta?.content;
+      const content = chunk.data?.choices?.[0]?.delta?.content;
       if (typeof content === "string") {
         yield content;
       } else if (content) {
