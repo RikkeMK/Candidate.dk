@@ -28,8 +28,10 @@ export default function ChatBox({
   title = "Recruiter assistant",
   avatar = avatarLogo,
   placeholder = "Write your message...",
+  action,
   children,
   isCandidateMode = false,
+  fetcher,
   setMessages,
   allLanguages = [],
   messages = [],
@@ -38,8 +40,10 @@ export default function ChatBox({
   title?: string;
   avatar?: string;
   placeholder?: string;
+  action?: string;
   children?: React.ReactNode;
   isCandidateMode?: boolean;
+  fetcher?: any;
   setMessages?: Function;
   allLanguages?: FlexibleLanguage[];
   messages?: ChatMessage[];
@@ -47,6 +51,7 @@ export default function ChatBox({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
+  const fetch = fetcher;
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
@@ -133,6 +138,12 @@ export default function ChatBox({
   useEffect(() => {
     setTimeout(scrollToBottom, 100);
   }, [children]);
+
+  useEffect(() => {
+    if (fetch && fetch.state === "idle") {
+      setInputValue(""); // this resets the input fields value after chat submission
+    }
+  }, [fetch?.state]);
 
   const handleBackNavigation = () => {
     setCurrentView("intro");
@@ -302,19 +313,32 @@ export default function ChatBox({
                   {children}
                 </div>
 
-                <form
+                <fetch.Form
+                  action={action}
+                  method="post"
                   className="mt-auto"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (inputValue.trim() === "" || !onSubmit) return;
-                    onSubmit(inputValue);
-                    setInputValue("");
+                  onSubmit={() => {
+                    setMessages?.((prevMessages: ChatMessage[]) => [
+                      ...prevMessages,
+                      { type: "user", text: inputValue },
+                    ]);
                   }}
                 >
                   <input
                     type="hidden"
                     name="language"
                     value={selectedLanguage}
+                  />
+                  {/* Hidden input for message history */}
+                  <input
+                    type="hidden"
+                    name="messagesHistory"
+                    value={JSON.stringify(
+                      messages.map((msg) => ({
+                        type: msg.type,
+                        text: msg.text,
+                      })),
+                    )}
                   />
                   <div className="flex w-full items-center gap-2">
                     <div className="flex-1">
@@ -342,7 +366,7 @@ export default function ChatBox({
                       <Send className="h-4 w-4 text-white" />
                     </button>
                   </div>
-                </form>
+                </fetch.Form>
               </>
             )}
 
