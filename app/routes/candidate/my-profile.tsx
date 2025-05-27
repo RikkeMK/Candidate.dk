@@ -3,12 +3,10 @@ import { useState, useEffect, useRef } from "react";
 import { LoaderCircle } from "lucide-react";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import Candidate from "~/db/models/Candidate";
-import type { CandidateType } from "~/db/models/Candidate";
 import Language from "~/db/models/Language";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import { requireCandidate } from "~/services/auth.server";
 import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
-import { objectIdToString } from "~/lib/objectId";
 import { getTheme } from "~/utils/chatThemes";
 import Markdown from "react-markdown";
 import type { ChatMessage } from "~/layouts/appLayout";
@@ -31,9 +29,6 @@ type LeanLanguage = {
   createdAt: Date;
   updatedAt: Date;
 };
-
-// Use the existing PopulatedCandidateType from CandidateProfile
-import type { PopulatedCandidateType } from "~/components/candidate-profile/CandidateProfile";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await requireCandidate(request);
@@ -98,10 +93,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
   const { candidate, similarCandidates } = loaderData;
-  const fetcher = useFetcher();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streamingMessage, setStreamingMessage] = useState<string>("");
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const eventSourceRef = useRef<EventSource | null>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null); // Ref for scrolling
 
@@ -132,14 +127,11 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
       }
     };
 
-    // Listen for changes within the same tab
-    window.addEventListener("storage", handleStorageChange);
-
-    // Also listen for custom events (for same-tab changes)
     const handleThemeChange = (event: CustomEvent) => {
       setSelectedTheme(event.detail.theme);
     };
 
+    window.addEventListener("storage", handleStorageChange);
     window.addEventListener("themeChanged", handleThemeChange as EventListener);
 
     return () => {
@@ -159,18 +151,23 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
   }, [messages, streamingMessage]);
 
   const handleStreamingSubmit = async (message: string) => {
+    // Get current language from localStorage (managed by ChatBox)
+    const currentLanguage =
+      localStorage.getItem("chatbot-language") || "english";
+
     setMessages((prevMessages) => [
       ...prevMessages,
       { type: "user", text: message, candidates: [] },
     ]);
-    setIsStreaming(true);
+    setIsLoading(true);
+    setIsStreaming(false);
     setStreamingMessage("");
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
     }
     try {
       const eventSource = new EventSource(
-        `/candidate/my-profile.stream?message=${encodeURIComponent(message)}`,
+        `/candidate/my-profile.stream?message=${encodeURIComponent(message)}&language=${encodeURIComponent(currentLanguage)}`,
       );
       eventSourceRef.current = eventSource;
       let accumulatedStream = "";
@@ -180,6 +177,7 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
           console.error("SSE Error:", parsedData.error);
           accumulatedStream += `\n\nError: ${parsedData.error}`;
           setStreamingMessage(accumulatedStream);
+          setIsLoading(false);
           setIsStreaming(false);
           eventSource.close();
           return;
@@ -196,11 +194,17 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
           ]);
           setStreamingMessage("");
           accumulatedStream = "";
+          setIsLoading(false);
           setIsStreaming(false);
           eventSource.close();
           return;
         }
         if (parsedData.content) {
+          // First content chunk - switch from loading to streaming
+          if (!isStreaming) {
+            setIsLoading(false);
+            setIsStreaming(true);
+          }
           accumulatedStream += parsedData.content;
           setStreamingMessage(accumulatedStream);
         }
@@ -209,6 +213,7 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         console.error("EventSource failed:", error);
         accumulatedStream += "\n\nError: Connection failed.";
         setStreamingMessage(accumulatedStream);
+        setIsLoading(false);
         setIsStreaming(false);
         if (eventSourceRef.current) {
           eventSourceRef.current.close();
@@ -217,20 +222,10 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
     } catch (error) {
       console.error("Failed to create EventSource:", error);
       setStreamingMessage("Error: Could not connect to streaming service.");
+      setIsLoading(false);
       setIsStreaming(false);
     }
   };
-
-  useEffect(() => {
-    if (fetcher.data?.response && !isStreaming) {
-      const assistantMessage: ChatMessage = {
-        type: "assistant",
-        text: fetcher.data.response,
-        candidates: [],
-      };
-      setMessages((prevMessages) => [...prevMessages, assistantMessage]);
-    }
-  }, [fetcher.data, isStreaming]);
 
   useEffect(() => {
     return () => {
@@ -252,7 +247,6 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         isCandidateMode={true}
         title="Candidate Coach"
         placeholder="Type your message..."
-        fetcher={fetcher}
         setMessages={setMessages}
         onSubmit={handleStreamingSubmit}
         allLanguages={loaderData.allLanguages}
@@ -279,6 +273,12 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
               </div>
             ),
           )}
+          {isLoading && !streamingMessage && (
+            <div className="bg-gray mr-auto mb-3 flex w-10/12 items-center gap-2 rounded-lg p-3">
+              <LoaderCircle className="h-4 w-4 animate-spin text-gray-500" />
+              <span className="text-sm text-gray-500">Thinking...</span>
+            </div>
+          )}
           {isStreaming && streamingMessage && (
             <div
               key="streaming-msg"
@@ -293,11 +293,6 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
             </div>
           )}
         </div>
-        {fetcher.state === "submitting" && !isStreaming && (
-          <div className="flex items-center justify-center p-2">
-            <LoaderCircle className="text-blue h-4 w-4 animate-spin" />
-          </div>
-        )}
       </ChatBox>
     </div>
   );
