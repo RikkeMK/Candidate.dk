@@ -6,7 +6,7 @@ import Candidate from "~/db/models/Candidate";
 import Language from "~/db/models/Language";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import { requireCandidate } from "~/services/auth.server";
-import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
+import { getMistralChatCompletionStreamGenerator } from "~/services/mistral/mistral-handler";
 import { getTheme } from "~/utils/chatThemes";
 import Markdown from "react-markdown";
 import type { ChatMessage } from "~/layouts/appLayout";
@@ -303,14 +303,14 @@ export async function action({ request }: Route.ActionArgs) {
   const language = (formData.get("language") as string) || "english";
 
   try {
-    const chatResponse = await getMistralChatCompletion(
+    const chatResponse = await getMistralChatCompletionStreamGenerator(
       message,
       request,
       language,
     );
 
     return {
-      response: chatResponse?.choices?.[0]?.message?.content,
+      response: chatResponse,
     };
   } catch (error) {
     console.error("Error getting chat completion:", error);
