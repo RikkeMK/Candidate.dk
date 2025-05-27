@@ -139,12 +139,6 @@ export default function ChatBox({
     setTimeout(scrollToBottom, 100);
   }, [children]);
 
-  useEffect(() => {
-    if (fetch && fetch.state === "idle") {
-      setInputValue(""); // this resets the input fields value after chat submission
-    }
-  }, [fetch?.state]);
-
   const handleBackNavigation = () => {
     setCurrentView("intro");
   };
@@ -322,6 +316,7 @@ export default function ChatBox({
                       ...prevMessages,
                       { type: "user", text: inputValue },
                     ]);
+                    setInputValue(""); // Clear input after submission
                   }}
                 >
                   <input
