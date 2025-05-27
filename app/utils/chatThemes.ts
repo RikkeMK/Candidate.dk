@@ -23,8 +23,8 @@ export const colorThemes: ColorTheme[] = [
       text: "#1e293b",
       muted: "#64748b",
       border: "#e2e8f0",
-      hover: "#f1f5f9"
-    }
+      hover: "#f1f5f9",
+    },
   },
   {
     name: "Midnight Ocean",
@@ -36,8 +36,8 @@ export const colorThemes: ColorTheme[] = [
       text: "#f8fafc",
       muted: "#64748b",
       border: "#334155",
-      hover: "#475569"
-    }
+      hover: "#475569",
+    },
   },
   {
     name: "Tokyo Night",
@@ -49,8 +49,8 @@ export const colorThemes: ColorTheme[] = [
       text: "#c0caf5",
       muted: "#565f89",
       border: "#414868",
-      hover: "#3b4261"
-    }
+      hover: "#3b4261",
+    },
   },
   {
     name: "Nord",
@@ -62,8 +62,8 @@ export const colorThemes: ColorTheme[] = [
       text: "#eceff4",
       muted: "#616e88",
       border: "#4c566a",
-      hover: "#434c5e"
-    }
+      hover: "#434c5e",
+    },
   },
   {
     name: "GitHub Light",
@@ -75,8 +75,8 @@ export const colorThemes: ColorTheme[] = [
       text: "#24292f",
       muted: "#656d76",
       border: "#d0d7de",
-      hover: "#f3f4f6"
-    }
+      hover: "#f3f4f6",
+    },
   },
   {
     name: "Solarized Light",
@@ -88,8 +88,8 @@ export const colorThemes: ColorTheme[] = [
       text: "#657b83",
       muted: "#93a1a1",
       border: "#93a1a1",
-      hover: "#e8dcc0"
-    }
+      hover: "#e8dcc0",
+    },
   },
   {
     name: "Monokai Pro",
@@ -101,8 +101,8 @@ export const colorThemes: ColorTheme[] = [
       text: "#fcfcfa",
       muted: "#727072",
       border: "#5b595c",
-      hover: "#403e41"
-    }
+      hover: "#403e41",
+    },
   },
   {
     name: "Forest Green",
@@ -114,11 +114,13 @@ export const colorThemes: ColorTheme[] = [
       text: "#f0fdf4",
       muted: "#86efac",
       border: "#16a34a",
-      hover: "#2d5a2d"
-    }
-  }
+      hover: "#2d5a2d",
+    },
+  },
 ];
 
 export const getTheme = (themeValue: string): ColorTheme => {
-  return colorThemes.find(theme => theme.value === themeValue) || colorThemes[0];
+  return (
+    colorThemes.find((theme) => theme.value === themeValue) || colorThemes[0]
+  );
 };
