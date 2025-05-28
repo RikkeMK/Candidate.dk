@@ -307,61 +307,105 @@ export default function ChatBox({
                   {children}
                 </div>
 
-                <fetch.Form
-                  action={action}
-                  method="post"
-                  className="mt-auto"
-                  onSubmit={() => {
-                    setMessages?.((prevMessages: ChatMessage[]) => [
-                      ...prevMessages,
-                      { type: "user", text: inputValue },
-                    ]);
-                    setInputValue(""); // Clear input after submission
-                  }}
-                >
-                  <input
-                    type="hidden"
-                    name="language"
-                    value={selectedLanguage}
-                  />
-                  {/* Hidden input for message history */}
-                  <input
-                    type="hidden"
-                    name="messagesHistory"
-                    value={JSON.stringify(
-                      messages.map((msg) => ({
-                        type: msg.type,
-                        text: msg.text,
-                      })),
-                    )}
-                  />
-                  <div className="flex w-full items-center gap-2">
-                    <div className="flex-1">
-                      <Input
-                        className="lg:h-10"
-                        style={{
-                          backgroundColor: currentTheme.colors.secondary,
-                          borderColor: currentTheme.colors.border,
-                          color: currentTheme.colors.text,
-                        }}
-                        type="text"
-                        name="message"
-                        placeholder={placeholder}
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
-                        required
-                        autoComplete="off"
-                      />
+                {fetch && action ? (
+                  <fetch.Form
+                    action={action}
+                    method="post"
+                    className="mt-auto"
+                    onSubmit={() => {
+                      setMessages?.((prevMessages: ChatMessage[]) => [
+                        ...prevMessages,
+                        { type: "user", text: inputValue },
+                      ]);
+                      setInputValue("");
+                    }}
+                  >
+                    <input
+                      type="hidden"
+                      name="language"
+                      value={selectedLanguage}
+                    />
+                    {/* Hidden input for message history */}
+                    <input
+                      type="hidden"
+                      name="messagesHistory"
+                      value={JSON.stringify(
+                        messages.map((msg) => ({
+                          type: msg.type,
+                          text: msg.text,
+                        })),
+                      )}
+                    />
+                    <div className="flex w-full items-center gap-2">
+                      <div className="flex-1">
+                        <Input
+                          className="lg:h-10"
+                          style={{
+                            backgroundColor: currentTheme.colors.secondary,
+                            borderColor: currentTheme.colors.border,
+                            color: currentTheme.colors.text,
+                          }}
+                          type="text"
+                          name="message"
+                          placeholder={placeholder}
+                          value={inputValue}
+                          onChange={(e) => setInputValue(e.target.value)}
+                          required
+                          autoComplete="off"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="flex items-center justify-center rounded-full p-2 lg:p-3"
+                        style={{ backgroundColor: currentTheme.colors.accent }}
+                      >
+                        <Send className="h-4 w-4 text-white" />
+                      </button>
                     </div>
-                    <button
-                      type="submit"
-                      className="flex items-center justify-center rounded-full p-2 lg:p-3"
-                      style={{ backgroundColor: currentTheme.colors.accent }}
-                    >
-                      <Send className="h-4 w-4 text-white" />
-                    </button>
-                  </div>
-                </fetch.Form>
+                  </fetch.Form>
+                ) : (
+                  <form
+                    className="mt-auto"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (inputValue.trim() === "" || !onSubmit) return;
+                      onSubmit(inputValue);
+                      setInputValue("");
+                    }}
+                  >
+                    <input
+                      type="hidden"
+                      name="language"
+                      value={selectedLanguage}
+                    />
+                    <div className="flex w-full items-center gap-2">
+                      <div className="flex-1">
+                        <Input
+                          className="lg:h-10"
+                          style={{
+                            backgroundColor: currentTheme.colors.secondary,
+                            borderColor: currentTheme.colors.border,
+                            color: currentTheme.colors.text,
+                          }}
+                          type="text"
+                          name="message"
+                          placeholder={placeholder}
+                          value={inputValue}
+                          onChange={(e) => setInputValue(e.target.value)}
+                          required
+                          autoComplete="off"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="flex items-center justify-center rounded-full p-2 lg:p-3"
+                        style={{ backgroundColor: currentTheme.colors.accent }}
+                      >
+                        <Send className="h-4 w-4 text-white" />
+                      </button>
+                    </div>
+                  </form>
+                )}
               </>
             )}
 
