@@ -20,7 +20,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 
   const competences = await PersonalCompetences.find().lean();
-  console.log(competences);
   return competences;
 }
 
