@@ -1,5 +1,5 @@
 import * as React from "react";
-import { addDays, addMonths, format } from "date-fns";
+import { addDays, addMonths, format, startOfMonth } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { cn } from "~/lib/utils";
@@ -22,6 +22,16 @@ export function AdminDatePicker({
 
   const [activeButton, setActiveButton] = React.useState<string>("7days");
 
+  // Get the current date
+  const today = new Date();
+
+  // Calculate the starting month to display (current month)
+  const currentMonth = startOfMonth(today);
+
+  // Calculate the previous month to display
+  // This ensures the calendar starts with the previous month visible
+  const previousMonth = addMonths(currentMonth, -1);
+
   return (
     <div className={cn("grid gap-2", className)}>
       <Popover>
@@ -38,7 +48,7 @@ export function AdminDatePicker({
             {date?.from ? (
               date.to ? (
                 <>
-                  {format(date.from, "LLL dd, yyyy")} –
+                  {format(date.from, "LLL dd, yyyy")} –{" "}
                   {format(date.to, "LLL dd, yyyy")}
                 </>
               ) : (
@@ -96,9 +106,13 @@ export function AdminDatePicker({
             initialFocus
             weekStartsOn={1}
             mode="range"
-            defaultMonth={date?.from}
+            defaultMonth={previousMonth}
             selected={date}
             onSelect={(newDate) => {
+              // Ensure the selected end date is not after today
+              if (newDate?.to && newDate.to > today) {
+                newDate.to = today;
+              }
               setDate(newDate);
               // If user manually selects dates, deselect any active preset button
               if (newDate && activeButton) {
@@ -106,7 +120,9 @@ export function AdminDatePicker({
               }
             }}
             numberOfMonths={2}
-            toDate={new Date()} // restrict selection to today and earlier
+            toDate={today} // Restrict selection to today and earlier
+            disabled={{ after: today }} // Double-ensure no future dates can be selected
+            fixedWeeks // Keep consistent calendar height
           />
         </PopoverContent>
       </Popover>
