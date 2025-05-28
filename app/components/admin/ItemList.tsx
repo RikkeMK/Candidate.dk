@@ -6,11 +6,12 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import DeleteItemForm from "~/components/DeleteItemForm";
+import DeleteItemForm from "~/components/admin/DeleteItemForm";
 import EditItemForm from "~/components/admin/ItemListEditForm";
 import { objectIdToString } from "~/lib/objectId";
 import { useState } from "react";
 import { CustomPagination } from "~/components/Pagination";
+import Paragraph from "../Paragraph";
 
 export default function AdminItemList({
   list,
@@ -52,7 +53,7 @@ export default function AdminItemList({
           {paginatedItems.map((item) => (
             <TableRow key={objectIdToString(item._id)}>
               <TableCell className="flex flex-row place-content-between">
-                <p>{item.title || item.question}</p>
+                <Paragraph>{item.title || item.question}</Paragraph>
                 <div className="flex flex-row gap-2">
                   <EditItemForm
                     itemId={objectIdToString(item._id)}
