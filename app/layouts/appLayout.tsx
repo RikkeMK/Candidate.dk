@@ -77,7 +77,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
 
       setMessages((prevMessages) => [...prevMessages, assistantMessage]);
     }
-  }, [fetcher.data]); // Remove bookmarkedCandidateIds from dependency array
+  }, [fetcher.data]); // Note: bookmarkedCandidateIds is intentionally excluded from the dependency array because its state is updated in a separate effect (lines 82–95). Including it here would cause unnecessary re-renders.
 
   // Separate effect to update bookmark status in existing messages
   useEffect(() => {
