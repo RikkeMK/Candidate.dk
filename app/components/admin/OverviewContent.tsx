@@ -1,6 +1,8 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { Users2Icon, EyeIcon, EyeOffIcon, BuildingIcon } from "lucide-react";
 import { BarChartHz } from "../ui/charts/contacted-educations";
+import { useSearchParams } from "react-router";
+import { format } from "date-fns";
 
 interface OverviewContentProps {
   totalCandidates: number;
@@ -17,6 +19,10 @@ export function OverviewContent({
   totalCompanies,
   contactedEducations = [],
 }: OverviewContentProps) {
+  const [searchParams] = useSearchParams();
+  const fromParam = searchParams.get("from");
+  const toParam = searchParams.get("to");
+
   const chartConfig = {
     count: { label: "Contacted count", color: "#242887" },
   };
@@ -43,6 +49,19 @@ export function OverviewContent({
       count: contactCountMap.get("Digital Concept Development") || 0,
     },
   ];
+
+  // Create a title that includes the date range info
+  let chartTitle = "Most contacted educations";
+  let chartDescription =
+    "Distribution of educations among candidates contacted by recruiters";
+
+  if (fromParam && toParam) {
+    chartDescription += ` from ${format(new Date(fromParam), "MMM d, yyyy")} to ${format(new Date(toParam), "MMM d, yyyy")}`;
+  } else if (fromParam) {
+    chartDescription += ` since ${format(new Date(fromParam), "MMM d, yyyy")}`;
+  } else if (toParam) {
+    chartDescription += ` until ${format(new Date(toParam), "MMM d, yyyy")}`;
+  }
 
   return (
     <>
@@ -71,14 +90,15 @@ export function OverviewContent({
           icon={<EyeOffIcon className="h-4 w-4" />}
           description="Candidates not visible to recruiters"
         />
+        {/* Most contacted education chart */}
         <div className="col-span-2">
           <BarChartHz
             data={contactedEducationsData}
             config={chartConfig}
             xKey="channel"
             yKey="count"
-            title="Most contacted educations"
-            description="Distribution of educations among candidates contacted by recruiters"
+            title={chartTitle}
+            description={chartDescription}
           />
         </div>
       </div>

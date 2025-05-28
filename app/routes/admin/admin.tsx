@@ -22,6 +22,32 @@ export function meta({}: MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 
+  // Get date range parameters from URL
+  const url = new URL(request.url);
+  const fromParam = url.searchParams.get("from");
+  const toParam = url.searchParams.get("to");
+
+  // Create MongoDB date filter if date parameters exist
+  let dateFilter = {};
+
+  if (fromParam || toParam) {
+    dateFilter = {};
+
+    // Add start date to filter if provided
+    if (fromParam) {
+      const fromDate = new Date(fromParam);
+      fromDate.setHours(0, 0, 0, 0); // Start of day
+      dateFilter = { ...dateFilter, $gte: fromDate };
+    }
+
+    // Add end date to filter if provided
+    if (toParam) {
+      const toDate = new Date(toParam);
+      toDate.setHours(23, 59, 59, 999); // End of day
+      dateFilter = { ...dateFilter, $lte: toDate };
+    }
+  }
+
   // Fetch candidate statistics
   const totalCandidates = await Candidate.countDocuments();
   const publicCandidates = await Candidate.countDocuments({ visible: true });
@@ -66,16 +92,29 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Fetch company statistics
   const totalCompanies = await Recruiter.countDocuments();
 
-  // Fetch contacted education statistics
+  // Fetch contacted education statistics with date filtering
   let contactedEducations = [];
   try {
+    // Define the type of filters we'll use to query contact logs
+    interface ContactFilter {
+      "profileSnapshot.education": { $exists: boolean };
+      createdAt?: any; // Optional createdAt field for date filtering
+    }
+
+    // Define which contact logs we want to include in our results
+    const contactFilters: ContactFilter = {
+      "profileSnapshot.education": { $exists: true },
+    };
+
+    // Add date range to our filters if dates were selected
+    if (fromParam || toParam) {
+      contactFilters.createdAt = dateFilter;
+    }
+
     contactedEducations = await ContactLog.aggregate([
-      // Match documents with education data
-      {
-        $match: {
-          "profileSnapshot.education": { $exists: true },
-        },
-      },
+      // Filter contact logs based on our criteria
+      { $match: contactFilters },
+
       // Lookup education details
       {
         $lookup: {

@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useState, useEffect } from "react";
 import { addDays, addMonths, format, startOfMonth } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
@@ -10,19 +10,35 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "~/components/ui/popover";
+import { useSearchParams } from "react-router";
 
 export function AdminDatePicker({
   className,
 }: React.HTMLAttributes<HTMLDivElement>) {
-  // Set default range to 1 week (last 7 days up to today)
-  const [date, setDate] = React.useState<DateRange | undefined>({
-    from: addDays(new Date(), -7),
-    to: new Date(),
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Get date parameters from URL (if any)
+  const fromParam = searchParams.get("from");
+  const toParam = searchParams.get("to");
+
+  // Set initial date range state - either from URL or default to last 7 days
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(() => {
+    if (fromParam || toParam) {
+      return {
+        from: fromParam ? new Date(fromParam) : undefined,
+        to: toParam ? new Date(toParam) : undefined,
+      };
+    }
+    return { from: addDays(new Date(), -7), to: new Date() };
   });
 
-  const [activeButton, setActiveButton] = React.useState<string>("7days");
+  // Track which quick-select button is active (7d, 1m, 3m, all time)
+  const [activeButton, setActiveButton] = useState<string>(
+    // Figure out which button matches the current date range in URL
+    getButtonForDateRange(fromParam, toParam),
+  );
 
-  // Get the current date
+  // Today's date for calendar restrictions
   const today = new Date();
 
   // Calculate the starting month to display (current month)
@@ -31,6 +47,34 @@ export function AdminDatePicker({
   // Calculate the previous month to display
   // This ensures the calendar starts with the previous month visible
   const previousMonth = addMonths(currentMonth, -1);
+
+  // Update URL when date range changes (without page reload)
+  useEffect(() => {
+    const newParams = new URLSearchParams(searchParams);
+
+    // Update or remove "from" parameter
+    if (dateRange?.from) {
+      newParams.set("from", format(dateRange.from, "yyyy-MM-dd"));
+    } else {
+      newParams.delete("from");
+    }
+
+    // Update or remove "to" parameter
+    if (dateRange?.to) {
+      newParams.set("to", format(dateRange.to, "yyyy-MM-dd"));
+    } else {
+      newParams.delete("to");
+    }
+
+    // For "all time" selection, remove both parameters
+    if (activeButton === "alltime") {
+      newParams.delete("from");
+      newParams.delete("to");
+    }
+
+    // Update URL without causing navigation/reload
+    setSearchParams(newParams, { replace: true });
+  }, [dateRange, activeButton, searchParams, setSearchParams]);
 
   return (
     <div className={cn("grid gap-2", className)}>
@@ -41,18 +85,19 @@ export function AdminDatePicker({
             variant="outline"
             className={cn(
               "font-base flex w-auto min-w-65 flex-row justify-start gap-2 rounded-md bg-transparent text-left text-sm",
-              !date && "text-muted-foreground",
+              !dateRange && "text-muted-foreground",
             )}
           >
             <CalendarIcon className="w-4" />
-            {date?.from ? (
-              date.to ? (
+            {/* Display selected date range or "All time" */}
+            {dateRange?.from ? (
+              dateRange.to ? (
                 <>
-                  {format(date.from, "LLL dd, yyyy")} –{" "}
-                  {format(date.to, "LLL dd, yyyy")}
+                  {format(dateRange.from, "LLL dd, yyyy")} –{" "}
+                  {format(dateRange.to, "LLL dd, yyyy")}
                 </>
               ) : (
-                format(date.from, "LLL dd, yyyy")
+                format(dateRange.from, "LLL dd, yyyy")
               )
             ) : (
               <span>All time</span>
@@ -65,7 +110,7 @@ export function AdminDatePicker({
               size="sm"
               variant={activeButton === "7days" ? "default" : "outline"}
               onClick={() => {
-                setDate({ from: addDays(new Date(), -7), to: new Date() });
+                setDateRange({ from: addDays(new Date(), -7), to: new Date() });
                 setActiveButton("7days");
               }}
             >
@@ -75,7 +120,10 @@ export function AdminDatePicker({
               size="sm"
               variant={activeButton === "1month" ? "default" : "outline"}
               onClick={() => {
-                setDate({ from: addMonths(new Date(), -1), to: new Date() });
+                setDateRange({
+                  from: addMonths(new Date(), -1),
+                  to: new Date(),
+                });
                 setActiveButton("1month");
               }}
             >
@@ -85,7 +133,10 @@ export function AdminDatePicker({
               size="sm"
               variant={activeButton === "3months" ? "default" : "outline"}
               onClick={() => {
-                setDate({ from: addMonths(new Date(), -3), to: new Date() });
+                setDateRange({
+                  from: addMonths(new Date(), -3),
+                  to: new Date(),
+                });
                 setActiveButton("3months");
               }}
             >
@@ -95,7 +146,7 @@ export function AdminDatePicker({
               size="sm"
               variant={activeButton === "alltime" ? "default" : "outline"}
               onClick={() => {
-                setDate(undefined);
+                setDateRange(undefined);
                 setActiveButton("alltime");
               }}
             >
@@ -107,17 +158,15 @@ export function AdminDatePicker({
             weekStartsOn={1}
             mode="range"
             defaultMonth={previousMonth}
-            selected={date}
-            onSelect={(newDate) => {
-              // Ensure the selected end date is not after today
-              if (newDate?.to && newDate.to > today) {
-                newDate.to = today;
+            selected={dateRange}
+            onSelect={(newDateRange) => {
+              // Don't allow selecting dates in the future
+              if (newDateRange?.to && newDateRange.to > today) {
+                newDateRange.to = today;
               }
-              setDate(newDate);
-              // If user manually selects dates, deselect any active preset button
-              if (newDate && activeButton) {
-                setActiveButton("");
-              }
+              setDateRange(newDateRange);
+              // Clear active button when manually selecting dates
+              setActiveButton("");
             }}
             numberOfMonths={2}
             toDate={today} // Restrict selection to today and earlier
@@ -128,4 +177,25 @@ export function AdminDatePicker({
       </Popover>
     </div>
   );
+}
+
+// Helper function to determine which button should be active based on date range
+function getButtonForDateRange(
+  fromParam: string | null,
+  toParam: string | null,
+): string {
+  if (!fromParam && !toParam) return "7days";
+  if (!fromParam || !toParam) return "";
+
+  const fromDate = new Date(fromParam);
+  const toDate = new Date(toParam);
+  const diffDays = Math.round(
+    (toDate.getTime() - fromDate.getTime()) / (1000 * 60 * 60 * 24),
+  );
+
+  if (diffDays === 7) return "7days";
+  if (diffDays >= 28 && diffDays <= 31) return "1month";
+  if (diffDays >= 89 && diffDays <= 92) return "3months";
+
+  return "";
 }
