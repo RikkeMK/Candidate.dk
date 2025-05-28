@@ -70,7 +70,7 @@ export async function generateResponse({
     },
   ];
 
-  // Define the system prompt that that gives the AI information about the user and how to behave
+  // Define the system prompt that gives the AI information about the user and how to behave
   const systemPrompt = `
 You are a helpful and professional assistant that supports recruiters in finding the best candidates for their internship and job openings.
 
@@ -242,9 +242,17 @@ async function findSimilarCandidates(embedding: number[]) {
         },
       },
       {
+        $addFields: {
+          score: {
+            $meta: "vectorSearchScore",
+          },
+        },
+      },
+      {
         $match: {
           visible: true,
           blocked: false,
+          score: { $gte: 0.8 },
         },
       },
       {
@@ -284,6 +292,7 @@ async function findSimilarCandidates(embedding: number[]) {
           fullTime: 1,
           partTime: 1,
           internship: 1,
+          score: 1,
         },
       },
     ]);

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { Route } from "./+types/appLayout";
 import { getUserData } from "~/services/auth.server";
 import User from "~/db/models/User";
+import Recruiter from "~/db/models/Recruiter";
 import Footer from "~/components/Footer";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import { objectIdToString } from "~/lib/objectId";
@@ -21,6 +22,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "~/components/ui/accordion";
+import BookmarkToggle from "~/components/BookmarkToggle";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserData(request);
@@ -37,7 +39,18 @@ export async function loader({ request }: Route.LoaderArgs) {
     return redirect("/onboarding/role");
   }
 
-  return { user };
+  // Get bookmarked candidates if user is a recruiter
+  let bookmarkedCandidateIds: string[] = [];
+  if (currentUser.role === "recruiter") {
+    const recruiter = await Recruiter.findOne({ userId: user._id });
+    if (recruiter && recruiter.bookmarkedCandidates) {
+      bookmarkedCandidateIds = recruiter.bookmarkedCandidates.map((id) =>
+        id.toString(),
+      );
+    }
+  }
+
+  return { user, bookmarkedCandidateIds };
 }
 
 // Types for the chat messages
@@ -47,6 +60,7 @@ type Candidate = {
   lastName: string;
   education: string;
   avatar?: string;
+  isBookmarked?: boolean;
   portfolioLink?: string;
   linkedinLink?: string;
   seeking?: string;
@@ -65,6 +79,7 @@ export type ChatMessage = {
 
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const user = loaderData?.user;
+  const bookmarkedCandidateIds = loaderData?.bookmarkedCandidateIds || [];
   const fetcher = useFetcher();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -80,12 +95,32 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       const assistantMessage: ChatMessage = {
         type: "assistant",
         text: fetcher.data.message.response,
-        candidates: fetcher.data.similarCandidates || [],
+        candidates: (fetcher.data.similarCandidates || []).map((candidate) => ({
+          ...candidate,
+          isBookmarked: bookmarkedCandidateIds.includes(
+            objectIdToString(candidate._id),
+          ),
+        })),
       };
 
       setMessages((prevMessages) => [...prevMessages, assistantMessage]);
     }
-  }, [fetcher.data]);
+  }, [fetcher.data]); // Note: bookmarkedCandidateIds is intentionally excluded from the dependency array because its state is updated in a separate effect (lines 82–95). Including it here would cause unnecessary re-renders.
+
+  // Separate effect to update bookmark status in existing messages
+  useEffect(() => {
+    setMessages((prevMessages) =>
+      prevMessages.map((message) => ({
+        ...message,
+        candidates: message.candidates?.map((candidate) => ({
+          ...candidate,
+          isBookmarked: bookmarkedCandidateIds.includes(
+            objectIdToString(candidate._id),
+          ),
+        })),
+      })),
+    );
+  }, [bookmarkedCandidateIds]);
 
   const getJobPreferences = (candidate: Candidate) => {
     const prefs = [];
@@ -130,7 +165,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                         value={`item-${candidateIndex}`}
                         className="border-blue/20 mb-2 rounded border bg-white"
                       >
-                        <AccordionTrigger className="px-3 py-2 hover:no-underline">
+                        <AccordionTrigger className="flex items-center px-3 py-2 hover:no-underline">
                           <div className="flex w-full items-center justify-between">
                             <Link
                               to={`/candidates/${objectIdToString(candidate._id)}`}
@@ -159,6 +194,13 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                                 </p>
                               </div>
                             </Link>
+                            <div className="flex items-center gap-1">
+                              <BookmarkToggle
+                                candidateId={objectIdToString(candidate._id)}
+                                isBookmarked={candidate.isBookmarked ?? false}
+                                candidateName={`${candidate.firstName} ${candidate.lastName}`}
+                              />
+                            </div>
                           </div>
                         </AccordionTrigger>
                         <AccordionContent className="px-3 pb-3">
@@ -187,12 +229,12 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                                   candidate.seeking ||
                                   candidate.description ||
                                   ""
-                                ).substring(0, 90)}
+                                ).substring(0, 150)}
                                 {(
                                   candidate.seeking ||
                                   candidate.description ||
                                   ""
-                                ).length > 90
+                                ).length > 150
                                   ? "..."
                                   : ""}
                               </p>
