@@ -165,7 +165,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                         value={`item-${candidateIndex}`}
                         className="border-blue/20 mb-2 rounded border bg-white"
                       >
-                        <AccordionTrigger className="px-3 py-2 hover:no-underline">
+                        <AccordionTrigger className="flex items-center px-3 py-2 hover:no-underline">
                           <div className="flex w-full items-center justify-between">
                             <Link
                               to={`/candidates/${objectIdToString(candidate._id)}`}
@@ -194,12 +194,13 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                                 </p>
                               </div>
                             </Link>
-                            <BookmarkToggle
-                              candidateId={objectIdToString(candidate._id)}
-                              isBookmarked={candidate.isBookmarked ?? false}
-                              candidateName={`${candidate.firstName} ${candidate.lastName}`}
-                              className="ml-2"
-                            />
+                            <div className="flex items-center gap-1">
+                              <BookmarkToggle
+                                candidateId={objectIdToString(candidate._id)}
+                                isBookmarked={candidate.isBookmarked ?? false}
+                                candidateName={`${candidate.firstName} ${candidate.lastName}`}
+                              />
+                            </div>
                           </div>
                         </AccordionTrigger>
                         <AccordionContent className="px-3 pb-3">

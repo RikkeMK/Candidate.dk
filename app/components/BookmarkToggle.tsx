@@ -56,13 +56,21 @@ export default function BookmarkToggle({
     }
   }, [fetcher.state, fetcher.data, candidateName, bookmarked]);
 
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent accordion toggle
+  };
+
   return (
-    <fetcher.Form method="post" action={`/bookmarks/toggle/${candidateId}`}>
+    <fetcher.Form
+      method="post"
+      action={`/bookmarks/toggle/${candidateId}`}
+      onClick={handleClick}
+    >
       <button
         type="submit"
-        className={`transition-colors ${
+        className={`p-2 transition-colors ${
           bookmarked ? "text-blue-600" : "text-gray-400"
-        } hover:text-blue-600 ${className}`}
+        } rounded hover:bg-gray-100 hover:text-blue-600 ${className}`}
         aria-label={
           bookmarked
             ? `Remove ${candidateName} from bookmarks`
