@@ -9,7 +9,6 @@ import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
 import type { LanguageType } from "~/db/models/Language";
 import { getTheme } from "~/utils/chatThemes";
-import type { UserType } from "~/db/models/User";
 
 /*===============================================
 =            ChatBox component            =

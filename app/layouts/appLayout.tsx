@@ -106,7 +106,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
     setMessages((prevMessages) =>
       prevMessages.map((message) => ({
         ...message,
-        candidates: message.candidates?.map((candidate) => ({
+        candidates: message.candidates?.map((candidate: Candidate) => ({
           ...candidate,
           isBookmarked: bookmarkedCandidateIds.includes(
             objectIdToString(candidate._id),
