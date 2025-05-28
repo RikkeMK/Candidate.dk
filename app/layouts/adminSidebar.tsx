@@ -54,7 +54,7 @@ export default function Admin() {
   return (
     <div className="screen-height mx-auto flex max-w-7xl flex-col items-center justify-between p-4">
       <div className="mx-auto flex h-full w-full flex-col items-center justify-between gap-10 rounded-lg border-2 border-gray-200 p-4 sm:flex-row">
-        <ul className="flex flex-row flex-wrap gap-0 sm:h-full sm:flex-col sm:flex-nowrap sm:gap-2 lg:gap-4">
+        <ul className="flex flex-row flex-wrap gap-0 pt-6 sm:h-full sm:flex-col sm:flex-nowrap sm:gap-2 lg:gap-4">
           {navItems.map((item) => (
             <li key={item.to}>
               <NavLink
