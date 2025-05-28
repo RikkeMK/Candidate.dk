@@ -78,16 +78,10 @@ export type ChatMessage = {
 };
 
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
-  const user = loaderData?.user;
+  const { user } = loaderData || {};
   const bookmarkedCandidateIds = loaderData?.bookmarkedCandidateIds || [];
   const fetcher = useFetcher();
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      type: "assistant",
-      text: `👋 Hello ${user?.firstName ?? "there"}! I'm your recruitment assistant. How can I help you find candidates today?`,
-      candidates: [],
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   // Update the messages state when the fetcher data changes. Updates the chat
   useEffect(() => {
@@ -139,6 +133,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           fetcher={fetcher}
           setMessages={setMessages}
           messages={messages}
+          user={user}
         >
           {messages.map((message, index) =>
             message.type === "user" ? (
