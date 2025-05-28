@@ -89,12 +89,14 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       const assistantMessage: ChatMessage = {
         type: "assistant",
         text: fetcher.data.message.response,
-        candidates: (fetcher.data.similarCandidates || []).map((candidate) => ({
-          ...candidate,
-          isBookmarked: bookmarkedCandidateIds.includes(
-            objectIdToString(candidate._id),
-          ),
-        })),
+        candidates: (fetcher.data.similarCandidates || []).map(
+          (candidate: Candidate) => ({
+            ...candidate,
+            isBookmarked: bookmarkedCandidateIds.includes(
+              objectIdToString(candidate._id),
+            ),
+          }),
+        ),
       };
 
       setMessages((prevMessages) => [...prevMessages, assistantMessage]);
