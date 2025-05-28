@@ -45,7 +45,7 @@ export default function AdminSkillsDashboard({
         />
       </div>
 
-      <AdminItemList list={skills} location="skill" title="Skill name" />
+      <AdminItemList list={skills} location="skill" title="Skill title" />
     </div>
   );
 }
