@@ -54,14 +54,14 @@ export async function generateResponse({
       type: ToolTypes.Function,
       function: {
         name: "search_candidates",
-        description: `Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations. If the recuiter asks for a candidate that matches their specific profile description ${user?.description}, use that description for the query.`,
+        description: `Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations. If the recuiter asks for a candidate that matches their specific profile description ${user?.description}, use that description for the query. When using the search_candidates, always include soft skills in every search query, if they're provided by the user. Don't include the education in the query unless the recruiter asks for it specifically.`,
         parameters: {
           type: "object",
           properties: {
             query: {
               type: "string",
               description:
-                "The search query describing what kind of candidates to find (e.g., 'JavaScript developers', 'marketing interns', 'designers with UX experience', 'computer science students')",
+                "The search query describing what kind of candidates to find (e.g., 'JavaScript developers', 'marketing interns', 'designers with UX experience', 'computer science students').",
             },
           },
           required: ["query"],
@@ -91,6 +91,8 @@ Use the search_candidates tool ONLY when the recruiter is specifically asking to
 For general questions about recruitment, hiring advice, or casual conversation, respond directly without using any tools.
 
 The tone should be friendly, professional, and supportive.
+
+The platform only have candidates with education in "Web Development", "Multimedia Design", or "Digital Concept Development". If the recruiter asks for a candidate with a different education, politely inform them that only candidates from these three educations are available.
 `;
 
   // Create an array of messages to send to Mistral
@@ -135,6 +137,8 @@ The tone should be friendly, professional, and supportive.
         ? JSON.parse(toolCall.function.arguments) // Parse if it's a string
         : toolCall.function.arguments, // Use directly if it's already an object
     );
+
+    console.log(functionParams.query);
 
     // Find similar candidates based on the search query from the tool call using the searchCandidates function
     const similarCandidates = await searchCandidates(functionParams.query);
