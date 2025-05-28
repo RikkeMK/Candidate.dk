@@ -7,7 +7,7 @@ import Recruiter from "~/db/models/Recruiter";
 import Footer from "~/components/Footer";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import { objectIdToString } from "~/lib/objectId";
-
+import Markdown from "react-markdown";
 import {
   LoaderCircle,
   User as UserIcon,
@@ -152,7 +152,9 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 key={index}
                 className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3"
               >
-                <p className="text-sm">{message.text}</p>
+                <p className="text-sm">
+                  <Markdown>{message.text}</Markdown>
+                </p>
 
                 {message.candidates && message.candidates.length > 0 && (
                   <Accordion type="single" collapsible className="mt-2 w-full">
