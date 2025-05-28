@@ -2,6 +2,7 @@ import { Form, type MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
+import ContactLog from "~/db/models/ContactLog";
 import type { Route } from "./+types/admin";
 import Heading1 from "~/components/Heading1";
 import { AdminDatePicker } from "~/components/admin/DatePicker";
@@ -65,6 +66,45 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Fetch company statistics
   const totalCompanies = await Recruiter.countDocuments();
 
+  // Fetch contacted education statistics
+  let contactedEducations = [];
+  try {
+    contactedEducations = await ContactLog.aggregate([
+      // Match documents with education data
+      {
+        $match: {
+          "profileSnapshot.education": { $exists: true },
+        },
+      },
+      // Lookup education details
+      {
+        $lookup: {
+          from: "educations",
+          localField: "profileSnapshot.education",
+          foreignField: "_id",
+          as: "educationData",
+        },
+      },
+      {
+        $unwind: {
+          path: "$educationData",
+          preserveNullAndEmptyArrays: false,
+        },
+      },
+
+      // Group by education and count
+      {
+        $group: {
+          _id: "$educationData._id",
+          channel: { $first: "$educationData.title" },
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+  } catch (error) {
+    console.error("Error fetching contact education stats:", error);
+  }
+
   return {
     totalCandidates,
     publicCandidates,
@@ -74,6 +114,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     partTimeCandidates,
     fullTimeCandidates,
     totalCompanies,
+    contactedEducations,
   };
 }
 
@@ -87,6 +128,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     partTimeCandidates,
     fullTimeCandidates,
     totalCompanies,
+    contactedEducations,
   } = loaderData;
 
   return (
@@ -121,6 +163,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             publicCandidates={publicCandidates}
             privateCandidates={privateCandidates}
             totalCompanies={totalCompanies}
+            contactedEducations={contactedEducations}
           />
         </TabsContent>
 

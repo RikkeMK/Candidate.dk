@@ -1,12 +1,13 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { Users2Icon, EyeIcon, EyeOffIcon, BuildingIcon } from "lucide-react";
-import { BarChartHzCom } from "../ui/charts/bar-chart-label";
+import { BarChartHz } from "../ui/charts/contacted-educations";
 
 interface OverviewContentProps {
   totalCandidates: number;
   publicCandidates: number;
   privateCandidates: number;
   totalCompanies: number;
+  contactedEducations?: Array<{ channel: string; count: number }>;
 }
 
 export function OverviewContent({
@@ -14,20 +15,33 @@ export function OverviewContent({
   publicCandidates,
   privateCandidates,
   totalCompanies,
+  contactedEducations = [],
 }: OverviewContentProps) {
   const chartConfig = {
-    // Educations of candidates contacted by recruiters
-    "Web Development": { label: "Web development" },
-    "Multimedia Design": { label: "Multimedia Design" },
-    "Digital Concept Development": { label: "Digital Concept Development" },
-
-    count: { label: "Education count", color: "#242887" },
+    count: { label: "Contacted count", color: "#242887" },
   };
 
-  const contactEducations = [
-    { channel: "Web Development", count: 45 },
-    { channel: "Multimedia Design", count: 30 },
-    { channel: "Digital Concept Development", count: 25 },
+  // Create a map of education names to contact counts
+  const contactCountMap = new Map();
+  contactedEducations.forEach((item) => {
+    contactCountMap.set(item.channel, item.count);
+  });
+
+  // Create education data with all educations
+  // or 0 if no contacts for that education
+  const contactedEducationsData = [
+    {
+      channel: "Web Development",
+      count: contactCountMap.get("Web Development") || 0,
+    },
+    {
+      channel: "Multimedia Design",
+      count: contactCountMap.get("Multimedia Design") || 0,
+    },
+    {
+      channel: "Digital Concept Development",
+      count: contactCountMap.get("Digital Concept Development") || 0,
+    },
   ];
 
   return (
@@ -58,13 +72,13 @@ export function OverviewContent({
           description="Candidates not visible to recruiters"
         />
         <div className="col-span-2">
-          <BarChartHzCom
-            data={contactEducations}
+          <BarChartHz
+            data={contactedEducationsData}
             config={chartConfig}
             xKey="channel"
             yKey="count"
-            title="Educations of candidates contacted"
-            description="The most popular educations that recruiters contact candidates from"
+            title="Most contacted educations"
+            description="Distribution of educations among candidates contacted by recruiters"
           />
         </div>
       </div>
