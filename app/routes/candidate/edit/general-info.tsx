@@ -54,6 +54,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       city: candidate.city || "",
       postalCode: candidate.postalCode || "",
       portfolioLink: candidate.portfolioLink || "",
+      contactEmail: candidate.contactEmail || "",
 
       // Education
       educationId: candidate.educationId
@@ -136,6 +137,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
     selectedLanguages,
     educations,
     languages,
+    contactEmail,
   } = loaderData;
 
   return (
@@ -281,6 +283,17 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 defaultValue={portfolioLink}
               />
             </div>
+            <div>
+              <Label htmlFor="contactEmail" className="mb-1 block">
+                Contact Email
+              </Label>
+              <Input
+                id="contactEmail"
+                name="contactEmail"
+                placeholder="Contact Email"
+                defaultValue={contactEmail}
+              />
+            </div>
 
             <div className="mt-4">
               <Label htmlFor="externalLinks" className="mb-1 block">
@@ -335,6 +348,7 @@ export async function action({ request }: Route.ActionArgs) {
 
     // Process form data - Links
     const portfolioLink = formData.get("portfolioLink") as string;
+    const contactEmail = formData.get("contactEmail") as string;
     const externalLinksText = formData.get("externalLinks") as string;
     const externalLinks = externalLinksText
       ? externalLinksText.split("\n").filter((link) => link.trim() !== "")
@@ -358,6 +372,7 @@ export async function action({ request }: Route.ActionArgs) {
         postalCode,
         educationId: educationId || null,
         portfolioLink,
+        contactEmail,
         externalLinks,
         languages: languageIds,
       },
