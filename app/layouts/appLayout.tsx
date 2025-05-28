@@ -131,159 +131,160 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
   };
 
   return (
-  <>
-    <Outlet />
-    {user && user.role === "recruiter" && (
-      <ChatBox
-        action="/recruiter-chat"
-        fetcher={fetcher}
-        setMessages={setMessages}
-        messages={messages}
-      >
-        {messages.map((message, index) =>
-          message.type === "user" ? (
-            <div
-              key={index}
-              className="mb-3 flex items-center justify-end gap-2"
-            >
-              <div className="bg-blue w-fit max-w-10/12 rounded-lg p-3 text-white">
-                <p className="text-sm">{message.text}</p>
+    <>
+      <Outlet />
+      {user && user.role === "recruiter" && (
+        <ChatBox
+          action="/recruiter-chat"
+          fetcher={fetcher}
+          setMessages={setMessages}
+          messages={messages}
+        >
+          {messages.map((message, index) =>
+            message.type === "user" ? (
+              <div
+                key={index}
+                className="mb-3 flex items-center justify-end gap-2"
+              >
+                <div className="bg-blue w-fit max-w-10/12 rounded-lg p-3 text-white">
+                  <p className="text-sm">{message.text}</p>
+                </div>
               </div>
-            </div>
-          ) : (
-            <div
-              key={index}
-              className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3"
-            >
-              <p className="text-sm">{message.text}</p>
+            ) : (
+              <div
+                key={index}
+                className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3"
+              >
+                <p className="text-sm">{message.text}</p>
 
-              {message.candidates && message.candidates.length > 0 && (
-                <Accordion type="single" collapsible className="mt-2 w-full">
-                  {message.candidates.map((candidate, candidateIndex) => (
-                    <AccordionItem
-                      key={objectIdToString(candidate._id)}
-                      value={`item-${candidateIndex}`}
-                      className="border-blue/20 mb-2 rounded border bg-white"
-                    >
-                      <AccordionTrigger className="px-3 py-2 hover:no-underline">
-                        <div className="flex w-full items-center justify-between">
-                          <Link
-                            to={`/candidates/${objectIdToString(candidate._id)}`}
-                            className="flex max-w-[60%] items-center gap-2 hover:underline"
-                          >
-                            {candidate.avatar ? (
-                              <img
-                                src={candidate.avatar}
-                                alt={`${candidate.firstName} ${candidate.lastName}`}
-                                className="h-8 w-8 flex-shrink-0 rounded-full object-cover"
-                              />
-                            ) : (
-                              <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-black">
-                                <p className="text-sm text-white">
-                                  {candidate.firstName[0]}
-                                  {candidate.lastName[0]}
+                {message.candidates && message.candidates.length > 0 && (
+                  <Accordion type="single" collapsible className="mt-2 w-full">
+                    {message.candidates.map((candidate, candidateIndex) => (
+                      <AccordionItem
+                        key={objectIdToString(candidate._id)}
+                        value={`item-${candidateIndex}`}
+                        className="border-blue/20 mb-2 rounded border bg-white"
+                      >
+                        <AccordionTrigger className="px-3 py-2 hover:no-underline">
+                          <div className="flex w-full items-center justify-between">
+                            <Link
+                              to={`/candidates/${objectIdToString(candidate._id)}`}
+                              className="flex max-w-[60%] items-center gap-2 hover:underline"
+                            >
+                              {candidate.avatar ? (
+                                <img
+                                  src={candidate.avatar}
+                                  alt={`${candidate.firstName} ${candidate.lastName}`}
+                                  className="h-8 w-8 flex-shrink-0 rounded-full object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-black">
+                                  <p className="text-sm text-white">
+                                    {candidate.firstName[0]}
+                                    {candidate.lastName[0]}
+                                  </p>
+                                </div>
+                              )}
+                              <div className="overflow-hidden text-left">
+                                <p className="truncate text-sm font-semibold">
+                                  {candidate.firstName} {candidate.lastName}
+                                </p>
+                                <p className="truncate text-xs text-black/50">
+                                  {candidate.education}
                                 </p>
                               </div>
-                            )}
-                            <div className="overflow-hidden text-left">
-                              <p className="truncate text-sm font-semibold">
-                                {candidate.firstName} {candidate.lastName}
-                              </p>
-                              <p className="truncate text-xs text-black/50">
-                                {candidate.education}
-                              </p>
-                            </div>
-                          </Link>
-                          <BookmarkToggle
-                            candidateId={objectIdToString(candidate._id)}
-                            isBookmarked={candidate.isBookmarked ?? false}
-                            candidateName={`${candidate.firstName} ${candidate.lastName}`}
-                            className="ml-2"
-                          />
-                        </div>
-                      </AccordionTrigger>
-                      <AccordionContent className="px-3 pb-3">
-                        <div className="ml-10 space-y-2">
-                          {candidate.city && (
-                            <div className="flex items-center gap-2 text-sm text-black/70">
-                              <div className="bg-blue/10 flex h-5 w-5 items-center justify-center rounded-full">
-                                <MapPin className="text-blue h-3 w-3" />
-                              </div>
-                              <span>{candidate.city}</span>
-                            </div>
-                          )}
-                          {getJobPreferences(candidate).length > 0 && (
-                            <div className="flex items-center gap-2 text-sm text-black/70">
-                              <div className="bg-blue/10 flex h-5 w-5 items-center justify-center rounded-full">
-                                <Briefcase className="text-blue h-3 w-3" />
-                              </div>
-                              <span className="text-sm text-black/70">
-                                {getJobPreferences(candidate).join(" / ")}
-                              </span>
-                            </div>
-                          )}
-                          {(candidate.seeking || candidate.description) && (
-                            <p className="text-sm text-black/70">
-                              {(
-                                candidate.seeking ||
-                                candidate.description ||
-                                ""
-                              ).substring(0, 90)}
-                              {(
-                                candidate.seeking ||
-                                candidate.description ||
-                                ""
-                              ).length > 90
-                                ? "..."
-                                : ""}
-                            </p>
-                          )}
-                          <div className="flex gap-4 pt-3">
-                            {candidate.linkedinLink && (
-                              <a
-                                href={candidate.linkedinLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-2 text-sm"
-                              >
-                                <div className="bg-blue/10 flex h-6 w-6 items-center justify-center rounded-full">
-                                  <Link2 className="text-blue h-3 w-3" />
-                                </div>
-                                <span className="text-blue hover:underline">
-                                  LinkedIn
-                                </span>
-                              </a>
-                            )}
-                            {candidate.portfolioLink && (
-                              <a
-                                href={candidate.portfolioLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-2 text-sm"
-                              >
-                                <div className="bg-blue/10 flex h-6 w-6 items-center justify-center rounded-full">
-                                  <Globe className="text-blue h-3 w-3" />
-                                </div>
-                                <span className="text-blue hover:underline">
-                                  Portfolio
-                                </span>
-                              </a>
-                            )}
+                            </Link>
+                            <BookmarkToggle
+                              candidateId={objectIdToString(candidate._id)}
+                              isBookmarked={candidate.isBookmarked ?? false}
+                              candidateName={`${candidate.firstName} ${candidate.lastName}`}
+                              className="ml-2"
+                            />
                           </div>
-                        </div>
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-              )}
-            </div>
-          ),
-        )}
-        {fetcher.state === "submitting" && (
-          <LoaderCircle className="text-blue h-4 w-4 animate-spin" />
-        )}
-      </ChatBox>
-    )}
-    <Footer userData={user}></Footer>
-  </>
-);
+                        </AccordionTrigger>
+                        <AccordionContent className="px-3 pb-3">
+                          <div className="ml-10 space-y-2">
+                            {candidate.city && (
+                              <div className="flex items-center gap-2 text-sm text-black/70">
+                                <div className="bg-blue/10 flex h-5 w-5 items-center justify-center rounded-full">
+                                  <MapPin className="text-blue h-3 w-3" />
+                                </div>
+                                <span>{candidate.city}</span>
+                              </div>
+                            )}
+                            {getJobPreferences(candidate).length > 0 && (
+                              <div className="flex items-center gap-2 text-sm text-black/70">
+                                <div className="bg-blue/10 flex h-5 w-5 items-center justify-center rounded-full">
+                                  <Briefcase className="text-blue h-3 w-3" />
+                                </div>
+                                <span className="text-sm text-black/70">
+                                  {getJobPreferences(candidate).join(" / ")}
+                                </span>
+                              </div>
+                            )}
+                            {(candidate.seeking || candidate.description) && (
+                              <p className="text-sm text-black/70">
+                                {(
+                                  candidate.seeking ||
+                                  candidate.description ||
+                                  ""
+                                ).substring(0, 150)}
+                                {(
+                                  candidate.seeking ||
+                                  candidate.description ||
+                                  ""
+                                ).length > 150
+                                  ? "..."
+                                  : ""}
+                              </p>
+                            )}
+                            <div className="flex gap-4 pt-3">
+                              {candidate.linkedinLink && (
+                                <a
+                                  href={candidate.linkedinLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center gap-2 text-sm"
+                                >
+                                  <div className="bg-blue/10 flex h-6 w-6 items-center justify-center rounded-full">
+                                    <Link2 className="text-blue h-3 w-3" />
+                                  </div>
+                                  <span className="text-blue hover:underline">
+                                    LinkedIn
+                                  </span>
+                                </a>
+                              )}
+                              {candidate.portfolioLink && (
+                                <a
+                                  href={candidate.portfolioLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center gap-2 text-sm"
+                                >
+                                  <div className="bg-blue/10 flex h-6 w-6 items-center justify-center rounded-full">
+                                    <Globe className="text-blue h-3 w-3" />
+                                  </div>
+                                  <span className="text-blue hover:underline">
+                                    Portfolio
+                                  </span>
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    ))}
+                  </Accordion>
+                )}
+              </div>
+            ),
+          )}
+          {fetcher.state === "submitting" && (
+            <LoaderCircle className="text-blue h-4 w-4 animate-spin" />
+          )}
+        </ChatBox>
+      )}
+      <Footer userData={user}></Footer>
+    </>
+  );
+}
