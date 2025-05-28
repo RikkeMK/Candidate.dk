@@ -45,27 +45,15 @@ export default function AdminItemList({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="w-7/8">{title}</TableHead>
-            <TableHead className="w-1/8 text-center">Actions</TableHead>
+            <TableHead>{title}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {paginatedItems.map((item) => (
-<<<<<<< HEAD:app/components/admin/AdminItemList.tsx
-            <TableRow
-              // needed for correct ID handling
-              key={objectIdToString(item._id)}
-            >
-              <TableCell className="w-4/5">
-                {/* item.question can be used as fallback if title is not available */}
-=======
             <TableRow key={objectIdToString(item._id)}>
               <TableCell className="flex flex-row place-content-between">
->>>>>>> main:app/components/admin/ItemList.tsx
                 <p>{item.title || item.question}</p>
-              </TableCell>
-              <TableCell className="w-1/5">
-                <div className="flex justify-center gap-4">
+                <div className="flex flex-row gap-2">
                   <EditItemForm
                     itemId={objectIdToString(item._id)}
                     location={location}
