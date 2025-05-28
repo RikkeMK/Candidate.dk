@@ -144,6 +144,10 @@ const candidateSchema = new mongoose.Schema(
     timeline: [timelineSchema],
     attachments: [attachmentSchema],
     prompts: [promptSchema],
+    embeddings: {
+      type: [Number],
+      select: false,
+    },
   },
   { timestamps: true },
 );
