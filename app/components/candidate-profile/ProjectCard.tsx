@@ -50,6 +50,7 @@ export default function ProjectCard({
         <Link
           to={`edit-project/${project.slug}`}
           className="absolute inset-0 cursor-pointer"
+          preventScrollReset
         />
       )}
     </Card>
@@ -63,7 +64,11 @@ export function AddProjectCard() {
         <CirclePlus />
         <p>Add new project</p>
       </CardContent>
-      <Link to="add-project" className="absolute inset-0 cursor-pointer" />
+      <Link
+        to="add-project"
+        preventScrollReset
+        className="absolute inset-0 cursor-pointer"
+      />
     </Card>
   );
 }

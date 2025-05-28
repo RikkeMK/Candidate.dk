@@ -14,7 +14,7 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import { Toaster } from "./components/ui/sonner";
 import { TOAST_DURATION } from "./utils/constants";
-import Navbar from "./components/Navbar";
+import Navbar from "./components/topnav/Navbar";
 import { getUserData } from "./services/auth.server";
 import Heading1 from "./components/Heading1";
 import { Button } from "./components/ui/button";
@@ -33,10 +33,8 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const user = await getUserData(request);
-  if (user) {
-    return user;
-  } else return { error: "no user" };
+  const userData = await getUserData(request);
+  return { userData };
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -58,18 +56,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {
+  const { userData } = loaderData;
   return (
     <>
-      <Navbar userData={loaderData}></Navbar>
+      <Navbar userData={userData}></Navbar>
       <Outlet />
       <Toaster
         richColors
-        closeButton
         expand={true}
         visibleToasts={5}
         theme="light"
         position="top-center"
         toastOptions={{ duration: TOAST_DURATION }}
+        closeButton
       />
     </>
   );
@@ -98,6 +97,10 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       callToAction = (
         <CallToAction to={href("/")}>Search for other candidates</CallToAction>
       );
+    } else if (error.status === 401) {
+      callToAction = <CallToAction to={href("/signin")}>Sign in</CallToAction>;
+    } else if (error.status === 403) {
+      callToAction = <CallToAction to={href("/")}>Go to home</CallToAction>;
     }
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;
@@ -106,7 +109,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
   return (
     <main className="mx-auto max-w-6xl p-4 pt-16">
-      <Heading1 title={message} />
+      <Heading1>{message}</Heading1>
       <p>{details}</p>
       {callToAction}
       {stack && (

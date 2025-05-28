@@ -8,15 +8,17 @@ import { Form, useSubmit, useNavigation } from "react-router";
 import { useState, useRef, useEffect } from "react";
 
 /*===============================================
-=                =
-===============================================*/
+  =                =
+  ===============================================*/
 
 interface SearchControlsProps {
   currentFilters: URLSearchParams;
+  role?: string;
 }
 
 export default function SearchControls({
   currentFilters,
+  role,
 }: SearchControlsProps) {
   const submit = useSubmit();
   const navigation = useNavigation();
@@ -103,13 +105,27 @@ export default function SearchControls({
               defaultChecked={currentFilters.has("anonymous")}
             />
           </div>
-          <div className="flex flex-col items-center gap-2">
-            <p className="text-sm">Bookmarked</p>
-            <Switch
-              name="bookmarked"
-              defaultChecked={currentFilters.has("bookmarked")}
-            />
-          </div>
+
+          {/* Add the "New" filter for recruiters */}
+          {role === "recruiter" && (
+            <div className="flex flex-col items-center gap-2">
+              <p className="text-sm">New</p>
+              <Switch
+                name="newOnly"
+                defaultChecked={currentFilters.has("newOnly")}
+              />
+            </div>
+          )}
+
+          {role === "recruiter" && (
+            <div className="flex flex-col items-center gap-2">
+              <p className="text-sm">Bookmarked</p>
+              <Switch
+                name="bookmarked"
+                defaultChecked={currentFilters.has("bookmarked")}
+              />
+            </div>
+          )}
         </div>
         <div className="relative w-full">
           <Input

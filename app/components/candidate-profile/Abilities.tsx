@@ -22,64 +22,85 @@ export default function Abilities({
   programs: ProgramType[];
   personalCompetences: PersonalCompetenceType[];
 }) {
+  // Check if any data exists to determine if card should be shown
+  const hasAnyData =
+    skills.length > 0 || programs.length > 0 || personalCompetences.length > 0;
+
+  if (!hasAnyData) {
+    return null;
+  }
+
   return (
     <Card className="gap-2">
       <CardHeader>
         <CardTitle className="flex justify-between">
-          <Heading2 title="Abilities" className="font-bold" />
+          <Heading2 className="font-bold">Abilities</Heading2>
           {editable && <EditButton to="edit-skills" title="Edit skills" />}
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <Heading3 title="Skills" className="font-medium" />
-        <ul className="flex flex-wrap gap-2">
-          {skills.length > 0 ? (
-            skills.map((skill) => (
-              <Badge
-                key={objectIdToString(skill._id)}
-                variant="secondary"
-                className="border-blue text-blue mt-1 border-2 bg-transparent font-medium"
-              >
-                {skill.title}
-              </Badge>
-            ))
-          ) : (
-            <p className="text-gray-500">No skills added yet.</p>
-          )}
-        </ul>
-        <Heading3 title="Tools and programs" className="mt-3 font-medium" />
-        <ul className="flex flex-wrap gap-2">
-          {programs?.length > 0 ? (
-            programs.map((program) => (
-              <Badge
-                key={objectIdToString(program._id)}
-                variant="secondary"
-                className="border-blue text-blue mt-1 border-2 bg-transparent font-medium"
-              >
-                {program.title}
-              </Badge>
-            ))
-          ) : (
-            <p className="text-gray-500">No tools or programs added yet.</p>
-          )}
-        </ul>
-        <Heading3 title="Personal competences" className="mt-3 font-medium" />
-        <ul className="flex flex-wrap gap-2">
-          {personalCompetences?.length > 0 ? (
-            personalCompetences.map((competence) => (
-              <Badge
-                key={objectIdToString(competence._id)}
-                variant="secondary"
-                className="border-blue text-blue mt-1 border-2 font-medium"
-                bg-transparent
-              >
-                {competence.title}
-              </Badge>
-            ))
-          ) : (
-            <p className="text-gray-500">No personal competences added yet.</p>
-          )}
-        </ul>
+        {skills.length > 0 && (
+          <>
+            <Heading3 className="font-medium">Skills</Heading3>
+            <ul className="flex flex-wrap gap-2">
+              {skills.map((skill) => (
+                <Badge
+                  key={objectIdToString(skill._id)}
+                  variant="secondary"
+                  className="border-blue text-blue mt-1 border-2 bg-transparent font-medium"
+                >
+                  {skill.title}
+                </Badge>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {programs.length > 0 && (
+          <>
+            <Heading3
+              className={skills.length > 0 ? "mt-3 font-medium" : "font-medium"}
+            >
+              Tools and programs
+            </Heading3>
+            <ul className="flex flex-wrap gap-2">
+              {programs.map((program) => (
+                <Badge
+                  key={objectIdToString(program._id)}
+                  variant="secondary"
+                  className="border-blue text-blue mt-1 border-2 bg-transparent font-medium"
+                >
+                  {program.title}
+                </Badge>
+              ))}
+            </ul>
+          </>
+        )}
+
+        {personalCompetences.length > 0 && (
+          <>
+            <Heading3
+              className={
+                skills.length > 0 || programs.length > 0
+                  ? "mt-3 font-medium"
+                  : "font-medium"
+              }
+            >
+              Personal competences
+            </Heading3>
+            <ul className="flex flex-wrap gap-2">
+              {personalCompetences.map((competence) => (
+                <Badge
+                  key={objectIdToString(competence._id)}
+                  variant="secondary"
+                  className="border-blue text-blue mt-1 border-2 bg-transparent font-medium"
+                >
+                  {competence.title}
+                </Badge>
+              ))}
+            </ul>
+          </>
+        )}
       </CardContent>
     </Card>
   );

@@ -17,8 +17,8 @@ export default function AddProject() {
   return (
     <Dialog
       open
-      onOpenChange={(open) => {
-        if (!open) navigate(-1);
+      onOpenChange={() => {
+        navigate("/my-profile", { preventScrollReset: true });
       }}
     >
       <DialogContent>

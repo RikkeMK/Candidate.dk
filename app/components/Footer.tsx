@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-export default function Footer() {
+export default function Footer({ userData }: { userData: UserData | null }) {
   return (
     <div className="mt-10 w-full border-t-2">
       <footer className="m-auto max-w-2xl py-5 text-center">
@@ -17,14 +17,17 @@ export default function Footer() {
           <b>
             <a
               href="https://www.eaaa.dk/videregaende-uddannelser/professionsbachelor-som-overbygning/webudvikling/"
-              className="hover:underline"
+              className="hover:text-foreground hover:underline"
             >
               PBA Web Development programme at Erhvervsakademi Aarhus
             </a>
           </b>
           , as part of their studies and their preparation for handling
           real-world projects at scale. Any feedback is very welcome at{" "}
-          <a href="mailto:contact@candidate.dk" className="hover:underline">
+          <a
+            href="mailto:contact@candidate.dk"
+            className="hover:text-foreground hover:underline"
+          >
             <b>contact@candidate.dk</b>
           </a>
           .
@@ -51,16 +54,21 @@ export default function Footer() {
                 About
               </Link>
             </li>
-            <li>
-              <Link to="/signup" className="hover:text-blue no-underline">
-                Sign up
-              </Link>
-            </li>
-            <li>
-              <Link to="/signin" className="hover:text-blue no-underline">
-                Sign in
-              </Link>
-            </li>
+
+            {!userData && (
+              <>
+                <li>
+                  <Link to="/signup" className="hover:text-blue no-underline">
+                    Sign up
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/signin" className="hover:text-blue no-underline">
+                    Sign in
+                  </Link>
+                </li>
+              </>
+            )}
           </ul>
         </nav>
       </footer>

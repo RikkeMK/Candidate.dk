@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { Route } from "./+types/prompts";
-import AdminItemList from "~/components/admin/AdminItemList";
-import AdminItemListAddButton from "~/components/admin/AdminItemListAddForm";
+import AdminItemList from "~/components/admin/ItemList";
+import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import Prompt from "~/db/models/Prompt";
 import type { MetaArgs } from "react-router";
 import { toast } from "sonner";
@@ -34,17 +34,12 @@ export default function AdminPromptsDashboard({
     if (actionData?.success) {
       toast.success(actionData.success);
     }
-    if (actionData?.error) {
-      toast.error(actionData.error, {
-        duration: Infinity,
-      });
-    }
   }, [actionData]);
 
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
-        <Heading1 title="Prompts" />
+        <Heading1>Prompts</Heading1>
 
         <AdminItemListAddButton
           label="prompt"
@@ -57,7 +52,7 @@ export default function AdminPromptsDashboard({
       <AdminItemList
         list={prompts}
         location="prompt"
-        title="Prompt"
+        title="Prompt title"
         maxLength={maxLength}
       ></AdminItemList>
     </div>
@@ -66,22 +61,30 @@ export default function AdminPromptsDashboard({
 
 export async function action({ request }: Route.ActionArgs) {
   await requireAdmin(request);
-
   const label = "prompt";
   try {
-    // pull out submitted prompt as a string
+    // pull out submitted item as a string to allow for length checking without type errors
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
 
-    // submit to database and inform frontend of success
+    if (!newItem || newItem.trim() === "") {
+      return { error: `Please add a ${label} title` };
+    }
+
+    // temporary: can be done on the database model instead
+    if (newItem && newItem.length > 50) {
+      return { error: `${label} title too long` };
+    }
+
+    // Submit to database and let the model handle duplicate validation
     const response = await Prompt.create({ title: newItem });
     if (response) {
-      return { success: `${label} submitted` };
+      return { success: `New ${label} added successfully!` };
     }
   } catch (error) {
-    // this should also handle errors from the database model
     if (error instanceof Error) {
       return { error: error.message };
     }
+    return { error: "An unexpected error occurred" };
   }
 }

@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import type { MetaArgs } from "react-router";
 import { toast } from "sonner";
-import AdminItemList from "~/components/admin/AdminItemList";
-import AdminItemListAddButton from "~/components/admin/AdminItemListAddForm";
+import AdminItemList from "~/components/admin/ItemList";
+import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import Education from "~/db/models/Education";
 import type { Route } from "./+types/skills";
 import { requireAdmin } from "~/services/auth.server";
@@ -30,11 +30,6 @@ export default function AdminEducationsDashboard({
     if (actionData?.success) {
       toast.success(actionData.success);
     }
-    if (actionData?.error) {
-      toast.error(actionData.error, {
-        duration: Infinity,
-      });
-    }
   }, [actionData]);
 
   return (
@@ -52,7 +47,7 @@ export default function AdminEducationsDashboard({
       <AdminItemList
         list={educations}
         location="education"
-        title="Education"
+        title="Education title"
       ></AdminItemList>
     </div>
   );
@@ -60,28 +55,30 @@ export default function AdminEducationsDashboard({
 
 export async function action({ request }: Route.ActionArgs) {
   await requireAdmin(request);
-
   const label = "education";
   try {
-    // pull out submitted skill as a string to allow for length checking without type errors
+    // pull out submitted item as a string to allow for length checking without type errors
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
 
-    // temporary: can be done on the database model instead
-    if (newItem && newItem.length > 50) {
-      return { error: `${label} name too long` };
+    if (!newItem || newItem.trim() === "") {
+      return { error: `Please add a ${label} title` };
     }
 
-    // submit to database and inform frontend of success
-    // EDIT MODEL HERE PER PAGE
+    // temporary: can be done on the database model instead
+    if (newItem && newItem.length > 50) {
+      return { error: `${label} title too long` };
+    }
+
+    // Submit to database and let the model handle duplicate validation
     const response = await Education.create({ title: newItem });
     if (response) {
-      return { success: `${label} submitted` };
+      return { success: `New ${label} added successfully!` };
     }
   } catch (error) {
-    // this should also handle errors from the database model
     if (error instanceof Error) {
       return { error: error.message };
     }
+    return { error: "An unexpected error occurred" };
   }
 }

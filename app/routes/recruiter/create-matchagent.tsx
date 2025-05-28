@@ -13,7 +13,6 @@ import type { Route } from "./+types/create-matchagent";
 import { redirect } from "react-router";
 import { requireRecruiter } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
-import { Checkbox } from "~/components/ui/checkbox";
 import SelectComboBox from "~/components/SelectComboBox";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -43,7 +42,9 @@ export default function CreateMatchAgent({
         <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle>Create Match Agent</CardTitle>
-            <CardDescription>Create a new Match Agent</CardDescription>
+            <CardDescription>
+              Create a new Match Agent to help you find better candidates.
+            </CardDescription>
           </CardHeader>
           <Form method="post" className="mx-auto flex w-11/12 flex-col gap-2">
             <label htmlFor="title">
@@ -68,15 +69,6 @@ export default function CreateMatchAgent({
               />
             </div>
 
-            <div className="flex items-center gap-2">
-              <Checkbox
-                name="sendEmail"
-                defaultChecked={false}
-                className="size-5 bg-white"
-              />
-              <label htmlFor="sendEmail">Send email?</label>
-            </div>
-
             {/* Show error message if there is one */}
             {actionData?.error ? (
               <div className="text-red-600">
@@ -84,11 +76,11 @@ export default function CreateMatchAgent({
               </div>
             ) : null}
 
-            <CardFooter className="mt-4 flex gap-4 p-0">
-              <Button type="submit">Create</Button>
+            <CardFooter className="mt-4 flex justify-end gap-4 p-0">
               <Link to={`/recruiter/${id}`}>
                 <Button variant="outline">Cancel</Button>
               </Link>
+              <Button type="submit">Create</Button>
             </CardFooter>
           </Form>
         </Card>
@@ -105,7 +97,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     // Get the form data
     const formData = await request.formData();
     const formValues = Object.fromEntries(formData);
-    const { title, sendEmail } = formValues;
+    const { title } = formValues;
     const skills = formData.getAll("skills");
 
     // Validate required fields
@@ -116,7 +108,6 @@ export async function action({ params, request }: Route.ActionArgs) {
     const newMatchAgent = {
       title,
       skills: skills.map((skill) => skill.toString()),
-      sendEmail: sendEmail === "on", // Convert checkbox value to boolean
     };
 
     // Find the recruiter profile for the user

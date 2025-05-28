@@ -7,7 +7,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import DeleteItemForm from "~/components/DeleteItemForm";
-import EditItemForm from "~/components/admin/EditItemForm";
+import EditItemForm from "~/components/admin/ItemListEditForm";
 import { objectIdToString } from "~/lib/objectId";
 import { useState } from "react";
 import { CustomPagination } from "~/components/Pagination";
@@ -21,16 +21,24 @@ export default function AdminItemList({
   location: string;
   title: string;
 }) {
-  // Add pagination state
+  // Simple pagination state
   const [currentPage, setCurrentPage] = useState(0);
   const pageSize = 10; // Items per page
 
-  // Calculate pagination variables
-  const pageCount = Math.ceil(list.length / pageSize);
-  const paginatedItems = list.slice(
+  // Sort the list alphabetically (A-Z)
+  const sortedList = [...list].sort((a, b) => {
+    const nameA = (a.title || a.question || "").toLowerCase();
+    const nameB = (b.title || b.question || "").toLowerCase();
+    return nameA.localeCompare(nameB);
+  });
+
+  // Get current page items
+  const paginatedItems = sortedList.slice(
     currentPage * pageSize,
     (currentPage + 1) * pageSize,
   );
+
+  const pageCount = Math.ceil(sortedList.length / pageSize);
 
   return (
     <>
@@ -43,12 +51,17 @@ export default function AdminItemList({
         </TableHeader>
         <TableBody>
           {paginatedItems.map((item) => (
+<<<<<<< HEAD:app/components/admin/AdminItemList.tsx
             <TableRow
               // needed for correct ID handling
               key={objectIdToString(item._id)}
             >
               <TableCell className="w-4/5">
                 {/* item.question can be used as fallback if title is not available */}
+=======
+            <TableRow key={objectIdToString(item._id)}>
+              <TableCell className="flex flex-row place-content-between">
+>>>>>>> main:app/components/admin/ItemList.tsx
                 <p>{item.title || item.question}</p>
               </TableCell>
               <TableCell className="w-1/5">
