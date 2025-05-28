@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import Language from "~/db/models/Language";
 import mongoose from "mongoose";
 import { requireAdmin } from "~/services/auth.server";
+import Heading1 from "~/components/Heading1";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -35,7 +36,7 @@ export default function AdminLanguagesDashboard({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">Languages</h1>
+        <Heading1>Languages</Heading1>
 
         <AdminItemListAddButton
           label="language"

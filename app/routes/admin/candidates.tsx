@@ -27,6 +27,8 @@ import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import { Switch } from "~/components/ui/switch";
 import { CustomPagination } from "~/components/Pagination";
+import Paragraph from "~/components/Paragraph";
+import Heading1 from "~/components/Heading1";
 
 export function meta({}: MetaArgs) {
   return [
@@ -275,7 +277,7 @@ export default function AdminCandidatesDashboard({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 space-y-4">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">Candidates</h1>
+        <Heading1>Candidates</Heading1>
         <div className="flex justify-between">
           <div className="flex gap-2">
             <Button onClick={gatherCheckedBoxes}>
@@ -315,7 +317,7 @@ export default function AdminCandidatesDashboard({
               </div>
               <div className="my-4 flex justify-between gap-4">
                 <div className="">
-                  <p className="mb-1 text-sm">Education</p>
+                  <Paragraph className="mb-1">Education</Paragraph>
                   <Select
                     onValueChange={handleEducation}
                     value={educationFilter}
@@ -326,7 +328,7 @@ export default function AdminCandidatesDashboard({
                     <SelectContent>
                       <SelectItem value="all">All educations</SelectItem>
                       <SelectItem value="Multimedia Design">
-                        Multimediedesigner
+                        Multimedia Design
                       </SelectItem>
                       <SelectItem value="Digital Concept Development">
                         Digital Concept Development
@@ -338,7 +340,7 @@ export default function AdminCandidatesDashboard({
                   </Select>
                 </div>
                 <div className="">
-                  <p className="mb-1 text-sm">Visible status</p>
+                  <Paragraph className="mb-1">Visible status</Paragraph>
                   <Select
                     onValueChange={handleVisibility}
                     value={visibleFilter}
@@ -354,7 +356,7 @@ export default function AdminCandidatesDashboard({
                   </Select>
                 </div>
                 <div className="">
-                  <p className="mb-1 text-sm">Blocked status</p>
+                  <Paragraph className="mb-1">Blocked status</Paragraph>
                   <Select onValueChange={handleBlocked} value={blockedFilter}>
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="All Candidates" />

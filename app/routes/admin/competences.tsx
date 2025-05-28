@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
+import Heading1 from "~/components/Heading1";
 
 export function meta({}: MetaArgs) {
   return [
@@ -38,9 +39,7 @@ export default function AdminCompetencesDashboard({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">
-          Personal competences
-        </h1>
+        <Heading1>Personal competences</Heading1>
 
         <AdminItemListAddButton
           label="competence"
