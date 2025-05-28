@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Bookmark } from "lucide-react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
@@ -17,14 +17,29 @@ export default function BookmarkToggle({
   className = "",
 }: BookmarkToggleProps) {
   const fetcher = useFetcher();
-  const [bookmarked, setBookmarked] = useState(isBookmarked); // Local state for visual toggle
+  const [bookmarked, setBookmarked] = useState(isBookmarked);
   const busy = fetcher.state !== "idle";
+  const hasSubmitted = useRef(false);
 
-  // Show toast messages and update local state
+  // Update local state when prop changes
   useEffect(() => {
-    if (fetcher.data) {
+    setBookmarked(isBookmarked);
+  }, [isBookmarked]);
+
+  // Track when user submits the form
+  useEffect(() => {
+    if (fetcher.state === "submitting") {
+      hasSubmitted.current = true;
+    }
+  }, [fetcher.state]);
+
+  // Show toast only after user submission
+  useEffect(() => {
+    if (hasSubmitted.current && fetcher.state === "idle" && fetcher.data) {
+      hasSubmitted.current = false; // Reset flag
+
       if (fetcher.data.ok) {
-        setBookmarked(fetcher.data.isBookmarked); // Update local state
+        setBookmarked(fetcher.data.isBookmarked);
         if (fetcher.data.isBookmarked) {
           toast.success(`Added ${candidateName} to bookmarks!`);
         } else {
@@ -39,7 +54,7 @@ export default function BookmarkToggle({
         );
       }
     }
-  }, [fetcher.data, candidateName, bookmarked]);
+  }, [fetcher.state, fetcher.data, candidateName, bookmarked]);
 
   return (
     <fetcher.Form method="post" action={`/bookmarks/toggle/${candidateId}`}>
