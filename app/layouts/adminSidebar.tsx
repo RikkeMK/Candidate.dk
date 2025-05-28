@@ -25,9 +25,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function Admin() {
   const navigation = useNavigation();
+  const location = useLocation();
 
   // The current page URL path
-  const currentPathBase = window.location.pathname;
+  const currentPathBase = location.pathname;
 
   // The URL path we're navigating to
   const pendingPathBase = navigation.location?.pathname;
