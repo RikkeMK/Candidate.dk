@@ -75,6 +75,7 @@ export default function BookmarkButton({
                   className="w-full"
                   variant="outline"
                   onClick={() => setOpen(false)}
+                  aria-label={`Cancel removing ${candidateName} from bookmarks`}
                 >
                   Cancel
                 </Button>
@@ -88,6 +89,7 @@ export default function BookmarkButton({
                     className="w-full"
                     variant="destructive"
                     disabled={busy}
+                    aria-label={`Remove ${candidateName} from bookmarks`}
                   >
                     Remove
                   </Button>
@@ -106,7 +108,7 @@ export default function BookmarkButton({
       <button
         type="submit"
         className={`text-gray-400 transition-colors hover:text-blue-600 ${className}`}
-        aria-label="Add bookmark"
+        aria-label={`Bookmark ${candidateName}`}
         disabled={busy}
       >
         <Bookmark className="h-5 w-5" fill="none" />
