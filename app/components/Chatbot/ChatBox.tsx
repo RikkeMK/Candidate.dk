@@ -1,13 +1,13 @@
 import { Send, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import { ScrollArea } from "../ui/scroll-area";
 import BackButton from "./BackButton";
 import ChatBoxIntroView from "./ChatBoxIntroView";
 import ChatBoxSettingsView from "./ChatBoxSettingsView";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
-import type { LanguageType } from "~/db/models/Language";
 import { getTheme } from "~/utils/chatThemes";
 
 /*===============================================
@@ -19,10 +19,6 @@ type FlexibleLanguage = {
   _id: any;
   title: string;
 };
-
-/*===============================================
-=            ChatBox component with props         =
-===============================================*/
 
 export default function ChatBox({
   title = "Recruiter assistant",
@@ -51,6 +47,7 @@ export default function ChatBox({
   const [inputValue, setInputValue] = useState("");
   const fetch = fetcher;
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     isCandidateMode ? "intro" : "chat",
@@ -111,6 +108,24 @@ export default function ChatBox({
   // Get current theme
   const currentTheme = getTheme(selectedTheme);
 
+  const adjustTextareaHeight = () => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      const scrollHeight = textarea.scrollHeight;
+      const maxHeight = 120;
+      const minHeight = 40;  
+      
+      const newHeight = Math.min(Math.max(scrollHeight, minHeight), maxHeight);
+      textarea.style.height = `${newHeight}px`;
+      textarea.style.overflowY = scrollHeight > maxHeight ? 'auto' : 'hidden';
+    }
+  };
+
+  useEffect(() => {
+    adjustTextareaHeight();
+  }, [inputValue]);
+
   const toggleChat = () => {
     setIsOpen(!isOpen);
     if (!isOpen) {
@@ -122,7 +137,7 @@ export default function ChatBox({
     }
   };
 
-  // Function to scroll to the bottom of the chat container
+  
   const scrollToBottom = () => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTo({
@@ -156,6 +171,17 @@ export default function ChatBox({
   };
   const handleBottomNavClick = (view: "chat" | "settings") =>
     setCurrentView(view);
+
+  const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      // Submit the form
+      const form = e.currentTarget.closest('form') as HTMLFormElement;
+      if (form) {
+        form.requestSubmit();
+      }
+    }
+  };
 
   return (
     <div className="">
@@ -202,11 +228,7 @@ export default function ChatBox({
                     />
                   </div>
                 </div>
-              ) : /*===============================================
-                =          Back button for intro view           =
-                ===============================================*/
-
-              currentView === "chat" ? (
+              ) : currentView === "chat" ? (
                 <div className="flex flex-1 items-center gap-1 lg:gap-2">
                   {isCandidateMode && (
                     <BackButton
@@ -231,11 +253,7 @@ export default function ChatBox({
                     {title}
                   </h2>
                 </div>
-              ) : /*===============================================
-                =          Back button for settings view           =
-                ===============================================*/
-
-              currentView === "settings" ? (
+              ) : currentView === "settings" ? (
                 <div className="flex flex-1 items-center">
                   <BackButton
                     onClick={handleBackNavigation}
@@ -282,10 +300,6 @@ export default function ChatBox({
               />
             </div>
 
-            {/*===============================================
-              =          Intro view           =
-              ===============================================*/}
-
             {currentView === "intro" && (
               <ChatBoxIntroView
                 activeBadgeCategory={activeBadgeCategory}
@@ -298,18 +312,16 @@ export default function ChatBox({
               />
             )}
 
-            {/*===============================================
-              =          Chat view           =
-              ===============================================*/}
-
             {currentView === "chat" && (
               <>
-                <div
-                  ref={chatContainerRef}
-                  className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
-                >
-                  {children}
-                </div>
+                <ScrollArea className="my-2 flex-1 lg:my-4">
+                  <div
+                    ref={chatContainerRef}
+                    className="space-y-1 pr-4"
+                  >
+                    {children}
+                  </div>
+                </ScrollArea>
 
                 <fetch.Form
                   action={action}
@@ -327,7 +339,6 @@ export default function ChatBox({
                     name="language"
                     value={selectedLanguage}
                   />
-                  {/* Hidden input for message history */}
                   <input
                     type="hidden"
                     name="messagesHistory"
@@ -338,22 +349,33 @@ export default function ChatBox({
                       })),
                     )}
                   />
-                  <div className="flex w-full items-center gap-2">
+                  <div className="flex w-full items-end gap-2">
                     <div className="flex-1">
-                      <Input
-                        className="lg:h-10"
+                      <Textarea
+                        ref={textareaRef}
+                        className="min-h-[40px] max-h-[120px] resize-none no-scrollbar lg:text-base"
                         style={{
                           backgroundColor: currentTheme.colors.secondary,
                           borderColor: currentTheme.colors.border,
                           color: currentTheme.colors.text,
+                          transition: 'height 0.15s ease-out',
+                          wordBreak: 'break-word',
+                          overflowWrap: 'break-word',
+                          whiteSpace: 'pre-wrap',
+                          maxWidth: '100%',
                         }}
-                        type="text"
                         name="message"
                         placeholder={placeholder}
                         value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
+                        onChange={(e) => {
+                          setInputValue(e.target.value);
+                          // Small delay to ensure value is updated before height adjustment
+                          setTimeout(adjustTextareaHeight, 0);
+                        }}
+                        onKeyDown={handleTextareaKeyDown}
                         required
                         autoComplete="off"
+                        rows={1}
                       />
                     </div>
                     <button
@@ -367,10 +389,6 @@ export default function ChatBox({
                 </fetch.Form>
               </>
             )}
-
-            {/*===============================================
-              =          Settings view           =
-              ===============================================*/}
 
             {currentView === "settings" && (
               <ChatBoxSettingsView
