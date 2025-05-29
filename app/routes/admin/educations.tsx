@@ -6,6 +6,7 @@ import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import Education from "~/db/models/Education";
 import type { Route } from "./+types/skills";
 import { requireAdmin } from "~/services/auth.server";
+import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: MetaArgs) {
   return [
@@ -35,7 +36,7 @@ export default function AdminEducationsDashboard({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">Educations</h1>
+        <Heading1>Educations</Heading1>
 
         <AdminItemListAddButton
           label="education"

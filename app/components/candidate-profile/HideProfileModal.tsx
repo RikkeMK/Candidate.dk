@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
-import Paragraph from "../Paragraph";
+import Paragraph from "../typography/Paragraph";
 
 const HIDE_REASONS = [
   "to update my information",

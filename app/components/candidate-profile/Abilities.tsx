@@ -5,9 +5,8 @@ import { objectIdToString } from "~/lib/objectId";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
-import { Heading } from "lucide-react";
-import Heading3 from "../Heading3";
-import Heading2 from "../Heading2";
+import Heading3 from "../typography/Heading3";
+import Heading2 from "../typography/Heading2";
 
 export default function Abilities({
   editable,
