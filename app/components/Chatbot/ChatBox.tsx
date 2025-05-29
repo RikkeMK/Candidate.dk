@@ -20,6 +20,10 @@ type FlexibleLanguage = {
   title: string;
 };
 
+/*===============================================
+=            ChatBox component with props         =
+===============================================*/
+
 export default function ChatBox({
   title = "Recruiter assistant",
   avatar = avatarLogo,
@@ -108,13 +112,14 @@ export default function ChatBox({
   // Get current theme
   const currentTheme = getTheme(selectedTheme);
 
+  // Auto-expand textarea logic
   const adjustTextareaHeight = () => {
     const textarea = textareaRef.current;
     if (textarea) {
       textarea.style.height = 'auto';
       const scrollHeight = textarea.scrollHeight;
-      const maxHeight = 120;
-      const minHeight = 40;  
+      const maxHeight = 120; // Max height before scrolling
+      const minHeight = 40;  // Min height (1 line)
       
       const newHeight = Math.min(Math.max(scrollHeight, minHeight), maxHeight);
       textarea.style.height = `${newHeight}px`;
@@ -122,6 +127,7 @@ export default function ChatBox({
     }
   };
 
+  // Adjust height when inputValue changes
   useEffect(() => {
     adjustTextareaHeight();
   }, [inputValue]);
@@ -137,7 +143,7 @@ export default function ChatBox({
     }
   };
 
-  
+  // Function to scroll to the bottom of the chat container
   const scrollToBottom = () => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTo({
@@ -228,7 +234,11 @@ export default function ChatBox({
                     />
                   </div>
                 </div>
-              ) : currentView === "chat" ? (
+              ) : /*===============================================
+                =          Back button for intro view           =
+                ===============================================*/
+
+              currentView === "chat" ? (
                 <div className="flex flex-1 items-center gap-1 lg:gap-2">
                   {isCandidateMode && (
                     <BackButton
@@ -253,7 +263,11 @@ export default function ChatBox({
                     {title}
                   </h2>
                 </div>
-              ) : currentView === "settings" ? (
+              ) : /*===============================================
+                =          Back button for settings view           =
+                ===============================================*/
+
+              currentView === "settings" ? (
                 <div className="flex flex-1 items-center">
                   <BackButton
                     onClick={handleBackNavigation}
@@ -300,6 +314,10 @@ export default function ChatBox({
               />
             </div>
 
+            {/*===============================================
+              =          Intro view           =
+              ===============================================*/}
+
             {currentView === "intro" && (
               <ChatBoxIntroView
                 activeBadgeCategory={activeBadgeCategory}
@@ -312,12 +330,16 @@ export default function ChatBox({
               />
             )}
 
+            {/*===============================================
+              =          Chat view           =
+              ===============================================*/}
+
             {currentView === "chat" && (
               <>
                 <ScrollArea className="my-2 flex-1 lg:my-4">
                   <div
                     ref={chatContainerRef}
-                    className="space-y-1 pr-4"
+                    className="space-y-2 pr-4"
                   >
                     {children}
                   </div>
@@ -339,6 +361,7 @@ export default function ChatBox({
                     name="language"
                     value={selectedLanguage}
                   />
+                  {/* Hidden input for message history */}
                   <input
                     type="hidden"
                     name="messagesHistory"
@@ -389,6 +412,10 @@ export default function ChatBox({
                 </fetch.Form>
               </>
             )}
+
+            {/*===============================================
+              =          Settings view           =
+              ===============================================*/}
 
             {currentView === "settings" && (
               <ChatBoxSettingsView
