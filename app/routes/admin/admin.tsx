@@ -4,13 +4,13 @@ import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 import ContactLog from "~/db/models/ContactLog";
 import type { Route } from "./+types/admin";
-import Heading1 from "~/components/Heading1";
+import Heading1 from "~/components/typography/Heading1";
 import { AdminDatePicker } from "~/components/admin/DatePicker";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { OverviewContent } from "~/components/admin/OverviewContent";
 import { CandidatesContent } from "~/components/admin/CandidatesContent";
 import { RecruitersContent } from "~/components/admin/RecruitersContent";
-import Paragraph from "~/components/Paragraph";
+import Paragraph from "~/components/typography/Paragraph";
 
 export function meta({}: MetaArgs) {
   return [

@@ -4,9 +4,9 @@ import AdminItemList from "~/components/admin/ItemList";
 import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
 import { toast } from "sonner";
-
 import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
+import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: MetaArgs) {
   return [
@@ -19,7 +19,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 
   const competences = await PersonalCompetences.find().lean();
-  console.log(competences);
   return competences;
 }
 
@@ -38,9 +37,7 @@ export default function AdminCompetencesDashboard({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">
-          Personal competences
-        </h1>
+        <Heading1>Personal competences</Heading1>
 
         <AdminItemListAddButton
           label="competence"

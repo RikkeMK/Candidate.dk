@@ -20,6 +20,7 @@ const client = MISTRAL_API_KEY
 export async function getMistralChatCompletion(
   userContent: string,
   request: Request,
+  language: string,
 ) {
   if (!client) {
     console.error(
@@ -28,8 +29,19 @@ export async function getMistralChatCompletion(
     return null;
   }
 
+  // Map language codes to proper language names
+  const languageMap: Record<string, string> = {
+    english: "English",
+    danish: "Danish",
+    spanish: "Spanish",
+    german: "German",
+  };
+
+  const targetLanguage = languageMap[language.toLowerCase()] || "English";
+
   // Get current user and candidate
   const currentUser = await requireCandidate(request);
+
   const candidate = await Candidate.findById(currentUser.candidateId)
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ skills: SkillType[] }>("skills")
@@ -122,14 +134,21 @@ export async function getMistralChatCompletion(
     }
   }
 
+  // Create stronger language instruction
+  let languageInstruction = "";
+
+  if (language !== "english" && targetLanguage !== "English") {
+    languageInstruction = `IMPORTANT: You MUST respond ONLY in ${targetLanguage}. Do NOT use English in your response. Every word, sentence, and explanation must be written in ${targetLanguage}. This is a strict requirement.`;
+  }
+
   try {
-    console.log("Attempting to get chat completion from Mistral...");
     const chatResponse = await client.chat.complete({
       model: "mistral-small-latest",
       messages: [
         {
           role: "system",
           content:
+            (languageInstruction ? languageInstruction + "\n\n" : "") +
             userInfo +
             "\n" +
             candidateInfo +
@@ -159,7 +178,10 @@ export async function getMistralChatCompletion(
             "- If the user asks how to edit a specific part of their profile, say: 'Click the edit icon next to the [profile section] you want to update.'\n" +
             "- Keep answers clear and concise. If an answer is long, summarize and offer to go deeper if asked.\n" +
             "- If a question is unclear, ask for clarification.\n" +
-            "- Always make the conversation feel friendly, supportive, and focused on the user's growth.",
+            "- Always make the conversation feel friendly, supportive, and focused on the user's growth." +
+            (languageInstruction
+              ? `\n\nREMINDER: Respond in ${targetLanguage} only.`
+              : ""),
         },
         {
           role: "user",
@@ -168,7 +190,6 @@ export async function getMistralChatCompletion(
       ],
     });
 
-    console.log("Mistral API Response:", JSON.stringify(chatResponse, null, 2));
     return chatResponse;
   } catch (error) {
     console.error("Error calling Mistral API:", error);

@@ -16,7 +16,7 @@ import { Toaster } from "./components/ui/sonner";
 import { TOAST_DURATION } from "./utils/constants";
 import Navbar from "./components/topnav/Navbar";
 import { getUserData } from "./services/auth.server";
-import Heading1 from "./components/Heading1";
+import Heading1 from "./components/typography/Heading1";
 import { Button } from "./components/ui/button";
 
 export const links: Route.LinksFunction = () => [
