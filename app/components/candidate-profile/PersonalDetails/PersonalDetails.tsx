@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import AvatarComponent from "./AvatarComponent";
 import ExternalLinks from "./ExternalLinks";
 import EditButton from "~/components/EditButton";
+import { useFetcher } from "react-router";
 
 interface PersonalDetailsProps {
   avatar?: string;
@@ -20,6 +21,8 @@ interface PersonalDetailsProps {
   editable?: boolean;
   viewMode?: "public" | "owner";
   isAuthenticated?: boolean;
+  candidateId?: string;
+  userRole?: string;
 }
 
 export default function PersonalDetails({
@@ -38,10 +41,35 @@ export default function PersonalDetails({
   editable = false,
   viewMode = "public",
   isAuthenticated = true,
+  candidateId,
+  userRole,
 }: PersonalDetailsProps) {
   // Determine if the current user is the owner of the profile
   const isOwner = viewMode === "owner";
   const showContactButton = contactEmail && (isAuthenticated || isOwner);
+  const contactFetcher = useFetcher();
+
+  // Handle contact button click
+  const handleContactClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Check if user is a recruiter
+    const isRecruiter = userRole === "recruiter";
+
+    if (isAuthenticated && isRecruiter && candidateId) {
+      // Create form data
+      const formData = new FormData();
+      formData.append("candidateId", candidateId);
+
+      try {
+        // Submit the form to create the contact log
+        contactFetcher.submit(formData, {
+          method: "post",
+          action: "/profile-snapshot",
+        });
+      } catch (error) {
+        console.error("Error submitting form:", error);
+      }
+    }
+  };
 
   return (
     <div className="relative pt-20">
@@ -91,6 +119,7 @@ export default function PersonalDetails({
               <a
                 href={`mailto:${contactEmail || email}`}
                 rel="noopener noreferrer"
+                onClick={handleContactClick}
               >
                 Contact
               </a>

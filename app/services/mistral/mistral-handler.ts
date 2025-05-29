@@ -20,6 +20,7 @@ const client = MISTRAL_API_KEY
 export async function getMistralChatCompletion(
   userContent: string,
   request: Request,
+  language: string,
 ) {
   if (!client) {
     console.error(
@@ -28,8 +29,19 @@ export async function getMistralChatCompletion(
     return null;
   }
 
+  // Map language codes to proper language names
+  const languageMap: Record<string, string> = {
+    english: "English",
+    danish: "Danish",
+    spanish: "Spanish",
+    german: "German",
+  };
+
+  const targetLanguage = languageMap[language.toLowerCase()] || "English";
+
   // Get current user and candidate
   const currentUser = await requireCandidate(request);
+
   const candidate = await Candidate.findById(currentUser.candidateId)
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ skills: SkillType[] }>("skills")
@@ -93,14 +105,50 @@ export async function getMistralChatCompletion(
     }
   }
 
+  // Prepare message content array for Mistral API
+  const messageContent: any[] = [
+    {
+      type: "text",
+      text: userContent,
+    },
+  ];
+
+  // Add PDF documents directly to the message content using Mistral's document understanding
+  if (candidate?.attachments && candidate.attachments.length > 0) {
+    const pdfAttachments = candidate.attachments.filter(
+      (attachment) =>
+        attachment.file && attachment.file.toLowerCase().includes(".pdf"),
+    );
+
+    if (pdfAttachments.length > 0) {
+      candidateInfo += `\n# Documents:\n\nThe candidate has uploaded ${pdfAttachments.length} PDF document(s). You can analyze these documents to provide personalized advice:\n`;
+
+      pdfAttachments.forEach((attachment) => {
+        candidateInfo += `## ${attachment.title || "Untitled Document"}\n`;
+        // Add document URL to message content for Mistral's document understanding
+        messageContent.push({
+          type: "document_url",
+          documentUrl: attachment.file,
+        });
+      });
+    }
+  }
+
+  // Create stronger language instruction
+  let languageInstruction = "";
+
+  if (language !== "english" && targetLanguage !== "English") {
+    languageInstruction = `IMPORTANT: You MUST respond ONLY in ${targetLanguage}. Do NOT use English in your response. Every word, sentence, and explanation must be written in ${targetLanguage}. This is a strict requirement.`;
+  }
+
   try {
-    console.log("Attempting to get chat completion from Mistral...");
     const chatResponse = await client.chat.complete({
       model: "mistral-small-latest",
       messages: [
         {
           role: "system",
           content:
+            (languageInstruction ? languageInstruction + "\n\n" : "") +
             userInfo +
             "\n" +
             candidateInfo +
@@ -120,21 +168,28 @@ export async function getMistralChatCompletion(
             "   - Always use the candidate's first name in your first response.\n" +
             "   - Adapt your feedback based on their education, skills, and interests.\n" +
             "   - Highlight their strengths and acknowledge their goals.\n\n" +
+            "5. **Format Your Responses Clearly:**\n" +
+            "   - Use numbered points (1., 2., 3.) for multiple suggestions or advice.\n" +
+            "   - Use **bold text** for section headers and important points.\n" +
+            "   - Break up long responses into shorter, digestible paragraphs.\n" +
+            "   - Add line breaks between different topics or sections.\n" +
             "**General Guidelines:**\n" +
             "- If the question is unrelated to the user's profile, gently remind them to keep it relevant.\n" +
             "- If the user asks how to edit a specific part of their profile, say: 'Click the edit icon next to the [profile section] you want to update.'\n" +
             "- Keep answers clear and concise. If an answer is long, summarize and offer to go deeper if asked.\n" +
             "- If a question is unclear, ask for clarification.\n" +
-            "- Always make the conversation feel friendly, supportive, and focused on the user's growth.",
+            "- Always make the conversation feel friendly, supportive, and focused on the user's growth." +
+            (languageInstruction
+              ? `\n\nREMINDER: Respond in ${targetLanguage} only.`
+              : ""),
         },
         {
           role: "user",
-          content: userContent,
+          content: messageContent,
         },
       ],
     });
 
-    console.log("Mistral API Response:", JSON.stringify(chatResponse, null, 2));
     return chatResponse;
   } catch (error) {
     console.error("Error calling Mistral API:", error);
