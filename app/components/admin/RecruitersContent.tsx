@@ -1,6 +1,6 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { BuildingIcon } from "lucide-react";
-import Heading2 from "../Heading2";
+import Heading2 from "../typography/Heading2";
 
 interface RecruitersContentProps {
   totalCompanies: number;

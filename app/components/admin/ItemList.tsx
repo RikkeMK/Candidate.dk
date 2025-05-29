@@ -11,7 +11,7 @@ import EditItemForm from "~/components/admin/ItemListEditForm";
 import { objectIdToString } from "~/lib/objectId";
 import { useState } from "react";
 import { CustomPagination } from "~/components/Pagination";
-import Paragraph from "../Paragraph";
+import Paragraph from "../typography/Paragraph";
 
 export default function AdminItemList({
   list,

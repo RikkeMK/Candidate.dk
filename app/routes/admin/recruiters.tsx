@@ -26,8 +26,8 @@ import {
   SelectValue,
 } from "~/components/ui/select.js";
 import { CustomPagination } from "~/components/Pagination";
-import Heading1 from "~/components/Heading1.js";
-import Paragraph from "~/components/Paragraph.js";
+import Heading1 from "~/components/typography/Heading1.js";
+import Paragraph from "~/components/typography/Paragraph.js";
 
 export function meta({}: MetaArgs) {
   return [

@@ -27,8 +27,8 @@ import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import { Switch } from "~/components/ui/switch";
 import { CustomPagination } from "~/components/Pagination";
-import Paragraph from "~/components/Paragraph";
-import Heading1 from "~/components/Heading1";
+import Paragraph from "~/components/typography/Paragraph";
+import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: MetaArgs) {
   return [

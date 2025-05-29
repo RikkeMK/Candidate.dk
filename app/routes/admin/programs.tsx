@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
-import Heading1 from "~/components/Heading1";
+import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: MetaArgs) {
   return [

@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
-import Paragraph from "../Paragraph";
+import Paragraph from "../typography/Paragraph";
 
 interface StatCardProps {
   title: string;

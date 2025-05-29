@@ -10,10 +10,10 @@ import User from "~/db/models/User";
 import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/admins";
 import type { ActionFunctionArgs, MetaArgs } from "react-router";
-import AdminCreationDialog from "~/components/AdminCreationDialog";
+import AddAdminForm from "~/components/admin/AddAdminForm";
 import DeleteUserForm from "~/components/admin/DeleteUserForm";
 import { requireAdmin } from "~/services/auth.server";
-import Heading1 from "~/components/Heading1";
+import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: MetaArgs) {
   return [
@@ -39,7 +39,7 @@ export default function AdminUsersDashboard({
       <div className="w-full">
         <div className="mb-4 flex flex-row place-content-between items-center">
           <Heading1>Admins</Heading1>
-          <AdminCreationDialog />
+          <AddAdminForm />
         </div>
 
         <Table>

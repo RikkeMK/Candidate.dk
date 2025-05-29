@@ -5,7 +5,7 @@ import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import { toast } from "sonner";
 import Skill from "~/db/models/Skill";
 import { requireAdmin } from "~/services/auth.server";
-import Heading1 from "~/components/Heading1";
+import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: Route.MetaArgs) {
   return [
