@@ -1,6 +1,6 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { Users2Icon, EyeIcon, EyeOffIcon, BuildingIcon } from "lucide-react";
-import { BarChartHz } from "../ui/charts/contacted-educations";
+import { ContactedEducationsChart } from "../ui/charts/contacted-educations";
 import { useSearchParams } from "react-router";
 import { format } from "date-fns";
 
@@ -50,8 +50,8 @@ export function OverviewContent({
     },
   ];
 
-  // Create a title that includes the date range info
-  let chartTitle = "Most contacted educations";
+  // Create a description for the chart
+  // based on the date range parameters
   let chartDescription =
     "Distribution of educations among candidates contacted by recruiters";
 
@@ -90,15 +90,14 @@ export function OverviewContent({
           icon={<EyeOffIcon className="h-4 w-4" />}
           description="Candidates not visible to recruiters"
         />
-        {/* Most contacted education chart */}
         <div className="col-span-2">
-          <BarChartHz
+          <ContactedEducationsChart
             data={contactedEducationsData}
             config={chartConfig}
             xKey="channel"
             yKey="count"
-            title={chartTitle}
             description={chartDescription}
+            title="Most contacted educations"
           />
         </div>
       </div>

@@ -32,19 +32,23 @@ type Props = {
   description?: string;
 };
 
-export function BarChartHz({
+export function ContactedEducationsChart({
   data,
   config,
   xKey,
   yKey,
-  title = "Horizontal Bar Chart",
-  description = "",
+  description,
+  title,
 }: Props) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
+        {description && (
+          <CardDescription>
+            {description}
+          </CardDescription>
+        )}
       </CardHeader>
       <CardContent>
         <ChartContainer config={config}>
