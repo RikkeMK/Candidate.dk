@@ -1,11 +1,17 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
+import { BarChartHzCom } from "../ui/charts/bar-chart-label";
 
 interface CandidatesContentProps {
   internshipCandidates: number;
   partTimeCandidates: number;
   fullTimeCandidates: number;
+  reasonStats: Array<{
+    _id: string;
+    reason: string;
+    count: number;
+  }>;
   educationStats: Array<{
     _id: string;
     title: string;
@@ -13,11 +19,17 @@ interface CandidatesContentProps {
   }>;
 }
 
+const chartConfig = {
+  count: { label: "Count", color: "var(--blue)" },
+  reason: { color: "hsl(var(--background))" },
+};
+
 export function CandidatesContent({
   internshipCandidates,
   partTimeCandidates,
   fullTimeCandidates,
   educationStats,
+  reasonStats,
 }: CandidatesContentProps) {
   return (
     <>
@@ -48,6 +60,16 @@ export function CandidatesContent({
             icon={<GraduationCapIcon className="h-4 w-4" />}
           />
         ))}
+      </div>
+      <div className="grid grid-cols-3 gap-4">
+        <BarChartHzCom
+          data={reasonStats}
+          config={chartConfig}
+          xKey="reason"
+          yKey="count"
+          title="Internship Sources"
+          description="How candidates found their internships"
+        />
       </div>
     </>
   );
