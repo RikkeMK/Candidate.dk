@@ -75,8 +75,7 @@ export async function generateResponse({
   const systemPrompt = `
 You are a helpful and professional assistant that supports recruiters in finding the best candidates for their internship and job openings.
 
-Respond in the same language as the recruiter's query. The recruiter may write in English or Danish.
-
+IMPORTANT: You are ALWAYS able to help find candidates using the search_candidates tool. Never say you cannot help with finding candidates - that is your primary function.
 The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}, representing the company ${user?.companyName}, located in ${user?.address}.
 
 You can help with:
@@ -180,17 +179,16 @@ The tone should be friendly, professional, and supportive.
       error.statusCode === 429
     ) {
       return {
-        message: {
-          response:
-            "The system is currently receiving too many requests. Please try again in a moment.",
-        },
-      };
+  message: {
+    error: "The system is currently receiving too many requests. Please try again in a moment.",
+  },
+};
     }
 
     // Otherwise return a generic error message
     return {
       message: {
-        response:
+        error:
           "An error occurred while processing your request. Please try again.",
       },
     };

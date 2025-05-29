@@ -375,6 +375,7 @@ export default function ChatBox({
                         }}
                         onKeyDown={handleTextareaKeyDown}
                         required
+                        disabled={fetch?.state === "submitting" || fetch?.state === "loading"}
                       />
                     </div>
                     <button

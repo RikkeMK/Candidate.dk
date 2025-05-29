@@ -71,6 +71,7 @@ type Candidate = {
   internship?: { searching: boolean };
 };
 
+// FIXED: Removed "error" type since errors are handled separately
 export type ChatMessage = {
   type: "user" | "assistant";
   text: string;
@@ -88,24 +89,36 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       candidates: [],
     },
   ]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Update the messages state when the fetcher data changes. Updates the chat
   useEffect(() => {
     if (fetcher.data) {
-      const assistantMessage: ChatMessage = {
-        type: "assistant",
-        text: fetcher.data.message.response,
-        candidates: (fetcher.data.similarCandidates || []).map((candidate) => ({
-          ...candidate,
-          isBookmarked: bookmarkedCandidateIds.includes(
-            objectIdToString(candidate._id),
-          ),
-        })),
-      };
-
-      setMessages((prevMessages) => [...prevMessages, assistantMessage]);
+      // Check if it's an error message
+      if (fetcher.data.message.error) {
+        // Show error separately - NOT in message history
+        setErrorMessage(fetcher.data.message.error);
+        
+        // Remove error after 5 seconds
+        setTimeout(() => {
+          setErrorMessage(null);
+        }, 5000);
+        
+      } else {
+        // Regular assistant message - add to history normally
+        const assistantMessage: ChatMessage = {
+          type: "assistant",
+          text: fetcher.data.message.response,
+          candidates: (fetcher.data.similarCandidates || []).map((candidate) => ({
+            ...candidate,
+            isBookmarked: bookmarkedCandidateIds.includes(
+              objectIdToString(candidate._id),
+            ),
+          })),
+        };
+        setMessages((prevMessages) => [...prevMessages, assistantMessage]);
+      }
     }
-  }, [fetcher.data]); // Note: bookmarkedCandidateIds is intentionally excluded from the dependency array because its state is updated in a separate effect (lines 82–95). Including it here would cause unnecessary re-renders.
+  }, [fetcher.data]);
 
   // Separate effect to update bookmark status in existing messages
   useEffect(() => {
@@ -140,6 +153,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           setMessages={setMessages}
           messages={messages}
         >
+        
           {messages.map((message, index) =>
             message.type === "user" ? (
               <div
@@ -151,6 +165,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 </div>
               </div>
             ) : (
+             
               <div
                 key={index}
                 className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3"
@@ -279,6 +294,14 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 )}
               </div>
             ),
+          )}
+            {errorMessage && (
+            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3">
+              <div className="flex items-center gap-2">
+                <div className="h-2 w-2 rounded-full bg-red-500"></div>
+                <p className="text-sm text-red-700">{errorMessage}</p>
+              </div>
+            </div>
           )}
           {fetcher.state === "submitting" && (
             <LoaderCircle className="text-blue h-4 w-4 animate-spin" />
