@@ -1,58 +1,217 @@
 import { z } from "zod";
 import mistral from "~/mistral.server";
 import Candidate from "~/db/models/Candidate";
+import { getUserData, requireRecruiter } from "../auth.server";
+import Recruiter from "~/db/models/Recruiter";
+import {
+  ToolTypes,
+  type AssistantMessage,
+  type SystemMessage,
+  type Tool,
+  type ToolMessage,
+  type UserMessage,
+} from "@mistralai/mistralai/models/components";
 
-const responseSchema = z.object({
-  response: z.string(),
+// Define schema for search candidates function parameters
+const searchCandidatesSchema = z.object({
+  query: z.string(),
 });
 
-export type Response = z.infer<typeof responseSchema>;
+// Define types for messages
+type Messages =
+  | (SystemMessage & { role: "system" })
+  | (UserMessage & { role: "user" })
+  | (AssistantMessage & { role: "assistant" })
+  | (ToolMessage & { role: "tool" });
 
-export async function generateResponse({ message }: { message?: string }) {
+export async function generateResponse({
+  message,
+  previousMessages = [],
+  request,
+}: {
+  message?: string;
+  previousMessages?: Array<{ type: "user" | "assistant"; text: string }>;
+  request: Request;
+}) {
   if (!message) {
     throw new Error("Message is required");
   }
 
-  // Get embedding for the message
-  const embedding = await getEmbedding(message);
+  await requireRecruiter(request);
 
-  // Find similar candidates using the embedding
-  const similarCandidates = await findSimilarCandidates(embedding);
-
-  const systemPrompt = `
-    You are a helpful assistant that helps recruiters find the best candidates for their internship and job openings.
-    
-    The recruiter is searching for candidates and I've found ${similarCandidates.length} potential matches.
-    Please respond in a friendly and helpful manner to their query, mentioning that we have found some potential candidates that match their query.
-  `;
-
-  const messages: (
-    | { role: "system"; content: string }
-    | { role: "user"; content: string }
-  )[] = [{ role: "system", content: systemPrompt }];
-
-  // Get response from Mistral
-  // Wait 1 seconds before sending request
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-
-  const response = await mistral.chat.parse({
-    model: "mistral-small-latest",
-    messages: messages,
-    responseFormat: responseSchema,
-  });
-
-  const responseText = response.choices?.[0]?.message?.parsed;
-  if (!responseText) {
-    throw new Error("No response from Mistral");
+  const userData = await getUserData(request);
+  if (!userData) {
+    throw new Error("User data not found");
   }
 
-  // Return both the Mistral response and the similar candidates
-  return {
-    message: responseText,
-    similarCandidates: similarCandidates,
-  };
+  const user = await Recruiter.findOne({
+    userId: userData._id,
+  });
+
+  // Define the tool function that Mistral can use to search for candidates
+  const tools: Tool[] = [
+    {
+      type: ToolTypes.Function,
+      function: {
+        name: "search_candidates",
+        description:
+          "Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations.",
+        parameters: {
+          type: "object",
+          properties: {
+            query: {
+              type: "string",
+              description:
+                "The search query describing what kind of candidates to find (e.g., 'JavaScript developers', 'marketing interns', 'designers with UX experience', 'computer science students')",
+            },
+          },
+          required: ["query"],
+        },
+      },
+    },
+  ];
+
+  // Define the system prompt that gives the AI information about the user and how to behave
+  const systemPrompt = `
+You are a helpful and professional assistant that supports recruiters in finding the best candidates for their internship and job openings.
+
+Respond in the same language as the recruiter's query. The recruiter may write in English or Danish.
+
+The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}, representing the company ${user?.companyName}, located in ${user?.address}.
+
+You can help with:
+- Finding candidates using the search_candidates function when they ask for specific people or skills
+- General recruitment advice and questions
+- Hiring best practices
+- Interview tips
+- Job posting advice
+- Any other professional assistance
+
+Use the search_candidates tool ONLY when the recruiter is specifically asking to find candidates, looking for people with certain skills, education, or requesting candidate recommendations.
+
+For general questions about recruitment, hiring advice, or casual conversation, respond directly without using any tools.
+
+The tone should be friendly, professional, and supportive.
+`;
+
+  // Create an array of messages to send to Mistral
+  const messages: Messages[] = [
+    { role: "system", content: systemPrompt },
+    ...previousMessages.map(
+      (msg): Messages => ({
+        role: msg.type === "user" ? "user" : "assistant",
+        content: msg.text,
+      }),
+    ),
+    { role: "user", content: message },
+  ];
+
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  try {
+    // Send the conversation to Mistral for response generation (first call)
+    const response = await mistral.chat.complete({
+      model: "mistral-small-latest",
+      messages: messages,
+      tools: tools,
+      toolChoice: "auto", // Mistral decides wether to use the tool or not
+    });
+
+    // Extract the assistant's message from the response
+    const assistantMessage = response.choices?.[0].message;
+
+    // If no tools were called, return the response directly
+    if (!assistantMessage?.toolCalls?.length) {
+      return {
+        message: { response: assistantMessage?.content || "" },
+      };
+    }
+
+    // Extract the tool call details
+    const toolCall = assistantMessage.toolCalls[0];
+
+    // Parse and validate the tool function arguments to extract the search query that the ai has generated from the user message
+    const functionParams = searchCandidatesSchema.parse(
+      typeof toolCall.function.arguments === "string" // Check if arguments are a string
+        ? JSON.parse(toolCall.function.arguments) // Parse if it's a string
+        : toolCall.function.arguments, // Use directly if it's already an object
+    );
+
+    // Find similar candidates based on the search query from the tool call using the searchCandidates function
+    const similarCandidates = await searchCandidates(functionParams.query);
+
+    // Add the assistant's tool call message to conversation history for context
+    messages.push({
+      ...assistantMessage,
+      role: "assistant" as const, // Ensure role is set to "assistant" as it is optinal in the type from Mistral
+    });
+
+    // Add the tool response output to the conversation history for context
+    messages.push({
+      role: "tool" as const, // Ensure role is set to "tool" as it is optional in the type from Mistral
+      name: "search_candidates",
+      content: JSON.stringify({
+        count: similarCandidates.length,
+        message: `Found ${similarCandidates.length} potential candidates matching the search criteria. The candidates are displayed in the interface for the recruiter to review.`,
+      }),
+      toolCallId: toolCall.id,
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    // Send the updated conversation to Mistral to get a final response with context
+    const finalResponse = await mistral.chat.complete({
+      model: "mistral-small-latest",
+      messages: messages,
+    });
+
+    // Return the final response and the similar candidates found
+    return {
+      message: { response: finalResponse.choices?.[0].message.content || "" },
+      similarCandidates: similarCandidates,
+    };
+  } catch (error) {
+    console.error("Error generating response:", error);
+
+    // If error is due to too many requests
+    if (
+      error instanceof Error &&
+      "statusCode" in error &&
+      error.statusCode === 429
+    ) {
+      return {
+        message: {
+          response:
+            "The system is currently receiving too many requests. Please try again in a moment.",
+        },
+      };
+    }
+
+    // Otherwise return a generic error message
+    return {
+      message: {
+        response:
+          "An error occurred while processing your request. Please try again.",
+      },
+    };
+  }
 }
 
+async function searchCandidates(query: string) {
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    const embedding = await getEmbedding(query);
+
+    const candidates = await findSimilarCandidates(embedding);
+
+    return candidates;
+  } catch (error) {
+    console.error("Error searching candidates:", error);
+    throw new Error("Failed to search candidates");
+  }
+}
+
+// get embedding based on the the query that is passed to the searchCandidates function
 async function getEmbedding(query: string) {
   try {
     const response = await mistral.embeddings.create({
@@ -84,9 +243,17 @@ async function findSimilarCandidates(embedding: number[]) {
         },
       },
       {
+        $addFields: {
+          score: {
+            $meta: "vectorSearchScore",
+          },
+        },
+      },
+      {
         $match: {
           visible: true,
           blocked: false,
+          score: { $gte: 0.8 },
         },
       },
       {
@@ -118,6 +285,15 @@ async function findSimilarCandidates(embedding: number[]) {
           lastName: "$user.lastName",
           education: "$education.title",
           avatar: "$user.avatar",
+          portfolioLink: 1,
+          seeking: 1,
+          description: 1,
+          city: 1,
+          linkedinLink: 1,
+          fullTime: 1,
+          partTime: 1,
+          internship: 1,
+          score: 1,
         },
       },
     ]);

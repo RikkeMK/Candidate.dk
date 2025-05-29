@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { Route } from "./+types/skills";
-import AdminItemList from "~/components/admin/AdminItemList";
-import AdminItemListAddButton from "~/components/admin/AdminItemListAddForm";
+import AdminItemList from "~/components/admin/ItemList";
+import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import { toast } from "sonner";
 import Skill from "~/db/models/Skill";
 import { requireAdmin } from "~/services/auth.server";
@@ -29,11 +29,7 @@ export default function AdminSkillsDashboard({
     if (actionData?.success) {
       toast.success(actionData.success);
     }
-    if (actionData?.error) {
-      toast.error(actionData.error, {
-        duration: Infinity,
-      });
-    }
+    // handle error display directly in the form component
   }, [actionData]);
 
   return (
@@ -45,14 +41,10 @@ export default function AdminSkillsDashboard({
           label="skill"
           dialogTitle="Add a new skill for candidates"
           dialogDesc="Enter a title for the new skill"
-        ></AdminItemListAddButton>
+        />
       </div>
 
-      <AdminItemList
-        list={skills}
-        location="skill"
-        title="Skill Name"
-      ></AdminItemList>
+      <AdminItemList list={skills} location="skill" title="Skill name" />
     </div>
   );
 }
@@ -65,21 +57,24 @@ export async function action({ request }: Route.ActionArgs) {
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
 
-    // temporary: can be done on the database model instead
-    if (newItem && newItem.length > 50) {
-      return { error: `${label} name too long` };
+    if (!newItem || newItem.trim() === "") {
+      return { error: `Please add a ${label} title` };
     }
 
-    // submit to database and inform frontend of success
-    // EDIT MODEL HERE PER PAGE
+    // temporary: can be done on the database model instead
+    if (newItem && newItem.length > 50) {
+      return { error: `${label} title too long` };
+    }
+
+    // Submit to database and let the model handle duplicate validation
     const response = await Skill.create({ title: newItem });
     if (response) {
-      return { success: `${label} submitted` };
+      return { success: `New ${label} added successfully!` };
     }
   } catch (error) {
-    // this should also handle errors from the database model
     if (error instanceof Error) {
       return { error: error.message };
     }
+    return { error: "An unexpected error occurred" };
   }
 }

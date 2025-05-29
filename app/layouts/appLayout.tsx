@@ -3,10 +3,26 @@ import { useEffect, useState } from "react";
 import type { Route } from "./+types/appLayout";
 import { getUserData } from "~/services/auth.server";
 import User from "~/db/models/User";
+import Recruiter from "~/db/models/Recruiter";
 import Footer from "~/components/Footer";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import { objectIdToString } from "~/lib/objectId";
-import { LoaderCircle } from "lucide-react";
+
+import {
+  LoaderCircle,
+  User as UserIcon,
+  Globe,
+  MapPin,
+  Briefcase,
+  Link2,
+} from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "~/components/ui/accordion";
+import BookmarkToggle from "~/components/BookmarkToggle";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserData(request);
@@ -23,16 +39,36 @@ export async function loader({ request }: Route.LoaderArgs) {
     return redirect("/onboarding/role");
   }
 
-  return { user };
+  // Get bookmarked candidates if user is a recruiter
+  let bookmarkedCandidateIds: string[] = [];
+  if (currentUser.role === "recruiter") {
+    const recruiter = await Recruiter.findOne({ userId: user._id });
+    if (recruiter && recruiter.bookmarkedCandidates) {
+      bookmarkedCandidateIds = recruiter.bookmarkedCandidates.map((id) =>
+        id.toString(),
+      );
+    }
+  }
+
+  return { user, bookmarkedCandidateIds };
 }
 
-// Define Types
+// Types for the chat messages
 type Candidate = {
   _id: string;
   firstName: string;
   lastName: string;
   education: string;
   avatar?: string;
+  isBookmarked?: boolean;
+  portfolioLink?: string;
+  linkedinLink?: string;
+  seeking?: string;
+  description?: string;
+  city?: string;
+  fullTime?: { searching: boolean };
+  partTime?: { searching: boolean };
+  internship?: { searching: boolean };
 };
 
 export type ChatMessage = {
@@ -43,8 +79,15 @@ export type ChatMessage = {
 
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const user = loaderData?.user;
+  const bookmarkedCandidateIds = loaderData?.bookmarkedCandidateIds || [];
   const fetcher = useFetcher();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      type: "assistant",
+      text: `👋 Hello ${user?.firstName ?? "there"}! I'm your recruitment assistant. How can I help you find candidates today?`,
+      candidates: [],
+    },
+  ]);
 
   // Update the messages state when the fetcher data changes. Updates the chat
   useEffect(() => {
@@ -52,12 +95,40 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       const assistantMessage: ChatMessage = {
         type: "assistant",
         text: fetcher.data.message.response,
-        candidates: fetcher.data.similarCandidates || [],
+        candidates: (fetcher.data.similarCandidates || []).map((candidate) => ({
+          ...candidate,
+          isBookmarked: bookmarkedCandidateIds.includes(
+            objectIdToString(candidate._id),
+          ),
+        })),
       };
 
       setMessages((prevMessages) => [...prevMessages, assistantMessage]);
     }
-  }, [fetcher.data]);
+  }, [fetcher.data]); // Note: bookmarkedCandidateIds is intentionally excluded from the dependency array because its state is updated in a separate effect (lines 82–95). Including it here would cause unnecessary re-renders.
+
+  // Separate effect to update bookmark status in existing messages
+  useEffect(() => {
+    setMessages((prevMessages) =>
+      prevMessages.map((message) => ({
+        ...message,
+        candidates: message.candidates?.map((candidate) => ({
+          ...candidate,
+          isBookmarked: bookmarkedCandidateIds.includes(
+            objectIdToString(candidate._id),
+          ),
+        })),
+      })),
+    );
+  }, [bookmarkedCandidateIds]);
+
+  const getJobPreferences = (candidate: Candidate) => {
+    const prefs = [];
+    if (candidate.fullTime?.searching) prefs.push("Full-time");
+    if (candidate.partTime?.searching) prefs.push("Part-time");
+    if (candidate.internship?.searching) prefs.push("Internship");
+    return prefs;
+  };
 
   return (
     <>
@@ -67,14 +138,17 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           action="/recruiter-chat"
           fetcher={fetcher}
           setMessages={setMessages}
+          messages={messages}
         >
           {messages.map((message, index) =>
             message.type === "user" ? (
               <div
                 key={index}
-                className="bg-blue mb-3 ml-auto w-fit max-w-10/12 rounded-lg p-3 text-white"
+                className="mb-3 flex items-center justify-end gap-2"
               >
-                <p className="text-sm">{message.text}</p>
+                <div className="bg-blue w-fit max-w-10/12 rounded-lg p-3 text-white">
+                  <p className="text-sm">{message.text}</p>
+                </div>
               </div>
             ) : (
               <div
@@ -84,39 +158,124 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 <p className="text-sm">{message.text}</p>
 
                 {message.candidates && message.candidates.length > 0 && (
-                  <div className="mt-2 pt-2">
-                    {message.candidates.map((candidate) => (
-                      <Link
-                        to={`/candidates/${objectIdToString(candidate._id)}`}
+                  <Accordion type="single" collapsible className="mt-2 w-full">
+                    {message.candidates.map((candidate, candidateIndex) => (
+                      <AccordionItem
                         key={objectIdToString(candidate._id)}
+                        value={`item-${candidateIndex}`}
+                        className="border-blue/20 mb-2 rounded border bg-white"
                       >
-                        <div className="border-blue/20 mb-2 flex items-center gap-2 rounded border bg-white p-2 text-xs">
-                          {candidate.avatar ? (
-                            <img
-                              src={candidate.avatar}
-                              alt={`${candidate.firstName} ${candidate.lastName}`}
-                              className="h-8 w-8 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-black">
-                              <p className="text-sm text-white">
-                                {candidate.firstName[0]}
-                                {candidate.lastName[0]}
-                              </p>
+                        <AccordionTrigger className="flex items-center px-3 py-2 hover:no-underline">
+                          <div className="flex w-full items-center justify-between">
+                            <Link
+                              to={`/candidates/${objectIdToString(candidate._id)}`}
+                              className="flex max-w-[60%] items-center gap-2 hover:underline"
+                            >
+                              {candidate.avatar ? (
+                                <img
+                                  src={candidate.avatar}
+                                  alt={`${candidate.firstName} ${candidate.lastName}`}
+                                  className="h-8 w-8 flex-shrink-0 rounded-full object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-black">
+                                  <p className="text-sm text-white">
+                                    {candidate.firstName[0]}
+                                    {candidate.lastName[0]}
+                                  </p>
+                                </div>
+                              )}
+                              <div className="overflow-hidden text-left">
+                                <p className="truncate text-sm font-semibold">
+                                  {candidate.firstName} {candidate.lastName}
+                                </p>
+                                <p className="truncate text-xs text-black/50">
+                                  {candidate.education}
+                                </p>
+                              </div>
+                            </Link>
+                            <div className="flex items-center gap-1">
+                              <BookmarkToggle
+                                candidateId={objectIdToString(candidate._id)}
+                                isBookmarked={candidate.isBookmarked ?? false}
+                                candidateName={`${candidate.firstName} ${candidate.lastName}`}
+                              />
                             </div>
-                          )}
-                          <div className="">
-                            <p className="text-sm font-semibold">
-                              {candidate.firstName} {candidate.lastName}
-                            </p>
-                            <p className="text-black/50">
-                              {candidate.education}
-                            </p>
                           </div>
-                        </div>
-                      </Link>
+                        </AccordionTrigger>
+                        <AccordionContent className="px-3 pb-3">
+                          <div className="ml-10 space-y-2">
+                            {candidate.city && (
+                              <div className="flex items-center gap-2 text-sm text-black/70">
+                                <div className="bg-blue/10 flex h-5 w-5 items-center justify-center rounded-full">
+                                  <MapPin className="text-blue h-3 w-3" />
+                                </div>
+                                <span>{candidate.city}</span>
+                              </div>
+                            )}
+                            {getJobPreferences(candidate).length > 0 && (
+                              <div className="flex items-center gap-2 text-sm text-black/70">
+                                <div className="bg-blue/10 flex h-5 w-5 items-center justify-center rounded-full">
+                                  <Briefcase className="text-blue h-3 w-3" />
+                                </div>
+                                <span className="text-sm text-black/70">
+                                  {getJobPreferences(candidate).join(" / ")}
+                                </span>
+                              </div>
+                            )}
+                            {(candidate.seeking || candidate.description) && (
+                              <p className="text-sm text-black/70">
+                                {(
+                                  candidate.seeking ||
+                                  candidate.description ||
+                                  ""
+                                ).substring(0, 150)}
+                                {(
+                                  candidate.seeking ||
+                                  candidate.description ||
+                                  ""
+                                ).length > 150
+                                  ? "..."
+                                  : ""}
+                              </p>
+                            )}
+                            <div className="flex gap-4 pt-3">
+                              {candidate.linkedinLink && (
+                                <a
+                                  href={candidate.linkedinLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center gap-2 text-sm"
+                                >
+                                  <div className="bg-blue/10 flex h-6 w-6 items-center justify-center rounded-full">
+                                    <Link2 className="text-blue h-3 w-3" />
+                                  </div>
+                                  <span className="text-blue hover:underline">
+                                    LinkedIn
+                                  </span>
+                                </a>
+                              )}
+                              {candidate.portfolioLink && (
+                                <a
+                                  href={candidate.portfolioLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center gap-2 text-sm"
+                                >
+                                  <div className="bg-blue/10 flex h-6 w-6 items-center justify-center rounded-full">
+                                    <Globe className="text-blue h-3 w-3" />
+                                  </div>
+                                  <span className="text-blue hover:underline">
+                                    Portfolio
+                                  </span>
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
                     ))}
-                  </div>
+                  </Accordion>
                 )}
               </div>
             ),

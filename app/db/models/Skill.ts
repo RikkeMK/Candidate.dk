@@ -6,6 +6,7 @@ const skillSchema = new mongoose.Schema(
       type: String,
       required: [true, "Title is required"],
       trim: true,
+      unique: [true, "A skill with this name already exists"],
     },
   },
   {

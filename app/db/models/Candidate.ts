@@ -69,6 +69,12 @@ const candidateSchema = new mongoose.Schema(
       type: String,
       maxLength: [500, "Description must be at most 500 characters long."],
     },
+    contactEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      match: [/@/, "Please provide a valid email address containing '@'."],
+    },
     seeking: {
       type: String,
       maxLength: [500, "Seeking must be at most 500 characters long."],
@@ -138,6 +144,10 @@ const candidateSchema = new mongoose.Schema(
     timeline: [timelineSchema],
     attachments: [attachmentSchema],
     prompts: [promptSchema],
+    embeddings: {
+      type: [Number],
+      select: false,
+    },
   },
   { timestamps: true },
 );
