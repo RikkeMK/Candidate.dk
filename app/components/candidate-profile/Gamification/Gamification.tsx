@@ -75,7 +75,7 @@ export default function Gamification({
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <h3 className="text-sm font-semibold text-green-800">
-                🎉 Profile Mastery Achieved!
+                🎉 Your profile is completed!
               </h3>
               <p className="text-xs text-green-700">
                 All set to impress employers!
