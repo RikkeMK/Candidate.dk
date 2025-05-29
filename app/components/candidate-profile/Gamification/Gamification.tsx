@@ -102,12 +102,16 @@ export default function Gamification({
   return (
     <Card className="border-blue bg-white">
       <CardHeader
-        className="flex cursor-pointer flex-row items-center justify-between pb-2 transition-colors"
+        className="flex cursor-pointer flex-row items-center justify-between pb-3 transition-colors"
         onClick={() => setIsExpanded(!isExpanded)}
       >
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-1 items-center space-x-3">
           <CardTitle>Improve your profile</CardTitle>
           <div className="flex items-center">{getStatusIcon()}</div>
+          {/* Progress bar now inline */}
+          <div className="mx-4 flex-1">
+            <Progress value={completionPercentage} className="h-2" />
+          </div>
         </div>
         <div className="flex items-center space-x-2">
           <span className="text-sm font-medium">{completionPercentage}%</span>
@@ -128,7 +132,6 @@ export default function Gamification({
                 {completionPercentage}%
               </span>
             </div>
-            <Progress value={completionPercentage} className="h-2" />
           </div>
           <p className="text-muted-foreground text-sm">
             {completedSections}/{totalSections} sections complete
