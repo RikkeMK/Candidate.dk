@@ -31,7 +31,7 @@ type CompletionDataPoint = {
 type Props = {
   completenessData: CompletionDataPoint[];
   config: ChartConfig;
-  xKey?: string; 
+  xKey?: string;
   yKey?: string;
 };
 
