@@ -112,26 +112,6 @@ export default function ChatBox({
   // Get current theme
   const currentTheme = getTheme(selectedTheme);
 
-  // Auto-expand textarea logic
-  const adjustTextareaHeight = () => {
-    const textarea = textareaRef.current;
-    if (textarea) {
-      textarea.style.height = 'auto';
-      const scrollHeight = textarea.scrollHeight;
-      const maxHeight = 120; // Max height before scrolling
-      const minHeight = 40;  // Min height (1 line)
-      
-      const newHeight = Math.min(Math.max(scrollHeight, minHeight), maxHeight);
-      textarea.style.height = `${newHeight}px`;
-      textarea.style.overflowY = scrollHeight > maxHeight ? 'auto' : 'hidden';
-    }
-  };
-
-  // Adjust height when inputValue changes
-  useEffect(() => {
-    adjustTextareaHeight();
-  }, [inputValue]);
-
   const toggleChat = () => {
     setIsOpen(!isOpen);
     if (!isOpen) {
@@ -178,11 +158,13 @@ export default function ChatBox({
   const handleBottomNavClick = (view: "chat" | "settings") =>
     setCurrentView(view);
 
-  const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+  const handleTextareaKeyDown = (
+    e: React.KeyboardEvent<HTMLTextAreaElement>,
+  ) => {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       // Submit the form
-      const form = e.currentTarget.closest('form') as HTMLFormElement;
+      const form = e.currentTarget.closest("form") as HTMLFormElement;
       if (form) {
         form.requestSubmit();
       }
@@ -336,14 +318,12 @@ export default function ChatBox({
 
             {currentView === "chat" && (
               <>
-                <ScrollArea className="my-2 flex-1 lg:my-4">
-                  <div
-                    ref={chatContainerRef}
-                    className="space-y-2 pr-4"
-                  >
-                    {children}
-                  </div>
-                </ScrollArea>
+                <div
+                  ref={chatContainerRef}
+                  className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
+                >
+                  {children}
+                </div>
 
                 <fetch.Form
                   action={action}
@@ -376,29 +356,25 @@ export default function ChatBox({
                     <div className="flex-1">
                       <Textarea
                         ref={textareaRef}
-                        className="min-h-[40px] max-h-[120px] resize-none no-scrollbar lg:text-base"
+                        className="no-scrollbar max-h-[120px] min-h-[40px] resize-none lg:text-base"
                         style={{
                           backgroundColor: currentTheme.colors.secondary,
                           borderColor: currentTheme.colors.border,
                           color: currentTheme.colors.text,
-                          transition: 'height 0.15s ease-out',
-                          wordBreak: 'break-word',
-                          overflowWrap: 'break-word',
-                          whiteSpace: 'pre-wrap',
-                          maxWidth: '100%',
+                          transition: "height 0.15s ease-out",
+                          wordBreak: "break-word",
+                          overflowWrap: "break-word",
+                          whiteSpace: "pre-wrap",
+                          maxWidth: "100%",
                         }}
                         name="message"
                         placeholder={placeholder}
                         value={inputValue}
                         onChange={(e) => {
                           setInputValue(e.target.value);
-                          // Small delay to ensure value is updated before height adjustment
-                          setTimeout(adjustTextareaHeight, 0);
                         }}
                         onKeyDown={handleTextareaKeyDown}
                         required
-                        autoComplete="off"
-                        rows={1}
                       />
                     </div>
                     <button
