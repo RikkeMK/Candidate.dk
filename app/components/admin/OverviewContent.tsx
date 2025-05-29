@@ -3,6 +3,7 @@ import { Users2Icon, EyeIcon, EyeOffIcon, BuildingIcon } from "lucide-react";
 import { BarChartHz } from "../ui/charts/contacted-educations";
 import { useSearchParams } from "react-router";
 import { format } from "date-fns";
+import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
 
 interface OverviewContentProps {
   totalCandidates: number;
@@ -10,6 +11,7 @@ interface OverviewContentProps {
   privateCandidates: number;
   totalCompanies: number;
   contactedEducations?: Array<{ channel: string; count: number }>;
+  contactRateByCompletionLevel: any[];
 }
 
 export function OverviewContent({
@@ -18,6 +20,7 @@ export function OverviewContent({
   privateCandidates,
   totalCompanies,
   contactedEducations = [],
+  contactRateByCompletionLevel,
 }: OverviewContentProps) {
   const [searchParams] = useSearchParams();
   const fromParam = searchParams.get("from");
@@ -25,6 +28,7 @@ export function OverviewContent({
 
   const chartConfig = {
     count: { label: "Contacted count", color: "#242887" },
+    average: { label: "Average contacts", color: "#242887" },
   };
 
   // Create a map of education names to contact counts
@@ -99,6 +103,12 @@ export function OverviewContent({
             yKey="count"
             title={chartTitle}
             description={chartDescription}
+          />
+        </div>
+        <div className="col-span-2">
+          <CompletionCorrelationChart
+            completenessData={contactRateByCompletionLevel}
+            config={chartConfig}
           />
         </div>
       </div>

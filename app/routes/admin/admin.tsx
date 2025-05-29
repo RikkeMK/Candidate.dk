@@ -143,6 +143,57 @@ export async function loader({ request }: Route.LoaderArgs) {
   } catch (error) {
     console.error("Error fetching contact education stats:", error);
   }
+  // Fetch profile completeness vs contact data
+  let contactRateByCompletionLevel = [];
+  try {
+    contactRateByCompletionLevel = await ContactLog.aggregate([
+      // Match the same date filters if provided
+      ...(Object.keys(dateFilter).length > 0 ? [{ $match: { createdAt: dateFilter } }] : []),
+
+      // Group by candidateId to count contacts per candidate
+      {
+        $group: {
+          _id: "$candidateId",
+          contactCount: { $sum: 1 },
+          // Take the most recent profile snapshot's completion percentage
+          completionPercentage: { $last: "$profileSnapshot.completionPercentage" }
+        }
+      },
+      // Create buckets for completion percentages
+      {
+        $project: {
+          contactCount: 1,
+          completionBucket: {
+            $switch: {
+              branches: [
+                { case: { $lte: ["$completionPercentage", 25] }, then: "0-25%" },
+                { case: { $lte: ["$completionPercentage", 50] }, then: "26-50%" },
+                { case: { $lte: ["$completionPercentage", 75] }, then: "51-75%" },
+                { case: { $lte: ["$completionPercentage", 100] }, then: "76-100%" }
+              ],
+              default: "Unknown"
+            }
+          }
+        }
+      },
+      // Group by bucket to calculate average
+      {
+        $group: {
+          _id: "$completionBucket",
+          averageContacts: { $avg: "$contactCount" },
+          candidateCount: { $sum: 1 }
+        }
+      },
+      // Sort by bucket order
+      {
+        $sort: {
+          _id: 1
+        }
+      }
+    ]);
+  } catch (error) {
+    console.error("Error fetching profile completion impact data:", error);
+  }
 
   return {
     totalCandidates,
@@ -154,6 +205,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     fullTimeCandidates,
     totalCompanies,
     contactedEducations,
+    contactRateByCompletionLevel,
   };
 }
 
@@ -168,6 +220,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     fullTimeCandidates,
     totalCompanies,
     contactedEducations,
+    contactRateByCompletionLevel, // Updated name here
   } = loaderData;
 
   return (
@@ -203,6 +256,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             privateCandidates={privateCandidates}
             totalCompanies={totalCompanies}
             contactedEducations={contactedEducations}
+            contactRateByCompletionLevel={contactRateByCompletionLevel}
           />
         </TabsContent>
 
