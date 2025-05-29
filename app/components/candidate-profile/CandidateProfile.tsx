@@ -25,6 +25,8 @@ import type { LanguageType } from "~/db/models/Language";
 import type { PromptType } from "~/db/models/Prompt";
 export type ViewMode = "public" | "owner";
 
+import Gamification from "./Gamification/Gamification";
+
 export type PopulatedCandidateType = Omit<
   CandidateType,
   | "userId"
@@ -146,10 +148,15 @@ export default function CandidateProfile({
             city={candidate?.city}
             postalCode={candidate?.postalCode}
             portfolioLink={candidate?.portfolioLink}
+            contactEmail={candidate.contactEmail}
+            email={candidate?.userId?.email}
             externalLinks={candidate?.externalLinks}
             editable={isOwner}
             avatar={candidate?.userId?.avatar ?? undefined}
             viewMode={viewMode}
+            isAuthenticated={!!currentUser}
+            candidateId={objectIdToString(candidate._id)}
+            userRole={currentUser?.role}
           />
         </div>
 
@@ -163,6 +170,7 @@ export default function CandidateProfile({
         </div>
 
         <div className="order-3 md:hidden">
+          {isOwner && <Gamification editable={isOwner} candidate={candidate} />}
           <div className="flex flex-col">
             <InternshipPeriod
               start={candidate?.internship?.start}
@@ -252,10 +260,15 @@ export default function CandidateProfile({
               city={candidate?.city}
               postalCode={candidate?.postalCode}
               portfolioLink={candidate?.portfolioLink}
+              contactEmail={candidate.contactEmail}
+              email={candidate?.userId?.email}
               externalLinks={candidate?.externalLinks}
               editable={isOwner}
               avatar={candidate?.userId?.avatar}
               viewMode={viewMode}
+              isAuthenticated={!!currentUser}
+              candidateId={objectIdToString(candidate._id)}
+              userRole={currentUser?.role}
             />
           </div>
           {isOwner && (
@@ -282,6 +295,7 @@ export default function CandidateProfile({
 
         {/* Desktop Middle Column */}
         <div className="hidden md:order-2 md:flex md:flex-col md:gap-6 lg:order-2">
+          {isOwner && <Gamification editable={isOwner} candidate={candidate} />}
           <div className="flex flex-col">
             <InternshipPeriod
               start={candidate?.internship?.start}

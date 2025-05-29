@@ -29,6 +29,7 @@ export default [
     route("companies", "routes/companies/index.tsx"),
     route("about", "routes/about.tsx"),
     route("recruiter-chat", "routes/recruiter/chat.tsx"),
+    route("/profile-snapshot", "routes/profile-snapshot.tsx"),
   ]),
   layout("layouts/authLayout.tsx", [
     route("/auth/google/callback", "routes/auth/google-callback.ts"),
@@ -66,6 +67,10 @@ export default [
     route(
       "/bookmarks/toggle/:id",
       "routes/endpoints/recruiter/toggleBookmark.tsx",
+    ),
+    route(
+      "/endpoints/candidate/profileHideManager/:id",
+      "routes/endpoints/candidate/profileHideManager.tsx",
     ),
     route(
       "/admin/toggle-blocked/:id",

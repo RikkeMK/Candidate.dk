@@ -9,6 +9,7 @@ const userSchema = new Schema(
       required: [true, "Email is required"],
       trim: true,
       unique: true,
+      match: [/@/, "Please provide a valid email address containing '@'."],
     },
     password: {
       type: String,
@@ -73,5 +74,6 @@ userSchema.pre("save", async function (next) {
 export type UserType = InferSchemaType<typeof userSchema> & {
   _id: Types.ObjectId;
 };
+
 // Export the model
 export default model<UserType>("User", userSchema);

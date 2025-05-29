@@ -280,15 +280,15 @@ export default function AdminCandidatesDashboard({
           <div className="flex gap-2">
             <Button onClick={gatherCheckedBoxes}>
               {checkboxesCopied
-                ? "Checkbox emails Copied!"
-                : "Gather Checked Emails"}
+                ? "Checkbox emails copied!"
+                : "Gather checked emails"}
             </Button>
             <Button onClick={gatherAllEmails}>
-              {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+              {emailsCopied ? "Emails copied!" : "Gather all emails"}
             </Button>
           </div>
           <Button variant="outline" onClick={resetFilters}>
-            Reset Filters
+            Reset filters
           </Button>
         </div>
         <div className="">

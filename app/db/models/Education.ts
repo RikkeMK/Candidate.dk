@@ -6,6 +6,7 @@ export const educationsSchema = new mongoose.Schema(
       type: String,
       required: [true, "Title is required"],
       trim: true,
+      unique: [true, "An education with this title already exists"],
     },
   },
   { timestamps: true },

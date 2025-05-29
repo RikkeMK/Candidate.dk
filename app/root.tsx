@@ -63,12 +63,12 @@ export default function App({ loaderData }: Route.ComponentProps) {
       <Outlet />
       <Toaster
         richColors
-        closeButton
         expand={true}
         visibleToasts={5}
         theme="light"
         position="top-center"
         toastOptions={{ duration: TOAST_DURATION }}
+        closeButton
       />
     </>
   );
