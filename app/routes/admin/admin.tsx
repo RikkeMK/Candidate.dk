@@ -10,6 +10,13 @@ import { OverviewContent } from "~/components/admin/OverviewContent";
 import { CandidatesContent } from "~/components/admin/CandidatesContent";
 import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/typography/Paragraph";
+import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
+import { BarChartHzCom } from "~/components/ui/charts/bar-chart-label";
+
+const chartConfig = {
+  count: { label: "Count", color: "#10b981" },
+  reason: { color: "hsl(var(--background))" },
+};
 
 export function meta({}: MetaArgs) {
   return [
@@ -20,6 +27,25 @@ export function meta({}: MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
+
+  const reasonStats = await ProfileHideReasonLog.aggregate([
+    {
+      $group: {
+        _id: "$reason",
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        reason: "$_id",
+        count: 1,
+      },
+    },
+    {
+      $sort: { count: -1 },
+    },
+  ]);
 
   // Fetch candidate statistics
   const totalCandidates = await Candidate.countDocuments();
@@ -74,6 +100,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     partTimeCandidates,
     fullTimeCandidates,
     totalCompanies,
+    reasonStats,
   };
 }
 
@@ -87,6 +114,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     partTimeCandidates,
     fullTimeCandidates,
     totalCompanies,
+    reasonStats,
   } = loaderData;
 
   return (
@@ -131,8 +159,17 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             fullTimeCandidates={fullTimeCandidates}
             educationStats={educationStats}
           />
+          <div className="grid grid-cols-3 gap-4">
+            <BarChartHzCom
+              data={reasonStats}
+              config={chartConfig}
+              xKey="channel"
+              yKey="count"
+              title="Internship Sources"
+              description="How candidates found their internships"
+            />
+          </div>
         </TabsContent>
-
         <TabsContent value="recruiters">
           <RecruitersContent totalCompanies={totalCompanies} />
         </TabsContent>
