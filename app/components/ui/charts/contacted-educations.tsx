@@ -44,11 +44,7 @@ export function ContactedEducationsChart({
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
-        {description && (
-          <CardDescription>
-            {description}
-          </CardDescription>
-        )}
+        {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <CardContent>
         <ChartContainer config={config}>
