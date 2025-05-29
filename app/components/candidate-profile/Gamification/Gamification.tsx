@@ -68,6 +68,37 @@ export default function Gamification({
     }
   };
 
+  if (isProfileComplete && hasPersonalVideo) {
+    return (
+      <Card className="border-green-500 bg-gradient-to-r from-green-50 to-emerald-50">
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <h3 className="text-sm font-semibold text-green-800">
+                🎉 Profile Mastery Achieved!
+              </h3>
+              <p className="text-xs text-green-700">
+                All set to impress employers!
+              </p>
+            </div>
+            <div className="flex space-x-2">
+              <img
+                src="/badges/completed-profile-badge.svg"
+                alt="Complete Profile Badge"
+                className="h-8 w-8"
+              />
+              <img
+                src="/badges/video-badge.svg"
+                alt="Video Badge"
+                className="h-8 w-8"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className="border-blue bg-white">
       <CardHeader
@@ -138,32 +169,16 @@ export default function Gamification({
             </div>
           </div>
 
-          {/* Display profile completion badge when all sections are complete */}
-          {isProfileComplete && (
-            <div className="mt-4 flex items-center justify-center border-t pt-3">
-              <div className="flex flex-col items-center">
-                <img
-                  src="/badges/completed-profile-badge.svg"
-                  alt="Completed Profile Badge"
-                  className="h-16 w-16"
-                />
-                <p className="mt-2 text-center text-sm font-medium text-green-600">
-                  Profile Complete Badge Unlocked!
-                </p>
-              </div>
-            </div>
-          )}
-
           {/* Separate Personal Video Feature - show regardless of completion percentage */}
           <div className="mt-4 border-t pt-3">
             <div className="mb-2 flex items-center justify-between">
               <div className="flex items-center">
                 <Star className="mr-2 h-4 w-4 text-purple-500" />
-                <span className="text-sm font-medium">Bonus Feature</span>
+                <span className="text-sm font-medium">Video Badge</span>
               </div>
               {hasPersonalVideo && (
                 <div className="flex items-center">
-                  <span className="mr-1 text-xs text-purple-800">
+                  <span className="mr-1 text-xs text-green-800">
                     Video Badge Unlocked
                   </span>
                   <img
