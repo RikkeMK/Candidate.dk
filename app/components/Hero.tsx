@@ -45,7 +45,7 @@ export default function Hero() {
 
         <div className="space-y-4">
           <Link to={href("/signup")}>
-            <Button size="lg">Sign Up and Discover</Button>
+            <Button size="lg">Sign up and discover</Button>
           </Link>
           <div>
             <Link

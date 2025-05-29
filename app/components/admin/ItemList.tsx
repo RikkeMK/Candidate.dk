@@ -6,11 +6,12 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import DeleteItemForm from "~/components/DeleteItemForm";
+import DeleteItemForm from "~/components/admin/DeleteItemForm";
 import EditItemForm from "~/components/admin/ItemListEditForm";
 import { objectIdToString } from "~/lib/objectId";
 import { useState } from "react";
 import { CustomPagination } from "~/components/Pagination";
+import Paragraph from "../typography/Paragraph";
 
 export default function AdminItemList({
   list,
@@ -44,16 +45,21 @@ export default function AdminItemList({
     <>
       <Table>
         <TableHeader>
-          <TableRow>
-            <TableHead>{title}</TableHead>
+          <TableRow className="flex w-full">
+            <TableHead className="flex-1 py-3 pl-4">{title}</TableHead>
+            <TableHead className="w-24 py-3 text-center">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {paginatedItems.map((item) => (
-            <TableRow key={objectIdToString(item._id)}>
-              <TableCell className="flex flex-row place-content-between">
-                <p>{item.title || item.question}</p>
-                <div className="flex flex-row gap-2">
+            <TableRow key={objectIdToString(item._id)} className="flex w-full">
+              <TableCell className="flex-1 py-3">
+                <Paragraph className="m-0">
+                  {item.title || item.question}
+                </Paragraph>
+              </TableCell>
+              <TableCell className="w-24 py-3 text-right">
+                <div className="flex justify-end gap-2">
                   <EditItemForm
                     itemId={objectIdToString(item._id)}
                     location={location}
