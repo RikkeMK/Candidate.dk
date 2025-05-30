@@ -20,7 +20,7 @@ export default function ChatNotification({
 
   useEffect(() => {
     // Check if user has already seen this notification
-    const hasSeenNotification = localStorage.getItem("chat-notification-seen");
+    const hasSeenNotification = localStorage.getItem(NOTIFICATION_KEY);
 
     // Only show for recruiters (not candidate mode)
     if (!hasSeenNotification && isVisible && !isCandidateMode) {
