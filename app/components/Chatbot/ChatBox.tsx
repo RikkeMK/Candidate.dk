@@ -195,11 +195,12 @@ export default function ChatBox({
   return (
     <div className="">
       {/* Chat Notification */}
-      {!isCandidateMode && !isOpen && (
+      {!isOpen && (
         <ChatNotification
           isVisible={showNotification}
           onDismiss={() => setShowNotification(false)}
           onChatClick={handleNotificationChatClick}
+          isCandidateMode={isCandidateMode}
         />
       )}
 
