@@ -72,7 +72,6 @@ type Candidate = {
   internship?: { searching: boolean };
 };
 
-// FIXED: Removed "error" type since errors are handled separately
 export type ChatMessage = {
   type: "user" | "assistant";
   text: string;
