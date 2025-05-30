@@ -7,12 +7,14 @@ interface ChatNotificationProps {
   isVisible?: boolean;
   onDismiss?: () => void;
   onChatClick?: () => void;
+  isCandidateMode?: boolean;
 }
 
 export default function ChatNotification({
   isVisible = true,
   onDismiss,
   onChatClick,
+  isCandidateMode = false,
 }: ChatNotificationProps) {
   const [isShown, setIsShown] = useState(false);
 
@@ -20,14 +22,15 @@ export default function ChatNotification({
     // Check if user has already seen this notification
     const hasSeenNotification = localStorage.getItem("chat-notification-seen");
 
-    if (!hasSeenNotification && isVisible) {
+    // Only show for recruiters (not candidate mode)
+    if (!hasSeenNotification && isVisible && !isCandidateMode) {
       const timer = setTimeout(() => {
         setIsShown(true);
       }, 2000);
 
       return () => clearTimeout(timer);
     }
-  }, [isVisible]);
+  }, [isVisible, isCandidateMode]);
 
   const handleDismiss = () => {
     setIsShown(false);
@@ -39,6 +42,11 @@ export default function ChatNotification({
     handleDismiss();
     onChatClick?.();
   };
+
+  // Don't render anything in candidate mode
+  if (isCandidateMode) {
+    return null;
+  }
 
   return (
     <AnimatePresence>
