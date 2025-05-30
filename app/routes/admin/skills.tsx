@@ -5,6 +5,7 @@ import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import { toast } from "sonner";
 import Skill from "~/db/models/Skill";
 import { requireAdmin } from "~/services/auth.server";
+import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -35,7 +36,7 @@ export default function AdminSkillsDashboard({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">Skills</h1>
+        <Heading1>Skills</Heading1>
 
         <AdminItemListAddButton
           label="skill"
@@ -44,7 +45,7 @@ export default function AdminSkillsDashboard({
         />
       </div>
 
-      <AdminItemList list={skills} location="skill" title="Skill name" />
+      <AdminItemList list={skills} location="skill" title="Skill title" />
     </div>
   );
 }

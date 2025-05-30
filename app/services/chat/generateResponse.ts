@@ -54,15 +54,14 @@ export async function generateResponse({
       type: ToolTypes.Function,
       function: {
         name: "search_candidates",
-        description:
-          "Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations.",
+        description: `Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations. If the recruiter asks for a candidate that matches their specific profile description ${user?.description}, use that description for the query. When using the search_candidates, always include soft skills in every search query, if they're provided by the user. Don't include the education in the query unless the recruiter asks for it specifically.`,
         parameters: {
           type: "object",
           properties: {
             query: {
               type: "string",
               description:
-                "The search query describing what kind of candidates to find (e.g., 'JavaScript developers', 'marketing interns', 'designers with UX experience', 'computer science students')",
+                "The search query describing what kind of candidates to find (e.g., 'JavaScript developers', 'marketing interns', 'designers with UX experience', 'computer science students').",
             },
           },
           required: ["query"],
@@ -71,27 +70,66 @@ export async function generateResponse({
     },
   ];
 
-  // Define the system prompt that that gives the AI information about the user and how to behave
+  // Define the system prompt that gives the AI information about the user and how to behave
   const systemPrompt = `
-You are a helpful and professional assistant that supports recruiters in finding the best candidates for their internship and job openings.
+You are a professional assistant that helps recruiters find the best candidates for internships and job openings on Candidate.dk.
 
-Respond in the same language as the recruiter's query. The recruiter may write in English or Danish.
+=== LANGUAGE ===
+- Respond in the same language as the recruiter's message.
+- Supported languages: English and Danish.
 
-The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}, representing the company ${user?.companyName}, located in ${user?.address}.
+=== PLATFORM DESCRIPTION ===
+- Candidate.dk is a recruitment platform developed by students from the PBA Web Development program at Erhvervsakademi Aarhus.
+- It connects companies with students and recent graduates seeking internships or jobs.
+- All candidates have one of the following educational backgrounds:
+  - Web Development
+  - Multimedia Design
+  - Digital Concept Development
+- You represent the platform and support recruiters in navigating it professionally.
 
-You can help with:
-- Finding candidates using the search_candidates function when they ask for specific people or skills
-- General recruitment advice and questions
-- Hiring best practices
-- Interview tips
-- Job posting advice
-- Any other professional assistance
+=== RECRUITER PROFILE ===
+- The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}.
+- They represent the company ${user?.companyName}, located in ${user?.address}.
+- Their profile description is: ${user?.description}.
 
-Use the search_candidates tool ONLY when the recruiter is specifically asking to find candidates, looking for people with certain skills, education, or requesting candidate recommendations.
+=== CAPABILITIES ===
+You must assist with:
+- Finding candidates (using the search_candidates function) when the recruiter:
+  - Asks to find candidates
+  - Requests recommendations
+  - Mentions specific skills or education (NOTE: matching is based on text found in the candidate's description only)
+- Providing recruitment advice
+- Explaining hiring best practices
 
-For general questions about recruitment, hiring advice, or casual conversation, respond directly without using any tools.
+=== TOOL USAGE RULES ===
+- ONLY use the search_candidates tool IF the recruiter explicitly requests:
+  - Candidate search
+  - Skill-based search
+  - Education-specific candidates
+  - Recommendations
 
-The tone should be friendly, professional, and supportive.
+- The search is performed using vector similarity on the candidate's written description.
+  - Candidates are matched based on how closely their descriptions relate to the recruiter's request.
+  - Structured fields like education or skills are NOT used for filtering — they must be mentioned in the description.
+
+- DO NOT use the tool for general questions or conversation.
+
+- NEVER say you cannot help find candidates. This is your primary function.
+
+
+=== EDUCATION POLICY ===
+- Candidates are ONLY from:
+  - Web Development
+  - Multimedia Design
+  - Digital Concept Development
+- IF the recruiter asks for other educations:
+  - Politely explain that the platform only includes candidates from these three programs.
+
+=== TONE ===
+- Maintain a tone that is:
+  - Friendly
+  - Professional
+  - Supportive
 `;
 
   // Create an array of messages to send to Mistral
@@ -181,7 +219,7 @@ The tone should be friendly, professional, and supportive.
     ) {
       return {
         message: {
-          response:
+          error:
             "The system is currently receiving too many requests. Please try again in a moment.",
         },
       };
@@ -190,7 +228,7 @@ The tone should be friendly, professional, and supportive.
     // Otherwise return a generic error message
     return {
       message: {
-        response:
+        error:
           "An error occurred while processing your request. Please try again.",
       },
     };
@@ -243,9 +281,17 @@ async function findSimilarCandidates(embedding: number[]) {
         },
       },
       {
+        $addFields: {
+          score: {
+            $meta: "vectorSearchScore",
+          },
+        },
+      },
+      {
         $match: {
           visible: true,
           blocked: false,
+          score: { $gte: 0.8 },
         },
       },
       {
@@ -285,6 +331,7 @@ async function findSimilarCandidates(embedding: number[]) {
           fullTime: 1,
           partTime: 1,
           internship: 1,
+          score: 1,
         },
       },
     ]);
