@@ -15,6 +15,7 @@ import {
   MapPin,
   Briefcase,
   Link2,
+  OctagonAlert,
 } from "lucide-react";
 import {
   Accordion,
@@ -88,24 +89,37 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       candidates: [],
     },
   ]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Update the messages state when the fetcher data changes. Updates the chat
   useEffect(() => {
     if (fetcher.data) {
-      const assistantMessage: ChatMessage = {
-        type: "assistant",
-        text: fetcher.data.message.response,
-        candidates: (fetcher.data.similarCandidates || []).map((candidate) => ({
-          ...candidate,
-          isBookmarked: bookmarkedCandidateIds.includes(
-            objectIdToString(candidate._id),
-          ),
-        })),
-      };
+      // Check if it's an error message
+      if (fetcher.data.message.error) {
+        // Show error separately - NOT in message history
+        setErrorMessage(fetcher.data.message.error);
 
-      setMessages((prevMessages) => [...prevMessages, assistantMessage]);
+        // Remove error after 5 seconds
+        setTimeout(() => {
+          setErrorMessage(null);
+        }, 5000);
+      } else {
+        // Regular assistant message - add to history normally
+        const assistantMessage: ChatMessage = {
+          type: "assistant",
+          text: fetcher.data.message.response,
+          candidates: (fetcher.data.similarCandidates || []).map(
+            (candidate) => ({
+              ...candidate,
+              isBookmarked: bookmarkedCandidateIds.includes(
+                objectIdToString(candidate._id),
+              ),
+            }),
+          ),
+        };
+        setMessages((prevMessages) => [...prevMessages, assistantMessage]);
+      }
     }
-  }, [fetcher.data]); // Note: bookmarkedCandidateIds is intentionally excluded from the dependency array because its state is updated in a separate effect (lines 82–95). Including it here would cause unnecessary re-renders.
+  }, [fetcher.data]);
 
   // Separate effect to update bookmark status in existing messages
   useEffect(() => {
@@ -279,6 +293,14 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 )}
               </div>
             ),
+          )}
+          {errorMessage && (
+            <div className="text-red mb-3 w-10/12 rounded-lg bg-red-400 p-3">
+              <div className="flex items-center gap-2">
+                <OctagonAlert className="h-6 w-6 text-white" />
+                <p className="text-sm text-white">{errorMessage}</p>
+              </div>
+            </div>
           )}
           {fetcher.state === "submitting" && (
             <LoaderCircle className="text-blue h-4 w-4 animate-spin" />
