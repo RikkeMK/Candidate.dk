@@ -21,7 +21,7 @@ import {
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
-
+import { isUserRecentlyJoined } from "~/utils/userUtils";
 import { useEffect, useRef, useState } from "react";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
 import {
