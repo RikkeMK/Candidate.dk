@@ -413,8 +413,8 @@ export function RecruiterPrompts({
 }) {
   const prompts = [
     "Find candidates based on my profile description",
-    "Give me advice on creating effective job postings",
-    "What interview questions should I ask for technical roles?",
+    "Find me a webdeveloper with passion for coding",
+    "What is candidate.dk about?",
   ];
 
   return (
