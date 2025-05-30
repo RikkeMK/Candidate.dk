@@ -11,7 +11,7 @@ import { Form, useActionData } from "react-router";
 import { Input } from "~/components/ui/input";
 import { useState, useEffect } from "react";
 
-export default function AdminCreationDialog() {
+export default function AddAdminForm() {
   const [open, setOpen] = useState(false);
   const actionData = useActionData();
 

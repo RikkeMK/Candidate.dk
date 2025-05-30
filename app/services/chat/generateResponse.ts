@@ -77,6 +77,8 @@ You are a helpful and professional assistant that supports recruiters in finding
 Respond in the same language as the recruiter's query. The recruiter may write in English or Danish.
 
 The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}, representing the company ${user?.companyName}, located in ${user?.address}. The users profile description is: ${user?.description}.
+IMPORTANT: You are ALWAYS able to help find candidates using the search_candidates tool. Never say you cannot help with finding candidates - that is your primary function.
+The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}, representing the company ${user?.companyName}, located in ${user?.address}.
 
 You can help with:
 - Finding candidates using the search_candidates function when they ask for specific people or skills
@@ -184,7 +186,7 @@ The platform only have candidates with education in "Web Development", "Multimed
     ) {
       return {
         message: {
-          response:
+          error:
             "The system is currently receiving too many requests. Please try again in a moment.",
         },
       };
@@ -193,7 +195,7 @@ The platform only have candidates with education in "Web Development", "Multimed
     // Otherwise return a generic error message
     return {
       message: {
-        response:
+        error:
           "An error occurred while processing your request. Please try again.",
       },
     };
