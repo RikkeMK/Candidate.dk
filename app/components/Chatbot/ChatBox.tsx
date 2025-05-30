@@ -10,6 +10,7 @@ import ChatNotification from "./ChatNotification";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
 import { getTheme } from "~/utils/chatThemes";
+import { Input } from "../ui/input";
 
 /*===============================================
 =            ChatBox component            =
@@ -360,71 +361,71 @@ export default function ChatBox({
                   {children}
                 </div>
                 {fetch && action ? (
-                          <fetch.Form
-                  action={action}
-                  method="post"
-                  className="mt-auto"
-                  onSubmit={() => {
-                    setMessages?.((prevMessages: ChatMessage[]) => [
-                      ...prevMessages,
-                      { type: "user", text: inputValue },
-                    ]);
-                  }}
-                >
-                  <input
-                    type="hidden"
-                    name="language"
-                    value={selectedLanguage}
-                  />
-                  {/* Hidden input for message history */}
-                  <input
-                    type="hidden"
-                    name="messagesHistory"
-                    value={JSON.stringify(
-                      messages.map((msg) => ({
-                        type: msg.type,
-                        text: msg.text,
-                      })),
-                    )}
-                  />
-                  <div className="flex w-full items-end gap-2">
-                    <div className="flex-1">
-                      <Textarea
-                        ref={textareaRef}
-                        className="no-scrollbar max-h-[120px] min-h-[40px] resize-none lg:text-base"
-                        style={{
-                          backgroundColor: currentTheme.colors.secondary,
-                          borderColor: currentTheme.colors.border,
-                          color: currentTheme.colors.text,
-                          transition: "height 0.15s ease-out",
-                          wordBreak: "break-word",
-                          overflowWrap: "break-word",
-                          whiteSpace: "pre-wrap",
-                          maxWidth: "100%",
-                        }}
-                        name="message"
-                        placeholder={placeholder}
-                        value={inputValue}
-                        onChange={(e) => {
-                          setInputValue(e.target.value);
-                        }}
-                        onKeyDown={handleTextareaKeyDown}
-                        required
-                        disabled={
-                          fetch?.state === "submitting" ||
-                          fetch?.state === "loading"
-                        }
-                      />
+                  <fetch.Form
+                    action={action}
+                    method="post"
+                    className="mt-auto"
+                    onSubmit={() => {
+                      setMessages?.((prevMessages: ChatMessage[]) => [
+                        ...prevMessages,
+                        { type: "user", text: inputValue },
+                      ]);
+                    }}
+                  >
+                    <input
+                      type="hidden"
+                      name="language"
+                      value={selectedLanguage}
+                    />
+                    {/* Hidden input for message history */}
+                    <input
+                      type="hidden"
+                      name="messagesHistory"
+                      value={JSON.stringify(
+                        messages.map((msg) => ({
+                          type: msg.type,
+                          text: msg.text,
+                        })),
+                      )}
+                    />
+                    <div className="flex w-full items-end gap-2">
+                      <div className="flex-1">
+                        <Textarea
+                          ref={textareaRef}
+                          className="no-scrollbar max-h-[120px] min-h-[40px] resize-none lg:text-base"
+                          style={{
+                            backgroundColor: currentTheme.colors.secondary,
+                            borderColor: currentTheme.colors.border,
+                            color: currentTheme.colors.text,
+                            transition: "height 0.15s ease-out",
+                            wordBreak: "break-word",
+                            overflowWrap: "break-word",
+                            whiteSpace: "pre-wrap",
+                            maxWidth: "100%",
+                          }}
+                          name="message"
+                          placeholder={placeholder}
+                          value={inputValue}
+                          onChange={(e) => {
+                            setInputValue(e.target.value);
+                          }}
+                          onKeyDown={handleTextareaKeyDown}
+                          required
+                          disabled={
+                            fetch?.state === "submitting" ||
+                            fetch?.state === "loading"
+                          }
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="flex cursor-pointer items-center justify-center rounded-full p-2 lg:p-3"
+                        style={{ backgroundColor: currentTheme.colors.accent }}
+                      >
+                        <Send className="h-4 w-4 text-white" />
+                      </button>
                     </div>
-                    <button
-                      type="submit"
-                      className="flex cursor-pointer items-center justify-center rounded-full p-2 lg:p-3"
-                      style={{ backgroundColor: currentTheme.colors.accent }}
-                    >
-                      <Send className="h-4 w-4 text-white" />
-                    </button>
-                  </div>
-                </fetch.Form>
+                  </fetch.Form>
                 ) : (
                   <form
                     className="mt-auto"
