@@ -7,7 +7,6 @@ import ChatBoxIntroView from "./ChatBoxIntroView";
 import ChatBoxSettingsView from "./ChatBoxSettingsView";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
-import { Dialog, DialogContent } from "@radix-ui/react-dialog";
 
 /*===============================================
 =            ChatBox component            =
@@ -39,7 +38,8 @@ export default function ChatBox({
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const fetch = fetcher;
-  const chatContainerRef = useRef<HTMLDivElement>(null); // Reference to the chat container
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     isCandidateMode ? "intro" : "chat",
@@ -102,6 +102,16 @@ export default function ChatBox({
     }
   }, [fetch?.state]);
 
+  // Ensure input is focusable when switching to chat view
+  useEffect(() => {
+    if (currentView === "chat" && inputRef.current) {
+      // Small delay to ensure DOM is ready
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
+    }
+  }, [currentView]);
+
   const handleBackNavigation = () => {
     setCurrentView("intro");
   };
@@ -118,11 +128,18 @@ export default function ChatBox({
   const handleBottomNavClick = (view: "chat" | "settings") =>
     setCurrentView(view);
 
+  // Handle click on the input to ensure it gets focus
+  const handleInputClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    inputRef.current?.focus();
+  };
+
   return (
-    <div className="">
+    <div className="relative">
+      {/* Floating button */}
       {!isOpen && (
         <motion.div
-          className="bg-blue fixed right-6 bottom-6 z-[60] flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
+          className="bg-blue fixed right-6 bottom-6 z-[100] flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
@@ -132,12 +149,15 @@ export default function ChatBox({
         </motion.div>
       )}
 
-      {/* Convert ChatBox content to Dialog */}
-      <Dialog open={isOpen} modal={false}>
-        <DialogContent
-          className="bg-background border-blue/20 fixed right-6 bottom-6 z-[60] mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
-          onPointerDownOutside={(e) => e.preventDefault()}
-          onInteractOutside={(e) => e.preventDefault()}
+      {/* Chat panel - rendered directly without additional dialog wrapper */}
+      {isOpen && (
+        <div
+          className="bg-background border-blue/20 fixed right-6 bottom-6 z-[100] mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="chatbox-title"
+          // Prevent clicks inside the chatbox from bubbling up
+          onClick={(e) => e.stopPropagation()}
         >
           <div className="border-blue/20 flex items-center justify-between border-b pb-2 lg:pb-4">
             {/* Add route context indicator if needed */}
@@ -169,14 +189,20 @@ export default function ChatBox({
                     className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
                   />
                 </div>
-                <h2 className="text-foreground font-medium italic lg:text-lg">
+                <h2
+                  id="chatbox-title"
+                  className="text-foreground font-medium italic lg:text-lg"
+                >
                   {title}
                 </h2>
               </div>
             ) : currentView === "settings" ? (
               <div className="flex flex-1 items-center">
                 <BackButton onClick={handleBackNavigation} />
-                <h2 className="text-foreground flex-grow text-center font-medium lg:text-lg">
+                <h2
+                  id="chatbox-title"
+                  className="text-foreground flex-grow text-center font-medium lg:text-lg"
+                >
                   Settings
                 </h2>
                 <div className="w-6"></div>
@@ -190,15 +216,21 @@ export default function ChatBox({
                     className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
                   />
                 </div>
-                <h2 className="text-foreground font-medium italic lg:text-lg">
+                <h2
+                  id="chatbox-title"
+                  className="text-foreground font-medium italic lg:text-lg"
+                >
                   {title}
                 </h2>
               </div>
             )}
-            <X
-              className="text-foreground hover:text-blue cursor-pointer"
+            <button
               onClick={toggleChat}
-            />
+              className="text-foreground hover:text-blue cursor-pointer"
+              aria-label="Close chat"
+            >
+              <X />
+            </button>
           </div>
 
           {/*===============================================
@@ -246,14 +278,18 @@ export default function ChatBox({
                 <div className="flex w-full items-center gap-2">
                   <div className="flex-1">
                     <Input
+                      ref={inputRef}
                       className="lg:h-10"
                       type="text"
                       name="message"
                       placeholder={contextualPlaceholder}
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
+                      onClick={handleInputClick}
                       required
                       autoComplete="off"
+                      // Ensure this input can receive focus
+                      tabIndex={0}
                     />
                   </div>
                   <button
@@ -272,8 +308,8 @@ export default function ChatBox({
           ===============================================*/}
 
           {currentView === "settings" && <ChatBoxSettingsView />}
-        </DialogContent>
-      </Dialog>
+        </div>
+      )}
     </div>
   );
 }

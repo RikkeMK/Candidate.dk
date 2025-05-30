@@ -1,5 +1,5 @@
 import { useFetcher, Outlet, useLocation, Link } from "react-router";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { LoaderCircle } from "lucide-react";
 import ChatBox from "~/components/Chatbot/ChatBox";
@@ -52,24 +52,22 @@ export default function CandidateProfileLayout() {
     null,
   );
 
-  // Create a dedicated portal container
-  // In your candidateProfileLayout.tsx - simplify the portal container:
+  // Create a dedicated portal container with VERY HIGH z-index
   useEffect(() => {
     const container = document.createElement("div");
     container.id = "chatbox-portal";
     container.setAttribute("data-chatbox-portal", "true");
     container.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 999999;
-    isolation: isolate;
-  `;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999999;
+      isolation: isolate;
+    `;
 
-    // Remove all the event listeners - FocusScope should handle this
     document.body.appendChild(container);
     setPortalContainer(container);
 
@@ -100,7 +98,7 @@ export default function CandidateProfileLayout() {
     <>
       <Outlet />
 
-      {/* Portal ChatBox to dedicated container */}
+      {/* Portal ChatBox to dedicated container with maximum z-index */}
       {portalContainer &&
         createPortal(
           <div style={{ pointerEvents: "auto" }}>

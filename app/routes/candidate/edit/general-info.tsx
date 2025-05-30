@@ -1,13 +1,6 @@
 import { redirect } from "react-router";
 import { useNavigate, Form } from "react-router";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogClose,
-} from "~/components/ui/dialog";
+// Remove Radix Dialog imports since we're using custom dialog
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
@@ -21,7 +14,7 @@ import { objectIdToString } from "~/lib/objectId";
 import type { Route } from "./+types/general-info";
 import SelectComboBox from "~/components/SelectComboBox";
 import { ChatBoxCompatibleDialogContent } from "~/components/ui/chatbox-compatible-dialog";
-// import { FocusScope } from "@radix-ui/react-focus-scope";
+
 export async function loader({ request }: Route.LoaderArgs) {
   try {
     // Get the authenticated user from the session
@@ -102,26 +95,17 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
   // If there's an error, just display it
   if ("error" in loaderData) {
     return (
-      <Dialog
-        open
-        onOpenChange={(open) => {
-          if (!open) navigate(-1);
-        }}
-      >
-        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-red-600">
-              Error loading data
-            </DialogTitle>
-          </DialogHeader>
+      <ChatBoxCompatibleDialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
+        <div className="flex flex-col gap-2 text-center sm:text-left">
+          <h2 className="text-xl font-bold text-red-600">Error loading data</h2>
+        </div>
 
-          <div className="p-4 text-red-600">{loaderData.error}</div>
+        <div className="p-4 text-red-600">{loaderData.error}</div>
 
-          <DialogFooter>
-            <Button onClick={() => navigate(-1)}>Go back</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        <div className="flex justify-start space-x-4 pt-4">
+          <Button onClick={() => navigate(-1)}>Go back</Button>
+        </div>
+      </ChatBoxCompatibleDialogContent>
     );
   }
 
@@ -142,182 +126,169 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
   } = loaderData;
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) navigate(-1);
-      }}
-    >
-      <ChatBoxCompatibleDialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold">
-            Edit general details
-          </DialogTitle>
-        </DialogHeader>
+    <ChatBoxCompatibleDialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
+      <div className="flex flex-col gap-2 text-center sm:text-left">
+        <h2 className="text-xl font-bold">Edit general details</h2>
+      </div>
 
-        <Form method="post" className="space-y-6">
-          {/* All your existing form content stays exactly the same */}
-          <fieldset className="space-y-3">
-            <legend className="mb-2 text-lg font-bold">Personal details</legend>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <Label htmlFor="firstName" className="mb-1 block">
-                  First name
-                </Label>
-                <Input
-                  id="firstName"
-                  name="firstName"
-                  placeholder="First name"
-                  defaultValue={firstName}
-                />
-              </div>
-              <div>
-                <Label htmlFor="lastName" className="mb-1 block">
-                  Last name
-                </Label>
-                <Input
-                  id="lastName"
-                  name="lastName"
-                  placeholder="Last name"
-                  defaultValue={lastName}
-                />
-              </div>
+      <Form method="post" className="space-y-6">
+        {/* All your existing form content stays exactly the same */}
+        <fieldset className="space-y-3">
+          <legend className="mb-2 text-lg font-bold">Personal details</legend>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <Label htmlFor="firstName" className="mb-1 block">
+                First name
+              </Label>
+              <Input
+                id="firstName"
+                name="firstName"
+                placeholder="First name"
+                defaultValue={firstName}
+              />
             </div>
-          </fieldset>
+            <div>
+              <Label htmlFor="lastName" className="mb-1 block">
+                Last name
+              </Label>
+              <Input
+                id="lastName"
+                name="lastName"
+                placeholder="Last name"
+                defaultValue={lastName}
+              />
+            </div>
+          </div>
+        </fieldset>
 
-          <fieldset className="space-y-3">
-            <legend className="mb-2 text-lg font-bold">Age</legend>
-            <Input
-              id="age"
-              name="age"
-              type="number"
-              min="0"
-              max="120"
-              placeholder="Age"
-              className="w-24"
-              defaultValue={age ?? undefined}
+        <fieldset className="space-y-3">
+          <legend className="mb-2 text-lg font-bold">Age</legend>
+          <Input
+            id="age"
+            name="age"
+            type="number"
+            min="0"
+            max="120"
+            placeholder="Age"
+            className="w-24"
+            defaultValue={age ?? undefined}
+          />
+        </fieldset>
+
+        <fieldset className="space-y-3">
+          <legend className="mb-2 text-lg font-bold">Location</legend>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <Label htmlFor="city" className="mb-1 block">
+                City
+              </Label>
+              <Input
+                id="city"
+                name="city"
+                placeholder="City"
+                defaultValue={city}
+              />
+            </div>
+            <div>
+              <Label htmlFor="postalCode" className="mb-1 block">
+                Postal code
+              </Label>
+              <Input
+                id="postalCode"
+                name="postalCode"
+                placeholder="Postal code"
+                defaultValue={postalCode}
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-3">
+          <legend className="mb-2 text-lg font-bold">Language</legend>
+          <div className="flex flex-col gap-2">
+            <SelectComboBox
+              items={languages}
+              placeholder="Select languages..."
+              name="languages"
+              label="Languages"
+              emptyText="No languages found"
+              defaultSelected={selectedLanguages}
+              badgeVariant="secondary"
+              maxItems={5}
             />
-          </fieldset>
+          </div>
+        </fieldset>
 
-          <fieldset className="space-y-3">
-            <legend className="mb-2 text-lg font-bold">Location</legend>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <Label htmlFor="city" className="mb-1 block">
-                  City
-                </Label>
-                <Input
-                  id="city"
-                  name="city"
-                  placeholder="City"
-                  defaultValue={city}
+        <fieldset className="space-y-3">
+          <legend className="mb-2 text-lg font-bold">Current education</legend>
+          <div className="space-y-2">
+            {educations.map((education) => (
+              <div key={education.id} className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  id={`education-${education.id}`}
+                  name="educationId"
+                  value={education.id}
+                  className="mr-1 accent-black"
+                  defaultChecked={educationId === education.id}
                 />
+                <label htmlFor={`education-${education.id}`}>
+                  {education.title}
+                </label>
               </div>
-              <div>
-                <Label htmlFor="postalCode" className="mb-1 block">
-                  Postal code
-                </Label>
-                <Input
-                  id="postalCode"
-                  name="postalCode"
-                  placeholder="Postal code"
-                  defaultValue={postalCode}
-                />
-              </div>
-            </div>
-          </fieldset>
+            ))}
+          </div>
+        </fieldset>
 
-          <fieldset className="space-y-3">
-            <legend className="mb-2 text-lg font-bold">Language</legend>
-            <div className="flex flex-col gap-2">
-              <SelectComboBox
-                items={languages}
-                placeholder="Select languages..."
-                name="languages"
-                label="Languages"
-                emptyText="No languages found"
-                defaultSelected={selectedLanguages}
-                badgeVariant="secondary"
-                maxItems={5}
-              />
-            </div>
-          </fieldset>
+        <fieldset className="space-y-3">
+          <legend className="mb-2 text-lg font-bold">Links</legend>
+          <div>
+            <Label htmlFor="portfolioLink" className="mb-1 block">
+              Portfolio
+            </Label>
+            <Input
+              id="portfolioLink"
+              name="portfolioLink"
+              placeholder="Portfolio URL"
+              defaultValue={portfolioLink}
+            />
+          </div>
+          <div>
+            <Label htmlFor="contactEmail" className="mb-1 block">
+              Contact Email
+            </Label>
+            <Input
+              id="contactEmail"
+              name="contactEmail"
+              placeholder="Contact Email"
+              defaultValue={contactEmail}
+            />
+          </div>
 
-          <fieldset className="space-y-3">
-            <legend className="mb-2 text-lg font-bold">
-              Current education
-            </legend>
-            <div className="space-y-2">
-              {educations.map((education) => (
-                <div key={education.id} className="flex items-center space-x-2">
-                  <input
-                    type="radio"
-                    id={`education-${education.id}`}
-                    name="educationId"
-                    value={education.id}
-                    className="mr-1 accent-black"
-                    defaultChecked={educationId === education.id}
-                  />
-                  <label htmlFor={`education-${education.id}`}>
-                    {education.title}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </fieldset>
+          <div className="mt-4">
+            <Label htmlFor="externalLinks" className="mb-1 block">
+              Additional links
+            </Label>
+            <p className="mb-1 text-xs text-gray-500">One link per line</p>
+            <Textarea
+              id="externalLinks"
+              name="externalLinks"
+              placeholder="Example: https://www.linkedin.com/in/username/"
+              rows={4}
+              className="min-h-[100px]"
+              defaultValue={externalLinks.join("\n")}
+            />
+          </div>
+        </fieldset>
 
-          <fieldset className="space-y-3">
-            <legend className="mb-2 text-lg font-bold">Links</legend>
-            <div>
-              <Label htmlFor="portfolioLink" className="mb-1 block">
-                Portfolio
-              </Label>
-              <Input
-                id="portfolioLink"
-                name="portfolioLink"
-                placeholder="Portfolio URL"
-                defaultValue={portfolioLink}
-              />
-            </div>
-            <div>
-              <Label htmlFor="contactEmail" className="mb-1 block">
-                Contact Email
-              </Label>
-              <Input
-                id="contactEmail"
-                name="contactEmail"
-                placeholder="Contact Email"
-                defaultValue={contactEmail}
-              />
-            </div>
-
-            <div className="mt-4">
-              <Label htmlFor="externalLinks" className="mb-1 block">
-                Additional links
-              </Label>
-              <p className="mb-1 text-xs text-gray-500">One link per line</p>
-              <Textarea
-                id="externalLinks"
-                name="externalLinks"
-                placeholder="Example: https://www.linkedin.com/in/username/"
-                rows={4}
-                className="min-h-[100px]"
-                defaultValue={externalLinks.join("\n")}
-              />
-            </div>
-          </fieldset>
-
-          <DialogFooter className="flex justify-start space-x-4 pt-4">
-            <Button type="submit">Save</Button>
-            <DialogClose asChild>
-              <Button variant="outline" type="button">
-                Cancel
-              </Button>
-            </DialogClose>
-          </DialogFooter>
-        </Form>
-      </ChatBoxCompatibleDialogContent>
-    </Dialog>
+        <div className="flex justify-start space-x-4 pt-4">
+          <Button type="submit">Save</Button>
+          <Button variant="outline" type="button" onClick={() => navigate(-1)}>
+            Cancel
+          </Button>
+        </div>
+      </Form>
+    </ChatBoxCompatibleDialogContent>
   );
 }
 
