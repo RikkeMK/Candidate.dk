@@ -62,6 +62,7 @@ export default function ChatNotification({
             {/* Close button */}
             <button
               onClick={handleDismiss}
+              aria-label="Dismiss notification"
               className="absolute top-2 right-2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
             >
               <X className="h-4 w-4" />
