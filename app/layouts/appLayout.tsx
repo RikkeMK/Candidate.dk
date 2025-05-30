@@ -7,7 +7,7 @@ import Recruiter from "~/db/models/Recruiter";
 import Footer from "~/components/Footer";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import { objectIdToString } from "~/lib/objectId";
-
+import Markdown from "react-markdown";
 import {
   LoaderCircle,
   User as UserIcon,
@@ -79,16 +79,10 @@ export type ChatMessage = {
 };
 
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
-  const user = loaderData?.user;
+  const { user } = loaderData || {};
   const bookmarkedCandidateIds = loaderData?.bookmarkedCandidateIds || [];
   const fetcher = useFetcher();
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      type: "assistant",
-      text: `👋 Hello ${user?.firstName ?? "there"}! I'm your recruitment assistant. How can I help you find candidates today?`,
-      candidates: [],
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -108,7 +102,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           type: "assistant",
           text: fetcher.data.message.response,
           candidates: (fetcher.data.similarCandidates || []).map(
-            (candidate) => ({
+            (candidate: Candidate) => ({
               ...candidate,
               isBookmarked: bookmarkedCandidateIds.includes(
                 objectIdToString(candidate._id),
@@ -126,7 +120,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
     setMessages((prevMessages) =>
       prevMessages.map((message) => ({
         ...message,
-        candidates: message.candidates?.map((candidate) => ({
+        candidates: message.candidates?.map((candidate: Candidate) => ({
           ...candidate,
           isBookmarked: bookmarkedCandidateIds.includes(
             objectIdToString(candidate._id),
@@ -153,6 +147,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           fetcher={fetcher}
           setMessages={setMessages}
           messages={messages}
+          user={user}
         >
           {messages.map((message, index) =>
             message.type === "user" ? (
@@ -169,7 +164,9 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 key={index}
                 className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3"
               >
-                <p className="text-sm">{message.text}</p>
+                <p className="text-sm">
+                  <Markdown>{message.text}</Markdown>
+                </p>
 
                 {message.candidates && message.candidates.length > 0 && (
                   <Accordion type="single" collapsible className="mt-2 w-full">
