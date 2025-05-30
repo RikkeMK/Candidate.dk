@@ -349,7 +349,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <DialogTitle>🎥 Add a personal video to your profile!</DialogTitle>
             <DialogDescription>
               <div style={{ marginTop: 8 }}>
-                Stand out to recruiters by uploading a short introduction video
+                Stand out to recruiters by uploading a short video
+                <br />
                 and receive the video badge.
               </div>
             </DialogDescription>
