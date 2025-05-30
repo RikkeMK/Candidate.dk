@@ -3,19 +3,20 @@ import { motion, AnimatePresence } from "motion/react";
 import { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 
-interface ChatNotificationProps {
-  isVisible?: boolean;
-  onDismiss?: () => void;
-  onChatClick?: () => void;
-  isCandidateMode?: boolean;
-}
+const NOTIFICATION_KEY = "chat-notification-seen";
+const NOTIFICATION_DELAY_MS = 1000;
 
 export default function ChatNotification({
   isVisible = true,
   onDismiss,
   onChatClick,
   isCandidateMode = false,
-}: ChatNotificationProps) {
+}: {
+  isVisible?: boolean;
+  onDismiss?: () => void;
+  onChatClick?: () => void;
+  isCandidateMode?: boolean;
+}) {
   const [isShown, setIsShown] = useState(false);
 
   useEffect(() => {
