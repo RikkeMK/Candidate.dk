@@ -6,6 +6,7 @@ import { ScrollArea } from "../ui/scroll-area";
 import BackButton from "./BackButton";
 import ChatBoxIntroView from "./ChatBoxIntroView";
 import ChatBoxSettingsView from "./ChatBoxSettingsView";
+import ChatNotification from "./ChatNotification";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
 import { getTheme } from "~/utils/chatThemes";
@@ -60,6 +61,7 @@ export default function ChatBox({
   const fetch = fetcher;
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [showNotification, setShowNotification] = useState(true);
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     isCandidateMode ? "intro" : "chat",
@@ -128,6 +130,17 @@ export default function ChatBox({
       } else {
         setCurrentView("chat");
       }
+      // Hide notification when chat is opened
+      setShowNotification(false);
+    }
+  };
+
+  const handleNotificationChatClick = () => {
+    setIsOpen(true);
+    if (isCandidateMode) {
+      setCurrentView("intro");
+    } else {
+      setCurrentView("chat");
     }
   };
 
@@ -181,6 +194,15 @@ export default function ChatBox({
 
   return (
     <div className="">
+      {/* Chat Notification */}
+      {!isCandidateMode && !isOpen && (
+        <ChatNotification
+          isVisible={showNotification}
+          onDismiss={() => setShowNotification(false)}
+          onChatClick={handleNotificationChatClick}
+        />
+      )}
+
       {!isOpen && (
         <motion.div
           className="fixed right-6 bottom-6 z-[var(--z-chat-icon)] flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
