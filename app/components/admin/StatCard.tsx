@@ -20,7 +20,7 @@ export function StatCard({
   return (
     <Card className={cn("gap-1", className)}>
       <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle className="text-sm font-medium md:text-base">
+        <CardTitle className="text-sm font-medium md:text-lg">
           {title}
         </CardTitle>
         {icon && <div className="text-muted-foreground h-4 w-4">{icon}</div>}
