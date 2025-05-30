@@ -27,26 +27,20 @@ export async function loader({ request }: Route.LoaderArgs) {
   const fromParam = url.searchParams.get("from");
   const toParam = url.searchParams.get("to");
 
-  // Create MongoDB date filter if date parameters exist
-  let dateFilter = {};
-
-  if (fromParam || toParam) {
-    dateFilter = {};
-
-    // Add start date to filter if provided
-    if (fromParam) {
-      const fromDate = new Date(fromParam);
-      fromDate.setHours(0, 0, 0, 0); // Start of day
-      dateFilter = { ...dateFilter, $gte: fromDate };
-    }
-
-    // Add end date to filter if provided
-    if (toParam) {
-      const toDate = new Date(toParam);
-      toDate.setHours(23, 59, 59, 999); // End of day
-      dateFilter = { ...dateFilter, $lte: toDate };
-    }
+  // Convert to Date objects if present
+  const fromDate = fromParam ? new Date(fromParam) : null;
+  const toDate = toParam ? new Date(toParam) : null;
+  if (fromDate) {
+    fromDate.setHours(0, 0, 0, 0); // Start of day
   }
+  if (toDate) {
+    toDate.setHours(23, 59, 59, 999); // End of day
+  }
+  // Create MongoDB date filter object
+  const dateFilter = {
+    ...(fromDate && { $gte: fromDate }),
+    ...(toDate && { $lte: toDate }),
+  };
 
   // Fetch candidate statistics
   const totalCandidates = await Candidate.countDocuments();
