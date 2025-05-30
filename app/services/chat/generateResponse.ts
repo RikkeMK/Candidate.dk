@@ -141,8 +141,6 @@ The platform only have candidates with education in "Web Development", "Multimed
         : toolCall.function.arguments, // Use directly if it's already an object
     );
 
-    console.log(functionParams.query);
-
     // Find similar candidates based on the search query from the tool call using the searchCandidates function
     const similarCandidates = await searchCandidates(functionParams.query);
 
