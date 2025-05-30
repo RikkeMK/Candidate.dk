@@ -1,4 +1,4 @@
-import { useFetcher, Link, Outlet, redirect } from "react-router";
+import { Outlet, redirect } from "react-router";
 import { useState, useEffect, useRef } from "react";
 import { LoaderCircle } from "lucide-react";
 import ChatBox from "~/components/Chatbot/ChatBox";
