@@ -15,6 +15,7 @@ import {
   MapPin,
   Briefcase,
   Link2,
+  OctagonAlert,
 } from "lucide-react";
 import {
   Accordion,
@@ -295,11 +296,11 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
               </div>
             ),
           )}
-            {errorMessage && (
-            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3">
+          {errorMessage && (
+            <div className="bg-red-400 mb-3 w-10/12 rounded-lg p-3 text-red">
               <div className="flex items-center gap-2">
-                <div className="h-2 w-2 rounded-full bg-red-500"></div>
-                <p className="text-sm text-red-700">{errorMessage}</p>
+                <OctagonAlert className="text-white h-6 w-6" />
+                <p className="text-sm text-white">{errorMessage}</p>
               </div>
             </div>
           )}
