@@ -1,13 +1,13 @@
 import { Send, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import { ScrollArea } from "../ui/scroll-area";
 import BackButton from "./BackButton";
 import ChatBoxIntroView from "./ChatBoxIntroView";
 import ChatBoxSettingsView from "./ChatBoxSettingsView";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
-import type { LanguageType } from "~/db/models/Language";
 import { getTheme } from "~/utils/chatThemes";
 
 /*===============================================
@@ -18,6 +18,12 @@ import { getTheme } from "~/utils/chatThemes";
 type FlexibleLanguage = {
   _id: any;
   title: string;
+};
+
+type ChatBoxUser = {
+  _id: any;
+  firstName: string;
+  lastName: string;
 };
 
 /*===============================================
@@ -35,6 +41,7 @@ export default function ChatBox({
   setMessages,
   allLanguages = [],
   messages = [],
+  user,
 }: {
   title?: string;
   avatar?: string;
@@ -46,11 +53,13 @@ export default function ChatBox({
   setMessages?: Function;
   allLanguages?: FlexibleLanguage[];
   messages?: ChatMessage[];
+  user?: ChatBoxUser;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const fetch = fetcher;
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     isCandidateMode ? "intro" : "chat",
@@ -156,6 +165,19 @@ export default function ChatBox({
   };
   const handleBottomNavClick = (view: "chat" | "settings") =>
     setCurrentView(view);
+
+  const handleTextareaKeyDown = (
+    e: React.KeyboardEvent<HTMLTextAreaElement>,
+  ) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      // Submit the form
+      const form = e.currentTarget.closest("form") as HTMLFormElement;
+      if (form) {
+        form.requestSubmit();
+      }
+    }
+  };
 
   return (
     <div className="">
@@ -308,6 +330,14 @@ export default function ChatBox({
                   ref={chatContainerRef}
                   className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
                 >
+                  {!isCandidateMode && (
+                    <RecruiterPrompts
+                      user={user}
+                      onPromptClick={(prompt) => {
+                        setInputValue(prompt);
+                      }}
+                    />
+                  )}
                   {children}
                 </div>
 
@@ -338,27 +368,38 @@ export default function ChatBox({
                       })),
                     )}
                   />
-                  <div className="flex w-full items-center gap-2">
+                  <div className="flex w-full items-end gap-2">
                     <div className="flex-1">
-                      <Input
-                        className="lg:h-10"
+                      <Textarea
+                        ref={textareaRef}
+                        className="no-scrollbar max-h-[120px] min-h-[40px] resize-none lg:text-base"
                         style={{
                           backgroundColor: currentTheme.colors.secondary,
                           borderColor: currentTheme.colors.border,
                           color: currentTheme.colors.text,
+                          transition: "height 0.15s ease-out",
+                          wordBreak: "break-word",
+                          overflowWrap: "break-word",
+                          whiteSpace: "pre-wrap",
+                          maxWidth: "100%",
                         }}
-                        type="text"
                         name="message"
                         placeholder={placeholder}
                         value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
+                        onChange={(e) => {
+                          setInputValue(e.target.value);
+                        }}
+                        onKeyDown={handleTextareaKeyDown}
                         required
-                        autoComplete="off"
+                        disabled={
+                          fetch?.state === "submitting" ||
+                          fetch?.state === "loading"
+                        }
                       />
                     </div>
                     <button
                       type="submit"
-                      className="flex items-center justify-center rounded-full p-2 lg:p-3"
+                      className="flex cursor-pointer items-center justify-center rounded-full p-2 lg:p-3"
                       style={{ backgroundColor: currentTheme.colors.accent }}
                     >
                       <Send className="h-4 w-4 text-white" />
@@ -384,6 +425,36 @@ export default function ChatBox({
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+export function RecruiterPrompts({
+  onPromptClick,
+  user,
+}: {
+  onPromptClick: (prompt: string) => void;
+  user?: ChatBoxUser;
+}) {
+  const prompts = [
+    "Find candidates based on my profile description",
+    "Find me a webdeveloper with passion for coding",
+    "What is candidate.dk about?",
+  ];
+
+  return (
+    <div className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3 text-sm">
+      <p className="mb-2">{`👋 Hello ${user?.firstName ?? "there"}! I'm your recruitment assistant. How can I help you find candidates today?`}</p>
+      <p className="mb-2">Try one of these prompts to get started:</p>
+      {prompts.map((prompt, index) => (
+        <button
+          key={index}
+          className="border-blue/20 mb-2 w-full cursor-pointer rounded border bg-white p-2 text-left text-sm"
+          onClick={() => onPromptClick(prompt)}
+        >
+          {prompt}
+        </button>
+      ))}
     </div>
   );
 }

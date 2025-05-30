@@ -54,15 +54,14 @@ export async function generateResponse({
       type: ToolTypes.Function,
       function: {
         name: "search_candidates",
-        description:
-          "Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations.",
+        description: `Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations. If the recruiter asks for a candidate that matches their specific profile description ${user?.description}, use that description for the query. When using the search_candidates, always include soft skills in every search query, if they're provided by the user. Don't include the education in the query unless the recruiter asks for it specifically.`,
         parameters: {
           type: "object",
           properties: {
             query: {
               type: "string",
               description:
-                "The search query describing what kind of candidates to find (e.g., 'JavaScript developers', 'marketing interns', 'designers with UX experience', 'computer science students')",
+                "The search query describing what kind of candidates to find (e.g., 'JavaScript developers', 'marketing interns', 'designers with UX experience', 'computer science students').",
             },
           },
           required: ["query"],
@@ -77,7 +76,10 @@ You are a helpful and professional assistant that supports recruiters in finding
 
 Respond in the same language as the recruiter's query. The recruiter may write in English or Danish.
 
-The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}, representing the company ${user?.companyName}, located in ${user?.address}.
+IMPORTANT: You are ALWAYS able to help find candidates using the search_candidates tool. Never say you cannot help with finding candidates - that is your primary function.
+The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}, representing the company ${user?.companyName}, located in ${user?.address}. The users profile description is: ${user?.description}.
+
+IMPORTANT: The Candidate.dk platform was developed by students from the PBA Web Development program at Erhvervsakademi Aarhus. It serves as a bridge between companies and digitally native students or recent graduates looking for internships or jobs. The platform features candidates with backgrounds in Web Development, Multimedia Design, and Digital Concept Development. All profiles are curated to highlight each candidate's strengths and education, making it easier for recruiters to find the right match. The assistant represents this platform and is here to ensure a smooth and professional experience for all company users.
 
 You can help with:
 - Finding candidates using the search_candidates function when they ask for specific people or skills
@@ -92,6 +94,8 @@ Use the search_candidates tool ONLY when the recruiter is specifically asking to
 For general questions about recruitment, hiring advice, or casual conversation, respond directly without using any tools.
 
 The tone should be friendly, professional, and supportive.
+
+The platform only have candidates with education in "Web Development", "Multimedia Design", or "Digital Concept Development". If the recruiter asks for a candidate with a different education, politely inform them that only candidates from these three educations are available.
 `;
 
   // Create an array of messages to send to Mistral
@@ -181,7 +185,7 @@ The tone should be friendly, professional, and supportive.
     ) {
       return {
         message: {
-          response:
+          error:
             "The system is currently receiving too many requests. Please try again in a moment.",
         },
       };
@@ -190,7 +194,7 @@ The tone should be friendly, professional, and supportive.
     // Otherwise return a generic error message
     return {
       message: {
-        response:
+        error:
           "An error occurred while processing your request. Please try again.",
       },
     };
