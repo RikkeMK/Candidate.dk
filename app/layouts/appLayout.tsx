@@ -98,23 +98,24 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       if (fetcher.data.message.error) {
         // Show error separately - NOT in message history
         setErrorMessage(fetcher.data.message.error);
-        
+
         // Remove error after 5 seconds
         setTimeout(() => {
           setErrorMessage(null);
         }, 5000);
-        
       } else {
         // Regular assistant message - add to history normally
         const assistantMessage: ChatMessage = {
           type: "assistant",
           text: fetcher.data.message.response,
-          candidates: (fetcher.data.similarCandidates || []).map((candidate) => ({
-            ...candidate,
-            isBookmarked: bookmarkedCandidateIds.includes(
-              objectIdToString(candidate._id),
-            ),
-          })),
+          candidates: (fetcher.data.similarCandidates || []).map(
+            (candidate) => ({
+              ...candidate,
+              isBookmarked: bookmarkedCandidateIds.includes(
+                objectIdToString(candidate._id),
+              ),
+            }),
+          ),
         };
         setMessages((prevMessages) => [...prevMessages, assistantMessage]);
       }
@@ -154,7 +155,6 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           setMessages={setMessages}
           messages={messages}
         >
-        
           {messages.map((message, index) =>
             message.type === "user" ? (
               <div
@@ -166,7 +166,6 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 </div>
               </div>
             ) : (
-             
               <div
                 key={index}
                 className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3"
@@ -297,9 +296,9 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
             ),
           )}
           {errorMessage && (
-            <div className="bg-red-400 mb-3 w-10/12 rounded-lg p-3 text-red">
+            <div className="text-red mb-3 w-10/12 rounded-lg bg-red-400 p-3">
               <div className="flex items-center gap-2">
-                <OctagonAlert className="text-white h-6 w-6" />
+                <OctagonAlert className="h-6 w-6 text-white" />
                 <p className="text-sm text-white">{errorMessage}</p>
               </div>
             </div>

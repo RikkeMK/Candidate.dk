@@ -179,10 +179,11 @@ The tone should be friendly, professional, and supportive.
       error.statusCode === 429
     ) {
       return {
-  message: {
-    error: "The system is currently receiving too many requests. Please try again in a moment.",
-  },
-};
+        message: {
+          error:
+            "The system is currently receiving too many requests. Please try again in a moment.",
+        },
+      };
     }
 
     // Otherwise return a generic error message
