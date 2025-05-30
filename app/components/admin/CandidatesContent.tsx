@@ -34,7 +34,7 @@ export function CandidatesContent({
   return (
     <>
       <Heading2 className="mb-4 font-bold">Candidate details</Heading2>
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
+      <div className="mb-6 grid gap-4 md:grid-cols-4">
         <StatCard
           title="Searching for internships"
           value={internshipCandidates}
@@ -51,7 +51,7 @@ export function CandidatesContent({
           icon={<BriefcaseIcon className="h-4 w-4" />}
         />
       </div>
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
+      <div className="mb-6 grid gap-4 md:grid-cols-4">
         {educationStats.map((education) => (
           <StatCard
             key={education._id}
@@ -61,13 +61,13 @@ export function CandidatesContent({
           />
         ))}
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-4">
         <BarChartHzCom
           data={reasonStats}
           config={chartConfig}
           xKey="reason"
           yKey="count"
-          title="Internship Sources"
+          title="Internship sources"
           description="How candidates found their internships"
         />
       </div>

@@ -24,6 +24,16 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const reasonStats = await ProfileHideReasonLog.aggregate([
     {
+      $match: {
+        reason: {
+          $in: [
+            "found internship/job through candidate",
+            "found internship/job elsewhere",
+          ],
+        },
+      },
+    },
+    {
       $group: {
         _id: "$reason",
         count: { $sum: 1 },
@@ -44,11 +54,6 @@ export async function loader({ request }: Route.LoaderArgs) {
               {
                 case: { $eq: ["$_id", "found internship/job elsewhere"] },
                 then: "Elsewhere",
-              },
-              { case: { $eq: ["$_id", "other"] }, then: "Other" },
-              {
-                case: { $eq: ["$_id", "to update my information"] },
-                then: "Info update",
               },
             ],
             default: "$_id",
