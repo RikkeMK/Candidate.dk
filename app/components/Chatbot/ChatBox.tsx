@@ -197,7 +197,7 @@ export default function ChatBox({
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="fixed right-6 bottom-6 z-20 mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
+            className="fixed right-6 bottom-6 z-100 mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
             style={{
               backgroundColor: currentTheme.colors.primary,
               borderColor: currentTheme.colors.border,
