@@ -326,18 +326,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [welcomeDialogOpen, setWelcomeDialogOpen] = useState(false);
   const [videoDialogOpen, setVideoDialogOpen] = useState(false);
 
-  const dialogShownRef = useRef(false);
-  const videoDialogShownRef = useRef(false);
-
   // Show welcome dialog on sign in
   useEffect(() => {
+    const welcomeShown = sessionStorage.getItem("welcomeDialogShown");
     if (
       signedIn &&
       currentUser?.role === "candidate" &&
-      !dialogShownRef.current
+      !welcomeShown &&
+      completionPercentage < 100
     ) {
       setWelcomeDialogOpen(true);
-      dialogShownRef.current = true;
+      sessionStorage.setItem("welcomeDialogShown", "true");
 
       const params = new URLSearchParams(searchParams);
       params.delete("signedIn");
@@ -351,14 +350,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   // Show video dialog if missing personal video
   useEffect(() => {
+    const videoShown = sessionStorage.getItem("videoDialogShown");
     if (
       currentUser?.role === "candidate" &&
       !hasPersonalVideo &&
-      !videoDialogShownRef.current &&
+      !videoShown &&
       !searchParams.has("signedIn")
     ) {
       setVideoDialogOpen(true);
-      videoDialogShownRef.current = true;
+      sessionStorage.setItem("videoDialogShown", "true");
     }
   }, [currentUser, hasPersonalVideo, searchParams]);
 
