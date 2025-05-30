@@ -26,7 +26,7 @@ export default function ChatNotification({
     if (!hasSeenNotification && isVisible && !isCandidateMode) {
       const timer = setTimeout(() => {
         setIsShown(true);
-      }, 2000);
+      }, NOTIFICATION_DELAY_MS);
 
       return () => clearTimeout(timer);
     }
