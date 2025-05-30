@@ -230,7 +230,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     fullTimeCandidates,
     totalCompanies,
     contactedEducations,
-    contactRateByCompletionLevel, // Updated name here
+    contactRateByCompletionLevel,
   } = loaderData;
 
   return (
@@ -265,8 +265,6 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             publicCandidates={publicCandidates}
             privateCandidates={privateCandidates}
             totalCompanies={totalCompanies}
-            contactedEducations={contactedEducations}
-            contactRateByCompletionLevel={contactRateByCompletionLevel}
           />
         </TabsContent>
 
@@ -276,6 +274,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             partTimeCandidates={partTimeCandidates}
             fullTimeCandidates={fullTimeCandidates}
             educationStats={educationStats}
+            contactedEducations={contactedEducations}
+            contactRateByCompletionLevel={contactRateByCompletionLevel}
           />
         </TabsContent>
 
