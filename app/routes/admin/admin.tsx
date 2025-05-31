@@ -173,16 +173,16 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       </Paragraph>
 
       <Tabs defaultValue="overview" className="w-full">
-        <div className="mb-4 flex flex-row items-end justify-between">
-          <div className="w-1/2">
+        <div className="mb-4 flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
+          <div className="w-full md:w-1/2">
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="overview" className="text-md">
+              <TabsTrigger value="overview" className="text-base md:text-lg">
                 Overview
               </TabsTrigger>
-              <TabsTrigger value="candidates" className="text-md">
+              <TabsTrigger value="candidates" className="text-base md:text-lg">
                 Candidates
               </TabsTrigger>
-              <TabsTrigger value="recruiters" className="text-md">
+              <TabsTrigger value="recruiters" className="text-base md:text-lg">
                 Recruiters
               </TabsTrigger>
             </TabsList>
@@ -196,7 +196,6 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             publicCandidates={publicCandidates}
             privateCandidates={privateCandidates}
             totalCompanies={totalCompanies}
-            contactedEducations={contactedEducations}
           />
         </TabsContent>
 
@@ -206,6 +205,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             partTimeCandidates={partTimeCandidates}
             fullTimeCandidates={fullTimeCandidates}
             educationStats={educationStats}
+            contactedEducations={contactedEducations}
           />
         </TabsContent>
 
