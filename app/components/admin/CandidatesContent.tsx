@@ -25,7 +25,6 @@ export function CandidatesContent({
   educationStats,
   contactedEducations,
 }: CandidatesContentProps) {
-
   const chartConfig = {
     count: { label: "Contacted count", color: "#242887" },
   };
