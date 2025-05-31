@@ -11,6 +11,7 @@ import { OverviewContent } from "~/components/admin/OverviewContent";
 import { CandidatesContent } from "~/components/admin/CandidatesContent";
 import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/typography/Paragraph";
+import { createDateFilter } from "../../utils/admin/createDateFilter";
 
 export function meta({}: MetaArgs) {
   return [
@@ -22,25 +23,7 @@ export function meta({}: MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 
-  // Get date range parameters from URL
-  const url = new URL(request.url);
-  const fromParam = url.searchParams.get("from");
-  const toParam = url.searchParams.get("to");
-
-  // Convert to Date objects if present
-  const fromDate = fromParam ? new Date(fromParam) : null;
-  const toDate = toParam ? new Date(toParam) : null;
-  if (fromDate) {
-    fromDate.setHours(0, 0, 0, 0); // Start of day
-  }
-  if (toDate) {
-    toDate.setHours(23, 59, 59, 999); // End of day
-  }
-  // Create MongoDB date filter object
-  const dateFilter = {
-    ...(fromDate && { $gte: fromDate }),
-    ...(toDate && { $lte: toDate }),
-  };
+  const dateFilter = createDateFilter(request);
 
   // Fetch candidate statistics
   const totalCandidates = await Candidate.countDocuments();
@@ -101,7 +84,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     };
 
     // Add date range to our filters if dates were selected
-    if (fromParam || toParam) {
+    if (Object.keys(dateFilter).length > 0) {
       contactFilters.createdAt = dateFilter;
     }
 
@@ -242,16 +225,16 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       </Paragraph>
 
       <Tabs defaultValue="overview" className="w-full">
-        <div className="mb-4 flex flex-row items-end justify-between">
-          <div className="w-1/2">
+        <div className="mb-4 flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
+          <div className="w-full md:w-1/2">
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="overview" className="text-md">
+              <TabsTrigger value="overview" className="text-base md:text-lg">
                 Overview
               </TabsTrigger>
-              <TabsTrigger value="candidates" className="text-md">
+              <TabsTrigger value="candidates" className="text-base md:text-lg">
                 Candidates
               </TabsTrigger>
-              <TabsTrigger value="recruiters" className="text-md">
+              <TabsTrigger value="recruiters" className="text-base md:text-lg">
                 Recruiters
               </TabsTrigger>
             </TabsList>
