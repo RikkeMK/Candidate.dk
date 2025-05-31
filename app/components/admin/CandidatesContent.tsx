@@ -2,10 +2,7 @@ import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
 import { ContactedEducationsChart } from "../ui/charts/contacted-educations";
-import { useSearchParams } from "react-router";
 import Paragraph from "../typography/Paragraph";
-import { format } from "date-fns";
-
 interface CandidatesContentProps {
   internshipCandidates: number;
   partTimeCandidates: number;
@@ -28,9 +25,6 @@ export function CandidatesContent({
   educationStats,
   contactedEducations,
 }: CandidatesContentProps) {
-  const [searchParams] = useSearchParams();
-  const fromParam = searchParams.get("from");
-  const toParam = searchParams.get("to");
 
   const chartConfig = {
     count: { label: "Contacted count", color: "#242887" },
@@ -58,19 +52,6 @@ export function CandidatesContent({
       count: contactCountMap.get("Digital Concept Development") || 0,
     },
   ];
-
-  // Create a description for the chart
-  // based on the date range parameters
-  let chartDescription =
-    "Distribution of educations among candidates contacted by recruiters";
-
-  if (fromParam && toParam) {
-    chartDescription += ` from ${format(new Date(fromParam), "MMM d, yyyy")} to ${format(new Date(toParam), "MMM d, yyyy")}`;
-  } else if (fromParam) {
-    chartDescription += ` since ${format(new Date(fromParam), "MMM d, yyyy")}`;
-  } else if (toParam) {
-    chartDescription += ` until ${format(new Date(toParam), "MMM d, yyyy")}`;
-  }
 
   return (
     <>
