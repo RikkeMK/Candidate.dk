@@ -25,12 +25,11 @@ export function CandidatesContent({
   contactedEducations = [],
   contactRateByCompletionLevel,
 }: CandidatesContentProps) {
-  
   const chartConfig = {
     count: { label: "Contacted count", color: "#242887" },
     average: { label: "Average contacts", color: "#242887" },
   };
-  
+
   // Create a map of education names to contact counts
   const contactCountMap = new Map();
   contactedEducations.forEach((item) => {
