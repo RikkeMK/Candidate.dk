@@ -12,6 +12,7 @@ import { CandidatesContent } from "~/components/admin/CandidatesContent";
 import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/typography/Paragraph";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
+import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
 
 export function meta({}: MetaArgs) {
   return [
@@ -24,6 +25,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 
   const dateFilter = createDateFilter(request);
+  const url = new URL(request.url);
+  const searchParams = url.searchParams.toString();
 
   // Fetch candidate statistics
   const totalCandidates = await Candidate.countDocuments();
@@ -188,6 +191,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     console.error("Error fetching profile completion impact data:", error);
   }
 
+  // Use utility function to get profile fill stats
+  const profileFillStats = await getProfileFillStats(dateFilter);
+
   return {
     totalCandidates,
     publicCandidates,
@@ -199,6 +205,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     totalCompanies,
     contactedEducations,
     contactRateByCompletionLevel,
+    profileFillStats,
   };
 }
 
@@ -214,6 +221,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     totalCompanies,
     contactedEducations,
     contactRateByCompletionLevel,
+    profileFillStats,
   } = loaderData;
 
   return (
@@ -259,6 +267,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             educationStats={educationStats}
             contactedEducations={contactedEducations}
             contactRateByCompletionLevel={contactRateByCompletionLevel}
+            profileFillStats={profileFillStats}
           />
         </TabsContent>
 
