@@ -2,11 +2,8 @@ import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
 import { ContactedEducationsChart } from "../ui/charts/contacted-educations";
-import { useSearchParams } from "react-router";
-import { format } from "date-fns";
 import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
 import Paragraph from "../typography/Paragraph";
-
 interface CandidatesContentProps {
   internshipCandidates: number;
   partTimeCandidates: number;
@@ -28,15 +25,12 @@ export function CandidatesContent({
   contactedEducations = [],
   contactRateByCompletionLevel,
 }: CandidatesContentProps) {
-  const [searchParams] = useSearchParams();
-  const fromParam = searchParams.get("from");
-  const toParam = searchParams.get("to");
-
+  
   const chartConfig = {
     count: { label: "Contacted count", color: "#242887" },
     average: { label: "Average contacts", color: "#242887" },
   };
-
+  
   // Create a map of education names to contact counts
   const contactCountMap = new Map();
   contactedEducations.forEach((item) => {
@@ -60,23 +54,10 @@ export function CandidatesContent({
     },
   ];
 
-  // Create a description for the chart
-  // based on the date range parameters
-  let chartDescription =
-    "Distribution of educations among candidates contacted by recruiters";
-
-  if (fromParam && toParam) {
-    chartDescription += ` from ${format(new Date(fromParam), "MMM d, yyyy")} to ${format(new Date(toParam), "MMM d, yyyy")}`;
-  } else if (fromParam) {
-    chartDescription += ` since ${format(new Date(fromParam), "MMM d, yyyy")}`;
-  } else if (toParam) {
-    chartDescription += ` until ${format(new Date(toParam), "MMM d, yyyy")}`;
-  }
-
   return (
     <>
       <Heading2 className="mb-4">Candidate details</Heading2>
-      <div className="mb-6 grid gap-4 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <StatCard
           title="Searching for internships"
           value={internshipCandidates}
@@ -93,7 +74,7 @@ export function CandidatesContent({
           icon={<BriefcaseIcon className="h-4 w-4" />}
         />
       </div>
-      <div className="mb-6 grid gap-4 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         {educationStats.map((education) => (
           <StatCard
             key={education._id}
@@ -116,7 +97,7 @@ export function CandidatesContent({
               config={chartConfig}
               xKey="channel"
               yKey="count"
-              description={chartDescription}
+              description="Distribution of educations among candidates contacted by recruiters"
               title="Most contacted educations"
             />
           </div>
