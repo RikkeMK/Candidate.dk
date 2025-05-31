@@ -33,13 +33,17 @@ type Props = {
   config: ChartConfig;
   xKey?: string;
   yKey?: string;
+  xAxisLabel?: string;
+  yAxisLabel?: string;
 };
 
 export function CompletionCorrelationChart({
   completenessData,
   config,
-  xKey = "bucket",
-  yKey = "average",
+  xKey,
+  yKey,
+  xAxisLabel,
+  yAxisLabel,
 }: Props) {
   // Format data for the chart
   const chartData = completenessData.map((item) => ({
@@ -70,14 +74,16 @@ export function CompletionCorrelationChart({
             <XAxis
               dataKey={xKey}
               label={{
-                value: "Profile completion percentage",
-                position: "insideBottom",
-                offset: -20,
+                value: xAxisLabel,
+                position: "bottom",
+                offset: 15,
+                style: { textAnchor: "middle" },
               }}
             />
             <YAxis
+              dataKey={yKey}
               label={{
-                value: "Average contact count",
+                value: yAxisLabel,
                 angle: -90,
                 position: "insideLeft",
                 offset: -10,
