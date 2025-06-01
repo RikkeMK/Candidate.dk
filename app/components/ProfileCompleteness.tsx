@@ -1,5 +1,6 @@
 // ~/components/ProfileCompleteness.tsx
-import React, { useState, useCallback, useEffect, useRef } from "react";
+
+import React, { useState, useCallback, useEffect, useRef, useId } from "react";
 import { Slider } from "~/components/ui/slider";
 
 /*===============================================
@@ -104,36 +105,75 @@ export function ProfileCompletenessDisplay({
 export function ProfileCompletenessBadge({
   percentage,
   className = "",
+  showTooltip = true,
 }: {
   percentage: number;
   className?: string;
+  showTooltip?: boolean;
 }) {
-  const getCompletenessColor = (percentage: number) => {
-    if (percentage >= 80) return "bg-green-100 text-green-800 border-green-200";
-    if (percentage >= 60)
-      return "bg-yellow-100 text-yellow-800 border-yellow-200";
-    if (percentage >= 40)
-      return "bg-orange-100 text-orange-800 border-orange-200";
-    return "bg-red-100 text-red-800 border-red-200";
+  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  const badgeRef = useRef<HTMLDivElement>(null);
+  const tooltipId = useId();
+
+  const getTooltipText = (percentage: number) => {
+    if (percentage >= 80)
+      return "Profile is well-detailed with most sections completed";
+    if (percentage >= 60) return "Profile has good coverage of key information";
+    if (percentage >= 40) return "Profile covers basic information";
+    return "Profile has room for additional details";
   };
 
-  const getIcon = (percentage: number) => {
-    if (percentage >= 80) return "✅";
-    if (percentage >= 60) return "⚡";
-    if (percentage >= 40) return "🔶";
-    return "⚠️";
+  const showTooltipHandler = () => setIsTooltipVisible(true);
+  const hideTooltipHandler = () => setIsTooltipVisible(false);
+
+  // Handle keyboard events
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      setIsTooltipVisible(true);
+    } else if (e.key === "Escape") {
+      setIsTooltipVisible(false);
+    }
   };
 
-  return (
-    <span
-      className={`inline-flex items-center rounded-full border px-2 py-1 text-xs font-medium ${getCompletenessColor(
-        percentage,
-      )} ${className}`}
-    >
-      <span className="mr-1">{getIcon(percentage)}</span>
-      {percentage}% Complete
-    </span>
+  const badge = (
+    <div className={`relative inline-flex ${className}`} ref={badgeRef}>
+      <span
+        role="img"
+        aria-label={`Profile ${percentage}% complete`}
+        aria-describedby={showTooltip ? tooltipId : undefined}
+        tabIndex={showTooltip ? 0 : -1}
+        className={`inline-flex items-center rounded-full border border-blue-200 bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800 ${
+          showTooltip
+            ? "cursor-help focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
+            : ""
+        }`}
+        onMouseEnter={showTooltip ? showTooltipHandler : undefined}
+        onMouseLeave={showTooltip ? hideTooltipHandler : undefined}
+        onFocus={showTooltip ? showTooltipHandler : undefined}
+        onBlur={showTooltip ? hideTooltipHandler : undefined}
+        onClick={showTooltip ? showTooltipHandler : undefined}
+        onKeyDown={showTooltip ? handleKeyDown : undefined}
+      >
+        {percentage}%
+      </span>
+
+      {/* Accessible tooltip - positioned below like NewUserBadge */}
+      {showTooltip && isTooltipVisible && (
+        <div
+          id={tooltipId}
+          role="tooltip"
+          className="absolute top-full left-0 z-50 mt-2 w-48 rounded border bg-white p-2 text-xs shadow-lg"
+        >
+          <div className="absolute -top-2 left-3 h-3 w-3 rotate-45 border-t border-l bg-white"></div>
+          <p className="font-medium text-gray-800">Profile Completion</p>
+          <p className="mt-1 text-gray-600">{getTooltipText(percentage)}</p>
+        </div>
+      )}
+    </div>
   );
+
+  return badge;
 }
 
 /*===============================================
@@ -174,18 +214,8 @@ export function CompletenessSlider({
     }
   }, [value, isDragging, hasUserInteracted]);
 
-  const getCompletenessColor = (percentage: number) => {
-    if (percentage >= 80) return "text-green-600";
-    if (percentage >= 60) return "text-yellow-600";
-    if (percentage >= 40) return "text-orange-600";
-    return "text-red-600";
-  };
-
   const getCompletenessText = (percentage: number) => {
-    if (percentage >= 80) return "Excellent";
-    if (percentage >= 60) return "Good";
-    if (percentage >= 40) return "Fair";
-    return "Basic";
+    return `${percentage}% profile completion`;
   };
 
   // Handle slider value changes (immediate UI update)
@@ -265,11 +295,8 @@ export function CompletenessSlider({
     <div className={`space-y-4 ${className}`}>
       <div className="flex items-center justify-between">
         <span className="text-sm text-gray-700">Minimum completeness</span>
-        <span
-          className={`text-sm font-medium ${getCompletenessColor(currentValue)}`}
-        >
+        <span className="text-sm font-medium text-blue-600">
           {currentValue}%
-          {currentValue > 0 && ` • ${getCompletenessText(currentValue)}`}
           {isDragging && (
             <span className="ml-1 animate-pulse text-xs text-gray-500">●</span>
           )}
@@ -288,11 +315,11 @@ export function CompletenessSlider({
         />
 
         <div className="flex justify-between text-xs text-gray-500">
-          <span>0%</span>
-          <span>25%</span>
+          <span>10%</span>
+          <span>30%</span>
           <span>50%</span>
-          <span>75%</span>
-          <span>100%</span>
+          <span>70%</span>
+          <span>90%</span>
         </div>
       </div>
 
@@ -305,7 +332,7 @@ export function CompletenessSlider({
 
       {/* Quick preset buttons */}
       <div className="flex flex-wrap gap-2">
-        {[0, 25, 50, 75, 100].map((preset) => (
+        {[0, 20, 40, 60, 80, 100].map((preset) => (
           <button
             key={preset}
             type="button"

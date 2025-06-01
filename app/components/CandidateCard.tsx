@@ -5,11 +5,7 @@ import { Badge } from "~/components/ui/badge";
 import BadgeContainer from "~/components/BadgeContainer";
 import NewUserBadge from "~/components/NewUserBadge";
 import BookmarkButton from "~/components/BookmarkButton";
-import {
-  ProfileCompletenessDisplay,
-  ProfileCompletenessBadge,
-} from "~/components/ProfileCompleteness";
-import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
+import { ProfileCompletenessBadge } from "~/components/ProfileCompleteness";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
@@ -150,10 +146,7 @@ export default function CandidateCard({
                 )}
                 {/* 🎯 PROFILE COMPLETENESS BADGE - Desktop */}
                 {role === "recruiter" && !isAnonymous && (
-                  <ProfileCompletenessBadge
-                    percentage={completionPercentage}
-                    className="ml-auto"
-                  />
+                  <ProfileCompletenessBadge percentage={completionPercentage} />
                 )}
               </div>
               <div className="text-sm text-gray-600">
@@ -197,17 +190,6 @@ export default function CandidateCard({
               <BadgeContainer items={programTitles || []} />
             </div>
 
-            {/* 🎯 PROFILE COMPLETENESS BAR - Desktop */}
-            {role === "recruiter" && !isAnonymous && (
-              <div className="mb-3">
-                <ProfileCompletenessDisplay
-                  percentage={completionPercentage}
-                  size="sm"
-                  showLabel={false}
-                />
-              </div>
-            )}
-
             <p className="mt-auto line-clamp-3 overflow-hidden text-sm text-gray-700">
               {descriptionText || "No description provided."}
             </p>
@@ -247,6 +229,10 @@ export default function CandidateCard({
                 {!isAnonymous && role === "recruiter" && (
                   <NewUserBadge createdAt={candidate.userId?.createdAt} />
                 )}
+                {/* 🎯 PROFILE COMPLETENESS BADGE - Mobile */}
+                {role === "recruiter" && !isAnonymous && (
+                  <ProfileCompletenessBadge percentage={completionPercentage} />
+                )}
                 <Badge
                   variant="default"
                   className="bg-[#252887] px-2 py-1 text-xs text-white"
@@ -254,13 +240,6 @@ export default function CandidateCard({
                   {category}
                 </Badge>
               </div>
-
-              {/* 🎯 PROFILE COMPLETENESS BADGE - Mobile */}
-              {role === "recruiter" && !isAnonymous && (
-                <div className="mb-2">
-                  <ProfileCompletenessBadge percentage={completionPercentage} />
-                </div>
-              )}
 
               <div className="mb-1 truncate text-sm text-gray-600">
                 {employmentTypes.length > 0 && (
@@ -313,17 +292,6 @@ export default function CandidateCard({
               </p>
             )}
           </div>
-
-          {/* 🎯 PROFILE COMPLETENESS BAR - Mobile */}
-          {role === "recruiter" && !isAnonymous && (
-            <div className="mb-3">
-              <ProfileCompletenessDisplay
-                percentage={completionPercentage}
-                size="sm"
-                showLabel={false}
-              />
-            </div>
-          )}
 
           <p className="mt-auto line-clamp-2 overflow-hidden text-sm text-gray-700">
             {descriptionText || "No description provided."}
