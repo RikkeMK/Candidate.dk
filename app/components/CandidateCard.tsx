@@ -98,7 +98,7 @@ export default function CandidateCard({
           </Link>
         </div>
         <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
-          <div className="absolute top-4 right-4 z-20">
+          <div className="absolute top-4 right-4">
             {role === "recruiter" && (
               <BookmarkButton
                 candidateId={candidateId}
@@ -170,7 +170,7 @@ export default function CandidateCard({
       {/* Mobile Layout - Uses transformed variables */}
       <CardContent className="relative flex h-full flex-col p-4 sm:hidden">
         {/* Update mobile bookmark button */}
-        <div className="absolute top-4 right-4 z-20">
+        <div className="absolute top-4 right-4">
           {role === "recruiter" && (
             <BookmarkButton
               candidateId={candidateId}
