@@ -6,8 +6,8 @@ import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 const searchLogSchema = new mongoose.Schema(
   {
     q: { type: String },
-    skills: [{ type: mongoose.Schema.Types.ObjectId, ref: "Skills" }],
-    programs: [{ type: mongoose.Schema.Types.ObjectId, ref: "Programs" }],
+    skills: [{ type: mongoose.Schema.Types.ObjectId, ref: "Skill" }],
+    programs: [{ type: mongoose.Schema.Types.ObjectId, ref: "Program" }],
     educations: [{ type: mongoose.Schema.Types.ObjectId, ref: "Education" }],
     employmentType: {
       type: String,
