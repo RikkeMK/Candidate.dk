@@ -78,26 +78,6 @@ export default function SearchControls({
       id="search-form"
       onChange={handleImmediateChange}
     >
-      {Array.from(currentFilters.entries()).map(([key, value]) => {
-        if (
-          [
-            "q",
-            "employmentType",
-            "anonymous",
-            "newOnly",
-            "bookmarked",
-          ].includes(key)
-        )
-          return null;
-        return (
-          <input
-            key={`${key}-${value}`}
-            type="hidden"
-            name={key}
-            value={value}
-          />
-        );
-      })}
       <div>
         <RadioGroup
           defaultValue={currentFilters.get("employmentType") || "interns"}
