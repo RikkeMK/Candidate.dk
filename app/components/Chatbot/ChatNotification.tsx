@@ -3,19 +3,20 @@ import { motion, AnimatePresence } from "motion/react";
 import { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 
-interface ChatNotificationProps {
-  isVisible?: boolean;
-  onDismiss?: () => void;
-  onChatClick?: () => void;
-  isCandidateMode?: boolean;
-}
+const NOTIFICATION_KEY = "chat-notification-seen";
+const NOTIFICATION_DELAY_MS = 1000;
 
 export default function ChatNotification({
   isVisible = true,
   onDismiss,
   onChatClick,
   isCandidateMode = false,
-}: ChatNotificationProps) {
+}: {
+  isVisible?: boolean;
+  onDismiss?: () => void;
+  onChatClick?: () => void;
+  isCandidateMode?: boolean;
+}) {
   const [isShown, setIsShown] = useState(false);
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export default function ChatNotification({
     if (!hasSeenNotification && isVisible && !isCandidateMode) {
       const timer = setTimeout(() => {
         setIsShown(true);
-      }, 2000);
+      }, NOTIFICATION_DELAY_MS);
 
       return () => clearTimeout(timer);
     }
@@ -63,7 +64,9 @@ export default function ChatNotification({
           <div className="relative rounded-lg border bg-white p-4 shadow-lg dark:border-gray-700 dark:bg-gray-800">
             {/* Close button */}
             <button
+              type="button"
               onClick={handleDismiss}
+              aria-label="Dismiss notification"
               className="absolute top-2 right-2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-300"
             >
               <X className="h-4 w-4" />

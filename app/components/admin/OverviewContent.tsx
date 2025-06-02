@@ -16,7 +16,7 @@ export function OverviewContent({
 }: OverviewContentProps) {
   return (
     <>
-      <div className="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Total candidates"
           value={totalCandidates}
