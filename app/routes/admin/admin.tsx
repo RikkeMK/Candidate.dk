@@ -249,16 +249,18 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
         <TabsContent value="candidates">
           <CandidatesContent
-            internshipCandidates={internshipCandidates}
-            partTimeCandidates={partTimeCandidates}
-            fullTimeCandidates={fullTimeCandidates}
+            snapshotFrom={snapshotFrom[0]}
+            snapshotTo={snapshotTo[0]}
             educationStats={educationStats}
             contactedEducations={contactedEducations}
           />
         </TabsContent>
 
         <TabsContent value="recruiters">
-          <RecruitersContent totalCompanies={totalCompanies} />
+          <RecruitersContent
+            totalCompanies={snapshotTo[0].recruiters.count}
+            prev={snapshotFrom[0].recruiters.count}
+          />
         </TabsContent>
       </Tabs>
     </div>

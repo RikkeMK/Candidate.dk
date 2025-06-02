@@ -6,7 +6,7 @@ import { TrendingDown, TrendingUp } from "lucide-react";
 interface StatCardProps {
   title: string;
   value: number | null | undefined;
-  difference: number | null | undefined;
+  difference: number | 0;
   description?: string;
   icon?: React.ReactNode;
   className?: string;
@@ -35,15 +35,17 @@ export function StatCard({
       </CardHeader>
       <CardContent className="flex flex-col items-start justify-start gap-2 pt-1">
         <div className="text-blue text-2xl font-bold md:text-3xl">{value}</div>
-        {positive ? (
-          <div className="bg-green/10 text-foreground flex max-h-fit flex-row place-items-center rounded-sm px-2 py-0.5 text-sm">
-            <TrendingUp className="mr-1 h-4"></TrendingUp> +{difference}
-          </div>
-        ) : (
-          <div className="bg-destructive/10 text-foreground flex max-h-fit flex-row place-items-center rounded-sm px-2 py-0.5 text-sm">
-            <TrendingDown className="mr-1 h-4"></TrendingDown> {difference}
-          </div>
-        )}
+        <>
+          {positive ? (
+            <div className="bg-green/10 text-foreground flex max-h-fit flex-row place-items-center rounded-sm px-2 py-0.5 text-sm">
+              <TrendingUp className="mr-1 h-4"></TrendingUp> +{difference | 0}
+            </div>
+          ) : (
+            <div className="bg-destructive/10 text-foreground flex max-h-fit flex-row place-items-center rounded-sm px-2 py-0.5 text-sm">
+              <TrendingDown className="mr-1 h-4"></TrendingDown> {difference}
+            </div>
+          )}
+        </>
       </CardContent>
     </Card>
   );
