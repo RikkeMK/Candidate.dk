@@ -2,6 +2,7 @@ import { Form, type MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
+import ContactLog from "~/db/models/ContactLog";
 import type { Route } from "./+types/admin";
 import Heading1 from "~/components/typography/Heading1";
 import { AdminDatePicker } from "~/components/admin/DatePicker";
@@ -11,6 +12,7 @@ import { CandidatesContent } from "~/components/admin/CandidatesContent";
 import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/typography/Paragraph";
 import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
+import { createDateFilter } from "../../utils/admin/createDateFilter";
 
 export function meta({}: MetaArgs) {
   return [
@@ -68,6 +70,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   ]);
   console.log("Reason stats:", reasonStats);
 
+  const dateFilter = createDateFilter(request);
+
   // Fetch candidate statistics
   const totalCandidates = await Candidate.countDocuments();
   const publicCandidates = await Candidate.countDocuments({ visible: true });
@@ -112,6 +116,58 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Fetch company statistics
   const totalCompanies = await Recruiter.countDocuments();
 
+  // Fetch contacted education statistics with date filtering
+  let contactedEducations = [];
+  try {
+    // Define the type of filters we'll use to query contact logs
+    interface ContactFilter {
+      "profileSnapshot.education": { $exists: boolean };
+      createdAt?: any; // Optional createdAt field for date filtering
+    }
+
+    // Define which contact logs we want to include in our results
+    const contactFilters: ContactFilter = {
+      "profileSnapshot.education": { $exists: true },
+    };
+
+    // Add date range to our filters if dates were selected
+    if (Object.keys(dateFilter).length > 0) {
+      contactFilters.createdAt = dateFilter;
+    }
+
+    contactedEducations = await ContactLog.aggregate([
+      // Filter contact logs based on our criteria
+      { $match: contactFilters },
+
+      // Lookup education details
+      {
+        $lookup: {
+          from: "educations",
+          localField: "profileSnapshot.education",
+          foreignField: "_id",
+          as: "educationData",
+        },
+      },
+      {
+        $unwind: {
+          path: "$educationData",
+          preserveNullAndEmptyArrays: false,
+        },
+      },
+
+      // Group by education and count
+      {
+        $group: {
+          _id: "$educationData._id",
+          channel: { $first: "$educationData.title" },
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+  } catch (error) {
+    console.error("Error fetching contact education stats:", error);
+  }
+
   return {
     totalCandidates,
     publicCandidates,
@@ -122,6 +178,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     fullTimeCandidates,
     totalCompanies,
     reasonStats,
+    contactedEducations,
   };
 }
 
@@ -136,6 +193,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     fullTimeCandidates,
     totalCompanies,
     reasonStats,
+    contactedEducations,
   } = loaderData;
 
   return (
@@ -147,16 +205,16 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       </Paragraph>
 
       <Tabs defaultValue="overview" className="w-full">
-        <div className="mb-4 flex flex-row items-end justify-between">
-          <div className="w-1/2">
+        <div className="mb-4 flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
+          <div className="w-full md:w-1/2">
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="overview" className="text-md">
+              <TabsTrigger value="overview" className="text-base md:text-lg">
                 Overview
               </TabsTrigger>
-              <TabsTrigger value="candidates" className="text-md">
+              <TabsTrigger value="candidates" className="text-base md:text-lg">
                 Candidates
               </TabsTrigger>
-              <TabsTrigger value="recruiters" className="text-md">
+              <TabsTrigger value="recruiters" className="text-base md:text-lg">
                 Recruiters
               </TabsTrigger>
             </TabsList>
@@ -180,6 +238,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             fullTimeCandidates={fullTimeCandidates}
             educationStats={educationStats}
             reasonStats={reasonStats}
+            contactedEducations={contactedEducations}
           />
         </TabsContent>
         <TabsContent value="recruiters">

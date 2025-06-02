@@ -2,7 +2,8 @@ import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
 import { BarChartHzCom } from "../ui/charts/bar-chart-label";
-
+import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
+import Paragraph from "../typography/Paragraph";
 interface CandidatesContentProps {
   internshipCandidates: number;
   partTimeCandidates: number;
@@ -15,6 +16,10 @@ interface CandidatesContentProps {
   educationStats: Array<{
     _id: string;
     title: string;
+    count: number;
+  }>;
+  contactedEducations: Array<{
+    channel: string;
     count: number;
   }>;
 }
@@ -30,11 +35,31 @@ export function CandidatesContent({
   fullTimeCandidates,
   educationStats,
   reasonStats,
+  contactedEducations,
 }: CandidatesContentProps) {
+  const chartConfig = {
+    count: { label: "Contacted count", color: "#242887" },
+  };
+
+  // Create a map of education names to contact counts
+  const contactCountMap = new Map();
+  contactedEducations.forEach((item) => {
+    contactCountMap.set(item.channel, item.count);
+  });
+
+  // Create education data with all educations
+  // or 0 if no contacts for that education
+  const contactedEducationsData = educationStats.map((education) => {
+    return {
+      channel: education.title,
+      count: contactCountMap.get(education.title) || 0,
+    };
+  });
+
   return (
     <>
-      <Heading2 className="mb-4 font-bold">Candidate details</Heading2>
-      <div className="mb-6 grid gap-4 md:grid-cols-4">
+      <Heading2 className="mb-4">Candidate details</Heading2>
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <StatCard
           title="Searching for internships"
           value={internshipCandidates}
@@ -51,7 +76,7 @@ export function CandidatesContent({
           icon={<BriefcaseIcon className="h-4 w-4" />}
         />
       </div>
-      <div className="mb-6 grid gap-4 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         {educationStats.map((education) => (
           <StatCard
             key={education._id}
@@ -61,16 +86,46 @@ export function CandidatesContent({
           />
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-4">
-        <BarChartHzCom
-          data={reasonStats}
-          config={chartConfig}
-          xKey="reason"
-          yKey="count"
-          title="Internship sources"
-          description="How candidates found their internships"
-        />
-      </div>
+
+      <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
+        <Heading2 className="col-span-2">
+          Where did candidates find their internship?
+        </Heading2>
+        <Paragraph className="text-muted-foreground col-span-2">
+          How candidates found their internships, based on the data provided by
+          them.
+        </Paragraph>
+        <div className="col-span-2 md:col-span-1">
+          <BarChartHorizontal
+            data={reasonStats}
+            config={chartConfig}
+            xKey="reason"
+            yKey="count"
+            title="Internship sources"
+            description="Distrubution of internship sources among candidates"
+          />
+        </div>
+      </section>
+
+      <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
+        <Heading2 className="col-span-2">
+          What caught the recruiters’ attention?
+        </Heading2>
+        <Paragraph className="text-muted-foreground col-span-2">
+          Candidates they contacted — their education, how complete their
+          profiles were, and the details that mattered most
+        </Paragraph>
+        <div className="col-span-2 md:col-span-1">
+          <BarChartHorizontal
+            data={contactedEducationsData}
+            config={chartConfig}
+            xKey="channel"
+            yKey="count"
+            description="Distribution of educations among candidates contacted by recruiters"
+            title="Most contacted educations"
+          />
+        </div>
+      </section>
     </>
   );
 }
