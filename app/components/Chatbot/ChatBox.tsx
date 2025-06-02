@@ -329,13 +329,9 @@ export default function ChatBox({
                         ...prevMessages,
                         { type: "user", text: inputValue },
                       ]);
+                      setInputValue("");
                     }}
                   >
-                    <input
-                      type="hidden"
-                      name="language"
-                      value={currentLanguage || "english"}
-                    />
                     {/* Hidden input for message history */}
                     <input
                       type="hidden"
@@ -351,17 +347,7 @@ export default function ChatBox({
                       <div className="flex-1">
                         <Textarea
                           ref={textareaRef}
-                          className="no-scrollbar max-h-[120px] min-h-[40px] resize-none lg:text-base"
-                          style={{
-                            backgroundColor: currentTheme.colors.secondary,
-                            borderColor: currentTheme.colors.border,
-                            color: currentTheme.colors.text,
-                            transition: "height 0.15s ease-out",
-                            wordBreak: "break-word",
-                            overflowWrap: "break-word",
-                            whiteSpace: "pre-wrap",
-                            maxWidth: "100%",
-                          }}
+                          className="no-scrollbar max-h-[120px] min-h-[40px] resize-none whitespace-pre-wrap lg:text-base"
                           name="message"
                           placeholder={placeholder}
                           value={inputValue}
@@ -378,8 +364,7 @@ export default function ChatBox({
                       </div>
                       <button
                         type="submit"
-                        className="flex cursor-pointer items-center justify-center rounded-full p-2 lg:p-3"
-                        style={{ backgroundColor: currentTheme.colors.accent }}
+                        className="bg-blue flex cursor-pointer items-center justify-center rounded-full p-2 lg:p-3"
                       >
                         <Send className="h-4 w-4 text-white" />
                       </button>
