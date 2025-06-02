@@ -85,6 +85,10 @@ export default [
     route("/admin/educations", "routes/admin/educations.tsx"),
     route("/admin/posts", "routes/admin/posts.tsx"),
   ]),
+  route(
+    "/candidate/my-profile.stream",
+    "routes/candidate/my-profile.stream.tsx",
+  ),
   route("/my-profile/", "routes/candidate/my-profile.tsx", [
     route("general", "routes/candidate/edit/general-info.tsx"),
     route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),

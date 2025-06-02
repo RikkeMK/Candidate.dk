@@ -11,10 +11,10 @@ interface CompletionRateData {
   candidateCount: number;
 }
 
+import type { SnapshotType } from "~/db/models/Snapshots";
 interface CandidatesContentProps {
-  internshipCandidates: number;
-  partTimeCandidates: number;
-  fullTimeCandidates: number;
+  snapshotTo: SnapshotType;
+  snapshotFrom: SnapshotType;
   educationStats: Array<{
     _id: string;
     title: string;
@@ -25,9 +25,8 @@ interface CandidatesContentProps {
 }
 
 export function CandidatesContent({
-  internshipCandidates,
-  partTimeCandidates,
-  fullTimeCandidates,
+  snapshotFrom,
+  snapshotTo,
   educationStats,
   contactedEducations = [],
   contactRateByCompletionLevel,
@@ -75,21 +74,40 @@ export function CandidatesContent({
     <>
       <Heading2 className="mb-4">Candidate details</Heading2>
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <StatCard
-          title="Searching for internships"
-          value={internshipCandidates}
-          icon={<GraduationCapIcon className="h-4 w-4" />}
-        />
-        <StatCard
-          title="Searching for part-time jobs"
-          value={partTimeCandidates}
-          icon={<BriefcaseIcon className="h-4 w-4" />}
-        />
-        <StatCard
-          title="Searching for full-time jobs"
-          value={fullTimeCandidates}
-          icon={<BriefcaseIcon className="h-4 w-4" />}
-        />
+        {snapshotFrom.candidates &&
+          snapshotTo.candidates &&
+          snapshotFrom.recruiters &&
+          snapshotTo.recruiters && (
+            <>
+              <StatCard
+                title="Searching for internships"
+                value={snapshotTo.candidates.wantInternship}
+                difference={
+                  snapshotTo.candidates.wantInternship -
+                  snapshotFrom.candidates.wantInternship
+                }
+                icon={<GraduationCapIcon className="h-4 w-4" />}
+              />
+              <StatCard
+                title="Searching for part-time jobs"
+                value={snapshotTo.candidates.wantPartTime}
+                difference={
+                  snapshotTo.candidates.wantPartTime -
+                  snapshotFrom.candidates.wantPartTime
+                }
+                icon={<BriefcaseIcon className="h-4 w-4" />}
+              />
+              <StatCard
+                title="Searching for full-time jobs"
+                value={snapshotTo.candidates.wantFullTime}
+                difference={
+                  snapshotTo.candidates.wantFullTime -
+                  snapshotFrom.candidates.wantFullTime
+                }
+                icon={<BriefcaseIcon className="h-4 w-4" />}
+              />
+            </>
+          )}
       </div>
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         {educationStats.map((education) => (
@@ -100,6 +118,9 @@ export function CandidatesContent({
             icon={<GraduationCapIcon className="h-4 w-4" />}
           />
         ))}
+        {/* {snapshotTo.educations.map((edu) => (
+          <StatCard title={edu} />
+        ))} */}
       </div>
       <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
         <Heading2 className="col-span-2">

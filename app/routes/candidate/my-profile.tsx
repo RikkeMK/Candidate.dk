@@ -1,15 +1,12 @@
-import { useFetcher, Link } from "react-router";
-import { useState, useEffect } from "react";
+import { Outlet, redirect } from "react-router";
+import { useState, useEffect, useRef } from "react";
 import { LoaderCircle } from "lucide-react";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import Candidate from "~/db/models/Candidate";
-import type { CandidateType } from "~/db/models/Candidate";
 import Language from "~/db/models/Language";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import { requireCandidate } from "~/services/auth.server";
-import { Outlet, redirect } from "react-router";
-import { getMistralChatCompletion } from "~/services/mistral/mistral-handler";
-import { objectIdToString } from "~/lib/objectId";
+import { getMistralChatCompletionStreamGenerator } from "~/services/mistral/mistral-handler";
 import { getTheme } from "~/utils/chatThemes";
 import Markdown from "react-markdown";
 import type { ChatMessage } from "~/layouts/appLayout";
@@ -32,9 +29,6 @@ type LeanLanguage = {
   createdAt: Date;
   updatedAt: Date;
 };
-
-// Use the existing PopulatedCandidateType from CandidateProfile
-import type { PopulatedCandidateType } from "~/components/candidate-profile/CandidateProfile";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await requireCandidate(request);
@@ -99,61 +93,160 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
   const { candidate, similarCandidates } = loaderData;
-  const fetcher = useFetcher();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [streamingMessage, setStreamingMessage] = useState<string>("");
+  const [isStreaming, setIsStreaming] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const eventSourceRef = useRef<EventSource | null>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null); // Ref for scrolling
+
+  // State for current language, initialized from localStorage
+  const [currentLanguage, setCurrentLanguage] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("chatbot-language") || "english";
+    }
+    return "english"; // Default for SSR or if window is not defined
+  });
+
+  // Effect to update localStorage when currentLanguage state changes
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("chatbot-language", currentLanguage);
+    }
+  }, [currentLanguage]);
+
+  const scrollToBottom = () => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
+  };
   const [selectedTheme, setSelectedTheme] = useState("default-blue");
 
   // Load saved theme preference
   useEffect(() => {
-    const savedTheme = localStorage.getItem("chatbot-theme");
-    if (savedTheme) {
-      setSelectedTheme(savedTheme);
-    }
-  }, []);
-
-  // Listen for theme changes
-  useEffect(() => {
-    const handleStorageChange = () => {
+    if (typeof window !== "undefined") {
       const savedTheme = localStorage.getItem("chatbot-theme");
       if (savedTheme) {
         setSelectedTheme(savedTheme);
       }
+    }
+  }, []);
+
+  // Listen for theme changes from other tabs/windows via storage event
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === "chatbot-theme" && event.newValue) {
+        setSelectedTheme(event.newValue);
+      }
     };
 
-    // Listen for changes within the same tab
     window.addEventListener("storage", handleStorageChange);
-
-    // Also listen for custom events (for same-tab changes)
-    const handleThemeChange = (event: CustomEvent) => {
-      setSelectedTheme(event.detail.theme);
-    };
-
-    window.addEventListener("themeChanged", handleThemeChange as EventListener);
 
     return () => {
       window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener(
-        "themeChanged",
-        handleThemeChange as EventListener,
-      );
     };
   }, []);
+
+  // Callback function to handle theme changes triggered by child components
+  const handleThemeSelection = (newTheme: string) => {
+    setSelectedTheme(newTheme);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("chatbot-theme", newTheme);
+    }
+  };
 
   // Get current theme
   const currentTheme = getTheme(selectedTheme);
 
-  // Update messages when fetcher data changes
   useEffect(() => {
-    if (fetcher.data?.response) {
-      const assistantMessage: ChatMessage = {
-        type: "assistant",
-        text: fetcher.data.response,
-        candidates: fetcher.data.similarCandidates || [],
-      };
+    scrollToBottom();
+  }, [messages, streamingMessage]);
 
-      setMessages((prevMessages) => [...prevMessages, assistantMessage]);
+  const handleStreamingSubmit = async (message: string) => {
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      { type: "user", text: message, candidates: [] },
+    ]);
+    setIsLoading(true);
+    setIsStreaming(false);
+    setStreamingMessage("");
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
     }
-  }, [fetcher.data]);
+    try {
+      const eventSource = new EventSource(
+        `/candidate/my-profile.stream?message=${encodeURIComponent(message)}&language=${encodeURIComponent(currentLanguage)}`,
+      );
+      eventSourceRef.current = eventSource;
+      let accumulatedStream = "";
+      eventSource.onmessage = (event) => {
+        const parsedData = JSON.parse(event.data);
+        if (parsedData.error) {
+          console.error("SSE Error:", parsedData.error);
+          accumulatedStream += `\n\nError: ${parsedData.error}`;
+          setStreamingMessage(accumulatedStream);
+          setIsLoading(false);
+          setIsStreaming(false);
+          eventSource.close();
+          return;
+        }
+        if (parsedData.done) {
+          const finalAssistantMessage: ChatMessage = {
+            type: "assistant",
+            text: accumulatedStream,
+            candidates: [],
+          };
+          setMessages((prevMessages) => [
+            ...prevMessages,
+            finalAssistantMessage,
+          ]);
+          setStreamingMessage("");
+          accumulatedStream = "";
+          setIsLoading(false);
+          setIsStreaming(false);
+          eventSource.close();
+          return;
+        }
+        if (parsedData.content) {
+          // First content chunk - switch from loading to streaming
+          if (!isStreaming) {
+            setIsLoading(false);
+            setIsStreaming(true);
+          }
+          accumulatedStream += parsedData.content;
+          setStreamingMessage(accumulatedStream);
+        }
+      };
+      eventSource.onerror = (error) => {
+        console.error("EventSource failed:", error);
+        accumulatedStream += "\n\nError: Connection failed.";
+        setStreamingMessage(accumulatedStream);
+        setIsLoading(false);
+        setIsStreaming(false);
+        if (eventSourceRef.current) {
+          eventSourceRef.current.close();
+        }
+      };
+    } catch (error) {
+      console.error("Failed to create EventSource:", error);
+      setStreamingMessage("Error: Could not connect to streaming service.");
+      setIsLoading(false);
+      setIsStreaming(false);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (eventSourceRef.current) {
+        eventSourceRef.current.close();
+      }
+    };
+  }, []);
 
   return (
     <div>
@@ -163,113 +256,78 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         viewMode="owner"
       />
       <Outlet />
-
       <ChatBox
         isCandidateMode={true}
         title="Candidate Coach"
         placeholder="Type your message..."
-        action="/my-profile"
-        fetcher={fetcher}
         setMessages={setMessages}
+        onSubmit={handleStreamingSubmit}
         allLanguages={loaderData.allLanguages}
+        currentLanguage={currentLanguage}
+        onLanguageChange={setCurrentLanguage}
+        currentThemeName={selectedTheme}
+        onThemeChange={handleThemeSelection}
       >
-        {/* Render messages with dynamic theming */}
-        {messages.map((message, index) =>
-          message.type === "user" ? (
-            <div
-              key={index}
-              className="mb-3 ml-auto w-fit max-w-10/12 rounded-lg p-3 text-white"
-              style={{ backgroundColor: currentTheme.colors.accent }}
-            >
-              <p className="text-sm">{message.text}</p>
+        <div
+          ref={chatContainerRef}
+          className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
+        >
+          {messages.map((message: ChatMessage, index: number) =>
+            message.type === "user" ? (
+              <div
+                key={`msg-user-${index}`}
+                className="mb-3 ml-auto w-fit max-w-10/12 rounded-lg p-3 text-white"
+                style={{ backgroundColor: currentTheme.colors.accent }}
+              >
+                <p className="text-sm">{message.text}</p>
+              </div>
+            ) : (
+              <div
+                key={`msg-assistant-${index}`}
+                className="bg-gray mr-auto mb-3 w-10/12 rounded-lg p-3 [&>h1]:mt-4 [&>h1]:mb-3 [&>h1]:text-lg [&>h1]:font-bold [&>h1]:text-gray-900 [&>h1:first-child]:mt-0 [&>h2]:mt-3 [&>h2]:mb-2 [&>h2]:text-base [&>h2]:font-semibold [&>h2]:text-gray-800 [&>li]:text-sm [&>li]:leading-relaxed [&>ol]:mb-3 [&>ol]:ml-4 [&>ol]:list-decimal [&>ol]:space-y-2 [&>ol]:text-sm [&>ol]:text-gray-700 [&>p]:mb-3 [&>p]:text-sm [&>p]:leading-relaxed [&>p]:text-gray-700 [&>strong]:font-semibold [&>strong]:text-gray-900 [&>ul]:mb-3 [&>ul]:ml-4 [&>ul]:list-disc [&>ul]:space-y-1 [&>ul]:text-sm [&>ul]:text-gray-700"
+              >
+                <Markdown>{message.text}</Markdown>
+              </div>
+            ),
+          )}
+          {isLoading && !streamingMessage && (
+            <div className="bg-gray mr-auto mb-3 flex w-10/12 items-center gap-2 rounded-lg p-3">
+              <LoaderCircle className="h-4 w-4 animate-spin text-gray-500" />
+              <span className="text-sm text-gray-500">Thinking...</span>
             </div>
-          ) : (
+          )}
+          {isStreaming && streamingMessage && (
             <div
-              key={index}
+              key="streaming-msg"
               className="bg-gray mr-auto mb-3 w-10/12 rounded-lg p-3 [&>h1]:mt-4 [&>h1]:mb-3 [&>h1]:text-lg [&>h1]:font-bold [&>h1]:text-gray-900 [&>h1:first-child]:mt-0 [&>h2]:mt-3 [&>h2]:mb-2 [&>h2]:text-base [&>h2]:font-semibold [&>h2]:text-gray-800 [&>li]:text-sm [&>li]:leading-relaxed [&>ol]:mb-3 [&>ol]:ml-4 [&>ol]:list-decimal [&>ol]:space-y-2 [&>ol]:text-sm [&>ol]:text-gray-700 [&>p]:mb-3 [&>p]:text-sm [&>p]:leading-relaxed [&>p]:text-gray-700 [&>strong]:font-semibold [&>strong]:text-gray-900 [&>ul]:mb-3 [&>ul]:ml-4 [&>ul]:list-disc [&>ul]:space-y-1 [&>ul]:text-sm [&>ul]:text-gray-700"
               style={{
                 backgroundColor: currentTheme.colors.secondary,
                 color: currentTheme.colors.text,
               }}
             >
-              <Markdown>{message.text}</Markdown>
-
-              {message.candidates && message.candidates.length > 0 && (
-                <div className="mt-2 pt-2">
-                  <div className="mt-1 space-y-1">
-                    {message.candidates.map((candidate) => (
-                      <Link
-                        to={`/candidates/${objectIdToString(candidate._id)}`}
-                        key={objectIdToString(candidate._id)}
-                      >
-                        <div
-                          className="mb-2 flex gap-2 rounded p-2 text-xs transition-colors"
-                          style={{
-                            backgroundColor: currentTheme.colors.primary,
-                            borderColor: currentTheme.colors.border,
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor =
-                              currentTheme.colors.hover;
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor =
-                              currentTheme.colors.primary;
-                          }}
-                        >
-                          <img
-                            src={candidate.avatar}
-                            alt={`${candidate.firstName} ${candidate.lastName}`}
-                            className="h-8 w-8 rounded-full object-cover"
-                          />
-                          <div className="">
-                            <p
-                              className="text-sm font-semibold"
-                              style={{ color: currentTheme.colors.text }}
-                            >
-                              {candidate.firstName} {candidate.lastName}
-                            </p>
-                            <p
-                              className=""
-                              style={{ color: currentTheme.colors.muted }}
-                            >
-                              {candidate.education}
-                            </p>
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <Markdown>{streamingMessage}</Markdown>
+              <span className="animate-pulse text-gray-500">|</span>
             </div>
-          ),
-        )}
-        {fetcher.state === "submitting" && (
-          <LoaderCircle
-            className="h-4 w-4 animate-spin"
-            style={{ color: currentTheme.colors.accent }}
-          />
-        )}
+          )}
+        </div>
       </ChatBox>
     </div>
   );
 }
-
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const message = formData.get("message") as string;
   const language = (formData.get("language") as string) || "english";
 
   try {
-    const chatResponse = await getMistralChatCompletion(
+    const chatResponse = await getMistralChatCompletionStreamGenerator(
       message,
       request,
       language,
     );
 
     return {
-      response: chatResponse?.choices?.[0]?.message?.content,
+      response: chatResponse,
     };
   } catch (error) {
     console.error("Error getting chat completion:", error);
