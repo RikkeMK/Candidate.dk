@@ -51,6 +51,25 @@ export function CandidatesContent({
       count: contactCountMap.get(education.title) || 0,
     };
   });
+  // Define the buckets we want to display
+  const buckets = ["0-25%", "26-50%", "51-75%", "76-100%"];
+
+  // Create a lookup map to check if we have data for a specific bucket
+  const dataMap = new Map(
+    contactRateByCompletionLevel.map((item) => [item._id, item]),
+  );
+
+  // If we have real data for a bucket, use it; otherwise show zeros
+  const completionData = buckets.map((bucket) => {
+    const existingData = dataMap.get(bucket);
+    return (
+      existingData || {
+        _id: bucket,
+        averageContacts: 0,
+        candidateCount: 0,
+      }
+    );
+  });
 
   return (
     <>
@@ -102,7 +121,7 @@ export function CandidatesContent({
         </div>
         <div className="col-span-2 md:col-span-1">
           <CompletionCorrelationChart
-            completenessData={contactRateByCompletionLevel}
+            completenessData={completionData}
             config={chartConfig}
             title="Contact rate based on profile completion"
             description="How many candidates were contacted based on their profile completion level"
