@@ -12,6 +12,7 @@ import { CandidatesContent } from "~/components/admin/CandidatesContent";
 import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/typography/Paragraph";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
+import Snapshots from "~/db/models/Snapshots";
 
 export function meta({}: MetaArgs) {
   return [
@@ -22,6 +23,68 @@ export function meta({}: MetaArgs) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
+
+  // pull the dates from the URL
+  const url = new URL(request.url);
+  const from = url.searchParams.get("from") as string;
+  const to = url.searchParams.get("to") as string;
+
+  // functions to get the right snapshots based on the date:
+
+  // find a single snapshot of this date or older if it does not exist
+  async function getSnapshotFromDate(date: string | null) {
+    if (!date) {
+      throw new Error("No date value was given to the snapshot fetcher");
+    }
+    const formattedDate = new Date(date);
+    const snapshot = await Snapshots.find({
+      time: { $gte: formattedDate },
+    })
+      .sort({ lastModified: -1 })
+      .limit(1)
+      .lean();
+    return snapshot;
+  }
+
+  async function getSnapshotTo(date: string | null) {
+    if (!date) {
+      const snapshot = await Snapshots.find()
+        .sort({ lastModified: -1 })
+        .limit(1)
+        .lean();
+      return snapshot;
+    } else {
+      const snapshot = await getSnapshotFromDate(date);
+      return snapshot;
+    }
+  }
+
+  async function getSnapshotFrom(date: string | null) {
+    if (!date) {
+      const snapshot = await Snapshots.find({
+        time: {
+          $lte: new Date(new Date() - 7 * 24 * 60 * 60 * 1000),
+        },
+      })
+        .limit(1)
+        .lean();
+      return snapshot;
+    } else {
+      const snapshot = await getSnapshotFromDate(date);
+      return snapshot;
+    }
+  }
+
+  console.log(from);
+  console.log(to);
+
+  const snapshotFrom = await getSnapshotFrom(from);
+  const snapshotTo = await getSnapshotTo(to);
+
+  // console.log("FROM SNAPHOT:", snapshotFrom);
+  // console.log("TO SNAPHOT:", snapshotTo);
+
+  // if no URL parameters for a date range are selected, select the latest snapshot, and compare it to 1 week ago
 
   const dateFilter = createDateFilter(request);
 
@@ -122,6 +185,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   return {
+    snapshotFrom,
+    snapshotTo,
     totalCandidates,
     publicCandidates,
     privateCandidates,
@@ -136,6 +201,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function Admin({ loaderData }: Route.ComponentProps) {
   const {
+    snapshotFrom,
+    snapshotTo,
     totalCandidates,
     publicCandidates,
     privateCandidates,
@@ -175,10 +242,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
         <TabsContent value="overview">
           <OverviewContent
-            totalCandidates={totalCandidates}
-            publicCandidates={publicCandidates}
-            privateCandidates={privateCandidates}
-            totalCompanies={totalCompanies}
+            snapshotFrom={snapshotFrom[0]}
+            snapshotTo={snapshotTo[0]}
           />
         </TabsContent>
 
