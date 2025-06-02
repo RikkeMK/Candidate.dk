@@ -33,13 +33,21 @@ type Props = {
   config: ChartConfig;
   xKey?: string;
   yKey?: string;
+  title?: string;
+  description?: string;
+  xKeyLabel?: string;
+  yKeyLabel?: string;
 };
 
 export function CompletionCorrelationChart({
   completenessData,
   config,
-  xKey = "bucket",
-  yKey = "average",
+  xKey,
+  yKey,
+  title,
+  description,
+  xKeyLabel,
+  yKeyLabel,
 }: Props) {
   // Format data for the chart
   const chartData = completenessData.map((item) => ({
@@ -48,36 +56,31 @@ export function CompletionCorrelationChart({
     count: item.candidateCount,
   }));
 
-  const totalCandidates = chartData.reduce((sum, item) => sum + item.count, 0);
-
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Contact rate based on profile completion</CardTitle>
-        <CardDescription>
-          Average recruiter contacts by profile completion level based on data
-          from {totalCandidates} candidates
-        </CardDescription>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={config}>
           <BarChart
             accessibilityLayer
             data={chartData}
-            margin={{ top: 20, right: 20, bottom: 40, left: 20 }}
+            margin={{ top: 20, right: 20, bottom: 20, left: 20 }}
           >
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey={xKey}
               label={{
-                value: "Profile completion percentage",
+                value: xKeyLabel,
                 position: "insideBottom",
-                offset: -20,
+                offset: -10,
               }}
             />
             <YAxis
               label={{
-                value: "Average contact count",
+                value: yKeyLabel,
                 angle: -90,
                 position: "insideLeft",
                 offset: -10,
@@ -89,18 +92,20 @@ export function CompletionCorrelationChart({
               cursor={false}
               content={<ChartTooltipContent indicator="line" />}
             />
-            <Bar
-              dataKey={yKey}
-              fill={config[yKey]?.color || "#0ea5e9"}
-              radius={4}
-              minPointSize={3}
-            >
-              <LabelList
+            {yKey && (
+              <Bar
                 dataKey={yKey}
-                position="top"
-                formatter={(value) => value.toFixed(1)}
-              />
-            </Bar>
+                fill={config[yKey]?.color || "#0ea5e9"}
+                radius={4}
+                minPointSize={3}
+              >
+                <LabelList
+                  dataKey={yKey}
+                  position="top"
+                  formatter={(value: number) => value.toFixed(1)}
+                />
+              </Bar>
+            )}
           </BarChart>
         </ChartContainer>
       </CardContent>

@@ -93,10 +93,16 @@ export function CandidatesContent({
             title="Most contacted educations"
           />
         </div>
-        <div className="col-span-2">
+        <div className="col-span-2 md:col-span-1">
           <CompletionCorrelationChart
             completenessData={contactRateByCompletionLevel}
             config={chartConfig}
+            title="Contact rate based on profile completion"
+            description="How many candidates were contacted based on their profile completion level"
+            xKey="bucket"
+            yKey="average"
+            xKeyLabel="Profile completion percentage"
+            yKeyLabel="Average contact count"
           />
         </div>
       </section>
