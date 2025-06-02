@@ -25,9 +25,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 
   // pull the dates from the URL
-  const url = new URL(request.url);
-  const from = url.searchParams.get("from") as string;
-  const to = url.searchParams.get("to") as string;
+  const reqUrl = new URL(request.url);
+  const from = reqUrl.searchParams.get("from") as string;
+  const to = reqUrl.searchParams.get("to") as string;
 
   // functions to get the right snapshots based on the date:
 
