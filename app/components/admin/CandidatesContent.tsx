@@ -1,7 +1,7 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
-import { ContactedEducationsChart } from "../ui/charts/contacted-educations";
+import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";
 interface CandidatesContentProps {
   internshipCandidates: number;
@@ -91,7 +91,7 @@ export function CandidatesContent({
           profiles were, and the details that mattered most
         </Paragraph>
         <div className="col-span-2 md:col-span-1">
-          <ContactedEducationsChart
+          <BarChartHorizontal
             data={contactedEducationsData}
             config={chartConfig}
             xKey="channel"
