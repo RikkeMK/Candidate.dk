@@ -24,6 +24,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 
   const dateFilter = createDateFilter(request);
+  const filterByDate =
+    Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
+  const url = new URL(request.url);
+  const searchParams = url.searchParams.toString();
 
   // Fetch candidate statistics
   const totalCandidates = await Candidate.countDocuments();
@@ -81,12 +85,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     // Define which contact logs we want to include in our results
     const contactFilters: ContactFilter = {
       "profileSnapshot.education": { $exists: true },
+      ...filterByDate, // Apply date filter if provided
     };
-
-    // Add date range to our filters if dates were selected
-    if (Object.keys(dateFilter).length > 0) {
-      contactFilters.createdAt = dateFilter;
-    }
 
     contactedEducations = await ContactLog.aggregate([
       // Filter contact logs based on our criteria
