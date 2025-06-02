@@ -153,6 +153,13 @@ export function AdminDatePicker({
               mode="range"
               selected={dateRange}
               onSelect={(newDateRange) => {
+                // If only from date is selected, auto-set to date to the same day
+                if (newDateRange?.from && !newDateRange.to) {
+                  newDateRange = {
+                    from: newDateRange.from,
+                    to: newDateRange.from, // Set end date to same as start date
+                  };
+                }
                 // Don't allow selecting dates in the future
                 if (newDateRange?.to && newDateRange.to > today) {
                   newDateRange.to = today;
