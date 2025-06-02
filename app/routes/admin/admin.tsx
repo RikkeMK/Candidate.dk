@@ -124,11 +124,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   let contactRateByCompletionLevel = [];
   try {
     contactRateByCompletionLevel = await ContactLog.aggregate([
-      // Match the same date filters if provided
-      ...(Object.keys(dateFilter).length > 0
-        ? [{ $match: { createdAt: dateFilter } }]
-        : []),
-
+      // match date filter if provided
+      { $match: filterByDate },
       // Group by candidateId to count contacts per candidate
       {
         $group: {
