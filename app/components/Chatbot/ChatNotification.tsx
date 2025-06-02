@@ -20,8 +20,10 @@ export default function ChatNotification({
   const [isShown, setIsShown] = useState(false);
 
   useEffect(() => {
-    // Check if user has already seen this notification
-    const hasSeenNotification = localStorage.getItem(NOTIFICATION_KEY);
+    // Check if user has already seen this notification in current session
+    const hasSeenNotification = sessionStorage.getItem(
+      "chat-notification-seen",
+    );
 
     // Only show for recruiters (not candidate mode)
     if (!hasSeenNotification && isVisible && !isCandidateMode) {
@@ -35,7 +37,7 @@ export default function ChatNotification({
 
   const handleDismiss = () => {
     setIsShown(false);
-    localStorage.setItem("chat-notification-seen", "true");
+    sessionStorage.setItem("chat-notification-seen", "true");
     onDismiss?.();
   };
 
