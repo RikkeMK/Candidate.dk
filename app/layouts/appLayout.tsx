@@ -7,7 +7,7 @@ import Recruiter from "~/db/models/Recruiter";
 import Footer from "~/components/Footer";
 import ChatBox from "~/components/Chatbot/ChatBox";
 import { objectIdToString } from "~/lib/objectId";
-
+import Markdown from "react-markdown";
 import {
   LoaderCircle,
   User as UserIcon,
@@ -15,6 +15,7 @@ import {
   MapPin,
   Briefcase,
   Link2,
+  OctagonAlert,
 } from "lucide-react";
 import {
   Accordion,
@@ -78,41 +79,48 @@ export type ChatMessage = {
 };
 
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
-  const user = loaderData?.user;
+  const { user } = loaderData || {};
   const bookmarkedCandidateIds = loaderData?.bookmarkedCandidateIds || [];
   const fetcher = useFetcher();
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      type: "assistant",
-      text: `👋 Hello ${user?.firstName ?? "there"}! I'm your recruitment assistant. How can I help you find candidates today?`,
-      candidates: [],
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Update the messages state when the fetcher data changes. Updates the chat
   useEffect(() => {
     if (fetcher.data) {
-      const assistantMessage: ChatMessage = {
-        type: "assistant",
-        text: fetcher.data.message.response,
-        candidates: (fetcher.data.similarCandidates || []).map((candidate) => ({
-          ...candidate,
-          isBookmarked: bookmarkedCandidateIds.includes(
-            objectIdToString(candidate._id),
-          ),
-        })),
-      };
+      // Check if it's an error message
+      if (fetcher.data.message.error) {
+        // Show error separately - NOT in message history
+        setErrorMessage(fetcher.data.message.error);
 
-      setMessages((prevMessages) => [...prevMessages, assistantMessage]);
+        // Remove error after 5 seconds
+        setTimeout(() => {
+          setErrorMessage(null);
+        }, 5000);
+      } else {
+        // Regular assistant message - add to history normally
+        const assistantMessage: ChatMessage = {
+          type: "assistant",
+          text: fetcher.data.message.response,
+          candidates: (fetcher.data.similarCandidates || []).map(
+            (candidate: Candidate) => ({
+              ...candidate,
+              isBookmarked: bookmarkedCandidateIds.includes(
+                objectIdToString(candidate._id),
+              ),
+            }),
+          ),
+        };
+        setMessages((prevMessages) => [...prevMessages, assistantMessage]);
+      }
     }
-  }, [fetcher.data]); // Note: bookmarkedCandidateIds is intentionally excluded from the dependency array because its state is updated in a separate effect (lines 82–95). Including it here would cause unnecessary re-renders.
+  }, [fetcher.data]);
 
   // Separate effect to update bookmark status in existing messages
   useEffect(() => {
     setMessages((prevMessages) =>
       prevMessages.map((message) => ({
         ...message,
-        candidates: message.candidates?.map((candidate) => ({
+        candidates: message.candidates?.map((candidate: Candidate) => ({
           ...candidate,
           isBookmarked: bookmarkedCandidateIds.includes(
             objectIdToString(candidate._id),
@@ -139,6 +147,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           fetcher={fetcher}
           setMessages={setMessages}
           messages={messages}
+          user={user}
         >
           {messages.map((message, index) =>
             message.type === "user" ? (
@@ -155,7 +164,9 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 key={index}
                 className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3"
               >
-                <p className="text-sm">{message.text}</p>
+                <p className="text-sm">
+                  <Markdown>{message.text}</Markdown>
+                </p>
 
                 {message.candidates && message.candidates.length > 0 && (
                   <Accordion type="single" collapsible className="mt-2 w-full">
@@ -279,6 +290,14 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                 )}
               </div>
             ),
+          )}
+          {errorMessage && (
+            <div className="text-red mb-3 w-10/12 rounded-lg bg-red-400 p-3">
+              <div className="flex items-center gap-2">
+                <OctagonAlert className="h-6 w-6 text-white" />
+                <p className="text-sm text-white">{errorMessage}</p>
+              </div>
+            </div>
           )}
           {fetcher.state === "submitting" && (
             <LoaderCircle className="text-blue h-4 w-4 animate-spin" />
