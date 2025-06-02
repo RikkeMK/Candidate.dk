@@ -346,14 +346,7 @@ export default function ChatBox({
                       <div className="flex-1">
                         <Textarea
                           ref={textareaRef}
-                          className="no-scrollbar max-h-[120px] min-h-[40px] resize-none lg:text-base"
-                          style={{
-                            transition: "height 0.15s ease-out",
-                            wordBreak: "break-word",
-                            overflowWrap: "break-word",
-                            whiteSpace: "pre-wrap",
-                            maxWidth: "100%",
-                          }}
+                          className="no-scrollbar max-h-[120px] min-h-[40px] resize-none whitespace-pre-wrap lg:text-base"
                           name="message"
                           placeholder={placeholder}
                           value={inputValue}
