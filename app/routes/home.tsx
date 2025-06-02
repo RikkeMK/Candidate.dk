@@ -72,6 +72,38 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     }
   }
 
+  // Track search only for recruiters
+  if (currentUser?.role === "recruiter") {
+    try {
+      await SearchLog.create({
+        q,
+        skills: skillsParams.length > 0 ? skillsParams : undefined,
+        programs: programsParams.length > 0 ? programsParams : undefined,
+        educations: educationsParams.length > 0 ? educationsParams : undefined,
+        employmentType: employmentType || undefined,
+        bookmarked: showBookmarked || undefined,
+        newOnly: showNewOnly || undefined,
+        anonymous: isAnonymous || undefined,
+      });
+    } catch (error) {
+      console.error("Failed to log search", error);
+    }
+  }
+
+  console.log("Search parameters:", {
+    q,
+    skillsParams,
+    programsParams,
+    educationsParams,
+    showBookmarked,
+    showNewOnly,
+    employmentType,
+    signedIn,
+    isAnonymous,
+    currentUser,
+    bookmarkedCandidates,
+  });
+
   // Build query for MongoDB
   let query: any = {
     visible: true,
