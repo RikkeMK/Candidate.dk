@@ -75,14 +75,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     }
   }
 
-  console.log(from);
-  console.log(to);
-
   const snapshotFrom = await getSnapshotFrom(from);
   const snapshotTo = await getSnapshotTo(to);
-
-  // console.log("FROM SNAPHOT:", snapshotFrom);
-  // console.log("TO SNAPHOT:", snapshotTo);
 
   // if no URL parameters for a date range are selected, select the latest snapshot, and compare it to 1 week ago
 
