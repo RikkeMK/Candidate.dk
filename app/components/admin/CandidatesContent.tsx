@@ -37,20 +37,12 @@ export function CandidatesContent({
 
   // Create education data with all educations
   // or 0 if no contacts for that education
-  const contactedEducationsData = [
-    {
-      channel: "Web Development",
-      count: contactCountMap.get("Web Development") || 0,
-    },
-    {
-      channel: "Multimedia Design",
-      count: contactCountMap.get("Multimedia Design") || 0,
-    },
-    {
-      channel: "Digital Concept Development",
-      count: contactCountMap.get("Digital Concept Development") || 0,
-    },
-  ];
+  const contactedEducationsData = educationStats.map((education) => {
+    return {
+      channel: education.title,
+      count: contactCountMap.get(education.title) || 0,
+    };
+  });
 
   return (
     <>
