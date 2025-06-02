@@ -2,6 +2,10 @@ exports = async function (changeEvent) {
   // Get the full document from the change event
   const doc = changeEvent.fullDocument;
 
+  // Mistral embedding API config
+  const url = "https://api.mistral.ai/v1/embeddings";
+  const mistral_key = context.values.get("mistral-value");
+
   // Access the database and collections
   const db = context.services.get("Cluster0").db("candidate-dk");
   const candidatesCollection = db.collection("candidates");
@@ -102,12 +106,6 @@ exports = async function (changeEvent) {
     return;
   }
 
-  // Define the Mistral API url and key
-  const url = "https://api.mistral.ai/v1/embeddings";
-
-  // Use the name you gave the value of your API key in the "values" utility inside of app services
-  const mistral_key = context.values.get("mistral-value");
-
   try {
     console.log(`Processing document with id: ${doc._id}`);
 
@@ -119,7 +117,6 @@ exports = async function (changeEvent) {
         "Content-Type": ["application/json"],
       },
       body: JSON.stringify({
-        // The fields inside your document that contains the data to embed
         input: [textToEmbed],
         model: "mistral-embed",
       }),
@@ -135,10 +132,9 @@ exports = async function (changeEvent) {
       // Get the embedding
       const embedding = responseData.data[0].embedding;
 
-      // Update the document in MongoDB
+      // Update the document
       const result = await candidatesCollection.updateOne(
         { _id: doc._id },
-        // The name of the new field you'd like to contain your embeddings
         { $set: { embeddings: embedding } },
       );
 
