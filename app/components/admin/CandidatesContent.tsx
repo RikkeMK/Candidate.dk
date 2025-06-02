@@ -1,8 +1,8 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
-import { ContactedEducationsChart } from "../ui/charts/contacted-educations";
 import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
+import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";
 interface CandidatesContentProps {
   internshipCandidates: number;
@@ -38,20 +38,12 @@ export function CandidatesContent({
 
   // Create education data with all educations
   // or 0 if no contacts for that education
-  const contactedEducationsData = [
-    {
-      channel: "Web Development",
-      count: contactCountMap.get("Web Development") || 0,
-    },
-    {
-      channel: "Multimedia Design",
-      count: contactCountMap.get("Multimedia Design") || 0,
-    },
-    {
-      channel: "Digital Concept Development",
-      count: contactCountMap.get("Digital Concept Development") || 0,
-    },
-  ];
+  const contactedEducationsData = educationStats.map((education) => {
+    return {
+      channel: education.title,
+      count: contactCountMap.get(education.title) || 0,
+    };
+  });
 
   return (
     <>
@@ -82,32 +74,32 @@ export function CandidatesContent({
             icon={<GraduationCapIcon className="h-4 w-4" />}
           />
         ))}
-        <section className="col-span-4 grid grid-cols-4 gap-4">
-          <Heading2 className="col-span-4">
-            What caught the recruiters’ attention?
-          </Heading2>
-          <Paragraph className="text-muted-foreground col-span-4">
-            Candidates they contacted — their education, how complete their
-            profiles were, and the details that mattered most
-          </Paragraph>
-          <div className="col-span-2">
-            <ContactedEducationsChart
-              data={contactedEducationsData}
-              config={chartConfig}
-              xKey="channel"
-              yKey="count"
-              description="Distribution of educations among candidates contacted by recruiters"
-              title="Most contacted educations"
-            />
-          </div>
-          <div className="col-span-2">
-            <CompletionCorrelationChart
-              completenessData={contactRateByCompletionLevel}
-              config={chartConfig}
-            />
-          </div>
-        </section>
       </div>
+      <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
+        <Heading2 className="col-span-2">
+          What caught the recruiters’ attention?
+        </Heading2>
+        <Paragraph className="text-muted-foreground col-span-2">
+          Candidates they contacted — their education, how complete their
+          profiles were, and the details that mattered most
+        </Paragraph>
+        <div className="col-span-2 md:col-span-1">
+          <BarChartHorizontal
+            data={contactedEducationsData}
+            config={chartConfig}
+            xKey="channel"
+            yKey="count"
+            description="Distribution of educations among candidates contacted by recruiters"
+            title="Most contacted educations"
+          />
+        </div>
+        <div className="col-span-2">
+          <CompletionCorrelationChart
+            completenessData={contactRateByCompletionLevel}
+            config={chartConfig}
+          />
+        </div>
+      </section>
     </>
   );
 }

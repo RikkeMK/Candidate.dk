@@ -6,6 +6,7 @@ import { ScrollArea } from "../ui/scroll-area";
 import BackButton from "./BackButton";
 import ChatBoxIntroView from "./ChatBoxIntroView";
 import ChatBoxSettingsView from "./ChatBoxSettingsView";
+import ChatNotification from "./ChatNotification";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
 import { getTheme } from "~/utils/chatThemes";
@@ -18,6 +19,12 @@ import { getTheme } from "~/utils/chatThemes";
 type FlexibleLanguage = {
   _id: any;
   title: string;
+};
+
+type ChatBoxUser = {
+  _id: any;
+  firstName: string;
+  lastName: string;
 };
 
 /*===============================================
@@ -35,6 +42,7 @@ export default function ChatBox({
   setMessages,
   allLanguages = [],
   messages = [],
+  user,
 }: {
   title?: string;
   avatar?: string;
@@ -46,12 +54,14 @@ export default function ChatBox({
   setMessages?: Function;
   allLanguages?: FlexibleLanguage[];
   messages?: ChatMessage[];
+  user?: ChatBoxUser;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const fetch = fetcher;
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [showNotification, setShowNotification] = useState(true);
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
     isCandidateMode ? "intro" : "chat",
@@ -120,6 +130,17 @@ export default function ChatBox({
       } else {
         setCurrentView("chat");
       }
+      // Hide notification when chat is opened
+      setShowNotification(false);
+    }
+  };
+
+  const handleNotificationChatClick = () => {
+    setIsOpen(true);
+    if (isCandidateMode) {
+      setCurrentView("intro");
+    } else {
+      setCurrentView("chat");
     }
   };
 
@@ -173,6 +194,16 @@ export default function ChatBox({
 
   return (
     <div className="">
+      {/* Chat Notification */}
+      {!isOpen && (
+        <ChatNotification
+          isVisible={showNotification}
+          onDismiss={() => setShowNotification(false)}
+          onChatClick={handleNotificationChatClick}
+          isCandidateMode={isCandidateMode}
+        />
+      )}
+
       {!isOpen && (
         <motion.div
           className="fixed right-6 bottom-6 z-[var(--z-chat-icon)] flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
@@ -322,6 +353,14 @@ export default function ChatBox({
                   ref={chatContainerRef}
                   className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
                 >
+                  {!isCandidateMode && (
+                    <RecruiterPrompts
+                      user={user}
+                      onPromptClick={(prompt) => {
+                        setInputValue(prompt);
+                      }}
+                    />
+                  )}
                   {children}
                 </div>
 
@@ -375,11 +414,15 @@ export default function ChatBox({
                         }}
                         onKeyDown={handleTextareaKeyDown}
                         required
+                        disabled={
+                          fetch?.state === "submitting" ||
+                          fetch?.state === "loading"
+                        }
                       />
                     </div>
                     <button
                       type="submit"
-                      className="flex items-center justify-center rounded-full p-2 lg:p-3"
+                      className="flex cursor-pointer items-center justify-center rounded-full p-2 lg:p-3"
                       style={{ backgroundColor: currentTheme.colors.accent }}
                     >
                       <Send className="h-4 w-4 text-white" />
@@ -405,6 +448,36 @@ export default function ChatBox({
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+export function RecruiterPrompts({
+  onPromptClick,
+  user,
+}: {
+  onPromptClick: (prompt: string) => void;
+  user?: ChatBoxUser;
+}) {
+  const prompts = [
+    "Find candidates based on my profile description",
+    "Find me a webdeveloper with passion for coding",
+    "What is candidate.dk about?",
+  ];
+
+  return (
+    <div className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3 text-sm">
+      <p className="mb-2">{`👋 Hello ${user?.firstName ?? "there"}! I'm your recruitment assistant. How can I help you find candidates today?`}</p>
+      <p className="mb-2">Try one of these prompts to get started:</p>
+      {prompts.map((prompt, index) => (
+        <button
+          key={index}
+          className="border-blue/20 mb-2 w-full cursor-pointer rounded border bg-white p-2 text-left text-sm"
+          onClick={() => onPromptClick(prompt)}
+        >
+          {prompt}
+        </button>
+      ))}
     </div>
   );
 }
