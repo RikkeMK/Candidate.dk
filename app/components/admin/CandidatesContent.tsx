@@ -56,6 +56,15 @@ export function CandidatesContent({
     };
   });
 
+  // Create fallback data for reasonStats when empty
+  const reasonStatsData =
+    reasonStats.length > 0
+      ? reasonStats
+      : [
+          { reason: "Candidate.dk", count: 0 },
+          { reason: "Elsewhere", count: 0 },
+        ];
+
   return (
     <>
       <Heading2 className="mb-4">Candidate details</Heading2>
@@ -97,7 +106,7 @@ export function CandidatesContent({
         </Paragraph>
         <div className="col-span-2 md:col-span-1">
           <BarChartHorizontal
-            data={reasonStats}
+            data={reasonStatsData}
             config={chartConfig}
             xKey="reason"
             yKey="count"
