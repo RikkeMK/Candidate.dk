@@ -100,6 +100,21 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
   const eventSourceRef = useRef<EventSource | null>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null); // Ref for scrolling
 
+  // State for current language, initialized from localStorage
+  const [currentLanguage, setCurrentLanguage] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("chatbot-language") || "english";
+    }
+    return "english"; // Default for SSR or if window is not defined
+  });
+
+  // Effect to update localStorage when currentLanguage state changes
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("chatbot-language", currentLanguage);
+    }
+  }, [currentLanguage]);
+
   const scrollToBottom = () => {
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTo({
@@ -112,36 +127,38 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
 
   // Load saved theme preference
   useEffect(() => {
-    const savedTheme = localStorage.getItem("chatbot-theme");
-    if (savedTheme) {
-      setSelectedTheme(savedTheme);
-    }
-  }, []);
-
-  // Listen for theme changes
-  useEffect(() => {
-    const handleStorageChange = () => {
+    if (typeof window !== "undefined") {
       const savedTheme = localStorage.getItem("chatbot-theme");
       if (savedTheme) {
         setSelectedTheme(savedTheme);
       }
-    };
+    }
+  }, []);
 
-    const handleThemeChange = (event: CustomEvent) => {
-      setSelectedTheme(event.detail.theme);
+  // Listen for theme changes from other tabs/windows via storage event
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === "chatbot-theme" && event.newValue) {
+        setSelectedTheme(event.newValue);
+      }
     };
 
     window.addEventListener("storage", handleStorageChange);
-    window.addEventListener("themeChanged", handleThemeChange as EventListener);
 
     return () => {
       window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener(
-        "themeChanged",
-        handleThemeChange as EventListener,
-      );
     };
   }, []);
+
+  // Callback function to handle theme changes triggered by child components
+  const handleThemeSelection = (newTheme: string) => {
+    setSelectedTheme(newTheme);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("chatbot-theme", newTheme);
+    }
+  };
 
   // Get current theme
   const currentTheme = getTheme(selectedTheme);
@@ -151,10 +168,6 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
   }, [messages, streamingMessage]);
 
   const handleStreamingSubmit = async (message: string) => {
-    // Get current language from localStorage (managed by ChatBox)
-    const currentLanguage =
-      localStorage.getItem("chatbot-language") || "english";
-
     setMessages((prevMessages) => [
       ...prevMessages,
       { type: "user", text: message, candidates: [] },
@@ -250,6 +263,10 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         setMessages={setMessages}
         onSubmit={handleStreamingSubmit}
         allLanguages={loaderData.allLanguages}
+        currentLanguage={currentLanguage}
+        onLanguageChange={setCurrentLanguage}
+        currentThemeName={selectedTheme}
+        onThemeChange={handleThemeSelection}
       >
         <div
           ref={chatContainerRef}

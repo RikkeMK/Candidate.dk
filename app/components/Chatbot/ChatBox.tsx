@@ -45,6 +45,10 @@ export default function ChatBox({
   messages = [],
   onSubmit,
   user,
+  currentLanguage,
+  onLanguageChange,
+  onThemeChange,
+  currentThemeName,
 }: {
   title?: string;
   avatar?: string;
@@ -58,6 +62,10 @@ export default function ChatBox({
   messages?: ChatMessage[];
   onSubmit?: (input: string) => void;
   user?: ChatBoxUser;
+  currentLanguage?: string;
+  onLanguageChange?: (newLanguage: string) => void;
+  onThemeChange?: (newTheme: string) => void;
+  currentThemeName?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -72,58 +80,9 @@ export default function ChatBox({
 
   const [activeBadgeCategory, setActiveBadgeCategory] =
     useState<string>("general");
-  const [selectedLanguage, setSelectedLanguage] = useState("english");
-  const [selectedTheme, setSelectedTheme] = useState("default-blue");
 
-  // Load saved preferences when component mounts
-  useEffect(() => {
-    const savedLanguage = localStorage.getItem("chatbot-language");
-    const savedTheme = localStorage.getItem("chatbot-theme");
-
-    if (savedLanguage) {
-      setSelectedLanguage(savedLanguage);
-    }
-    if (savedTheme) {
-      setSelectedTheme(savedTheme);
-    }
-  }, []);
-
-  // Listen for changes from settings component
-  useEffect(() => {
-    const handleStorageChange = () => {
-      const savedLanguage = localStorage.getItem("chatbot-language");
-      const savedTheme = localStorage.getItem("chatbot-theme");
-
-      if (savedLanguage) {
-        setSelectedLanguage(savedLanguage);
-      }
-      if (savedTheme) {
-        setSelectedTheme(savedTheme);
-      }
-    };
-
-    // Also listen for custom events (for same-tab changes)
-    const handleLanguageChange = (event: CustomEvent) => {
-      setSelectedLanguage(event.detail.language);
-    };
-
-    window.addEventListener("storage", handleStorageChange);
-    window.addEventListener(
-      "languageChanged",
-      handleLanguageChange as EventListener,
-    );
-
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener(
-        "languageChanged",
-        handleLanguageChange as EventListener,
-      );
-    };
-  }, []);
-
-  // Get current theme
-  const currentTheme = getTheme(selectedTheme);
+  // Modtag tema-navn som prop og udled currentTheme objektet
+  const currentTheme = getTheme(currentThemeName || "default-blue");
 
   const toggleChat = () => {
     setIsOpen(!isOpen);
@@ -336,7 +295,7 @@ export default function ChatBox({
                 onQuestionClick={handleQuestionClick}
                 onBottomNavClick={handleBottomNavClick}
                 theme={currentTheme}
-                language={selectedLanguage}
+                language={currentLanguage || "english"}
               />
             )}
 
@@ -375,7 +334,7 @@ export default function ChatBox({
                     <input
                       type="hidden"
                       name="language"
-                      value={selectedLanguage}
+                      value={currentLanguage || "english"}
                     />
                     {/* Hidden input for message history */}
                     <input
@@ -439,7 +398,7 @@ export default function ChatBox({
                     <input
                       type="hidden"
                       name="language"
-                      value={selectedLanguage}
+                      value={currentLanguage || "english"}
                     />
                     <div className="flex w-full items-center gap-2">
                       <div className="flex-1">
@@ -479,10 +438,10 @@ export default function ChatBox({
             {currentView === "settings" && (
               <ChatBoxSettingsView
                 allLanguages={allLanguages}
-                initialLanguage={selectedLanguage}
-                onLanguageChange={setSelectedLanguage}
-                initialTheme={selectedTheme}
-                onThemeChange={setSelectedTheme}
+                initialLanguage={currentLanguage || "english"}
+                onLanguageChange={onLanguageChange}
+                initialTheme={currentThemeName || "default-blue"}
+                onThemeChange={onThemeChange}
               />
             )}
           </motion.div>

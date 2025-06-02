@@ -28,6 +28,7 @@ type LeanCandidateType = Omit<
   | "programs"
   | "personalCompetences"
   | "timeline"
+  | "attachments"
 > & {
   _id: Types.ObjectId;
   userId?: any; // We don't populate this in the handler
@@ -36,6 +37,7 @@ type LeanCandidateType = Omit<
   programs?: ProgramType[];
   personalCompetences?: PersonalCompetenceType[];
   timeline?: TimelineItemType[];
+  attachments?: AttachmentType[];
 };
 
 // --- End Helper Types ---
@@ -73,6 +75,19 @@ function createLanguageInstruction(
   return `IMPORTANT: You MUST respond ONLY in ${targetLanguage}. Do NOT use English in your response. Every word, sentence, and explanation must be written in ${targetLanguage}. This is a strict requirement.`;
 }
 
+// New helper function to filter PDF attachments
+function getPdfAttachments(
+  attachments: AttachmentType[] | undefined,
+): AttachmentType[] {
+  if (!attachments) {
+    return [];
+  }
+  return attachments.filter(
+    (attachment) =>
+      attachment.file && attachment.file.toLowerCase().includes(".pdf"),
+  );
+}
+
 function buildMessageContent(
   userContent: string,
   candidate: LeanCandidateType | null,
@@ -80,10 +95,7 @@ function buildMessageContent(
   const messageContent: any[] = [{ type: "text", text: userContent }];
 
   if (candidate?.attachments && candidate.attachments.length > 0) {
-    const pdfAttachments = candidate.attachments.filter(
-      (attachment) =>
-        attachment.file && attachment.file.toLowerCase().includes(".pdf"),
-    );
+    const pdfAttachments = getPdfAttachments(candidate.attachments);
 
     if (pdfAttachments.length > 0) {
       pdfAttachments.forEach((attachment) => {
@@ -105,10 +117,7 @@ function buildFinalCandidateInfo(
   let finalCandidateInfo = baseCandidateInfo;
 
   if (candidate?.attachments && candidate.attachments.length > 0) {
-    const pdfAttachments = candidate.attachments.filter(
-      (attachment) =>
-        attachment.file && attachment.file.toLowerCase().includes(".pdf"),
-    );
+    const pdfAttachments = getPdfAttachments(candidate.attachments);
 
     if (pdfAttachments.length > 0) {
       finalCandidateInfo += `\\n# Documents:\\n\\nThe candidate has uploaded ${pdfAttachments.length} PDF document(s). You can analyze these documents to provide personalized advice. But only if the question is related to the documents. Otherwise, ignore them.\\n`;
@@ -144,7 +153,6 @@ function buildSystemMessage(
 export async function getMistralChatContext(request: Request) {
   // Get current user and candidate
   const currentUser = await requireCandidate(request);
-
   const candidate = await Candidate.findById(currentUser.candidateId)
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ skills: SkillType[] }>("skills")
