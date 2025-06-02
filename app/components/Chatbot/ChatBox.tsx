@@ -329,6 +329,7 @@ export default function ChatBox({
                         ...prevMessages,
                         { type: "user", text: inputValue },
                       ]);
+                      setInputValue("");
                     }}
                   >
                     {/* Hidden input for message history */}
