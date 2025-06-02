@@ -102,24 +102,33 @@ export default function Gamification({
   return (
     <Card className="border-blue bg-white">
       <CardHeader
-        className="flex cursor-pointer flex-row items-center justify-between transition-colors"
+        className="group flex cursor-pointer flex-row items-center justify-between transition-all duration-200 hover:bg-gray-50"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="flex flex-1 items-center space-x-3">
-          <CardTitle>Improve your profile</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            Improve your profile
+          </CardTitle>
           <div className="flex items-center">{getStatusIcon()}</div>
-          {/* Progress bar now inline */}
+
           <div className="mx-4 flex-1">
             <Progress value={completionPercentage} className="h-2" />
           </div>
         </div>
         <div className="flex items-center space-x-2">
           <span className="text-sm font-medium">{completionPercentage}%</span>
-          {isExpanded ? (
-            <ChevronUp className="text-blue h-7 w-7" />
-          ) : (
-            <ChevronDown className="text-blue h-7 w-7" />
-          )}
+
+          <span className="text-xs text-gray-500 group-hover:text-gray-700">
+            {isExpanded ? "Click to collapse" : "Click to expand"}
+          </span>
+
+          <div className="rounded-full bg-blue-50 p-1 transition-all duration-200 group-hover:bg-blue-100">
+            {isExpanded ? (
+              <ChevronUp className="text-blue h-5 w-5 transition-transform duration-200" />
+            ) : (
+              <ChevronDown className="text-blue h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
+            )}
+          </div>
         </div>
       </CardHeader>
 
