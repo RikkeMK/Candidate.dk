@@ -29,24 +29,19 @@ export async function loader({ request }: Route.LoaderArgs) {
     Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
 
   // First, let's check what data exists
-  console.log("Date filter:", dateFilter);
-  console.log("Filter by date:", filterByDate);
 
   // Check total ProfileHideReasonLog entries
   const totalReasonLogs = await ProfileHideReasonLog.countDocuments();
-  console.log("Total reason logs:", totalReasonLogs);
 
   // Check filtered entries
   const filteredReasonLogs =
     await ProfileHideReasonLog.countDocuments(filterByDate);
-  console.log("Filtered reason logs:", filteredReasonLogs);
 
   // Check what reasons exist in the filtered data
   const allReasons = await ProfileHideReasonLog.distinct(
     "reason",
     filterByDate,
   );
-  console.log("Available reasons in filtered data:", allReasons);
 
   const reasonStats = await ProfileHideReasonLog.aggregate([
     {
@@ -93,8 +88,6 @@ export async function loader({ request }: Route.LoaderArgs) {
       $sort: { count: -1 },
     },
   ]);
-
-  console.log("Reason stats result:", reasonStats);
 
   const url = new URL(request.url);
   const searchParams = url.searchParams.toString();
