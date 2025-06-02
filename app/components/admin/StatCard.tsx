@@ -27,11 +27,13 @@ export function StatCard({
 
   return (
     <Card className={cn("gap-1", className)}>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-row items-start justify-between gap-2 md:gap-6">
         <CardTitle className="text-sm font-medium md:text-lg">
           {title}
         </CardTitle>
-        {icon && <div className="text-muted-foreground h-4 w-4">{icon}</div>}
+        {icon && (
+          <div className="text-muted-foreground h-4 w-4 pt-2">{icon}</div>
+        )}
       </CardHeader>
       <CardContent className="flex flex-col items-start justify-start gap-2 pt-1">
         <div className="text-blue text-2xl font-bold md:text-3xl">{value}</div>
