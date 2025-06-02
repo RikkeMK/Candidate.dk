@@ -4,6 +4,13 @@ import Heading2 from "../typography/Heading2";
 import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
 import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";
+
+interface CompletionRateData {
+  _id: string;
+  averageContacts: number;
+  candidateCount: number;
+}
+
 interface CandidatesContentProps {
   internshipCandidates: number;
   partTimeCandidates: number;
@@ -14,7 +21,7 @@ interface CandidatesContentProps {
     count: number;
   }>;
   contactedEducations?: Array<{ channel: string; count: number }>;
-  contactRateByCompletionLevel: any[];
+  contactRateByCompletionLevel: CompletionRateData[];
 }
 
 export function CandidatesContent({

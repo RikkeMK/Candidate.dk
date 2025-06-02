@@ -22,14 +22,12 @@ import {
   ChartTooltipContent,
 } from "app/components/ui/chart";
 
-type CompletionDataPoint = {
-  _id: string;
-  averageContacts: number;
-  candidateCount: number;
-};
-
-type Props = {
-  completenessData: CompletionDataPoint[];
+interface Props {
+  completenessData: Array<{
+    _id: string;
+    averageContacts: number;
+    candidateCount: number;
+  }>;
   config: ChartConfig;
   xKey?: string;
   yKey?: string;
@@ -37,7 +35,7 @@ type Props = {
   description?: string;
   xKeyLabel?: string;
   yKeyLabel?: string;
-};
+}
 
 export function CompletionCorrelationChart({
   completenessData,
