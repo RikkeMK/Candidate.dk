@@ -10,6 +10,7 @@ import ChatNotification from "./ChatNotification";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
 import { getTheme } from "~/utils/chatThemes";
+import { Input } from "../ui/input";
 
 /*===============================================
 =            ChatBox component            =
@@ -42,7 +43,12 @@ export default function ChatBox({
   setMessages,
   allLanguages = [],
   messages = [],
+  onSubmit,
   user,
+  currentLanguage,
+  onLanguageChange,
+  onThemeChange,
+  currentThemeName,
 }: {
   title?: string;
   avatar?: string;
@@ -54,7 +60,12 @@ export default function ChatBox({
   setMessages?: Function;
   allLanguages?: FlexibleLanguage[];
   messages?: ChatMessage[];
+  onSubmit?: (input: string) => void;
   user?: ChatBoxUser;
+  currentLanguage?: string;
+  onLanguageChange?: (newLanguage: string) => void;
+  onThemeChange?: (newTheme: string) => void;
+  currentThemeName?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -69,58 +80,9 @@ export default function ChatBox({
 
   const [activeBadgeCategory, setActiveBadgeCategory] =
     useState<string>("general");
-  const [selectedLanguage, setSelectedLanguage] = useState("english");
-  const [selectedTheme, setSelectedTheme] = useState("default-blue");
 
-  // Load saved preferences when component mounts
-  useEffect(() => {
-    const savedLanguage = localStorage.getItem("chatbot-language");
-    const savedTheme = localStorage.getItem("chatbot-theme");
-
-    if (savedLanguage) {
-      setSelectedLanguage(savedLanguage);
-    }
-    if (savedTheme) {
-      setSelectedTheme(savedTheme);
-    }
-  }, []);
-
-  // Listen for changes from settings component
-  useEffect(() => {
-    const handleStorageChange = () => {
-      const savedLanguage = localStorage.getItem("chatbot-language");
-      const savedTheme = localStorage.getItem("chatbot-theme");
-
-      if (savedLanguage) {
-        setSelectedLanguage(savedLanguage);
-      }
-      if (savedTheme) {
-        setSelectedTheme(savedTheme);
-      }
-    };
-
-    // Also listen for custom events (for same-tab changes)
-    const handleLanguageChange = (event: CustomEvent) => {
-      setSelectedLanguage(event.detail.language);
-    };
-
-    window.addEventListener("storage", handleStorageChange);
-    window.addEventListener(
-      "languageChanged",
-      handleLanguageChange as EventListener,
-    );
-
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener(
-        "languageChanged",
-        handleLanguageChange as EventListener,
-      );
-    };
-  }, []);
-
-  // Get current theme
-  const currentTheme = getTheme(selectedTheme);
+  // Modtag tema-navn som prop og udled currentTheme objektet
+  const currentTheme = getTheme(currentThemeName || "default-blue");
 
   const toggleChat = () => {
     setIsOpen(!isOpen);
@@ -158,12 +120,6 @@ export default function ChatBox({
   useEffect(() => {
     setTimeout(scrollToBottom, 100);
   }, [children]);
-
-  useEffect(() => {
-    if (fetch && fetch.state === "idle") {
-      setInputValue(""); // this resets the input fields value after chat submission
-    }
-  }, [fetch?.state]);
 
   const handleBackNavigation = () => {
     setCurrentView("intro");
@@ -339,7 +295,7 @@ export default function ChatBox({
                 onQuestionClick={handleQuestionClick}
                 onBottomNavClick={handleBottomNavClick}
                 theme={currentTheme}
-                language={selectedLanguage}
+                language={currentLanguage || "english"}
               />
             )}
 
@@ -363,72 +319,115 @@ export default function ChatBox({
                   )}
                   {children}
                 </div>
-
-                <fetch.Form
-                  action={action}
-                  method="post"
-                  className="mt-auto"
-                  onSubmit={() => {
-                    setMessages?.((prevMessages: ChatMessage[]) => [
-                      ...prevMessages,
-                      { type: "user", text: inputValue },
-                    ]);
-                  }}
-                >
-                  <input
-                    type="hidden"
-                    name="language"
-                    value={selectedLanguage}
-                  />
-                  {/* Hidden input for message history */}
-                  <input
-                    type="hidden"
-                    name="messagesHistory"
-                    value={JSON.stringify(
-                      messages.map((msg) => ({
-                        type: msg.type,
-                        text: msg.text,
-                      })),
-                    )}
-                  />
-                  <div className="flex w-full items-end gap-2">
-                    <div className="flex-1">
-                      <Textarea
-                        ref={textareaRef}
-                        className="no-scrollbar max-h-[120px] min-h-[40px] resize-none lg:text-base"
-                        style={{
-                          backgroundColor: currentTheme.colors.secondary,
-                          borderColor: currentTheme.colors.border,
-                          color: currentTheme.colors.text,
-                          transition: "height 0.15s ease-out",
-                          wordBreak: "break-word",
-                          overflowWrap: "break-word",
-                          whiteSpace: "pre-wrap",
-                          maxWidth: "100%",
-                        }}
-                        name="message"
-                        placeholder={placeholder}
-                        value={inputValue}
-                        onChange={(e) => {
-                          setInputValue(e.target.value);
-                        }}
-                        onKeyDown={handleTextareaKeyDown}
-                        required
-                        disabled={
-                          fetch?.state === "submitting" ||
-                          fetch?.state === "loading"
-                        }
-                      />
+                {fetch && action ? (
+                  <fetch.Form
+                    action={action}
+                    method="post"
+                    className="mt-auto"
+                    onSubmit={() => {
+                      setMessages?.((prevMessages: ChatMessage[]) => [
+                        ...prevMessages,
+                        { type: "user", text: inputValue },
+                      ]);
+                    }}
+                  >
+                    <input
+                      type="hidden"
+                      name="language"
+                      value={currentLanguage || "english"}
+                    />
+                    {/* Hidden input for message history */}
+                    <input
+                      type="hidden"
+                      name="messagesHistory"
+                      value={JSON.stringify(
+                        messages.map((msg) => ({
+                          type: msg.type,
+                          text: msg.text,
+                        })),
+                      )}
+                    />
+                    <div className="flex w-full items-end gap-2">
+                      <div className="flex-1">
+                        <Textarea
+                          ref={textareaRef}
+                          className="no-scrollbar max-h-[120px] min-h-[40px] resize-none lg:text-base"
+                          style={{
+                            backgroundColor: currentTheme.colors.secondary,
+                            borderColor: currentTheme.colors.border,
+                            color: currentTheme.colors.text,
+                            transition: "height 0.15s ease-out",
+                            wordBreak: "break-word",
+                            overflowWrap: "break-word",
+                            whiteSpace: "pre-wrap",
+                            maxWidth: "100%",
+                          }}
+                          name="message"
+                          placeholder={placeholder}
+                          value={inputValue}
+                          onChange={(e) => {
+                            setInputValue(e.target.value);
+                          }}
+                          onKeyDown={handleTextareaKeyDown}
+                          required
+                          disabled={
+                            fetch?.state === "submitting" ||
+                            fetch?.state === "loading"
+                          }
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="flex cursor-pointer items-center justify-center rounded-full p-2 lg:p-3"
+                        style={{ backgroundColor: currentTheme.colors.accent }}
+                      >
+                        <Send className="h-4 w-4 text-white" />
+                      </button>
                     </div>
-                    <button
-                      type="submit"
-                      className="flex cursor-pointer items-center justify-center rounded-full p-2 lg:p-3"
-                      style={{ backgroundColor: currentTheme.colors.accent }}
-                    >
-                      <Send className="h-4 w-4 text-white" />
-                    </button>
-                  </div>
-                </fetch.Form>
+                  </fetch.Form>
+                ) : (
+                  <form
+                    className="mt-auto"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (inputValue.trim() === "" || !onSubmit) return;
+                      onSubmit(inputValue);
+                      setInputValue("");
+                    }}
+                  >
+                    <input
+                      type="hidden"
+                      name="language"
+                      value={currentLanguage || "english"}
+                    />
+                    <div className="flex w-full items-center gap-2">
+                      <div className="flex-1">
+                        <Input
+                          className="lg:h-10"
+                          style={{
+                            backgroundColor: currentTheme.colors.secondary,
+                            borderColor: currentTheme.colors.border,
+                            color: currentTheme.colors.text,
+                          }}
+                          type="text"
+                          name="message"
+                          placeholder={placeholder}
+                          value={inputValue}
+                          onChange={(e) => setInputValue(e.target.value)}
+                          required
+                          autoComplete="off"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="flex items-center justify-center rounded-full p-2 lg:p-3"
+                        style={{ backgroundColor: currentTheme.colors.accent }}
+                      >
+                        <Send className="h-4 w-4 text-white" />
+                      </button>
+                    </div>
+                  </form>
+                )}
               </>
             )}
 
@@ -439,10 +438,10 @@ export default function ChatBox({
             {currentView === "settings" && (
               <ChatBoxSettingsView
                 allLanguages={allLanguages}
-                initialLanguage={selectedLanguage}
-                onLanguageChange={setSelectedLanguage}
-                initialTheme={selectedTheme}
-                onThemeChange={setSelectedTheme}
+                initialLanguage={currentLanguage || "english"}
+                onLanguageChange={onLanguageChange}
+                initialTheme={currentThemeName || "default-blue"}
+                onThemeChange={onThemeChange}
               />
             )}
           </motion.div>
