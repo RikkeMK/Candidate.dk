@@ -41,13 +41,6 @@ export function AdminDatePicker({
   // Today's date for calendar restrictions
   const today = new Date();
 
-  // Calculate the starting month to display (current month)
-  const currentMonth = startOfMonth(today);
-
-  // Calculate the previous month to display
-  // This ensures the calendar starts with the previous month visible
-  const previousMonth = addMonths(currentMonth, -1);
-
   // Update URL when date range changes (without page reload)
   useEffect(() => {
     const newParams = new URLSearchParams(searchParams);
@@ -107,7 +100,7 @@ export function AdminDatePicker({
         <PopoverContent className="w-auto p-0" align="start">
           <div className="border-b-accent flex gap-2 border-b p-4">
             <Button
-              size="sm"
+              size="xs"
               variant={activeButton === "7days" ? "default" : "outline"}
               onClick={() => {
                 setDateRange({ from: addDays(new Date(), -7), to: new Date() });
@@ -117,7 +110,7 @@ export function AdminDatePicker({
               7 days
             </Button>
             <Button
-              size="sm"
+              size="xs"
               variant={activeButton === "1month" ? "default" : "outline"}
               onClick={() => {
                 setDateRange({
@@ -130,7 +123,7 @@ export function AdminDatePicker({
               1 month
             </Button>
             <Button
-              size="sm"
+              size="xs"
               variant={activeButton === "3months" ? "default" : "outline"}
               onClick={() => {
                 setDateRange({
@@ -143,7 +136,7 @@ export function AdminDatePicker({
               3 months
             </Button>
             <Button
-              size="sm"
+              size="xs"
               variant={activeButton === "alltime" ? "default" : "outline"}
               onClick={() => {
                 setDateRange(undefined);
@@ -153,26 +146,26 @@ export function AdminDatePicker({
               All time
             </Button>
           </div>
-          <Calendar
-            initialFocus
-            weekStartsOn={1}
-            mode="range"
-            defaultMonth={previousMonth}
-            selected={dateRange}
-            onSelect={(newDateRange) => {
-              // Don't allow selecting dates in the future
-              if (newDateRange?.to && newDateRange.to > today) {
-                newDateRange.to = today;
-              }
-              setDateRange(newDateRange);
-              // Clear active button when manually selecting dates
-              setActiveButton("");
-            }}
-            numberOfMonths={2}
-            toDate={today} // Restrict selection to today and earlier
-            disabled={{ after: today }} // Double-ensure no future dates can be selected
-            fixedWeeks // Keep consistent calendar height
-          />
+          <div className="flex w-full justify-center">
+            <Calendar
+              initialFocus
+              weekStartsOn={1}
+              mode="range"
+              selected={dateRange}
+              onSelect={(newDateRange) => {
+                // Don't allow selecting dates in the future
+                if (newDateRange?.to && newDateRange.to > today) {
+                  newDateRange.to = today;
+                }
+                setDateRange(newDateRange);
+                // Clear active button when manually selecting dates
+                setActiveButton("");
+              }}
+              numberOfMonths={1}
+              toDate={today} // Restrict selection to today and earlier
+              disabled={{ after: today }} // Double-ensure no future dates can be selected
+            />
+          </div>
         </PopoverContent>
       </Popover>
     </div>
