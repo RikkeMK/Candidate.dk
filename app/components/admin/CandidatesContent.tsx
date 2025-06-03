@@ -40,11 +40,7 @@ export function CandidatesContent({
   contactRateByCompletionLevel,
   profileFillStats = [],
 }: CandidatesContentProps) {
-
   const chartConfig = {
-    //count
-    count: { label: "Count", color: "#242887" },
-
     //completion correlation chart
     average: { label: "Contacts", color: "#242887" },
 
@@ -53,7 +49,8 @@ export function CandidatesContent({
 
     //reason stats chart
     reason: { color: "hsl(var(--background))" },
-};
+    count: { label: "Count", color: "#242887" },
+  };
 
   // Create a map of education names to contact counts
   const contactCountMap = new Map();
@@ -88,7 +85,6 @@ export function CandidatesContent({
       }
     );
   });
-
 
   // Create fallback data for reasonStats to ensure all categories are shown
   const allReasons = ["Candidate.dk", "Elsewhere"];
