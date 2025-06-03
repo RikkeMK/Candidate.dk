@@ -11,6 +11,7 @@ import { OverviewContent } from "~/components/admin/OverviewContent";
 import { CandidatesContent } from "~/components/admin/CandidatesContent";
 import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/typography/Paragraph";
+import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
 import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
 import Snapshots from "~/db/models/Snapshots";
@@ -84,8 +85,52 @@ export async function loader({ request }: Route.LoaderArgs) {
   const dateFilter = createDateFilter(request);
   const filterByDate =
     Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
-  const url = new URL(request.url);
-  const searchParams = url.searchParams.toString();
+
+  const reasonStats = await ProfileHideReasonLog.aggregate([
+    {
+      $match: {
+        reason: {
+          $in: [
+            "found internship/job through candidate",
+            "found internship/job elsewhere",
+          ],
+        },
+        ...filterByDate, // Add date filtering here
+      },
+    },
+    {
+      $group: {
+        _id: "$reason",
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        reason: {
+          $switch: {
+            branches: [
+              {
+                case: {
+                  $eq: ["$_id", "found internship/job through candidate"],
+                },
+                then: "Candidate.dk",
+              },
+              {
+                case: { $eq: ["$_id", "found internship/job elsewhere"] },
+                then: "Elsewhere",
+              },
+            ],
+            default: "$_id",
+          },
+        },
+        count: 1,
+      },
+    },
+    {
+      $sort: { count: -1 },
+    },
+  ]);
 
   // Fetch candidate statistics
   const totalCandidates = await Candidate.countDocuments();
@@ -257,6 +302,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     partTimeCandidates,
     fullTimeCandidates,
     totalCompanies,
+    reasonStats,
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
@@ -275,6 +321,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     partTimeCandidates,
     fullTimeCandidates,
     totalCompanies,
+    reasonStats,
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
@@ -318,12 +365,12 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             snapshotFrom={snapshotFrom[0]}
             snapshotTo={snapshotTo[0]}
             educationStats={educationStats}
+            reasonStats={reasonStats}
             contactedEducations={contactedEducations}
             contactRateByCompletionLevel={contactRateByCompletionLevel}
             profileFillStats={profileFillStats}
           />
         </TabsContent>
-
         <TabsContent value="recruiters">
           <RecruitersContent
             totalCompanies={snapshotTo[0].recruiters.count}

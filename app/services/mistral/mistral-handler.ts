@@ -88,11 +88,17 @@ function getPdfAttachments(
   );
 }
 
+type MessageContentItem =
+  | { type: "text"; text: string }
+  | { type: "document_url"; documentUrl: string };
+
+type MessageContent = MessageContentItem[];
+
 function buildMessageContent(
   userContent: string,
   candidate: LeanCandidateType | null,
-): any[] {
-  const messageContent: any[] = [{ type: "text", text: userContent }];
+): MessageContent {
+  const messageContent: MessageContent = [{ type: "text", text: userContent }];
 
   if (candidate?.attachments && candidate.attachments.length > 0) {
     const pdfAttachments = getPdfAttachments(candidate.attachments);
@@ -101,7 +107,7 @@ function buildMessageContent(
       pdfAttachments.forEach((attachment) => {
         messageContent.push({
           type: "document_url",
-          documentUrl: attachment.file,
+          documentUrl: attachment.file || "",
         });
       });
     }
@@ -120,7 +126,9 @@ function buildFinalCandidateInfo(
     const pdfAttachments = getPdfAttachments(candidate.attachments);
 
     if (pdfAttachments.length > 0) {
-      finalCandidateInfo += `\\n# Documents:\\n\\nThe candidate has uploaded ${pdfAttachments.length} PDF document(s). You can analyze these documents to provide personalized advice. But only if the question is related to the documents. Otherwise, ignore them.\\n`;
+      finalCandidateInfo += `\\n# Documents:\\n\\nThe candidate has uploaded ${pdfAttachments.length} PDF document(s). 
+      You can analyze these documents to provide personalized advice. But only if the question is related to the documents. 
+      Otherwise, ignore them.\\n`;
       pdfAttachments.forEach((attachment) => {
         finalCandidateInfo += `## ${attachment.title || "Untitled Document"}\\n`;
       });
@@ -269,7 +277,7 @@ export async function* getMistralChatCompletionStreamGenerator(
       model: "mistral-small-latest",
       messages: [
         { role: "system", content: systemMessage },
-        { role: "user", content: messageContent as any },
+        { role: "user", content: messageContent as MessageContent },
       ],
     });
 
