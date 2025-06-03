@@ -1,8 +1,6 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
-import { useSearchParams } from "react-router";
-import { format } from "date-fns";
 import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
 import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";

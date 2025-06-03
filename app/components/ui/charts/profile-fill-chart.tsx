@@ -25,7 +25,6 @@ type Props = {
   yKey: string; // typically "count"
   title?: string;
   description?: string;
-  height?: number;
   xAxisLabel?: string;
   yAxisLabel?: string;
 };
@@ -37,7 +36,6 @@ export function ProfileFillChart({
   yKey,
   title,
   description,
-  height,
   xAxisLabel,
   yAxisLabel,
 }: Props) {
