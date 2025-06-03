@@ -57,9 +57,16 @@ export default function EditIntroductionDialog({
             {/* --- Introduction --- */}
             <section className="mb-6">
               <h3 className="mb-1 font-semibold">Introduction</h3>
-              <p className="my-2 text-sm text-gray-500">
-                Write a brief introduction about yourself.{" "}
-              </p>
+              <ul className="my-4 list-inside list-disc space-y-1 text-sm text-gray-500">
+                <li>Say who you are and what you’re great at.</li>
+                <li>
+                  Share what you love doing and the skills you use every day.
+                </li>
+                <li>
+                  A good overview helps recruiters see why they should reach
+                  out.
+                </li>
+              </ul>
               <Textarea
                 name="description"
                 defaultValue={candidate.description?.toString()}
@@ -88,10 +95,14 @@ export default function EditIntroductionDialog({
             {/* --- Seeking --- */}
             <section className="mb-6">
               <h3 className="mb-1 font-semibold">What I'm looking for</h3>
-              <p className="my-2 text-sm text-gray-500">
-                Share your preferences and expectations for an internship or
-                job.
-              </p>
+              <ul className="my-4 list-inside list-disc space-y-1 text-sm text-gray-500">
+                <li>Tell us the kind of job or internship you want.</li>
+                <li>Mention the tools you enjoy using.</li>
+                <li>
+                  Describe your ideal team style to help match you with the
+                  right roles.
+                </li>
+              </ul>
               <Textarea
                 name="seeking"
                 placeholder="Write what you're seeking here..."

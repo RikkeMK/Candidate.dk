@@ -1,12 +1,20 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
+import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
 import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";
+
+interface CompletionRateData {
+  _id: string;
+  averageContacts: number;
+  candidateCount: number;
+}
+
+import type { SnapshotType } from "~/db/models/Snapshots";
 interface CandidatesContentProps {
-  internshipCandidates: number;
-  partTimeCandidates: number;
-  fullTimeCandidates: number;
+  snapshotTo: SnapshotType;
+  snapshotFrom: SnapshotType;
   reasonStats: Array<{
     _id: string;
     reason: string;
@@ -17,10 +25,8 @@ interface CandidatesContentProps {
     title: string;
     count: number;
   }>;
-  contactedEducations: Array<{
-    channel: string;
-    count: number;
-  }>;
+  contactedEducations?: Array<{ channel: string; count: number }>;
+  contactRateByCompletionLevel: CompletionRateData[];
 }
 
 const chartConfig = {
@@ -29,15 +35,16 @@ const chartConfig = {
 };
 
 export function CandidatesContent({
-  internshipCandidates,
-  partTimeCandidates,
-  fullTimeCandidates,
+  snapshotFrom,
+  snapshotTo,
   educationStats,
   reasonStats,
-  contactedEducations,
+  contactedEducations = [],
+  contactRateByCompletionLevel,
 }: CandidatesContentProps) {
   const chartConfig = {
     count: { label: "Contacted count", color: "#242887" },
+    average: { label: "Average contacts", color: "#242887" },
   };
 
   // Create a map of education names to contact counts
@@ -53,6 +60,25 @@ export function CandidatesContent({
       channel: education.title,
       count: contactCountMap.get(education.title) || 0,
     };
+  });
+  // Define the buckets we want to display
+  const buckets = ["0-25%", "26-50%", "51-75%", "76-100%"];
+
+  // Create a lookup map to check if we have data for a specific bucket
+  const dataMap = new Map(
+    contactRateByCompletionLevel.map((item) => [item._id, item]),
+  );
+
+  // If we have real data for a bucket, use it; otherwise show zeros
+  const completionData = buckets.map((bucket) => {
+    const existingData = dataMap.get(bucket);
+    return (
+      existingData || {
+        _id: bucket,
+        averageContacts: 0,
+        candidateCount: 0,
+      }
+    );
   });
 
   // Create fallback data for reasonStats to ensure all categories are shown
@@ -71,21 +97,40 @@ export function CandidatesContent({
     <>
       <Heading2 className="mb-4">Candidate details</Heading2>
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-        <StatCard
-          title="Searching for internships"
-          value={internshipCandidates}
-          icon={<GraduationCapIcon className="h-4 w-4" />}
-        />
-        <StatCard
-          title="Searching for part-time jobs"
-          value={partTimeCandidates}
-          icon={<BriefcaseIcon className="h-4 w-4" />}
-        />
-        <StatCard
-          title="Searching for full-time jobs"
-          value={fullTimeCandidates}
-          icon={<BriefcaseIcon className="h-4 w-4" />}
-        />
+        {snapshotFrom.candidates &&
+          snapshotTo.candidates &&
+          snapshotFrom.recruiters &&
+          snapshotTo.recruiters && (
+            <>
+              <StatCard
+                title="Searching for internships"
+                value={snapshotTo.candidates.wantInternship}
+                difference={
+                  snapshotTo.candidates.wantInternship -
+                  snapshotFrom.candidates.wantInternship
+                }
+                icon={<GraduationCapIcon className="h-4 w-4" />}
+              />
+              <StatCard
+                title="Searching for part-time jobs"
+                value={snapshotTo.candidates.wantPartTime}
+                difference={
+                  snapshotTo.candidates.wantPartTime -
+                  snapshotFrom.candidates.wantPartTime
+                }
+                icon={<BriefcaseIcon className="h-4 w-4" />}
+              />
+              <StatCard
+                title="Searching for full-time jobs"
+                value={snapshotTo.candidates.wantFullTime}
+                difference={
+                  snapshotTo.candidates.wantFullTime -
+                  snapshotFrom.candidates.wantFullTime
+                }
+                icon={<BriefcaseIcon className="h-4 w-4" />}
+              />
+            </>
+          )}
       </div>
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         {educationStats.map((education) => (
@@ -96,6 +141,9 @@ export function CandidatesContent({
             icon={<GraduationCapIcon className="h-4 w-4" />}
           />
         ))}
+        {/* {snapshotTo.educations.map((edu) => (
+          <StatCard title={edu} />
+        ))} */}
       </div>
 
       <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
@@ -134,6 +182,18 @@ export function CandidatesContent({
             yKey="count"
             description="Distribution of educations among candidates contacted by recruiters"
             title="Most contacted educations"
+          />
+        </div>
+        <div className="col-span-2 md:col-span-1">
+          <CompletionCorrelationChart
+            completenessData={completionData}
+            config={chartConfig}
+            title="Contact rate based on profile completion"
+            description="How many candidates were contacted based on their profile completion level"
+            xKey="bucket"
+            yKey="average"
+            xKeyLabel="Profile completion percentage"
+            yKeyLabel="Average contact count"
           />
         </div>
       </section>
