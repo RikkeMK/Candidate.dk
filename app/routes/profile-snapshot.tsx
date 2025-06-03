@@ -62,6 +62,15 @@ export async function createContactLog(
         hasImage: Boolean(candidate.userId?.avatar),
         descriptionLength: candidate.description?.length || 0,
         attachmentCount: candidate.attachments?.length || 0,
+        hasVideo: Boolean(candidate.video),
+        hasPortfolioLink: Boolean(candidate.portfolioLink),
+        hasProjects: Boolean(
+          candidate.projects && candidate.projects.length > 0,
+        ),
+        hasTimeline: Boolean(
+          candidate.timeline && candidate.timeline.length > 0,
+        ),
+        hasPrompts: Boolean(candidate.prompts && candidate.prompts.length > 0),
       },
     });
 

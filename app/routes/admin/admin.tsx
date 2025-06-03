@@ -13,6 +13,7 @@ import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/typography/Paragraph";
 import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
+import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
 import Snapshots from "~/db/models/Snapshots";
 
 export function meta({}: MetaArgs) {
@@ -287,6 +288,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     console.error("Error fetching profile completion impact data:", error);
   }
 
+  // Use utility function to get profile fill stats
+  const profileFillStats = await getProfileFillStats(dateFilter);
+
   return {
     snapshotFrom,
     snapshotTo,
@@ -301,6 +305,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     reasonStats,
     contactedEducations,
     contactRateByCompletionLevel,
+    profileFillStats,
   };
 }
 
@@ -319,6 +324,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     reasonStats,
     contactedEducations,
     contactRateByCompletionLevel,
+    profileFillStats,
   } = loaderData;
 
   return (
@@ -362,6 +368,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             reasonStats={reasonStats}
             contactedEducations={contactedEducations}
             contactRateByCompletionLevel={contactRateByCompletionLevel}
+            profileFillStats={profileFillStats}
           />
         </TabsContent>
         <TabsContent value="recruiters">

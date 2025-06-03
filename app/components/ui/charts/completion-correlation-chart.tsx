@@ -77,6 +77,7 @@ export function CompletionCorrelationChart({
               }}
             />
             <YAxis
+              dataKey={yKey}
               label={{
                 value: yKeyLabel,
                 angle: -90,
