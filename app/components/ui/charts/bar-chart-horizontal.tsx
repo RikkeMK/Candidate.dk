@@ -32,7 +32,7 @@ type Props = {
   description?: string;
 };
 
-export function ContactedEducationsChart({
+export function BarChartHorizontal({
   data,
   config,
   xKey,
