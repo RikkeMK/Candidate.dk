@@ -20,41 +20,45 @@ export async function getProfileFillStats(
     const totalContacts = await ContactLog.countDocuments(sectionFilters);
 
     if (totalContacts > 0) {
-      // Get counts for each profile section
-      const hasImageCount = await ContactLog.countDocuments({
-        ...sectionFilters,
-        "profileSnapshot.hasImage": true,
-      });
-
-      const hasAttachmentsCount = await ContactLog.countDocuments({
-        ...sectionFilters,
-        "profileSnapshot.attachmentCount": { $gt: 0 },
-      });
-
-      const hasVideoCount = await ContactLog.countDocuments({
-        ...sectionFilters,
-        "profileSnapshot.hasVideo": true,
-      });
-
-      const hasPortfolioLinkCount = await ContactLog.countDocuments({
-        ...sectionFilters,
-        "profileSnapshot.hasPortfolioLink": true,
-      });
-
-      const hasProjectsCount = await ContactLog.countDocuments({
-        ...sectionFilters,
-        "profileSnapshot.hasProjects": true,
-      });
-
-      const hasTimelineCount = await ContactLog.countDocuments({
-        ...sectionFilters,
-        "profileSnapshot.hasTimeline": true,
-      });
-
-      const hasPromptsCount = await ContactLog.countDocuments({
-        ...sectionFilters,
-        "profileSnapshot.hasPrompts": true,
-      });
+      // Execute all countDocument queries in parallel to improve performance
+      const [
+        hasImageCount,
+        hasAttachmentsCount,
+        hasVideoCount,
+        hasPortfolioLinkCount,
+        hasProjectsCount,
+        hasTimelineCount,
+        hasPromptsCount,
+      ] = await Promise.all([
+        ContactLog.countDocuments({
+          ...sectionFilters,
+          "profileSnapshot.hasImage": true,
+        }),
+        ContactLog.countDocuments({
+          ...sectionFilters,
+          "profileSnapshot.attachmentCount": { $gt: 0 },
+        }),
+        ContactLog.countDocuments({
+          ...sectionFilters,
+          "profileSnapshot.hasVideo": true,
+        }),
+        ContactLog.countDocuments({
+          ...sectionFilters,
+          "profileSnapshot.hasPortfolioLink": true,
+        }),
+        ContactLog.countDocuments({
+          ...sectionFilters,
+          "profileSnapshot.hasProjects": true,
+        }),
+        ContactLog.countDocuments({
+          ...sectionFilters,
+          "profileSnapshot.hasTimeline": true,
+        }),
+        ContactLog.countDocuments({
+          ...sectionFilters,
+          "profileSnapshot.hasPrompts": true,
+        }),
+      ]);
 
       // Create data array for the chart
       profileFillStats = [
