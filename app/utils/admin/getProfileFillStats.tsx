@@ -88,8 +88,6 @@ export async function getProfileFillStats(
         },
       ];
 
-      // Sort by percentage descending
-      profileFillStats.sort((a, b) => b.percentage - a.percentage);
     }
   } catch (error) {
     console.error("Error fetching profile section stats:", error);

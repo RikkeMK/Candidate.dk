@@ -8,7 +8,6 @@ import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";
 import { ProfileFillChart } from "../ui/charts/profile-fill-chart";
 
-
 interface CompletionRateData {
   _id: string;
   averageContacts: number;
@@ -82,6 +81,30 @@ export function CandidatesContent({
     );
   });
 
+  // Placeholders for profile fill stats
+  const expectedSections = [
+    "Image",
+    "Attachments",
+    "Video",
+    "Portfolio",
+    "Projects",
+    "Timeline",
+    "Prompts",
+  ];
+
+  // Create a lookup map to check if we have data for the sections
+  const sectionMap = new Map(
+    profileFillStats.map((item) => [item.section, item.percentage]),
+  );
+
+  // Ensure all sections appear in the chart, using real data or zeros
+  const profileFillData = expectedSections
+    .map((section) => ({
+      section: section,
+      percentage: sectionMap.get(section) || 0,
+    }))
+    .sort((a, b) => b.percentage - a.percentage); // Sort by highest percentage first
+
   return (
     <>
       <Heading2 className="mb-4">Candidate details</Heading2>
@@ -148,7 +171,7 @@ export function CandidatesContent({
             config={chartConfig}
             xKey="channel"
             yKey="count"
-            description="Distribution of educations among candidates contacted by recruiters"
+            description="Distribution of educations among candidates that were contacted by recruiters"
             title="Most contacted educations"
           />
         </div>
@@ -166,14 +189,14 @@ export function CandidatesContent({
         </div>
         <div className="col-span-2">
           <ProfileFillChart
-            data={profileFillStats}
+            data={profileFillData}
             config={chartConfig}
             yKey="percentage"
             xKey="section"
             xAxisLabel="Profile section"
             yAxisLabel="Completion percentage"
-            title="Contact rate by filled profile section"
-            description="Percentage of contacted candidates who completed each section"
+            title="Profile sections filled by contacted candidates"
+            description="Shows the percentage of candidates that had the section filled at the time of recruiter contact."
           />
         </div>
       </section>
