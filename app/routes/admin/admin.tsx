@@ -1,4 +1,4 @@
-import { Form, type MetaArgs } from "react-router";
+import { type MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
@@ -27,21 +27,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   const dateFilter = createDateFilter(request);
   const filterByDate =
     Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
-
-  // First, let's check what data exists
-
-  // Check total ProfileHideReasonLog entries
-  const totalReasonLogs = await ProfileHideReasonLog.countDocuments();
-
-  // Check filtered entries
-  const filteredReasonLogs =
-    await ProfileHideReasonLog.countDocuments(filterByDate);
-
-  // Check what reasons exist in the filtered data
-  const allReasons = await ProfileHideReasonLog.distinct(
-    "reason",
-    filterByDate,
-  );
 
   const reasonStats = await ProfileHideReasonLog.aggregate([
     {
@@ -88,9 +73,6 @@ export async function loader({ request }: Route.LoaderArgs) {
       $sort: { count: -1 },
     },
   ]);
-
-  const url = new URL(request.url);
-  const searchParams = url.searchParams.toString();
 
   // Fetch candidate statistics
   const totalCandidates = await Candidate.countDocuments();

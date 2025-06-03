@@ -1,7 +1,6 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
-import { BarChartHzCom } from "../ui/charts/bar-chart-label";
 import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";
 interface CandidatesContentProps {
@@ -56,14 +55,17 @@ export function CandidatesContent({
     };
   });
 
-  // Create fallback data for reasonStats when empty
-  const reasonStatsData =
-    reasonStats.length > 0
-      ? reasonStats
-      : [
-          { reason: "Candidate.dk", count: 0 },
-          { reason: "Elsewhere", count: 0 },
-        ];
+  // Create fallback data for reasonStats to ensure all categories are shown
+  const allReasons = ["Candidate.dk", "Elsewhere"];
+  const reasonCountMap = new Map();
+  reasonStats.forEach((item) => {
+    reasonCountMap.set(item.reason, item.count);
+  });
+
+  const reasonStatsData = allReasons.map((reason) => ({
+    reason,
+    count: reasonCountMap.get(reason) || 0,
+  }));
 
   return (
     <>
@@ -111,7 +113,7 @@ export function CandidatesContent({
             xKey="reason"
             yKey="count"
             title="Internship sources"
-            description="Distrubution of internship sources among candidates"
+            description="Distribution of internship sources among candidates"
           />
         </div>
       </section>
