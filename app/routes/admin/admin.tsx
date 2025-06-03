@@ -1,4 +1,4 @@
-import { Form, type MetaArgs } from "react-router";
+import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
