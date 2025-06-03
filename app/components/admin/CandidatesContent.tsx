@@ -15,6 +15,11 @@ import type { SnapshotType } from "~/db/models/Snapshots";
 interface CandidatesContentProps {
   snapshotTo: SnapshotType;
   snapshotFrom: SnapshotType;
+  reasonStats: Array<{
+    _id: string;
+    reason: string;
+    count: number;
+  }>;
   educationStats: Array<{
     _id: string;
     title: string;
@@ -24,10 +29,16 @@ interface CandidatesContentProps {
   contactRateByCompletionLevel: CompletionRateData[];
 }
 
+const chartConfig = {
+  count: { label: "Count", color: "var(--blue)" },
+  reason: { color: "hsl(var(--background))" },
+};
+
 export function CandidatesContent({
   snapshotFrom,
   snapshotTo,
   educationStats,
+  reasonStats,
   contactedEducations = [],
   contactRateByCompletionLevel,
 }: CandidatesContentProps) {
@@ -69,6 +80,18 @@ export function CandidatesContent({
       }
     );
   });
+
+  // Create fallback data for reasonStats to ensure all categories are shown
+  const allReasons = ["Candidate.dk", "Elsewhere"];
+  const reasonCountMap = new Map();
+  reasonStats.forEach((item) => {
+    reasonCountMap.set(item.reason, item.count);
+  });
+
+  const reasonStatsData = allReasons.map((reason) => ({
+    reason,
+    count: reasonCountMap.get(reason) || 0,
+  }));
 
   return (
     <>
@@ -122,6 +145,27 @@ export function CandidatesContent({
           <StatCard title={edu} />
         ))} */}
       </div>
+
+      <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
+        <Heading2 className="col-span-2">
+          Where did candidates find their internship?
+        </Heading2>
+        <Paragraph className="text-muted-foreground col-span-2">
+          How candidates found their internships, based on the data provided by
+          them.
+        </Paragraph>
+        <div className="col-span-2 md:col-span-1">
+          <BarChartHorizontal
+            data={reasonStatsData}
+            config={chartConfig}
+            xKey="reason"
+            yKey="count"
+            title="Internship sources"
+            description="Distribution of internship sources among candidates"
+          />
+        </div>
+      </section>
+
       <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
         <Heading2 className="col-span-2">
           What caught the recruiters’ attention?
