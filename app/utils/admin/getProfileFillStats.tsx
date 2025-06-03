@@ -87,7 +87,6 @@ export async function getProfileFillStats(
           percentage: Math.round((hasPromptsCount / totalContacts) * 100),
         },
       ];
-
     }
   } catch (error) {
     console.error("Error fetching profile section stats:", error);
