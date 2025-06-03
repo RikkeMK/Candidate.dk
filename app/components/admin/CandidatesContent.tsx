@@ -164,6 +164,18 @@ export function CandidatesContent({
             yKeyLabel="Average contact count"
           />
         </div>
+        <div className="col-span-2">
+          <ProfileFillChart
+            data={profileFillStats}
+            config={chartConfig}
+            yKey="percentage"
+            xKey="section"
+            xAxisLabel="Profile section"
+            yAxisLabel="Completion percentage"
+            title="Contact rate by filled profile section"
+            description="Percentage of contacted candidates who completed each section"
+          />
+        </div>
       </section>
     </>
   );
