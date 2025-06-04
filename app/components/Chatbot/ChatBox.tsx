@@ -1,4 +1,4 @@
-import { Send, X } from "lucide-react";
+import { Send, SlidersHorizontal, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Textarea } from "../ui/textarea";
@@ -11,6 +11,12 @@ import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
 import { getTheme } from "~/utils/chatThemes";
 import { Input } from "../ui/input";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "../ui/accordion";
 
 /*===============================================
 =            ChatBox component            =
@@ -310,12 +316,15 @@ export default function ChatBox({
                   className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
                 >
                   {!isCandidateMode && (
-                    <RecruiterPrompts
-                      user={user}
-                      onPromptClick={(prompt) => {
-                        setInputValue(prompt);
-                      }}
-                    />
+                    <>
+                      <RecruiterFilters />
+                      <RecruiterPrompts
+                        user={user}
+                        onPromptClick={(prompt) => {
+                          setInputValue(prompt);
+                        }}
+                      />
+                    </>
                   )}
                   {children}
                 </div>
@@ -463,5 +472,59 @@ export function RecruiterPrompts({
         </button>
       ))}
     </div>
+  );
+}
+
+export function RecruiterFilters() {
+  return (
+    <>
+      <Accordion
+        type="single"
+        collapsible
+        className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg"
+      >
+        <AccordionItem value="filters">
+          <AccordionTrigger className="flex cursor-pointer items-center px-3 py-2 hover:no-underline">
+            <div className="flex items-center">
+              <SlidersHorizontal className="text-blue mr-2 h-4 w-4" />
+              <p>Filters</p>
+            </div>
+          </AccordionTrigger>
+          <AccordionContent className="flex flex-col gap-4 px-3">
+            <p className="text-muted-foreground text-xs italic">
+              Use the filters to narrow down your search for candidates. You can
+              filter by jobtype and education.
+            </p>
+            <div className="">
+              <p className="mb-1">Jobtype:</p>
+              <div className="flex flex-wrap gap-2">
+                <Filterbadge title="Full-time" />
+                <Filterbadge title="Part-time" />
+                <Filterbadge title="Internship" />
+              </div>
+            </div>
+            <div className="">
+              <p className="mb-1">Education:</p>
+              <div className="flex flex-wrap gap-2">
+                <Filterbadge title="Web Development" />
+                <Filterbadge title="Digital Concept Development" />
+                <Filterbadge title="Multimedia Design" />
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </>
+  );
+}
+
+export function Filterbadge({ title }: { title: string }) {
+  return (
+    <label className="cursor-pointer">
+      <input type="checkbox" className="peer hidden" />
+      <span className="peer-checked:bg-blue peer-checked:border-blue border-blue/20 block rounded-full border px-2 py-1 text-xs transition-colors peer-checked:text-white">
+        {title}
+      </span>
+    </label>
   );
 }
