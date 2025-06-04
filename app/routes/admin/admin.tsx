@@ -39,6 +39,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       throw new Error("No date value was given to the snapshot fetcher");
     }
     const formattedDate = new Date(date);
+    formattedDate.setMinutes(formattedDate.getMinutes() + 1);
     const snapshot = await Snapshots.find({
       time: { $lte: formattedDate },
     })
@@ -57,6 +58,13 @@ export async function loader({ request }: Route.LoaderArgs) {
       return snapshot;
     } else {
       const snapshot = await getSnapshotFromDate(date);
+      if (!snapshot[0]) {
+        const oldestSnapshot = await Snapshots.find()
+          .sort({ time: 1 })
+          .limit(1)
+          .lean();
+        return oldestSnapshot;
+      }
       return snapshot;
     }
   }
