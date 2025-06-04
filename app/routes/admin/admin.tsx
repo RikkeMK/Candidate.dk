@@ -147,11 +147,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     },
   ]);
 
-  // Fetch candidate statistics
-  const totalCandidates = await Candidate.countDocuments();
-  const publicCandidates = await Candidate.countDocuments({ visible: true });
-  const privateCandidates = await Candidate.countDocuments({ visible: false });
-
   // Fetch education statistics
   const educationStats = await Candidate.aggregate([
     {
@@ -176,17 +171,6 @@ export async function loader({ request }: Route.LoaderArgs) {
       $sort: { count: -1 },
     },
   ]);
-
-  // Fetch job preference statistics
-  const internshipCandidates = await Candidate.countDocuments({
-    "internship.searching": true,
-  });
-  const partTimeCandidates = await Candidate.countDocuments({
-    "partTime.searching": true,
-  });
-  const fullTimeCandidates = await Candidate.countDocuments({
-    "fullTime.searching": true,
-  });
 
   // Fetch company statistics
   const totalCompanies = await Recruiter.countDocuments();
@@ -309,13 +293,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return {
     snapshotFrom,
     snapshotTo,
-    totalCandidates,
-    publicCandidates,
-    privateCandidates,
     educationStats,
-    internshipCandidates,
-    partTimeCandidates,
-    fullTimeCandidates,
     totalCompanies,
     reasonStats,
     contactedEducations,
@@ -328,14 +306,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   const {
     snapshotFrom,
     snapshotTo,
-    totalCandidates,
-    publicCandidates,
-    privateCandidates,
     educationStats,
-    internshipCandidates,
-    partTimeCandidates,
-    fullTimeCandidates,
-    totalCompanies,
     reasonStats,
     contactedEducations,
     contactRateByCompletionLevel,
