@@ -419,7 +419,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   } catch (error) {
     console.error("Error fetching previous unique recruiter views:", error);
   }
-  
   // Get previous contacted candidates count
   let prevContactedCandidates = 0;
   try {
