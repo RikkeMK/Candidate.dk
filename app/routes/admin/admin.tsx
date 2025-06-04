@@ -275,6 +275,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   return {
     snapshotFrom,
     snapshotTo,
+    snapshotArray,
     educationStats,
     totalCompanies,
     reasonStats,
@@ -288,6 +289,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   const {
     snapshotFrom,
     snapshotTo,
+    snapshotArray,
     educationStats,
     reasonStats,
     contactedEducations,
