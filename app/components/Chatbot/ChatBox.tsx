@@ -34,6 +34,12 @@ type ChatBoxUser = {
   lastName: string;
 };
 
+// Define type for recruiter filters
+type Filters = {
+  seekingJob: string[];
+  education: string[];
+};
+
 /*===============================================
 =            ChatBox component with props         =
 ===============================================*/
@@ -55,8 +61,8 @@ export default function ChatBox({
   onLanguageChange,
   onThemeChange,
   currentThemeName,
-  seekingJob = [],
-  setSeekingJob = () => {},
+  filters = { seekingJob: [], education: [] },
+  setFilters = () => {},
 }: {
   title?: string;
   avatar?: string;
@@ -74,8 +80,8 @@ export default function ChatBox({
   onLanguageChange?: (newLanguage: string) => void;
   onThemeChange?: (newTheme: string) => void;
   currentThemeName?: string;
-  seekingJob?: string[];
-  setSeekingJob?: React.Dispatch<React.SetStateAction<string[]>>;
+  filters?: Filters;
+  setFilters?: React.Dispatch<React.SetStateAction<Filters>>;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -323,8 +329,8 @@ export default function ChatBox({
                     <>
                       <div className="sticky top-0 z-10 bg-white pb-px">
                         <RecruiterFilters
-                          seekingJob={seekingJob}
-                          setSeekingJob={setSeekingJob}
+                          filters={filters}
+                          setFilters={setFilters}
                         />
                       </div>
                       <RecruiterPrompts
@@ -363,8 +369,8 @@ export default function ChatBox({
                     />
                     <input
                       type="hidden"
-                      name="seekingJob"
-                      value={JSON.stringify(seekingJob)}
+                      name="filters"
+                      value={JSON.stringify(filters)}
                     />
                     <div className="flex w-full items-end gap-2">
                       <div className="flex-1">
@@ -494,19 +500,31 @@ export function RecruiterPrompts({
 }
 
 export function RecruiterFilters({
-  seekingJob,
-  setSeekingJob,
+  filters,
+  setFilters,
 }: {
-  seekingJob: string[];
-  setSeekingJob: React.Dispatch<React.SetStateAction<string[]>>;
+  filters: Filters;
+  setFilters: React.Dispatch<React.SetStateAction<Filters>>;
 }) {
   const toggleSeekingFilter = (jobType: string) => {
-    setSeekingJob((prev) =>
-      prev.includes(jobType)
-        ? prev.filter((item) => item !== jobType)
-        : [...prev, jobType],
-    );
+    setFilters((prev) => ({
+      ...prev,
+      seekingJob: prev.seekingJob.includes(jobType)
+        ? prev.seekingJob.filter((item) => item !== jobType) // Remove if already selected
+        : [...prev.seekingJob, jobType], // Add if not selected
+    }));
   };
+
+  const toggleEducationFilter = (education: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      education: prev.education.includes(education)
+        ? prev.education.filter((item) => item !== education)
+        : [...prev.education, education],
+    }));
+  };
+
+  const totalFilters = filters.seekingJob.length + filters.education.length;
 
   return (
     <Accordion
@@ -519,9 +537,9 @@ export function RecruiterFilters({
           <div className="flex items-center">
             <SlidersHorizontal className="text-blue mr-2 h-4 w-4" />
             <p>Filters</p>
-            {seekingJob.length > 0 && (
+            {totalFilters > 0 && (
               <p className="bg-blue ml-2 rounded-full px-2 py-1 text-[8px] text-white">
-                {seekingJob.length}
+                {totalFilters}
               </p>
             )}
           </div>
@@ -536,29 +554,45 @@ export function RecruiterFilters({
             <div className="flex flex-wrap gap-2">
               <Filterbadge
                 title="Full-time"
-                isSelected={seekingJob.includes("fullTime")}
+                isSelected={filters.seekingJob.includes("fullTime")}
                 onChange={() => toggleSeekingFilter("fullTime")}
               />
               <Filterbadge
                 title="Part-time"
-                isSelected={seekingJob.includes("partTime")}
+                isSelected={filters.seekingJob.includes("partTime")}
                 onChange={() => toggleSeekingFilter("partTime")}
               />
               <Filterbadge
                 title="Internship"
-                isSelected={seekingJob.includes("internship")}
+                isSelected={filters.seekingJob.includes("internship")}
                 onChange={() => toggleSeekingFilter("internship")}
               />
             </div>
           </div>
-          {/* <div className="">
-              <p className="mb-1">Education:</p>
-              <div className="flex flex-wrap gap-2">
-                <Filterbadge title="Web Development" />
-                <Filterbadge title="Digital Concept Development" />
-                <Filterbadge title="Multimedia Design" />
-              </div>
-            </div> */}
+          <div>
+            <p className="mb-1">Education:</p>
+            <div className="flex flex-wrap gap-2">
+              <Filterbadge
+                title="Web Development"
+                isSelected={filters.education.includes("Web Development")}
+                onChange={() => toggleEducationFilter("Web Development")}
+              />
+              <Filterbadge
+                title="Digital Concept Development"
+                isSelected={filters.education.includes(
+                  "Digital Concept Development",
+                )}
+                onChange={() =>
+                  toggleEducationFilter("Digital Concept Development")
+                }
+              />
+              <Filterbadge
+                title="Multimedia Design"
+                isSelected={filters.education.includes("Multimedia Design")}
+                onChange={() => toggleEducationFilter("Multimedia Design")}
+              />
+            </div>
+          </div>
         </AccordionContent>
       </AccordionItem>
     </Accordion>

@@ -86,7 +86,11 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const [seekingJob, setSeekingJob] = useState<string[]>([]);
+  // State for filters
+  const [filters, setFilters] = useState({
+    seekingJob: [] as string[],
+    education: [] as string[],
+  });
 
   useEffect(() => {
     if (!user || user.role !== "recruiter") {
@@ -159,8 +163,8 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           setMessages={setMessages}
           messages={messages}
           user={user}
-          seekingJob={seekingJob}
-          setSeekingJob={setSeekingJob}
+          filters={filters}
+          setFilters={setFilters}
         >
           {messages.map((message, index) =>
             message.type === "user" ? (

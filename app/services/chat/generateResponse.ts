@@ -28,12 +28,12 @@ type Messages =
 export async function generateResponse({
   message,
   previousMessages = [],
-  seekingJob = [],
+  filters = { seekingJob: [], education: [] },
   request,
 }: {
   message?: string;
   previousMessages?: Array<{ type: "user" | "assistant"; text: string }>;
-  seekingJob?: string[];
+  filters?: { seekingJob: string[]; education: string[] };
   request: Request;
 }) {
   if (!message) {
@@ -179,10 +179,10 @@ You must assist with:
     );
 
     // Find similar candidates based on the search query from the tool call using the searchCandidates function
-    const similarCandidates = await searchCandidates(
-      functionParams.query,
-      seekingJob,
-    );
+    const similarCandidates = await searchCandidates({
+      query: functionParams.query,
+      filters,
+    });
 
     // Add the assistant's tool call message to conversation history for context
     messages.push({
@@ -241,12 +241,18 @@ You must assist with:
   }
 }
 
-async function searchCandidates(query: string, seekingJob: string[]) {
+async function searchCandidates({
+  query,
+  filters,
+}: {
+  query: string;
+  filters: { seekingJob: string[]; education: string[] };
+}) {
   try {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     const embedding = await getEmbedding(query);
 
-    const candidates = await findSimilarCandidates(embedding, seekingJob);
+    const candidates = await findSimilarCandidates({ embedding, filters });
 
     return candidates;
   } catch (error) {
@@ -274,10 +280,13 @@ async function getEmbedding(query: string) {
   }
 }
 
-async function findSimilarCandidates(
-  embedding: number[],
-  seekingJob: string[] = [],
-) {
+async function findSimilarCandidates({
+  embedding,
+  filters,
+}: {
+  embedding: number[];
+  filters: { seekingJob: string[]; education: string[] };
+}) {
   try {
     const matchQuery: FilterQuery<CandidateType> = {
       visible: true,
@@ -285,11 +294,15 @@ async function findSimilarCandidates(
       score: { $gte: 0.8 },
     };
 
-    if (seekingJob.length > 0) {
-      const seeking = seekingJob.map((job) => ({
+    if (filters.seekingJob.length > 0) {
+      const seeking = filters.seekingJob.map((job) => ({
         [`${job}.searching`]: true,
       }));
       matchQuery.$or = seeking;
+    }
+
+    if (filters.education.length > 0) {
+      matchQuery["education.title"] = { $in: filters.education };
     }
 
     const candidates = await Candidate.aggregate([
@@ -308,9 +321,6 @@ async function findSimilarCandidates(
             $meta: "vectorSearchScore",
           },
         },
-      },
-      {
-        $match: matchQuery,
       },
       {
         $lookup: {
@@ -333,6 +343,9 @@ async function findSimilarCandidates(
       },
       {
         $unwind: "$education",
+      },
+      {
+        $match: matchQuery,
       },
       {
         $project: {
