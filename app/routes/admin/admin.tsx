@@ -39,6 +39,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       throw new Error("No date value was given to the snapshot fetcher");
     }
     const formattedDate = new Date(date);
+    // add 1 minute to account for the time it takes to make a snapshot. If a snapshot is set to be created at 00:00:00, it may not finish until eg 00:00:05
     formattedDate.setMinutes(formattedDate.getMinutes() + 1);
     const snapshot = await Snapshots.find({
       time: { $lte: formattedDate },
@@ -58,6 +59,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       return snapshot;
     } else {
       const snapshot = await getSnapshotFromDate(date);
+      // fallback if there are no snapshots for that date - this will usually be because the user has selected a time before snapshots existed
       if (!snapshot[0]) {
         const oldestSnapshot = await Snapshots.find()
           .sort({ time: 1 })
@@ -73,7 +75,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     if (!date) {
       const snapshot = await Snapshots.find({
         time: {
-          $lte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+          $lte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), //default fallback set to 1 week ago
         },
       })
         .limit(1)
@@ -82,6 +84,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     } else {
       const snapshot = await getSnapshotFromDate(date);
       if (!snapshot[0]) {
+        // fallback if there are no snapshots for that date - this will usually be because the user has selected a time before snapshots existed
         const oldestSnapshot = await Snapshots.find()
           .sort({ time: 1 })
           .limit(1)
