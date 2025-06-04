@@ -39,6 +39,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       throw new Error("No date value was given to the snapshot fetcher");
     }
     const formattedDate = new Date(date);
+    formattedDate.setMinutes(formattedDate.getMinutes() + 1);
     const snapshot = await Snapshots.find({
       time: { $lte: formattedDate },
     })
