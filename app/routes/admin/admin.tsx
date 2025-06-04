@@ -40,9 +40,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     }
     const formattedDate = new Date(date);
     const snapshot = await Snapshots.find({
-      time: { $gte: formattedDate },
+      time: { $lte: formattedDate },
     })
-      .sort({ lastModified: -1 })
+      .sort({ time: -1 })
       .limit(1)
       .lean();
     return snapshot;
@@ -51,7 +51,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   async function getSnapshotTo(date: string | null) {
     if (!date) {
       const snapshot = await Snapshots.find()
-        .sort({ lastModified: -1 })
+        .sort({ time: -1 })
         .limit(1)
         .lean();
       return snapshot;
@@ -65,7 +65,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     if (!date) {
       const snapshot = await Snapshots.find({
         time: {
-          $lte: new Date(new Date() - 7 * 24 * 60 * 60 * 1000),
+          $lte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
         },
       })
         .limit(1)
@@ -73,6 +73,13 @@ export async function loader({ request }: Route.LoaderArgs) {
       return snapshot;
     } else {
       const snapshot = await getSnapshotFromDate(date);
+      if (!snapshot[0]) {
+        const oldestSnapshot = await Snapshots.find()
+          .sort({ time: 1 })
+          .limit(1)
+          .lean();
+        return oldestSnapshot;
+      }
       return snapshot;
     }
   }
