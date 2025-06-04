@@ -16,6 +16,7 @@ import {
   useNavigate,
   useNavigation,
   useSearchParams,
+  useFetcher,
 } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
@@ -71,38 +72,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       );
     }
   }
-
-  // Track search only for recruiters
-  if (currentUser?.role === "recruiter") {
-    try {
-      await SearchLog.create({
-        q,
-        skills: skillsParams.length > 0 ? skillsParams : undefined,
-        programs: programsParams.length > 0 ? programsParams : undefined,
-        educations: educationsParams.length > 0 ? educationsParams : undefined,
-        employmentType: employmentType || undefined,
-        bookmarked: showBookmarked || undefined,
-        newOnly: showNewOnly || undefined,
-        anonymous: isAnonymous || undefined,
-      });
-    } catch (error) {
-      console.error("Failed to log search", error);
-    }
-  }
-
-  console.log("Search parameters:", {
-    q,
-    skillsParams,
-    programsParams,
-    educationsParams,
-    showBookmarked,
-    showNewOnly,
-    employmentType,
-    signedIn,
-    isAnonymous,
-    currentUser,
-    bookmarkedCandidates,
-  });
 
   // Build query for MongoDB
   let query: any = {
@@ -289,6 +258,37 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       videoDialogShownRef.current = true;
     }
   }, [currentUser, hasPersonalVideo, searchParams]);
+
+  // logging recruiter searches and filters //
+  const logFetcher = useFetcher();
+  const LOG_DEBOUNCE = 6000; // 6 sek. stille tid før vi logger
+
+  useEffect(() => {
+    if (currentUser?.role !== "recruiter") return; // kun recruiters
+
+    const id = setTimeout(() => {
+      // Kopiér søge-parametrene (så vi kan tweake dem)
+      const params = new URLSearchParams(searchParams);
+
+      // Smid q væk hvis den er for kort
+      const q = params.get("q")?.trim();
+      if (q && q.length < 2) params.delete("q");
+
+      // Intet at logge? -> stop
+      if ([...params.keys()].length === 0) return;
+
+      /* DEBUG — se hvad der sendes */
+      console.log("⇢ log-search-terms", params.toString());
+
+      // Submit direkte – URLSearchParams fungerer fint som body
+      logFetcher.submit(params, {
+        method: "post",
+        action: "/log-search-terms",
+      });
+    }, LOG_DEBOUNCE);
+
+    return () => clearTimeout(id); // ryd timeout hvis noget ændrer sig
+  }, [searchParams, currentUser, logFetcher]);
 
   return (
     <main>
