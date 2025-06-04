@@ -1,5 +1,5 @@
 import { StatCard } from "~/components/admin/StatCard";
-import { BuildingIcon, EyeIcon } from "lucide-react";
+import { BuildingIcon, EyeIcon, MailIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
 import { LineChartDefault } from "../ui/charts/line-chart-default";
 
@@ -13,6 +13,8 @@ interface RecruitersContentProps {
   uniqueRecruiterViews: number;
   prevTotalViews?: number;
   prevUniqueRecruiterViews?: number;
+  contactedCandidates?: number;
+  prevContactedCandidates?: number;
 }
 
 const chartConfig = {
@@ -26,6 +28,8 @@ export function RecruitersContent({
   uniqueRecruiterViews = 0,
   prevTotalViews = 0,
   prevUniqueRecruiterViews = 0,
+  contactedCandidates = 0,
+  prevContactedCandidates = 0,
 }: RecruitersContentProps) {
   // Calculate total views for StatCard
   const totalViews = viewLogStats.reduce((sum, item) => sum + item.views, 0);
@@ -33,26 +37,31 @@ export function RecruitersContent({
   return (
     <>
       <Heading2 className="mb-4">Recruiter details</Heading2>
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
+      <div className="mb-6 grid gap-4 md:grid-cols-4">
         <StatCard
-          title="Company profiles"
+          title="Recruiter profiles"
           value={totalCompanies}
           difference={totalCompanies - prev}
           icon={<BuildingIcon className="h-4 w-4" />}
+        />
+        <StatCard
+          title="Recruiters viewing candidates"
+          value={uniqueRecruiterViews}
+          icon={<EyeIcon className="h-4 w-4" />}
+          difference={uniqueRecruiterViews - prevUniqueRecruiterViews}
         />
         <StatCard
           title="Candidate profile views"
           value={totalViews}
           icon={<EyeIcon className="h-4 w-4" />}
           difference={totalViews - prevTotalViews}
-          description="Total candidate profile views"
         />
         <StatCard
-          title="Companies viewing profiles"
-          value={uniqueRecruiterViews}
-          icon={<EyeIcon className="h-4 w-4" />}
-          difference={uniqueRecruiterViews - prevUniqueRecruiterViews}
-          description="Companies that have viewed at least one candidate profile"
+          title="Contacted candidates"
+          value={contactedCandidates}
+          icon={<MailIcon className="h-4 w-4" />}
+          difference={contactedCandidates - prevContactedCandidates}
+          description="Candidates who have received at least one contact request"
         />
       </div>
       <LineChartDefault

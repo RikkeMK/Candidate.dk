@@ -364,6 +364,17 @@ export async function loader({ request }: Route.LoaderArgs) {
     console.error("Error fetching unique recruiter views:", error);
   }
 
+  // Count contacted candidates
+  let contactedCandidates = 0;
+  try {
+    contactedCandidates = await ContactLog.distinct(
+      "candidateId",
+      filterByDate,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching contacted candidates:", error);
+  }
+
   // Create previous period filter by calculating a comparable time frame
   const prevPeriodFilter = calculatePreviousPeriodFilter(
     dateFilter,
@@ -408,6 +419,17 @@ export async function loader({ request }: Route.LoaderArgs) {
   } catch (error) {
     console.error("Error fetching previous unique recruiter views:", error);
   }
+  
+  // Get previous contacted candidates count
+  let prevContactedCandidates = 0;
+  try {
+    prevContactedCandidates = await ContactLog.distinct(
+      "candidateId",
+      prevPeriodFilter,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching previous contacted candidates:", error);
+  }
 
   return {
     snapshotFrom,
@@ -428,6 +450,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     uniqueRecruiterViews,
     prevTotalViews,
     prevUniqueRecruiterViews,
+    contactedCandidates,
+    prevContactedCandidates,
   };
 }
 
@@ -451,6 +475,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     uniqueRecruiterViews,
     prevTotalViews,
     prevUniqueRecruiterViews,
+    contactedCandidates,
+    prevContactedCandidates,
   } = loaderData;
 
   return (
@@ -505,6 +531,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             uniqueRecruiterViews={uniqueRecruiterViews}
             prevTotalViews={prevTotalViews}
             prevUniqueRecruiterViews={prevUniqueRecruiterViews}
+            contactedCandidates={contactedCandidates}
+            prevContactedCandidates={prevContactedCandidates}
           />
         </TabsContent>
       </Tabs>
