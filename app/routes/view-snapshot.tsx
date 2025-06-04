@@ -4,25 +4,6 @@ import { type ObjectId } from "mongoose";
 import { requireUser } from "~/services/auth.server";
 import type { Route } from "./+types/view-snapshot";
 
-export async function action({ request }: Route.ActionArgs) {
-  const currentUser = await requireUser(request);
-
-  const formData = await request.formData();
-  const candidateId = formData.get("candidateId") as string;
-  const recruiterId = currentUser._id.toString();
-
-  if (!candidateId) {
-    return { error: "Missing candidateId" };
-  }
-
-  try {
-    const viewLog = await createViewLog(candidateId, recruiterId);
-    return { success: true, viewLogId: viewLog._id };
-  } catch (error) {
-    return { error: "Failed to create view log" };
-  }
-}
-
 /**
  * Creates a view log with a profile snapshot when a recruiter views a candidate profile
  * @param candidateId - The ID of the candidate being viewed
@@ -72,5 +53,24 @@ export async function createViewLog(
     return viewLog;
   } catch (error) {
     throw error;
+  }
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const currentUser = await requireUser(request);
+
+  const formData = await request.formData();
+  const candidateId = formData.get("candidateId") as string;
+  const recruiterId = currentUser._id.toString();
+
+  if (!candidateId) {
+    return { error: "Missing candidateId" };
+  }
+
+  try {
+    const viewLog = await createViewLog(candidateId, recruiterId);
+    return { success: true, viewLogId: viewLog._id };
+  } catch (error) {
+    return { error: "Failed to create view log" };
   }
 }
