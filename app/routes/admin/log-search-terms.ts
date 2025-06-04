@@ -16,9 +16,9 @@ export async function action({ request }: Route.ActionArgs) {
   try {
     await SearchLog.create({
       q: formData.get("q")?.toString(),
-      skills: pickArr("skills"),
-      programs: pickArr("programs"),
-      educations: pickArr("educations"),
+      skills: pickArr("skill"),
+      programs: pickArr("program"),
+      educations: pickArr("education"),
       employmentType: formData.get("employmentType")?.toString() || undefined,
       bookmarked: formData.get("bookmarked") === "true" || undefined,
       newOnly: formData.get("newOnly") === "true" || undefined,

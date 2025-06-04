@@ -261,34 +261,43 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   // logging recruiter searches and filters //
   const logFetcher = useFetcher();
-  const LOG_DEBOUNCE = 6000; // 6 sek. stille tid før vi logger
+  const LOG_DEBOUNCE = 10000; // 10 sec
+  const lastPayload = useRef(""); // to remember last payload
 
   useEffect(() => {
-    if (currentUser?.role !== "recruiter") return; // kun recruiters
+    if (currentUser?.role !== "recruiter") return;
+
+    const params = new URLSearchParams(searchParams);
+
+    ["bookmarked", "newOnly", "anonymous"].forEach((flag) => {
+      if (params.has(flag)) params.set(flag, "true");
+    });
+
+    // Drops "q" if it's too short
+    const q = params.get("q")?.trim();
+    if (q && q.length < 2) params.delete("q");
+
+    const payload = params.toString(); // "skills=ID1&skills=ID2&..."
+
+    // No payload or same as last? Don't log
+    if (!payload || payload === lastPayload.current) return;
 
     const id = setTimeout(() => {
-      // Kopiér søge-parametrene (så vi kan tweake dem)
-      const params = new URLSearchParams(searchParams);
+      // Is the payload still the same?
+      if (payload !== params.toString()) return;
 
-      // Smid q væk hvis den er for kort
-      const q = params.get("q")?.trim();
-      if (q && q.length < 2) params.delete("q");
+      console.log("⇢ log-search-terms", payload); // ← DEBUG
 
-      // Intet at logge? -> stop
-      if ([...params.keys()].length === 0) return;
-
-      /* DEBUG — se hvad der sendes */
-      console.log("⇢ log-search-terms", params.toString());
-
-      // Submit direkte – URLSearchParams fungerer fint som body
       logFetcher.submit(params, {
         method: "post",
         action: "/log-search-terms",
       });
+
+      lastPayload.current = payload;
     }, LOG_DEBOUNCE);
 
-    return () => clearTimeout(id); // ryd timeout hvis noget ændrer sig
-  }, [searchParams, currentUser, logFetcher]);
+    return () => clearTimeout(id);
+  }, [searchParams, currentUser]);
 
   return (
     <main>
