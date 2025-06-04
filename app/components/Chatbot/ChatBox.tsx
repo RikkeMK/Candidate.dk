@@ -321,10 +321,12 @@ export default function ChatBox({
                 >
                   {!isCandidateMode && (
                     <>
-                      <RecruiterFilters
-                        seekingJob={seekingJob}
-                        setSeekingJob={setSeekingJob}
-                      />
+                      <div className="sticky top-0 z-10 bg-white pb-px">
+                        <RecruiterFilters
+                          seekingJob={seekingJob}
+                          setSeekingJob={setSeekingJob}
+                        />
+                      </div>
                       <RecruiterPrompts
                         user={user}
                         onPromptClick={(prompt) => {
@@ -506,7 +508,7 @@ export function RecruiterFilters({
     <Accordion
       type="single"
       collapsible
-      className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg"
+      className="bg-blue/10 mr-auto mb-2 w-10/12 rounded-lg"
     >
       <AccordionItem value="filters">
         <AccordionTrigger className="flex cursor-pointer items-center px-3 py-2 hover:no-underline">
