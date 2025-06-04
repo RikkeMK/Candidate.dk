@@ -30,6 +30,7 @@ export default [
     route("about", "routes/about.tsx"),
     route("recruiter-chat", "routes/recruiter/chat.tsx"),
     route("/profile-snapshot", "routes/profile-snapshot.tsx"),
+    route("/view-snapshot", "routes/view-snapshot.tsx"),
   ]),
   layout("layouts/authLayout.tsx", [
     route("/auth/google/callback", "routes/auth/google-callback.ts"),
