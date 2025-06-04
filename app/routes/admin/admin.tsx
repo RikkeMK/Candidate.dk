@@ -352,6 +352,17 @@ export async function loader({ request }: Route.LoaderArgs) {
     console.error("Error fetching view log statistics:", error);
   }
 
+  // Count unique recruiters who have viewed candidate profiles
+  let uniqueRecruiterViews = 0;
+  try {
+    uniqueRecruiterViews = await ViewLog.distinct(
+      "recruiterId",
+      filterByDate,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching unique recruiter views:", error);
+  }
+
   return {
     snapshotFrom,
     snapshotTo,
@@ -368,6 +379,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     contactRateByCompletionLevel,
     profileFillStats,
     viewLogStats,
+    uniqueRecruiterViews,
   };
 }
 
@@ -388,6 +400,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     contactRateByCompletionLevel,
     profileFillStats,
     viewLogStats,
+    uniqueRecruiterViews,
   } = loaderData;
 
   return (
@@ -439,6 +452,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             totalCompanies={snapshotTo[0].recruiters.count}
             prev={snapshotFrom[0].recruiters.count}
             viewLogStats={viewLogStats}
+            uniqueRecruiterViews={uniqueRecruiterViews}
           />
         </TabsContent>
       </Tabs>
