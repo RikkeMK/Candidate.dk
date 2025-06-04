@@ -15,6 +15,7 @@ import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
 import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
 import Snapshots from "~/db/models/Snapshots";
+import ViewLog from "~/db/models/ViewLog";
 
 export function meta({}: MetaArgs) {
   return [
@@ -306,6 +307,41 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Use utility function to get profile fill stats
   const profileFillStats = await getProfileFillStats(dateFilter);
 
+  // Fetch profile view statistics
+  let viewLogStats = [];
+  try {
+    viewLogStats = await ViewLog.aggregate([
+      // match date filter if provided
+      { $match: filterByDate },
+      // Group by date and count views
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              date: "$createdAt",
+            },
+          },
+          views: { $sum: 1 },
+        },
+      },
+      // Reshape for the chart
+      {
+        $project: {
+          _id: 0,
+          date: "$_id",
+          views: 1,
+        },
+      },
+      // Sort by date ascending
+      {
+        $sort: { date: 1 },
+      },
+    ]);
+  } catch (error) {
+    console.error("Error fetching view log statistics:", error);
+  }
+
   return {
     snapshotFrom,
     snapshotTo,
@@ -321,6 +357,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
+    viewLogStats,
   };
 }
 
@@ -340,6 +377,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
+    viewLogStats,
   } = loaderData;
 
   return (
@@ -390,6 +428,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           <RecruitersContent
             totalCompanies={snapshotTo[0].recruiters.count}
             prev={snapshotFrom[0].recruiters.count}
+            viewLogStats={viewLogStats}
           />
         </TabsContent>
       </Tabs>

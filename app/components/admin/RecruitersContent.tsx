@@ -1,16 +1,29 @@
 import { StatCard } from "~/components/admin/StatCard";
-import { BuildingIcon } from "lucide-react";
+import { BuildingIcon, EyeIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
+import { LineChartDots } from "../ui/charts/line-chart-dots";
 
 interface RecruitersContentProps {
   totalCompanies: number;
   prev: number;
+  viewLogStats?: Array<{
+    date: string;
+    views: number;
+  }>;
 }
+
+const chartConfig = {
+  views: { label: "Views", color: "#242887" },
+};
 
 export function RecruitersContent({
   totalCompanies,
   prev,
+  viewLogStats = [],
 }: RecruitersContentProps) {
+  // Calculate total views for StatCard
+  const totalViews = viewLogStats.reduce((sum, item) => sum + item.views, 0);
+
   return (
     <>
       <Heading2 className="mb-4">Recruiter details</Heading2>
@@ -21,7 +34,23 @@ export function RecruitersContent({
           difference={totalCompanies - prev}
           icon={<BuildingIcon className="h-4 w-4" />}
         />
+        <StatCard
+          title="Candidate profile views"
+          value={totalViews}
+          icon={<EyeIcon className="h-4 w-4" />}
+          difference={totalViews - prev}
+          description="Total candidate profile views"
+        />
       </div>
+      <LineChartDots
+        title="Profile views over time"
+        description="Number of candidate profile views by date"
+        config={chartConfig}
+        xKey="date"
+        yKey="views"
+        data={viewLogStats}
+        yAxisLabel="Views"
+      />
     </>
   );
 }
