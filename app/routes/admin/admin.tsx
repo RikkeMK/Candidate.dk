@@ -14,6 +14,7 @@ import Paragraph from "~/components/typography/Paragraph";
 import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
 import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
+import { calculatePreviousPeriodFilter } from "~/utils/admin/calculatePreviousPeriodFilter";
 import Snapshots from "~/db/models/Snapshots";
 import ViewLog from "~/db/models/ViewLog";
 
@@ -363,6 +364,51 @@ export async function loader({ request }: Route.LoaderArgs) {
     console.error("Error fetching unique recruiter views:", error);
   }
 
+  // Create previous period filter by calculating a comparable time frame
+  const prevPeriodFilter = calculatePreviousPeriodFilter(
+    dateFilter,
+    snapshotFrom,
+    snapshotTo,
+  );
+
+  // Get previous period view log statistics
+  let prevViewLogStats = [];
+  try {
+    prevViewLogStats = await ViewLog.aggregate([
+      { $match: prevPeriodFilter },
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              date: "$createdAt",
+            },
+          },
+          views: { $sum: 1 },
+        },
+      },
+    ]);
+  } catch (error) {
+    console.error("Error fetching previous view log statistics:", error);
+  }
+
+  // Calculate total views for previous period
+  const prevTotalViews = prevViewLogStats.reduce(
+    (sum, item) => sum + item.views,
+    0,
+  );
+
+  // Get previous unique recruiter views count
+  let prevUniqueRecruiterViews = 0;
+  try {
+    prevUniqueRecruiterViews = await ViewLog.distinct(
+      "recruiterId",
+      prevPeriodFilter,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching previous unique recruiter views:", error);
+  }
+
   return {
     snapshotFrom,
     snapshotTo,
@@ -380,6 +426,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     profileFillStats,
     viewLogStats,
     uniqueRecruiterViews,
+    prevTotalViews,
+    prevUniqueRecruiterViews,
   };
 }
 
@@ -401,6 +449,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     profileFillStats,
     viewLogStats,
     uniqueRecruiterViews,
+    prevTotalViews,
+    prevUniqueRecruiterViews,
   } = loaderData;
 
   return (
@@ -453,6 +503,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             prev={snapshotFrom[0].recruiters.count}
             viewLogStats={viewLogStats}
             uniqueRecruiterViews={uniqueRecruiterViews}
+            prevTotalViews={prevTotalViews}
+            prevUniqueRecruiterViews={prevUniqueRecruiterViews}
           />
         </TabsContent>
       </Tabs>

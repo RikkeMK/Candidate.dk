@@ -11,6 +11,8 @@ interface RecruitersContentProps {
     views: number;
   }>;
   uniqueRecruiterViews: number;
+  prevTotalViews?: number;
+  prevUniqueRecruiterViews?: number;
 }
 
 const chartConfig = {
@@ -22,6 +24,8 @@ export function RecruitersContent({
   prev,
   viewLogStats = [],
   uniqueRecruiterViews = 0,
+  prevTotalViews = 0,
+  prevUniqueRecruiterViews = 0,
 }: RecruitersContentProps) {
   // Calculate total views for StatCard
   const totalViews = viewLogStats.reduce((sum, item) => sum + item.views, 0);
@@ -40,14 +44,14 @@ export function RecruitersContent({
           title="Candidate profile views"
           value={totalViews}
           icon={<EyeIcon className="h-4 w-4" />}
-          difference={totalViews - prev}
+          difference={totalViews - prevTotalViews}
           description="Total candidate profile views"
         />
         <StatCard
           title="Companies viewing profiles"
           value={uniqueRecruiterViews}
           icon={<EyeIcon className="h-4 w-4" />}
-          difference={uniqueRecruiterViews - prev}
+          difference={uniqueRecruiterViews - prevUniqueRecruiterViews}
           description="Companies that have viewed at least one candidate profile"
         />
       </div>
