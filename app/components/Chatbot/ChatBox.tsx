@@ -460,7 +460,7 @@ export function RecruiterPrompts({
 
   return (
     <div className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3 text-sm">
-      <p className="mb-2">{`👋 Hello ${user?.firstName ?? "there"}! I'm your recruitment assistant. How can I help you find candidates today?`}</p>
+      <p className="mb-2">{`👋 Hello ${user?.firstName ?? "there"}! I'm your recruitment assistant. How can I help you find candidates today? I can reply in both English and Danish.`}</p>
       <p className="mb-2">Try one of these prompts to get started:</p>
       {prompts.map((prompt, index) => (
         <button
