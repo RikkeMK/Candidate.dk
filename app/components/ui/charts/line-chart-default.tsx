@@ -25,7 +25,7 @@ type Props = {
   yAxisLabel?: string;
 };
 
-export function LineChartDots({
+export function LineChartDefault({
   title,
   description,
   data,
@@ -35,12 +35,18 @@ export function LineChartDots({
   xAxisLabel,
   yAxisLabel,
 }: Props) {
-  // Calculate the max value in the data plus some padding
+  // Find the maximum value in the data
   const maxValue =
     data.length > 0 ? Math.max(...data.map((item) => item[yKey])) : 0;
 
-  // Add 30% padding to the top for better visualization
-  const yAxisMax = Math.ceil(maxValue * 1.3);
+  // Add padding and round up to nearest multiple of 5
+  const yAxisMax = Math.ceil((maxValue + 5) / 5) * 5;
+
+  // Generate ticks at 5-unit intervals from 0 to yAxisMax
+  const yAxisTicks = Array.from(
+    { length: yAxisMax / 5 + 1 },
+    (_, i) => i * 5
+  );
 
   return (
     <Card className="bg-background">
@@ -59,9 +65,8 @@ export function LineChartDots({
               <YAxis
                 dataKey={yKey}
                 type="number"
-                // Set dynamic domain with padding instead of fixed range
                 domain={[0, yAxisMax]}
-                // Remove percentage formatting
+                ticks={yAxisTicks} // Add this line to enforce 5-unit intervals
                 tickFormatter={(value) => `${value}`}
                 label={{
                   value: yAxisLabel,
@@ -89,12 +94,7 @@ export function LineChartDots({
                 type="natural"
                 stroke="#242887"
                 strokeWidth={2}
-                dot={{
-                  fill: "#242887",
-                }}
-                activeDot={{
-                  r: 6,
-                }}
+                dot={false}
               />
             </LineChart>
           </ChartContainer>

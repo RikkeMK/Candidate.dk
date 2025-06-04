@@ -1,7 +1,7 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { BuildingIcon, EyeIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
-import { LineChartDots } from "../ui/charts/line-chart-dots";
+import { LineChartDefault } from "../ui/charts/line-chart-default";
 
 interface RecruitersContentProps {
   totalCompanies: number;
@@ -42,7 +42,7 @@ export function RecruitersContent({
           description="Total candidate profile views"
         />
       </div>
-      <LineChartDots
+      <LineChartDefault
         title="Profile views over time"
         description="Number of candidate profile views by date"
         config={chartConfig}
