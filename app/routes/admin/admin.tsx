@@ -13,6 +13,7 @@ import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/typography/Paragraph";
 import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
+import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
 import Snapshots from "~/db/models/Snapshots";
 
 export function meta({}: MetaArgs) {
@@ -39,9 +40,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     }
     const formattedDate = new Date(date);
     const snapshot = await Snapshots.find({
-      time: { $gte: formattedDate },
+      time: { $lte: formattedDate },
     })
-      .sort({ lastModified: -1 })
+      .sort({ time: -1 })
       .limit(1)
       .lean();
     return snapshot;
@@ -50,7 +51,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   async function getSnapshotTo(date: string | null) {
     if (!date) {
       const snapshot = await Snapshots.find()
-        .sort({ lastModified: -1 })
+        .sort({ time: -1 })
         .limit(1)
         .lean();
       return snapshot;
@@ -64,7 +65,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     if (!date) {
       const snapshot = await Snapshots.find({
         time: {
-          $lte: new Date(new Date() - 7 * 24 * 60 * 60 * 1000),
+          $lte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
         },
       })
         .limit(1)
@@ -72,6 +73,13 @@ export async function loader({ request }: Route.LoaderArgs) {
       return snapshot;
     } else {
       const snapshot = await getSnapshotFromDate(date);
+      if (!snapshot[0]) {
+        const oldestSnapshot = await Snapshots.find()
+          .sort({ time: 1 })
+          .limit(1)
+          .lean();
+        return oldestSnapshot;
+      }
       return snapshot;
     }
   }
@@ -287,6 +295,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     console.error("Error fetching profile completion impact data:", error);
   }
 
+  // Use utility function to get profile fill stats
+  const profileFillStats = await getProfileFillStats(dateFilter);
+
   return {
     snapshotFrom,
     snapshotTo,
@@ -301,6 +312,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     reasonStats,
     contactedEducations,
     contactRateByCompletionLevel,
+    profileFillStats,
   };
 }
 
@@ -319,6 +331,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     reasonStats,
     contactedEducations,
     contactRateByCompletionLevel,
+    profileFillStats,
   } = loaderData;
 
   return (
@@ -362,6 +375,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             reasonStats={reasonStats}
             contactedEducations={contactedEducations}
             contactRateByCompletionLevel={contactRateByCompletionLevel}
+            profileFillStats={profileFillStats}
           />
         </TabsContent>
         <TabsContent value="recruiters">

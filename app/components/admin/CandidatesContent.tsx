@@ -4,6 +4,7 @@ import Heading2 from "../typography/Heading2";
 import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
 import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";
+import { ProfileFillChart } from "../ui/charts/profile-fill-chart";
 
 interface CompletionRateData {
   _id: string;
@@ -27,12 +28,8 @@ interface CandidatesContentProps {
   }>;
   contactedEducations?: Array<{ channel: string; count: number }>;
   contactRateByCompletionLevel: CompletionRateData[];
+  profileFillStats: Array<{ section: string; percentage: number }>;
 }
-
-const chartConfig = {
-  count: { label: "Count", color: "var(--blue)" },
-  reason: { color: "hsl(var(--background))" },
-};
 
 export function CandidatesContent({
   snapshotFrom,
@@ -41,10 +38,18 @@ export function CandidatesContent({
   reasonStats,
   contactedEducations = [],
   contactRateByCompletionLevel,
+  profileFillStats = [],
 }: CandidatesContentProps) {
   const chartConfig = {
-    count: { label: "Contacted count", color: "#242887" },
-    average: { label: "Average contacts", color: "#242887" },
+    //completion correlation chart
+    average: { label: "Contacts", color: "#242887" },
+
+    //profile fill chart
+    percentage: { label: "Completion % ", color: "#242887" },
+
+    //reason stats chart
+    reason: { color: "hsl(var(--background))" },
+    count: { label: "Count", color: "#242887" },
   };
 
   // Create a map of education names to contact counts
@@ -92,6 +97,30 @@ export function CandidatesContent({
     reason,
     count: reasonCountMap.get(reason) || 0,
   }));
+
+  // Placeholders for profile fill stats
+  const expectedSections = [
+    "Image",
+    "Attachments",
+    "Video",
+    "Portfolio",
+    "Projects",
+    "Timeline",
+    "Prompts",
+  ];
+
+  // Create a lookup map to check if we have data for the sections
+  const sectionMap = new Map(
+    profileFillStats.map((item) => [item.section, item.percentage]),
+  );
+
+  // Ensure all sections appear in the chart, using real data or zeros
+  const profileFillData = expectedSections
+    .map((section) => ({
+      section: section,
+      percentage: sectionMap.get(section) || 0,
+    }))
+    .sort((a, b) => b.percentage - a.percentage); // Sort by highest percentage first
 
   return (
     <>
@@ -180,7 +209,7 @@ export function CandidatesContent({
             config={chartConfig}
             xKey="channel"
             yKey="count"
-            description="Distribution of educations among candidates contacted by recruiters"
+            description="Distribution of educations among candidates that were contacted by recruiters"
             title="Most contacted educations"
           />
         </div>
@@ -194,6 +223,18 @@ export function CandidatesContent({
             yKey="average"
             xKeyLabel="Profile completion percentage"
             yKeyLabel="Average contact count"
+          />
+        </div>
+        <div className="col-span-2">
+          <ProfileFillChart
+            data={profileFillData}
+            config={chartConfig}
+            yKey="percentage"
+            xKey="section"
+            xAxisLabel="Profile section"
+            yAxisLabel="Completion percentage"
+            title="Profile sections filled by contacted candidates"
+            description="Shows the percentage of candidates that had the section filled at the time of recruiter contact."
           />
         </div>
       </section>

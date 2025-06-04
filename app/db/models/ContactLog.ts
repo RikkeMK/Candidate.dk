@@ -38,6 +38,26 @@ const profileSnapshotSchema = new mongoose.Schema(
     attachmentCount: {
       type: Number,
     },
+    hasVideo: {
+      type: Boolean,
+      default: false,
+    },
+    hasPortfolioLink: {
+      type: Boolean,
+      default: false,
+    },
+    hasProjects: {
+      type: Boolean,
+      default: false,
+    },
+    hasTimeline: {
+      type: Boolean,
+      default: false,
+    },
+    hasPrompts: {
+      type: Boolean,
+      default: false,
+    },
   },
   { _id: false }, // Do not create separate _id for this subdocument
 );
