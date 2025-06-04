@@ -32,7 +32,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   const to = reqUrl.searchParams.get("to") as string;
 
   // functions to get the right snapshots based on the date:
-
   async function getFromDate(date: string) {
     if (!date) {
       return new Date(Date.now() - 7 * 24 * 60 * 60 * 1000); //default fallback set to 1 week ago
@@ -56,15 +55,18 @@ export async function loader({ request }: Route.LoaderArgs) {
   // add 3 hours to the newest date - same reasons as above
   toDate.setHours(toDate.getHours() + 3);
 
+  //get a snapshot array from the calculated dates
   const snapshotArray = await Snapshots.find({
     time: { $gte: fromDate, $lte: toDate },
   })
     .sort({ time: 1 })
     .lean();
 
+  // initialize variables so they can be reassigned in scope of the if/else check below
   let snapshotFrom;
   let snapshotTo;
 
+  // if there are no snapshots in the selected time period, fallback to the oldest to not break components
   if (!snapshotArray.length) {
     const fallbackSnapshot = await Snapshots.find()
       .sort({ time: 1 })
@@ -76,8 +78,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     snapshotFrom = snapshotArray[0];
     snapshotTo = snapshotArray[snapshotArray.length - 1];
   }
-
-  // if no URL parameters for a date range are selected, select the latest snapshot, and compare it to 1 week ago
 
   const dateFilter = createDateFilter(request);
   const filterByDate =
