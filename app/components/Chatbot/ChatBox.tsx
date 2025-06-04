@@ -55,6 +55,8 @@ export default function ChatBox({
   onLanguageChange,
   onThemeChange,
   currentThemeName,
+  seekingJob = [],
+  setSeekingJob = () => {},
 }: {
   title?: string;
   avatar?: string;
@@ -72,6 +74,8 @@ export default function ChatBox({
   onLanguageChange?: (newLanguage: string) => void;
   onThemeChange?: (newTheme: string) => void;
   currentThemeName?: string;
+  seekingJob?: string[];
+  setSeekingJob?: React.Dispatch<React.SetStateAction<string[]>>;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -317,7 +321,10 @@ export default function ChatBox({
                 >
                   {!isCandidateMode && (
                     <>
-                      <RecruiterFilters />
+                      <RecruiterFilters
+                        seekingJob={seekingJob}
+                        setSeekingJob={setSeekingJob}
+                      />
                       <RecruiterPrompts
                         user={user}
                         onPromptClick={(prompt) => {
@@ -341,7 +348,7 @@ export default function ChatBox({
                       setInputValue("");
                     }}
                   >
-                    {/* Hidden input for message history */}
+                    {/* Hidden inputs for message history and filters */}
                     <input
                       type="hidden"
                       name="messagesHistory"
@@ -351,6 +358,11 @@ export default function ChatBox({
                           text: msg.text,
                         })),
                       )}
+                    />
+                    <input
+                      type="hidden"
+                      name="seekingJob"
+                      value={JSON.stringify(seekingJob)}
                     />
                     <div className="flex w-full items-end gap-2">
                       <div className="flex-1">
@@ -475,53 +487,95 @@ export function RecruiterPrompts({
   );
 }
 
-export function RecruiterFilters() {
+export function RecruiterFilters({
+  seekingJob,
+  setSeekingJob,
+}: {
+  seekingJob: string[];
+  setSeekingJob: React.Dispatch<React.SetStateAction<string[]>>;
+}) {
+  const toggleSeekingFilter = (jobType: string) => {
+    setSeekingJob((prev) =>
+      prev.includes(jobType)
+        ? prev.filter((item) => item !== jobType)
+        : [...prev, jobType],
+    );
+  };
+
   return (
-    <>
-      <Accordion
-        type="single"
-        collapsible
-        className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg"
-      >
-        <AccordionItem value="filters">
-          <AccordionTrigger className="flex cursor-pointer items-center px-3 py-2 hover:no-underline">
-            <div className="flex items-center">
-              <SlidersHorizontal className="text-blue mr-2 h-4 w-4" />
-              <p>Filters</p>
+    <Accordion
+      type="single"
+      collapsible
+      className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg"
+    >
+      <AccordionItem value="filters">
+        <AccordionTrigger className="flex cursor-pointer items-center px-3 py-2 hover:no-underline">
+          <div className="flex items-center">
+            <SlidersHorizontal className="text-blue mr-2 h-4 w-4" />
+            <p>Filters</p>
+            {seekingJob.length > 0 && (
+              <p className="bg-blue ml-2 rounded-full px-2 py-1 text-[8px] text-white">
+                {seekingJob.length}
+              </p>
+            )}
+          </div>
+        </AccordionTrigger>
+        <AccordionContent className="flex flex-col gap-4 px-3">
+          <p className="text-muted-foreground text-xs italic">
+            Use the filters to narrow down your search for candidates. You can
+            filter by jobtype and education.
+          </p>
+          <div className="">
+            <p className="mb-1">Jobtype:</p>
+            <div className="flex flex-wrap gap-2">
+              <Filterbadge
+                title="Full-time"
+                isSelected={seekingJob.includes("fullTime")}
+                onChange={() => toggleSeekingFilter("fullTime")}
+              />
+              <Filterbadge
+                title="Part-time"
+                isSelected={seekingJob.includes("partTime")}
+                onChange={() => toggleSeekingFilter("partTime")}
+              />
+              <Filterbadge
+                title="Internship"
+                isSelected={seekingJob.includes("internship")}
+                onChange={() => toggleSeekingFilter("internship")}
+              />
             </div>
-          </AccordionTrigger>
-          <AccordionContent className="flex flex-col gap-4 px-3">
-            <p className="text-muted-foreground text-xs italic">
-              Use the filters to narrow down your search for candidates. You can
-              filter by jobtype and education.
-            </p>
-            <div className="">
-              <p className="mb-1">Jobtype:</p>
-              <div className="flex flex-wrap gap-2">
-                <Filterbadge title="Full-time" />
-                <Filterbadge title="Part-time" />
-                <Filterbadge title="Internship" />
-              </div>
-            </div>
-            <div className="">
+          </div>
+          {/* <div className="">
               <p className="mb-1">Education:</p>
               <div className="flex flex-wrap gap-2">
                 <Filterbadge title="Web Development" />
                 <Filterbadge title="Digital Concept Development" />
                 <Filterbadge title="Multimedia Design" />
               </div>
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    </>
+            </div> */}
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
 
-export function Filterbadge({ title }: { title: string }) {
+export function Filterbadge({
+  title,
+  isSelected,
+  onChange,
+}: {
+  title: string;
+  isSelected: boolean;
+  onChange: () => void;
+}) {
   return (
     <label className="cursor-pointer">
-      <input type="checkbox" className="peer hidden" />
+      <input
+        type="checkbox"
+        className="peer hidden"
+        checked={isSelected}
+        onChange={onChange}
+      />
       <span className="peer-checked:bg-blue peer-checked:border-blue border-blue/20 block rounded-full border px-2 py-1 text-xs transition-colors peer-checked:text-white">
         {title}
       </span>
