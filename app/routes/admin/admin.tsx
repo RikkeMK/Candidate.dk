@@ -318,24 +318,34 @@ export async function loader({ request }: Route.LoaderArgs) {
         $group: {
           _id: {
             $dateToString: {
-              format: "%Y-%m-%d",
+              format: "%Y-%m-%d", // ISO format for sorting
               date: "$createdAt",
             },
           },
           views: { $sum: 1 },
+          // Store the full date for formatting
+          fullDate: { $first: "$createdAt" },
         },
       },
-      // Reshape for the chart
+      // Sort by date ascending (works properly with ISO format)
+      {
+        $sort: { _id: 1 },
+      },
+      // Reshape and format for the chart
       {
         $project: {
           _id: 0,
-          date: "$_id",
+          // Format the date for display as "Jan 01"
+          date: {
+            $dateToString: {
+              format: "%b %d",
+              date: "$fullDate",
+            },
+          },
+          // Keep the original date as a hidden sort key
+          sortDate: "$_id",
           views: 1,
         },
-      },
-      // Sort by date ascending
-      {
-        $sort: { date: 1 },
       },
     ]);
   } catch (error) {
