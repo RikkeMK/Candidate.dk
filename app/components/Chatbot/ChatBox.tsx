@@ -388,6 +388,10 @@ export default function ChatBox({
                       <button
                         type="submit"
                         className="bg-blue flex cursor-pointer items-center justify-center rounded-full p-2 lg:p-3"
+                        disabled={
+                          fetch?.state === "submitting" ||
+                          fetch?.state === "loading"
+                        }
                       >
                         <Send className="h-4 w-4 text-white" />
                       </button>
