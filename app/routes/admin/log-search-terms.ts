@@ -1,9 +1,8 @@
-// app/routes/api/log-search.ts
-import type { ActionArgs } from "@remix-run/node";
 import SearchLog from "~/db/models/SearchLog";
 import { getUserData } from "~/services/auth.server";
+import type { Route } from "./+types/log-search-terms";
 
-export async function action({ request }: ActionArgs) {
+export async function action({ request }: Route.ActionArgs) {
   const fd = await request.formData();
 
   const currentUser = await getUserData(request);
