@@ -167,6 +167,9 @@ export type TimelineItemType = InferSchemaType<typeof timelineSchema> & {
   _id: Types.ObjectId | string;
 };
 
+// Infer TypeScript type for the attachment schema
+export type AttachmentType = InferSchemaType<typeof attachmentSchema>;
+
 export type PromptType = InferSchemaType<typeof promptSchema> & {
   _id: Types.ObjectId | string;
 };

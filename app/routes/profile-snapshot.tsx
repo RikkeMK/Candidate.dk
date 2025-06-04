@@ -3,6 +3,10 @@ import ContactLog from "~/db/models/ContactLog";
 import { type ObjectId } from "mongoose";
 import { requireUser } from "~/services/auth.server";
 import type { Route } from "./+types/profile-snapshot";
+import {
+  calculateProfileCompleteness,
+  type CandidateForCompletion,
+} from "~/utils/calculateProfileCompleteness";
 
 export async function action({ request }: Route.ActionArgs) {
   const currentUser = await requireUser(request);
@@ -42,21 +46,31 @@ export async function createContactLog(
       throw new Error(`Candidate with ID ${candidateId} not found`);
     }
 
-    // Calculate profile completion percentage
-    const completionPercentage = calculateProfileCompletion(candidate);
-
+    // Use the shared utility function to calculate profile completion
+    const completionData = calculateProfileCompleteness(
+      candidate as CandidateForCompletion,
+    );
     // Create the contact log with profile snapshot
     const contactLog = new ContactLog({
       candidateId,
       recruiterId,
       profileSnapshot: {
-        completionPercentage,
+        completionPercentage: completionData.completionPercentage,
         education: candidate.educationId,
         skills: candidate.skills || [],
         programs: candidate.programs || [],
         hasImage: Boolean(candidate.userId?.avatar),
         descriptionLength: candidate.description?.length || 0,
         attachmentCount: candidate.attachments?.length || 0,
+        hasVideo: Boolean(candidate.video),
+        hasPortfolioLink: Boolean(candidate.portfolioLink),
+        hasProjects: Boolean(
+          candidate.projects && candidate.projects.length > 0,
+        ),
+        hasTimeline: Boolean(
+          candidate.timeline && candidate.timeline.length > 0,
+        ),
+        hasPrompts: Boolean(candidate.prompts && candidate.prompts.length > 0),
       },
     });
 
@@ -65,55 +79,4 @@ export async function createContactLog(
   } catch (error) {
     throw error;
   }
-}
-
-// Completion logic is potentially to be replaced with a calculation the gamification
-// is working on
-
-/**
- * Calculate profile completion percentage based on filled candidate fields
- * @param candidate - The candidate document with populated fields
- * @returns Percentage of profile completion (0-100)
- */
-function calculateProfileCompletion(candidate: any): number {
-  // Existing implementation
-  const fields = [
-    "userId",
-    "educationId",
-    "skills",
-    "programs",
-    "description",
-    "city",
-    "postalCode",
-    "video",
-    "prompts",
-    "timeline",
-    "attachments",
-    "portfolioLink",
-    "contactEmail",
-    "seeking",
-  ];
-
-  // Count filled fields (arrays must have items, objects must exist)
-  const filledFields = fields.filter((field) => {
-    const value = candidate[field];
-    if (!value) return false;
-
-    if (Array.isArray(value)) {
-      return value.length > 0;
-    }
-
-    return true;
-  });
-
-  // Bonus points for having profile image
-  const hasProfileImage = candidate.userId?.avatar ? 1 : 0;
-
-  // Calculate percentage
-  return Math.min(
-    100,
-    Math.round(
-      ((filledFields.length + hasProfileImage) / (fields.length + 1)) * 100,
-    ),
-  );
 }

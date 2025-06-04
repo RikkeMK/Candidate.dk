@@ -86,6 +86,10 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!user || user.role !== "recruiter") {
+      return;
+    }
+
     if (fetcher.data) {
       // Check if it's an error message
       if (fetcher.data.message.error) {
@@ -117,6 +121,10 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
 
   // Separate effect to update bookmark status in existing messages
   useEffect(() => {
+    if (!user || user.role !== "recruiter") {
+      return;
+    }
+
     setMessages((prevMessages) =>
       prevMessages.map((message) => ({
         ...message,

@@ -35,15 +35,6 @@ export default function ChatBoxSettingsView({
 
   const handleLanguageChange = (value: string) => {
     setSelectedLanguage(value);
-    localStorage.setItem("chatbot-language", value);
-
-    // Dispatch custom event for same-tab updates
-    window.dispatchEvent(
-      new CustomEvent("languageChanged", {
-        detail: { language: value },
-      }),
-    );
-
     if (onLanguageChange) {
       onLanguageChange(value);
     }
@@ -51,32 +42,22 @@ export default function ChatBoxSettingsView({
 
   const handleThemeChange = (value: string) => {
     setSelectedTheme(value);
-    localStorage.setItem("chatbot-theme", value);
-
-    // Dispatch custom event for same-tab updates
-    window.dispatchEvent(
-      new CustomEvent("themeChanged", {
-        detail: { theme: value },
-      }),
-    );
-
     if (onThemeChange) {
       onThemeChange(value);
     }
   };
 
-  // Load saved preferences when component mounts
   useEffect(() => {
-    const savedLanguage = localStorage.getItem("chatbot-language");
-    const savedTheme = localStorage.getItem("chatbot-theme");
+    if (initialLanguage) {
+      setSelectedLanguage(initialLanguage);
+    }
+  }, [initialLanguage]);
 
-    if (savedLanguage) {
-      setSelectedLanguage(savedLanguage);
+  useEffect(() => {
+    if (initialTheme) {
+      setSelectedTheme(initialTheme);
     }
-    if (savedTheme) {
-      setSelectedTheme(savedTheme);
-    }
-  }, []);
+  }, [initialTheme]);
 
   const currentTheme = getTheme(selectedTheme);
 

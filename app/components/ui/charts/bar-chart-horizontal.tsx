@@ -44,7 +44,9 @@ export function BarChartHorizontal({
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
+        {description && (
+          <CardDescription className="h-10">{description}</CardDescription>
+        )}
       </CardHeader>
       <CardContent>
         <ChartContainer config={config}>

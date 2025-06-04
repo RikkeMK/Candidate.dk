@@ -1,4 +1,4 @@
-import { Form, type MetaArgs } from "react-router";
+import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
@@ -11,7 +11,10 @@ import { OverviewContent } from "~/components/admin/OverviewContent";
 import { CandidatesContent } from "~/components/admin/CandidatesContent";
 import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/typography/Paragraph";
+import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
+import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
+import Snapshots from "~/db/models/Snapshots";
 
 export function meta({}: MetaArgs) {
   return [
@@ -23,7 +26,118 @@ export function meta({}: MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 
+  // pull the dates from the URL
+  const reqUrl = new URL(request.url);
+  const from = reqUrl.searchParams.get("from") as string;
+  const to = reqUrl.searchParams.get("to") as string;
+
+  // functions to get the right snapshots based on the date:
+
+  // find a single snapshot of this date or older if it does not exist
+  async function getSnapshotFromDate(date: string | null) {
+    if (!date) {
+      throw new Error("No date value was given to the snapshot fetcher");
+    }
+    const formattedDate = new Date(date);
+    const snapshot = await Snapshots.find({
+      time: { $lte: formattedDate },
+    })
+      .sort({ time: -1 })
+      .limit(1)
+      .lean();
+    return snapshot;
+  }
+
+  async function getSnapshotTo(date: string | null) {
+    if (!date) {
+      const snapshot = await Snapshots.find()
+        .sort({ time: -1 })
+        .limit(1)
+        .lean();
+      return snapshot;
+    } else {
+      const snapshot = await getSnapshotFromDate(date);
+      return snapshot;
+    }
+  }
+
+  async function getSnapshotFrom(date: string | null) {
+    if (!date) {
+      const snapshot = await Snapshots.find({
+        time: {
+          $lte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+        },
+      })
+        .limit(1)
+        .lean();
+      return snapshot;
+    } else {
+      const snapshot = await getSnapshotFromDate(date);
+      if (!snapshot[0]) {
+        const oldestSnapshot = await Snapshots.find()
+          .sort({ time: 1 })
+          .limit(1)
+          .lean();
+        return oldestSnapshot;
+      }
+      return snapshot;
+    }
+  }
+
+  const snapshotFrom = await getSnapshotFrom(from);
+  const snapshotTo = await getSnapshotTo(to);
+
+  // if no URL parameters for a date range are selected, select the latest snapshot, and compare it to 1 week ago
+
   const dateFilter = createDateFilter(request);
+  const filterByDate =
+    Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
+
+  const reasonStats = await ProfileHideReasonLog.aggregate([
+    {
+      $match: {
+        reason: {
+          $in: [
+            "found internship/job through candidate",
+            "found internship/job elsewhere",
+          ],
+        },
+        ...filterByDate, // Add date filtering here
+      },
+    },
+    {
+      $group: {
+        _id: "$reason",
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        reason: {
+          $switch: {
+            branches: [
+              {
+                case: {
+                  $eq: ["$_id", "found internship/job through candidate"],
+                },
+                then: "Candidate.dk",
+              },
+              {
+                case: { $eq: ["$_id", "found internship/job elsewhere"] },
+                then: "Elsewhere",
+              },
+            ],
+            default: "$_id",
+          },
+        },
+        count: 1,
+      },
+    },
+    {
+      $sort: { count: -1 },
+    },
+  ]);
 
   // Fetch candidate statistics
   const totalCandidates = await Candidate.countDocuments();
@@ -81,12 +195,8 @@ export async function loader({ request }: Route.LoaderArgs) {
     // Define which contact logs we want to include in our results
     const contactFilters: ContactFilter = {
       "profileSnapshot.education": { $exists: true },
+      ...filterByDate, // Apply date filter if provided
     };
-
-    // Add date range to our filters if dates were selected
-    if (Object.keys(dateFilter).length > 0) {
-      contactFilters.createdAt = dateFilter;
-    }
 
     contactedEducations = await ContactLog.aggregate([
       // Filter contact logs based on our criteria
@@ -120,8 +230,77 @@ export async function loader({ request }: Route.LoaderArgs) {
   } catch (error) {
     console.error("Error fetching contact education stats:", error);
   }
+  // Fetch profile completeness vs contact data
+  let contactRateByCompletionLevel = [];
+  try {
+    contactRateByCompletionLevel = await ContactLog.aggregate([
+      // match date filter if provided
+      { $match: filterByDate },
+      // Group by candidateId to count contacts per candidate
+      {
+        $group: {
+          _id: "$candidateId",
+          contactCount: { $sum: 1 },
+          // Take the most recent profile snapshot's completion percentage
+          completionPercentage: {
+            $last: "$profileSnapshot.completionPercentage",
+          },
+        },
+      },
+      // Create buckets for completion percentages
+      {
+        $project: {
+          contactCount: 1,
+          completionBucket: {
+            $switch: {
+              branches: [
+                {
+                  case: { $lte: ["$completionPercentage", 25] },
+                  then: "0-25%",
+                },
+                {
+                  case: { $lte: ["$completionPercentage", 50] },
+                  then: "26-50%",
+                },
+                {
+                  case: { $lte: ["$completionPercentage", 75] },
+                  then: "51-75%",
+                },
+                {
+                  case: { $lte: ["$completionPercentage", 100] },
+                  then: "76-100%",
+                },
+              ],
+              default: "Unknown",
+            },
+          },
+        },
+      },
+      // Group by bucket to calculate average
+      {
+        $group: {
+          _id: "$completionBucket",
+          averageContacts: { $avg: "$contactCount" },
+          candidateCount: { $sum: 1 },
+        },
+      },
+      // Sort by bucket order
+      {
+        $sort: {
+          _id: 1,
+        },
+      },
+    ]);
+  } catch (error) {
+    console.error("Error fetching profile completion impact data:", error);
+  }
+
+  // Use utility function to get profile fill stats
+  const profileFillStats = await getProfileFillStats(dateFilter);
 
   return {
+    snapshotFrom,
+    snapshotTo,
     totalCandidates,
     publicCandidates,
     privateCandidates,
@@ -130,12 +309,17 @@ export async function loader({ request }: Route.LoaderArgs) {
     partTimeCandidates,
     fullTimeCandidates,
     totalCompanies,
+    reasonStats,
     contactedEducations,
+    contactRateByCompletionLevel,
+    profileFillStats,
   };
 }
 
 export default function Admin({ loaderData }: Route.ComponentProps) {
   const {
+    snapshotFrom,
+    snapshotTo,
     totalCandidates,
     publicCandidates,
     privateCandidates,
@@ -144,7 +328,10 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     partTimeCandidates,
     fullTimeCandidates,
     totalCompanies,
+    reasonStats,
     contactedEducations,
+    contactRateByCompletionLevel,
+    profileFillStats,
   } = loaderData;
 
   return (
@@ -175,25 +362,27 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
         <TabsContent value="overview">
           <OverviewContent
-            totalCandidates={totalCandidates}
-            publicCandidates={publicCandidates}
-            privateCandidates={privateCandidates}
-            totalCompanies={totalCompanies}
+            snapshotFrom={snapshotFrom[0]}
+            snapshotTo={snapshotTo[0]}
           />
         </TabsContent>
 
         <TabsContent value="candidates">
           <CandidatesContent
-            internshipCandidates={internshipCandidates}
-            partTimeCandidates={partTimeCandidates}
-            fullTimeCandidates={fullTimeCandidates}
+            snapshotFrom={snapshotFrom[0]}
+            snapshotTo={snapshotTo[0]}
             educationStats={educationStats}
+            reasonStats={reasonStats}
             contactedEducations={contactedEducations}
+            contactRateByCompletionLevel={contactRateByCompletionLevel}
+            profileFillStats={profileFillStats}
           />
         </TabsContent>
-
         <TabsContent value="recruiters">
-          <RecruitersContent totalCompanies={totalCompanies} />
+          <RecruitersContent
+            totalCompanies={snapshotTo[0].recruiters.count}
+            prev={snapshotFrom[0].recruiters.count}
+          />
         </TabsContent>
       </Tabs>
     </div>
