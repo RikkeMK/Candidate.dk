@@ -325,6 +325,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
         <TabsContent value="overview">
           <OverviewContent
+            snapshots={snapshotArray}
             snapshotFrom={snapshotFrom}
             snapshotTo={snapshotTo}
           />

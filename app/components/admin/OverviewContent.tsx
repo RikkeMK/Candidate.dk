@@ -1,16 +1,23 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { Users2Icon, EyeIcon, EyeOffIcon, BuildingIcon } from "lucide-react";
 import type { SnapshotType } from "~/db/models/Snapshots";
+import { AreaChartStackedCom } from "../ui/charts/area-chart-staked";
 
 interface OverviewContentProps {
   snapshotTo: SnapshotType;
   snapshotFrom: SnapshotType;
+  snapshots: Array<SnapshotType>;
 }
 
 export function OverviewContent({
   snapshotTo,
   snapshotFrom,
+  snapshots,
 }: OverviewContentProps) {
+  const chartData = snapshots.map((snp) => ({
+    activeCount: snp.candidates.active,
+    date: snp.time,
+  }));
   if (
     !snapshotTo.candidates ||
     !snapshotFrom.candidates ||
@@ -21,6 +28,13 @@ export function OverviewContent({
   } else {
     return (
       <>
+        <div>
+          <AreaChartStackedCom
+            data={chartData}
+            xKey="activeCount"
+            yKeys="time"
+          ></AreaChartStackedCom>
+        </div>
         <div className="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <StatCard
             title="Total candidates"
