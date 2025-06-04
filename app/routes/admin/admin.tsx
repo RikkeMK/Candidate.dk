@@ -94,6 +94,45 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const snapshotFrom = await getSnapshotFrom(from);
   const snapshotTo = await getSnapshotTo(to);
+  // Get job preference statistics by education
+  const jobPreferencesByEducation = await Candidate.aggregate([
+    {
+      $lookup: {
+        from: "educations",
+        localField: "educationId",
+        foreignField: "_id",
+        as: "education",
+      },
+    },
+    {
+      $unwind: "$education",
+    },
+    {
+      $group: {
+        _id: "$educationId",
+        educationTitle: { $first: "$education.title" },
+        wantInternship: {
+          $sum: {
+            $cond: [{ $eq: ["$internship.searching", true] }, 1, 0],
+          },
+        },
+        wantPartTime: {
+          $sum: {
+            $cond: [{ $eq: ["$partTime.searching", true] }, 1, 0],
+          },
+        },
+        wantFullTime: {
+          $sum: {
+            $cond: [{ $eq: ["$fullTime.searching", true] }, 1, 0],
+          },
+        },
+        totalCandidates: { $sum: 1 },
+      },
+    },
+    {
+      $sort: { totalCandidates: -1 },
+    },
+  ]);
 
   // if no URL parameters for a date range are selected, select the latest snapshot, and compare it to 1 week ago
 
@@ -318,6 +357,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     fullTimeCandidates,
     totalCompanies,
     reasonStats,
+    jobPreferencesByEducation,
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
@@ -337,6 +377,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     fullTimeCandidates,
     totalCompanies,
     reasonStats,
+    jobPreferencesByEducation,
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
@@ -384,6 +425,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             contactedEducations={contactedEducations}
             contactRateByCompletionLevel={contactRateByCompletionLevel}
             profileFillStats={profileFillStats}
+            jobPreferencesByEducation={jobPreferencesByEducation}
           />
         </TabsContent>
         <TabsContent value="recruiters">
