@@ -2,7 +2,7 @@ import Candidate from "~/db/models/Candidate";
 import ContactLog from "~/db/models/ContactLog";
 import { type ObjectId } from "mongoose";
 import { requireUser } from "~/services/auth.server";
-import type { Route } from "../../+types/profile-snapshot";
+import type { Route } from "../admin/+types/profile-snapshot";
 import {
   calculateProfileCompleteness,
   type CandidateForCompletion,
