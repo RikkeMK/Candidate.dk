@@ -58,11 +58,11 @@ export async function loader({ request }: Route.LoaderArgs) {
     } else {
       const snapshot = await getSnapshotFromDate(date);
       if (!snapshot[0]) {
-        const newestSnapshot = await Snapshots.find()
-          .sort({ time: -1 })
+        const oldestSnapshot = await Snapshots.find()
+          .sort({ time: 1 })
           .limit(1)
           .lean();
-        return newestSnapshot;
+        return oldestSnapshot;
       }
       return snapshot;
     }
