@@ -33,70 +33,49 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   // functions to get the right snapshots based on the date:
 
-  // find a single snapshot of this date or older if it does not exist
-  async function getSnapshotFromDate(date: string | null) {
+  async function getFromDate(date: string) {
     if (!date) {
-      throw new Error("No date value was given to the snapshot fetcher");
+      return new Date(Date.now() - 7 * 24 * 60 * 60 * 1000); //default fallback set to 1 week ago
+    } else {
+      return new Date(date);
     }
-    const formattedDate = new Date(date);
-    // add 1 minute to account for the time it takes to make a snapshot. If a snapshot is set to be created at 00:00:00, it may not finish until eg 00:00:05
-    formattedDate.setMinutes(formattedDate.getMinutes() + 1);
-    const snapshot = await Snapshots.find({
-      time: { $lte: formattedDate },
-    })
-      .sort({ time: -1 })
+  }
+
+  async function getToDate(date: string) {
+    if (!date) {
+      return new Date(Date.now());
+    } else {
+      return new Date(date);
+    }
+  }
+  const toDate = await getToDate(to);
+  const fromDate = await getFromDate(from);
+
+  // remove 3 hours from the oldest date - accounts for daylight savings time and snapshot creation time
+  fromDate.setHours(fromDate.getHours() - 3);
+  // add 3 hours to the newest date - same reasons as above
+  toDate.setHours(toDate.getHours() + 3);
+
+  const snapshotArray = await Snapshots.find({
+    time: { $gte: fromDate, $lte: toDate },
+  })
+    .sort({ time: 1 })
+    .lean();
+
+  let snapshotFrom;
+  let snapshotTo;
+
+  if (!snapshotArray.length) {
+    const fallbackSnapshot = await Snapshots.find()
+      .sort({ time: 1 })
       .limit(1)
       .lean();
-    return snapshot;
+    snapshotTo = fallbackSnapshot[0];
+    snapshotFrom = fallbackSnapshot[fallbackSnapshot.length - 1];
+  } else {
+    snapshotFrom = snapshotArray[0];
+    snapshotTo = snapshotArray[snapshotArray.length - 1];
   }
-
-  async function getSnapshotTo(date: string | null) {
-    if (!date) {
-      const snapshot = await Snapshots.find()
-        .sort({ time: -1 })
-        .limit(1)
-        .lean();
-      return snapshot;
-    } else {
-      const snapshot = await getSnapshotFromDate(date);
-      // fallback if there are no snapshots for that date - this will usually be because the user has selected a time before snapshots existed
-      if (!snapshot[0]) {
-        const oldestSnapshot = await Snapshots.find()
-          .sort({ time: 1 })
-          .limit(1)
-          .lean();
-        return oldestSnapshot;
-      }
-      return snapshot;
-    }
-  }
-
-  async function getSnapshotFrom(date: string | null) {
-    if (!date) {
-      const snapshot = await Snapshots.find({
-        time: {
-          $lte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), //default fallback set to 1 week ago
-        },
-      })
-        .limit(1)
-        .lean();
-      return snapshot;
-    } else {
-      const snapshot = await getSnapshotFromDate(date);
-      if (!snapshot[0]) {
-        // fallback if there are no snapshots for that date - this will usually be because the user has selected a time before snapshots existed
-        const oldestSnapshot = await Snapshots.find()
-          .sort({ time: 1 })
-          .limit(1)
-          .lean();
-        return oldestSnapshot;
-      }
-      return snapshot;
-    }
-  }
-
-  const snapshotFrom = await getSnapshotFrom(from);
-  const snapshotTo = await getSnapshotTo(to);
 
   // if no URL parameters for a date range are selected, select the latest snapshot, and compare it to 1 week ago
 
@@ -344,15 +323,15 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
         <TabsContent value="overview">
           <OverviewContent
-            snapshotFrom={snapshotFrom[0]}
-            snapshotTo={snapshotTo[0]}
+            snapshotFrom={snapshotFrom}
+            snapshotTo={snapshotTo}
           />
         </TabsContent>
 
         <TabsContent value="candidates">
           <CandidatesContent
-            snapshotFrom={snapshotFrom[0]}
-            snapshotTo={snapshotTo[0]}
+            snapshotFrom={snapshotFrom}
+            snapshotTo={snapshotTo}
             educationStats={educationStats}
             reasonStats={reasonStats}
             contactedEducations={contactedEducations}
@@ -362,8 +341,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         </TabsContent>
         <TabsContent value="recruiters">
           <RecruitersContent
-            totalCompanies={snapshotTo[0].recruiters.count}
-            prev={snapshotFrom[0].recruiters.count}
+            totalCompanies={snapshotTo.recruiters.count}
+            prev={snapshotFrom.recruiters.count}
           />
         </TabsContent>
       </Tabs>
