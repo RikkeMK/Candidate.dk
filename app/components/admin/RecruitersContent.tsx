@@ -43,8 +43,8 @@ export function RecruitersContent({
         />
       </div>
       <LineChartDefault
-        title="Profile views over time"
-        description="Number of candidate profile views by date"
+        title="Candidate profile views over time"
+        description="Number of candidate profiles that recruiters have viewed over time"
         config={chartConfig}
         xKey="date"
         yKey="views"

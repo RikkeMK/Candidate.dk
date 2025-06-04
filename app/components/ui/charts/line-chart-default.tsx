@@ -43,10 +43,7 @@ export function LineChartDefault({
   const yAxisMax = Math.ceil((maxValue + 5) / 5) * 5;
 
   // Generate ticks at 5-unit intervals from 0 to yAxisMax
-  const yAxisTicks = Array.from(
-    { length: yAxisMax / 5 + 1 },
-    (_, i) => i * 5
-  );
+  const yAxisTicks = Array.from({ length: yAxisMax / 5 + 1 }, (_, i) => i * 5);
 
   return (
     <Card className="bg-background">
@@ -59,7 +56,7 @@ export function LineChartDefault({
           <ChartContainer config={config} className="!aspect-auto h-full">
             <LineChart
               data={data}
-              margin={{ top: 5, right: 30, left: 20, bottom: 30 }}
+              margin={{ top: 5, right: 20, left: 20, bottom: 30 }}
             >
               <CartesianGrid vertical={false} />
               <YAxis
