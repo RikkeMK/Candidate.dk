@@ -15,6 +15,7 @@ import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
 import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
 import Snapshots from "~/db/models/Snapshots";
+import snapshotZero from "~/dummydata/snapshotZero.json";
 
 export function meta({}: MetaArgs) {
   return [
@@ -77,6 +78,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   } else {
     snapshotFrom = snapshotArray[0];
     snapshotTo = snapshotArray[snapshotArray.length - 1];
+  }
+
+  if (!from) {
+    snapshotFrom = snapshotZero;
+    snapshotFrom.time = new Date(snapshotZero.time);
   }
 
   const dateFilter = createDateFilter(request);
