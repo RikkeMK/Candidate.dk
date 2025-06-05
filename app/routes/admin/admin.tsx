@@ -15,7 +15,7 @@ import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
 import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
 import Snapshots from "~/db/models/Snapshots";
-import snapshotZero from "~/dummydata/snapshotZero.json";
+import snapshotZero from "~/db/fallback-data/snapshotZero.json";
 
 export function meta({}: MetaArgs) {
   return [
