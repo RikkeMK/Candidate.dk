@@ -26,8 +26,8 @@ export async function getTopContactedCandidates(
       },
       // Sort by contact count descending
       { $sort: { contactCount: -1 } },
-      // Limit to top number of candidates
-      { $limit: limit },
+      // Fetch more candidates than we need to account for filtering
+      { $limit: limit * 3 }, // Get 3x the requested limit to ensure we have enough after filtering
       // Lookup candidates
       {
         $lookup: {
@@ -50,22 +50,20 @@ export async function getTopContactedCandidates(
       },
       // Unwind the user array
       { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
+      // Filter out entries where user info is not available
+      {
+        $match: {
+          "user.firstName": { $exists: true, $nin: [null, ""] },
+          "user.lastName": { $exists: true, $nin: [null, ""] },
+        },
+      },
+      // Re-limit to the original requested number after filtering
+      { $limit: limit },
       // Format the output
       {
         $project: {
           id: { $toString: "$_id" },
-          label: {
-            $cond: {
-              if: { $and: ["$user.firstName", "$user.lastName"] },
-              then: { $concat: ["$user.firstName", " ", "$user.lastName"] },
-              else: {
-                $concat: [
-                  "Candidate ",
-                  { $substr: [{ $toString: "$_id" }, 0, 6] },
-                ],
-              },
-            },
-          },
+          label: { $concat: ["$user.firstName", " ", "$user.lastName"] },
           value: "$contactCount",
         },
       },

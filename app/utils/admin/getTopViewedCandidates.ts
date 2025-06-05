@@ -26,8 +26,8 @@ export async function getTopViewedCandidates(
       },
       // Sort by view count descending
       { $sort: { viewCount: -1 } },
-      // Limit to top number of candidates
-      { $limit: limit },
+      // Fetch more candidates than we need to account for filtering
+      { $limit: limit * 2 }, // Get 2x the requested limit to ensure we have enough after filtering
       // Lookup candidates
       {
         $lookup: {
@@ -50,23 +50,21 @@ export async function getTopViewedCandidates(
       },
       // Unwind the user array
       { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
+      // Filter out entries where user info is not available
+      {
+        $match: {
+          "user.firstName": { $exists: true, $nin: [null, ""] },
+          "user.lastName": { $exists: true, $nin: [null, ""] },
+        },
+      },
+      // Re-limit to the original requested number after filtering
+      { $limit: limit },
       // Format the output
       {
         $project: {
           id: { $toString: "$_id" },
-          label: {
-            $cond: {
-              if: { $and: ["$user.firstName", "$user.lastName"] },
-              then: { $concat: ["$user.firstName", " ", "$user.lastName"] },
-              else: {
-                $concat: [
-                  "Candidate ",
-                  { $substrCP: [{ $toString: "$_id" }, -4, 4] },
-                ],
-              },
-            },
-          },
-          value: "$viewCount",
+          label: { $concat: ["$user.firstName", " ", "$user.lastName"] },
+          value: "$viewCount", // Changed from viewedCount to viewCount to match the field name in the $group stage
         },
       },
     ]);
