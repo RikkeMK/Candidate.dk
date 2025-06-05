@@ -16,9 +16,8 @@ export function OverviewContent({
   snapshots,
 }: OverviewContentProps) {
   const chartData = snapshots.map((snp) => ({
-    activeCount:
-      (snp.candidates ? snp.candidates.activeCount : 0) +
-      (snp.recruiters ? snp.recruiters.activeCount : 0),
+    candidates: snp.candidates ? snp.candidates.activeCount : 0,
+    recruiters: snp.recruiters ? snp.recruiters.activeCount : 0,
     date: snp.time.toLocaleDateString("en-GB", {
       day: "numeric",
       month: "short",
@@ -26,13 +25,17 @@ export function OverviewContent({
   }));
 
   const chartConfig = {
-    activeCount: {
-      label: "Active Users ",
+    candidates: {
+      label: "Active candidates ",
       color: "var(--blue)",
+    },
+    recruiters: {
+      label: "Active recruiters ",
+      color: "var(--chart-5)",
     },
   };
 
-  const keyArray = ["activeCount"];
+  const keyArray = ["candidates", "recruiters"];
 
   if (
     !snapshotTo.candidates ||
