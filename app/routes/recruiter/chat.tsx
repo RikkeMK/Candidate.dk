@@ -7,6 +7,7 @@ export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const message = formData.get("message")?.toString();
   const messagesHistory = formData.get("messagesHistory")?.toString();
+  const filtersString = formData.get("filters")?.toString();
 
   if (!message) {
     throw new Error("Message is required");
@@ -14,11 +15,15 @@ export async function action({ request }: Route.ActionArgs) {
 
   // Parse the messages history from the form data
   const previousMessages = messagesHistory ? JSON.parse(messagesHistory) : [];
+  const filters = filtersString
+    ? JSON.parse(filtersString)
+    : { seekingJob: [], education: [] };
 
   try {
     const response = await generateResponse({
       message,
       previousMessages,
+      filters,
       request,
     });
 

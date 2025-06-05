@@ -1,4 +1,4 @@
-import { Send, X } from "lucide-react";
+import { Send, SlidersHorizontal, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Textarea } from "../ui/textarea";
@@ -11,6 +11,12 @@ import avatarLogo from "/logos/small-logo.svg";
 import type { ChatMessage } from "~/layouts/appLayout";
 import { getTheme } from "~/utils/chatThemes";
 import { Input } from "../ui/input";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "../ui/accordion";
 
 /*===============================================
 =            ChatBox component            =
@@ -26,6 +32,12 @@ type ChatBoxUser = {
   _id: any;
   firstName: string;
   lastName: string;
+};
+
+// Define type for recruiter filters
+type Filters = {
+  seekingJob: string[];
+  education: string[];
 };
 
 /*===============================================
@@ -49,6 +61,8 @@ export default function ChatBox({
   onLanguageChange,
   onThemeChange,
   currentThemeName,
+  filters = { seekingJob: [], education: [] },
+  setFilters = () => {},
 }: {
   title?: string;
   avatar?: string;
@@ -66,6 +80,8 @@ export default function ChatBox({
   onLanguageChange?: (newLanguage: string) => void;
   onThemeChange?: (newTheme: string) => void;
   currentThemeName?: string;
+  filters?: Filters;
+  setFilters?: React.Dispatch<React.SetStateAction<Filters>>;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -310,12 +326,20 @@ export default function ChatBox({
                   className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
                 >
                   {!isCandidateMode && (
-                    <RecruiterPrompts
-                      user={user}
-                      onPromptClick={(prompt) => {
-                        setInputValue(prompt);
-                      }}
-                    />
+                    <>
+                      <div className="sticky top-0 z-10 bg-white pb-px">
+                        <RecruiterFilters
+                          filters={filters}
+                          setFilters={setFilters}
+                        />
+                      </div>
+                      <RecruiterPrompts
+                        user={user}
+                        onPromptClick={(prompt) => {
+                          setInputValue(prompt);
+                        }}
+                      />
+                    </>
                   )}
                   {children}
                 </div>
@@ -332,7 +356,7 @@ export default function ChatBox({
                       setInputValue("");
                     }}
                   >
-                    {/* Hidden input for message history */}
+                    {/* Hidden inputs for message history and filters */}
                     <input
                       type="hidden"
                       name="messagesHistory"
@@ -342,6 +366,11 @@ export default function ChatBox({
                           text: msg.text,
                         })),
                       )}
+                    />
+                    <input
+                      type="hidden"
+                      name="filters"
+                      value={JSON.stringify(filters)}
                     />
                     <div className="flex w-full items-end gap-2">
                       <div className="flex-1">
@@ -365,6 +394,10 @@ export default function ChatBox({
                       <button
                         type="submit"
                         className="bg-blue flex cursor-pointer items-center justify-center rounded-full p-2 lg:p-3"
+                        disabled={
+                          fetch?.state === "submitting" ||
+                          fetch?.state === "loading"
+                        }
                       >
                         <Send className="h-4 w-4 text-white" />
                       </button>
@@ -463,5 +496,129 @@ export function RecruiterPrompts({
         </button>
       ))}
     </div>
+  );
+}
+
+export function RecruiterFilters({
+  filters,
+  setFilters,
+}: {
+  filters: Filters;
+  setFilters: React.Dispatch<React.SetStateAction<Filters>>;
+}) {
+  const toggleSeekingFilter = (jobType: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      seekingJob: prev.seekingJob.includes(jobType)
+        ? prev.seekingJob.filter((item) => item !== jobType) // Remove if already selected
+        : [...prev.seekingJob, jobType], // Add if not selected
+    }));
+  };
+
+  const toggleEducationFilter = (education: string) => {
+    setFilters((prev) => ({
+      ...prev,
+      education: prev.education.includes(education)
+        ? prev.education.filter((item) => item !== education)
+        : [...prev.education, education],
+    }));
+  };
+
+  const totalFilters = filters.seekingJob.length + filters.education.length;
+
+  return (
+    <Accordion
+      type="single"
+      collapsible
+      className="bg-blue/10 mr-auto mb-2 w-10/12 rounded-lg"
+    >
+      <AccordionItem value="filters">
+        <AccordionTrigger className="flex cursor-pointer items-center px-3 py-2 hover:no-underline">
+          <div className="flex items-center">
+            <SlidersHorizontal className="text-blue mr-2 h-4 w-4" />
+            <p>Filters</p>
+            {totalFilters > 0 && (
+              <p className="bg-blue ml-2 rounded-full px-2 py-1 text-[8px] text-white">
+                {totalFilters}
+              </p>
+            )}
+          </div>
+        </AccordionTrigger>
+        <AccordionContent className="flex flex-col gap-4 px-3">
+          <p className="text-muted-foreground text-xs italic">
+            Use the filters to narrow down your search for candidates. You can
+            filter by jobtype and education.
+          </p>
+          <div className="">
+            <p className="mb-1">Jobtype:</p>
+            <div className="flex flex-wrap gap-2">
+              <Filterbadge
+                title="Full-time"
+                isSelected={filters.seekingJob.includes("fullTime")}
+                onChange={() => toggleSeekingFilter("fullTime")}
+              />
+              <Filterbadge
+                title="Part-time"
+                isSelected={filters.seekingJob.includes("partTime")}
+                onChange={() => toggleSeekingFilter("partTime")}
+              />
+              <Filterbadge
+                title="Internship"
+                isSelected={filters.seekingJob.includes("internship")}
+                onChange={() => toggleSeekingFilter("internship")}
+              />
+            </div>
+          </div>
+          <div>
+            <p className="mb-1">Education:</p>
+            <div className="flex flex-wrap gap-2">
+              <Filterbadge
+                title="Web Development"
+                isSelected={filters.education.includes("Web Development")}
+                onChange={() => toggleEducationFilter("Web Development")}
+              />
+              <Filterbadge
+                title="Digital Concept Development"
+                isSelected={filters.education.includes(
+                  "Digital Concept Development",
+                )}
+                onChange={() =>
+                  toggleEducationFilter("Digital Concept Development")
+                }
+              />
+              <Filterbadge
+                title="Multimedia Design"
+                isSelected={filters.education.includes("Multimedia Design")}
+                onChange={() => toggleEducationFilter("Multimedia Design")}
+              />
+            </div>
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
+export function Filterbadge({
+  title,
+  isSelected,
+  onChange,
+}: {
+  title: string;
+  isSelected: boolean;
+  onChange: () => void;
+}) {
+  return (
+    <label className="cursor-pointer">
+      <input
+        type="checkbox"
+        className="peer hidden"
+        checked={isSelected}
+        onChange={onChange}
+      />
+      <span className="peer-checked:bg-blue peer-checked:border-blue border-blue/20 block rounded-full border px-2 py-1 text-xs transition-colors peer-checked:text-white">
+        {title}
+      </span>
+    </label>
   );
 }

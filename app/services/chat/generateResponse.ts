@@ -1,6 +1,6 @@
 import { z } from "zod";
 import mistral from "~/mistral.server";
-import Candidate from "~/db/models/Candidate";
+import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import { getUserData, requireRecruiter } from "../auth.server";
 import Recruiter from "~/db/models/Recruiter";
 import {
@@ -11,6 +11,7 @@ import {
   type ToolMessage,
   type UserMessage,
 } from "@mistralai/mistralai/models/components";
+import type { FilterQuery } from "mongoose";
 
 // Define schema for search candidates function parameters
 const searchCandidatesSchema = z.object({
@@ -27,10 +28,12 @@ type Messages =
 export async function generateResponse({
   message,
   previousMessages = [],
+  filters = { seekingJob: [], education: [] },
   request,
 }: {
   message?: string;
   previousMessages?: Array<{ type: "user" | "assistant"; text: string }>;
+  filters?: { seekingJob: string[]; education: string[] };
   request: Request;
 }) {
   if (!message) {
@@ -176,7 +179,10 @@ You must assist with:
     );
 
     // Find similar candidates based on the search query from the tool call using the searchCandidates function
-    const similarCandidates = await searchCandidates(functionParams.query);
+    const similarCandidates = await searchCandidates({
+      query: functionParams.query,
+      filters,
+    });
 
     // Add the assistant's tool call message to conversation history for context
     messages.push({
@@ -235,12 +241,18 @@ You must assist with:
   }
 }
 
-async function searchCandidates(query: string) {
+async function searchCandidates({
+  query,
+  filters,
+}: {
+  query: string;
+  filters: { seekingJob: string[]; education: string[] };
+}) {
   try {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     const embedding = await getEmbedding(query);
 
-    const candidates = await findSimilarCandidates(embedding);
+    const candidates = await findSimilarCandidates({ embedding, filters });
 
     return candidates;
   } catch (error) {
@@ -268,8 +280,34 @@ async function getEmbedding(query: string) {
   }
 }
 
-async function findSimilarCandidates(embedding: number[]) {
+async function findSimilarCandidates({
+  embedding,
+  filters,
+}: {
+  embedding: number[];
+  filters: { seekingJob: string[]; education: string[] };
+}) {
   try {
+    // Define base match query
+    const matchQuery: FilterQuery<CandidateType> = {
+      visible: true,
+      blocked: false,
+      score: { $gte: 0.8 },
+    };
+
+    // Add job seeking filters to the match query if they exist
+    if (filters.seekingJob.length > 0) {
+      const seeking = filters.seekingJob.map((job) => ({
+        [`${job}.searching`]: true,
+      }));
+      matchQuery.$or = seeking;
+    }
+
+    // Add education filters to the match query if they exist
+    if (filters.education.length > 0) {
+      matchQuery["education.title"] = { $in: filters.education };
+    }
+
     const candidates = await Candidate.aggregate([
       {
         $vectorSearch: {
@@ -285,13 +323,6 @@ async function findSimilarCandidates(embedding: number[]) {
           score: {
             $meta: "vectorSearchScore",
           },
-        },
-      },
-      {
-        $match: {
-          visible: true,
-          blocked: false,
-          score: { $gte: 0.8 },
         },
       },
       {
@@ -315,6 +346,9 @@ async function findSimilarCandidates(embedding: number[]) {
       },
       {
         $unwind: "$education",
+      },
+      {
+        $match: matchQuery,
       },
       {
         $project: {
