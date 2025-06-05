@@ -35,6 +35,7 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import SearchLog from "~/db/models/SearchLog";
+import { error } from "console";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -292,9 +293,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: params,
         keepalive: true,
-      }).catch((err) =>
-        console.error("SearchLog call failed (men ingen UI-fejl):", err),
-      );
+      }).catch((err) => console.error("SearchLog call failed:", error));
 
       lastPayload.current = payload;
     }, LOG_DEBOUNCE);

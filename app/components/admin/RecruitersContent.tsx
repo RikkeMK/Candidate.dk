@@ -1,8 +1,8 @@
 import { StatCard } from "~/components/admin/StatCard";
-import { TopListChart } from "~/components/ui/charts/top10";
 import { BuildingIcon, EyeIcon, MailIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
 import { LineChartDefault } from "../ui/charts/line-chart-default";
+import { TopFilterList } from "../ui/charts/top-filter";
 
 interface RecruitersContentProps {
   totalCompanies: number;
@@ -82,23 +82,23 @@ export function RecruitersContent({
       />
 
       <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        <TopListChart
+        <TopFilterList
           title="Top Skills Searched"
-          description="De mest anvendte kompetencer i recruiter-søgninger"
+          description="The most frequently used skills in recruiter searches"
           data={topSkills.map((s) => ({ label: s.name, value: s.count }))}
-          unit="søgninger"
+          unit="searches"
         />
-        <TopListChart
+        <TopFilterList
           title="Top Programs Searched"
-          description="Programmer brugt som søgefilter"
+          description="Programs used as search filters"
           data={topPrograms.map((p) => ({ label: p.name, value: p.count }))}
-          unit="søgninger"
+          unit="searches"
         />
-        <TopListChart
+        <TopFilterList
           title="Top Educations Searched"
-          description="Uddannelser brugt som søgefilter"
+          description="Educations used as search filters"
           data={topEducations.map((e) => ({ label: e.name, value: e.count }))}
-          unit="søgninger"
+          unit="searches"
         />
       </div>
     </>

@@ -439,6 +439,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   try {
     topSkills = await SearchLog.aggregate([
+      { $match: filterByDate },
       { $unwind: "$skills" },
       {
         $group: {
@@ -467,6 +468,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     ]);
 
     topPrograms = await SearchLog.aggregate([
+      { $match: filterByDate },
       { $unwind: "$programs" },
       {
         $group: {
@@ -495,6 +497,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     ]);
 
     topEducations = await SearchLog.aggregate([
+      { $match: filterByDate },
       { $unwind: "$educations" },
       {
         $group: {
