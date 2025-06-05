@@ -54,7 +54,7 @@ export function TopListChart({
               </Link>
             </span>
             <span className="font-medium">
-              {item.value.toLocaleString()} {unit}
+              {item.value.toLocaleString()}{unit ? ` ${item.value === 1 ? unit.replace(/s$/, '') : unit}` : ''}
             </span>
           </div>
         ))}
