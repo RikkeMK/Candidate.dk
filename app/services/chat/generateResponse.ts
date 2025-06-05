@@ -288,12 +288,14 @@ async function findSimilarCandidates({
   filters: { seekingJob: string[]; education: string[] };
 }) {
   try {
+    // Define base match query
     const matchQuery: FilterQuery<CandidateType> = {
       visible: true,
       blocked: false,
       score: { $gte: 0.8 },
     };
 
+    // Add job seeking filters to the match query if they exist
     if (filters.seekingJob.length > 0) {
       const seeking = filters.seekingJob.map((job) => ({
         [`${job}.searching`]: true,
@@ -301,6 +303,7 @@ async function findSimilarCandidates({
       matchQuery.$or = seeking;
     }
 
+    // Add education filters to the match query if they exist
     if (filters.education.length > 0) {
       matchQuery["education.title"] = { $in: filters.education };
     }
