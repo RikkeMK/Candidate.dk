@@ -1,4 +1,5 @@
 import { StatCard } from "~/components/admin/StatCard";
+import { TopListChart } from "~/components/ui/charts/top10";
 import { BuildingIcon, EyeIcon, MailIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
 import { LineChartDefault } from "../ui/charts/line-chart-default";
@@ -15,6 +16,9 @@ interface RecruitersContentProps {
   prevUniqueRecruiterViews?: number;
   contactedCandidates?: number;
   prevContactedCandidates?: number;
+  topSkills?: { name: string; count: number }[];
+  topPrograms?: { name: string; count: number }[];
+  topEducations?: { name: string; count: number }[];
 }
 
 const chartConfig = {
@@ -30,6 +34,9 @@ export function RecruitersContent({
   prevUniqueRecruiterViews = 0,
   contactedCandidates = 0,
   prevContactedCandidates = 0,
+  topSkills = [],
+  topPrograms = [],
+  topEducations = [],
 }: RecruitersContentProps) {
   // Calculate total views for StatCard
   const totalViews = viewLogStats.reduce((sum, item) => sum + item.views, 0);
@@ -73,6 +80,27 @@ export function RecruitersContent({
         data={viewLogStats}
         yAxisLabel="Views"
       />
+
+      <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <TopListChart
+          title="Top Skills Searched"
+          description="De mest anvendte kompetencer i recruiter-søgninger"
+          data={topSkills.map((s) => ({ label: s.name, value: s.count }))}
+          unit="søgninger"
+        />
+        <TopListChart
+          title="Top Programs Searched"
+          description="Programmer brugt som søgefilter"
+          data={topPrograms.map((p) => ({ label: p.name, value: p.count }))}
+          unit="søgninger"
+        />
+        <TopListChart
+          title="Top Educations Searched"
+          description="Uddannelser brugt som søgefilter"
+          data={topEducations.map((e) => ({ label: e.name, value: e.count }))}
+          unit="søgninger"
+        />
+      </div>
     </>
   );
 }

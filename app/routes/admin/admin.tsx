@@ -431,6 +431,100 @@ export async function loader({ request }: Route.LoaderArgs) {
     console.error("Error fetching previous contacted candidates:", error);
   }
 
+  // Get Filter used in search logs
+  // Fetch top filters
+  let topSkills = [];
+  let topPrograms = [];
+  let topEducations = [];
+
+  try {
+    topSkills = await SearchLog.aggregate([
+      { $unwind: "$skills" },
+      {
+        $group: {
+          _id: "$skills",
+          count: { $sum: 1 },
+        },
+      },
+      {
+        $lookup: {
+          from: "skills",
+          localField: "_id",
+          foreignField: "_id",
+          as: "skill",
+        },
+      },
+      { $unwind: "$skill" },
+      {
+        $project: {
+          _id: 0,
+          name: "$skill.title", //
+          count: 1,
+        },
+      },
+      { $sort: { count: -1 } },
+      { $limit: 10 },
+    ]);
+
+    topPrograms = await SearchLog.aggregate([
+      { $unwind: "$programs" },
+      {
+        $group: {
+          _id: "$programs",
+          count: { $sum: 1 },
+        },
+      },
+      {
+        $lookup: {
+          from: "programs",
+          localField: "_id",
+          foreignField: "_id",
+          as: "program",
+        },
+      },
+      { $unwind: "$program" },
+      {
+        $project: {
+          _id: 0,
+          name: "$program.title",
+          count: 1,
+        },
+      },
+      { $sort: { count: -1 } },
+      { $limit: 10 },
+    ]);
+
+    topEducations = await SearchLog.aggregate([
+      { $unwind: "$educations" },
+      {
+        $group: {
+          _id: "$educations",
+          count: { $sum: 1 },
+        },
+      },
+      {
+        $lookup: {
+          from: "educations",
+          localField: "_id",
+          foreignField: "_id",
+          as: "education",
+        },
+      },
+      { $unwind: "$education" },
+      {
+        $project: {
+          _id: 0,
+          name: "$education.title",
+          count: 1,
+        },
+      },
+      { $sort: { count: -1 } },
+      { $limit: 10 },
+    ]);
+  } catch (error) {
+    console.error("Error fetching top search filters:", error);
+  }
+
   return {
     snapshotFrom,
     snapshotTo,
@@ -452,6 +546,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     prevUniqueRecruiterViews,
     contactedCandidates,
     prevContactedCandidates,
+    topSkills,
+    topPrograms,
+    topEducations,
   };
 }
 
@@ -477,6 +574,9 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     prevUniqueRecruiterViews,
     contactedCandidates,
     prevContactedCandidates,
+    topSkills,
+    topPrograms,
+    topEducations,
   } = loaderData;
 
   return (
@@ -533,6 +633,9 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             prevUniqueRecruiterViews={prevUniqueRecruiterViews}
             contactedCandidates={contactedCandidates}
             prevContactedCandidates={prevContactedCandidates}
+            topSkills={topSkills}
+            topPrograms={topPrograms}
+            topEducations={topEducations}
           />
         </TabsContent>
       </Tabs>

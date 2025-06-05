@@ -31,7 +31,6 @@ export default [
     route("recruiter-chat", "routes/recruiter/chat.tsx"),
     route("/profile-snapshot", "routes/endpoints/admin/profile-snapshot.tsx"),
     route("/view-snapshot", "routes/endpoints/admin/view-snapshot.tsx"),
-    route("/profile-snapshot", "routes/profile-snapshot.tsx"),
     route("/log-search-terms", "routes/admin/log-search-terms.ts"),
   ]),
   layout("layouts/authLayout.tsx", [
