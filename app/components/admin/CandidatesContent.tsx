@@ -178,7 +178,8 @@ export function CandidatesContent({
             title={edu.title}
             value={edu.count}
             difference={
-              edu.count - eduFrom.find((item) => item.title == edu.title).count
+              edu.count -
+              (eduFrom.find((item) => item.title == edu.title).count | 0)
             }
           />
         ))}
