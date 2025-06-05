@@ -27,7 +27,7 @@ export async function getTopContactedCandidates(
       // Sort by contact count descending
       { $sort: { contactCount: -1 } },
       // Fetch more candidates than we need to account for filtering
-      { $limit: limit * 3 }, // Get 3x the requested limit to ensure we have enough after filtering
+      { $limit: limit * 2 }, // Get 2x the requested limit to ensure we have enough after filtering
       // Lookup candidates
       {
         $lookup: {
