@@ -11,12 +11,18 @@ interface OverviewContentProps {
     label: string;
     value: number;
   }>;
+  topContactedCandidates?: Array<{
+    id: string;
+    label: string;
+    value: number;
+  }>;
 }
 
 export function OverviewContent({
   snapshotTo,
   snapshotFrom,
   topViewedCandidates = [],
+  topContactedCandidates = [],
 }: OverviewContentProps) {
   if (
     !snapshotTo.candidates ||
@@ -81,6 +87,18 @@ export function OverviewContent({
                 description="Candidates with the most profile views"
                 data={topViewedCandidates}
                 unit="views"
+                limit={5}
+                showRank={true}
+              />
+            </div>
+          )}
+          {topContactedCandidates.length > 0 && (
+            <div className="w-full">
+              <TopListChart
+                title="Top 5 contacted candidates"
+                description="Candidates with the most contacts from recruiters"
+                data={topContactedCandidates}
+                unit="contacts"
                 limit={5}
                 showRank={true}
               />

@@ -8,10 +8,10 @@ import ViewLog from "~/db/models/ViewLog";
 
 export async function getTopViewedCandidates(
   filterByDate: Record<string, any> = {},
-  limit: number = 5
+  limit: number = 5,
 ) {
   let topViewedCandidates = [];
-  
+
   try {
     // Single aggregation pipeline to get view counts and candidate names
     topViewedCandidates = await ViewLog.aggregate([
@@ -34,8 +34,8 @@ export async function getTopViewedCandidates(
           from: "candidates",
           localField: "_id",
           foreignField: "_id",
-          as: "candidate"
-        }
+          as: "candidate",
+        },
       },
       // Unwind the candidate array (converts array to object)
       { $unwind: { path: "$candidate", preserveNullAndEmptyArrays: true } },
@@ -45,8 +45,8 @@ export async function getTopViewedCandidates(
           from: "users",
           localField: "candidate.userId",
           foreignField: "_id",
-          as: "user"
-        }
+          as: "user",
+        },
       },
       // Unwind the user array
       { $unwind: { path: "$user", preserveNullAndEmptyArrays: true } },
@@ -58,14 +58,19 @@ export async function getTopViewedCandidates(
             $cond: {
               if: { $and: ["$user.firstName", "$user.lastName"] },
               then: { $concat: ["$user.firstName", " ", "$user.lastName"] },
-              else: { $concat: ["Candidate ", { $substrCP: [{ $toString: "$_id" }, -4, 4] }] }
-            }
+              else: {
+                $concat: [
+                  "Candidate ",
+                  { $substrCP: [{ $toString: "$_id" }, -4, 4] },
+                ],
+              },
+            },
           },
-          value: "$viewCount"
-        }
-      }
+          value: "$viewCount",
+        },
+      },
     ]);
-    
+
     return topViewedCandidates;
   } catch (error) {
     console.error("Error fetching top viewed candidates:", error);
