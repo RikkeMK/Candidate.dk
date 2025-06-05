@@ -73,7 +73,7 @@ export async function getTopContactedCandidates(
 
     return topContactedCandidates;
   } catch (error) {
-    console.error("Error fetching top viewed candidates:", error);
+    console.error("Error fetching top contacted candidates:", error);
     return [];
   }
 }
