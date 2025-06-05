@@ -17,6 +17,7 @@ import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
 import { calculatePreviousPeriodFilter } from "~/utils/admin/calculatePreviousPeriodFilter";
 import Snapshots from "~/db/models/Snapshots";
 import ViewLog from "~/db/models/ViewLog";
+import { getTopViewedCandidates } from "~/utils/admin/getTopViewedCandidates";
 
 export function meta({}: MetaArgs) {
   return [
@@ -430,6 +431,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     console.error("Error fetching previous contacted candidates:", error);
   }
 
+  // Get the top 5 most viewed candidates
+  const topViewedCandidates = await getTopViewedCandidates(filterByDate, 5);
+
   return {
     snapshotFrom,
     snapshotTo,
@@ -451,6 +455,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     prevUniqueRecruiterViews,
     contactedCandidates,
     prevContactedCandidates,
+    topViewedCandidates,
   };
 }
 
@@ -476,6 +481,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     prevUniqueRecruiterViews,
     contactedCandidates,
     prevContactedCandidates,
+    topViewedCandidates,
   } = loaderData;
 
   return (
@@ -508,6 +514,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           <OverviewContent
             snapshotFrom={snapshotFrom[0]}
             snapshotTo={snapshotTo[0]}
+            topViewedCandidates={topViewedCandidates}
           />
         </TabsContent>
 
