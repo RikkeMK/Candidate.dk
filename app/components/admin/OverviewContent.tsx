@@ -2,6 +2,7 @@ import { StatCard } from "~/components/admin/StatCard";
 import { Users2Icon, EyeIcon, EyeOffIcon, BuildingIcon } from "lucide-react";
 import type { SnapshotType } from "~/db/models/Snapshots";
 import { AreaChartStackedCom } from "../ui/charts/area-chart-staked";
+import { AreaChartStackedWide } from "../ui/charts/area-chart-stacked2";
 
 interface OverviewContentProps {
   snapshotTo: SnapshotType;
@@ -15,22 +16,19 @@ export function OverviewContent({
   snapshots,
 }: OverviewContentProps) {
   const chartData = snapshots.map((snp) => ({
-    activeCount: snp.candidates?.activeCount + snp.recruiters?.activeCount,
+    activeCount:
+      (snp.candidates ? snp.candidates.activeCount : 0) +
+      (snp.recruiters ? snp.recruiters.activeCount : 0),
     date: snp.time.toLocaleDateString("en-GB", {
       day: "numeric",
-      month: "numeric",
-      year: "numeric",
+      month: "short",
     }),
   }));
 
   const chartConfig = {
     activeCount: {
-      label: "Active Candidates ",
+      label: "Active Users ",
       color: "var(--blue)",
-    },
-    totalCount: {
-      label: "Total Candidates",
-      color: "var(--chart-2)",
     },
   };
 
@@ -48,12 +46,14 @@ export function OverviewContent({
     return (
       <>
         <div className="mb-6">
-          <AreaChartStackedCom
+          <AreaChartStackedWide
+            title="Total Active Users"
+            description={`Showing active users from ${snapshotFrom.time.toDateString()} to ${snapshotTo.time.toDateString()}`}
             data={chartData}
             xKey="date"
             yKeys={weirdKeys}
             config={chartConfig}
-          ></AreaChartStackedCom>
+          ></AreaChartStackedWide>
         </div>
         <div className="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <StatCard
