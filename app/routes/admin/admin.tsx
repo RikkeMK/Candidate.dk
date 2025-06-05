@@ -14,7 +14,9 @@ import Paragraph from "~/components/typography/Paragraph";
 import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
 import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
+import { calculatePreviousPeriodFilter } from "~/utils/admin/calculatePreviousPeriodFilter";
 import Snapshots from "~/db/models/Snapshots";
+import ViewLog from "~/db/models/ViewLog";
 
 export function meta({}: MetaArgs) {
   return [
@@ -306,6 +308,128 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Use utility function to get profile fill stats
   const profileFillStats = await getProfileFillStats(dateFilter);
 
+  // Fetch profile view statistics
+  let viewLogStats = [];
+  try {
+    viewLogStats = await ViewLog.aggregate([
+      // match date filter if provided
+      { $match: filterByDate },
+      // Group by date and count views
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d", // ISO format for sorting
+              date: "$createdAt",
+            },
+          },
+          views: { $sum: 1 },
+          // Store the full date for formatting
+          fullDate: { $first: "$createdAt" },
+        },
+      },
+      // Sort by date ascending (works properly with ISO format)
+      {
+        $sort: { _id: 1 },
+      },
+      // Reshape and format for the chart
+      {
+        $project: {
+          _id: 0,
+          // Format the date for display as "Jan 01"
+          date: {
+            $dateToString: {
+              format: "%b %d",
+              date: "$fullDate",
+            },
+          },
+          // Keep the original date as a hidden sort key
+          sortDate: "$_id",
+          views: 1,
+        },
+      },
+    ]);
+  } catch (error) {
+    console.error("Error fetching view log statistics:", error);
+  }
+
+  // Count unique recruiters who have viewed candidate profiles
+  let uniqueRecruiterViews = 0;
+  try {
+    uniqueRecruiterViews = await ViewLog.distinct(
+      "recruiterId",
+      filterByDate,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching unique recruiter views:", error);
+  }
+
+  // Count contacted candidates
+  let contactedCandidates = 0;
+  try {
+    contactedCandidates = await ContactLog.distinct(
+      "candidateId",
+      filterByDate,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching contacted candidates:", error);
+  }
+
+  // Create previous period filter by calculating a comparable time frame
+  const prevPeriodFilter = calculatePreviousPeriodFilter(
+    dateFilter,
+    snapshotFrom,
+    snapshotTo,
+  );
+
+  // Get previous period view log statistics
+  let prevViewLogStats = [];
+  try {
+    prevViewLogStats = await ViewLog.aggregate([
+      { $match: prevPeriodFilter },
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              date: "$createdAt",
+            },
+          },
+          views: { $sum: 1 },
+        },
+      },
+    ]);
+  } catch (error) {
+    console.error("Error fetching previous view log statistics:", error);
+  }
+
+  // Calculate total views for previous period
+  const prevTotalViews = prevViewLogStats.reduce(
+    (sum, item) => sum + item.views,
+    0,
+  );
+
+  // Get previous unique recruiter views count
+  let prevUniqueRecruiterViews = 0;
+  try {
+    prevUniqueRecruiterViews = await ViewLog.distinct(
+      "recruiterId",
+      prevPeriodFilter,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching previous unique recruiter views:", error);
+  }
+  // Get previous contacted candidates count
+  let prevContactedCandidates = 0;
+  try {
+    prevContactedCandidates = await ContactLog.distinct(
+      "candidateId",
+      prevPeriodFilter,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching previous contacted candidates:", error);
+  }
+
   return {
     snapshotFrom,
     snapshotTo,
@@ -321,6 +445,12 @@ export async function loader({ request }: Route.LoaderArgs) {
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
+    viewLogStats,
+    uniqueRecruiterViews,
+    prevTotalViews,
+    prevUniqueRecruiterViews,
+    contactedCandidates,
+    prevContactedCandidates,
   };
 }
 
@@ -340,6 +470,12 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
+    viewLogStats,
+    uniqueRecruiterViews,
+    prevTotalViews,
+    prevUniqueRecruiterViews,
+    contactedCandidates,
+    prevContactedCandidates,
   } = loaderData;
 
   return (
@@ -390,6 +526,12 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           <RecruitersContent
             totalCompanies={snapshotTo[0].recruiters.count}
             prev={snapshotFrom[0].recruiters.count}
+            viewLogStats={viewLogStats}
+            uniqueRecruiterViews={uniqueRecruiterViews}
+            prevTotalViews={prevTotalViews}
+            prevUniqueRecruiterViews={prevUniqueRecruiterViews}
+            contactedCandidates={contactedCandidates}
+            prevContactedCandidates={prevContactedCandidates}
           />
         </TabsContent>
       </Tabs>
