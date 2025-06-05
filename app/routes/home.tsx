@@ -16,6 +16,7 @@ import {
   useNavigate,
   useNavigation,
   useSearchParams,
+  useFetcher,
 } from "react-router";
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
@@ -33,6 +34,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
+import SearchLog from "~/db/models/SearchLog";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -256,6 +258,49 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       videoDialogShownRef.current = true;
     }
   }, [currentUser, hasPersonalVideo, searchParams]);
+
+  // logging recruiter searches and filters //
+  const LOG_DEBOUNCE = 10000; // 10 sec
+  const lastPayload = useRef(""); // to remember last payload
+
+  useEffect(() => {
+    if (currentUser?.role !== "recruiter") return;
+
+    const params = new URLSearchParams(searchParams);
+
+    ["bookmarked", "newOnly", "anonymous"].forEach((flag) => {
+      if (params.has(flag)) params.set(flag, "true");
+    });
+
+    // Drops "q" if it's too short
+    const q = params.get("q")?.trim();
+    if (q && q.length < 2) params.delete("q");
+
+    const payload = params.toString(); // "skills=ID1&skills=ID2&..."
+
+    // No payload or same as last? Don't log
+    if (!payload || payload === lastPayload.current) return;
+
+    const id = setTimeout(() => {
+      // Is the payload still the same?
+      if (payload !== params.toString()) return;
+
+      console.log("⇢ log-search-terms", payload); // ← DEBUG
+
+      fetch("/log-search-terms", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: params,
+        keepalive: true,
+      }).catch((err) =>
+        console.error("SearchLog call failed (men ingen UI-fejl):", err),
+      );
+
+      lastPayload.current = payload;
+    }, LOG_DEBOUNCE);
+
+    return () => clearTimeout(id);
+  }, [searchParams, currentUser]);
 
   return (
     <main>
