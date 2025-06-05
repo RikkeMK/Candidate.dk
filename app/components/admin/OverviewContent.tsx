@@ -15,9 +15,28 @@ export function OverviewContent({
   snapshots,
 }: OverviewContentProps) {
   const chartData = snapshots.map((snp) => ({
-    activeCount: snp.candidates.active,
-    date: snp.time,
+    activeCount: snp.candidates?.activeCount + snp.recruiters?.activeCount,
+    date: snp.time.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+    }),
   }));
+
+  const chartConfig = {
+    activeCount: {
+      label: "Active Candidates ",
+      color: "var(--blue)",
+    },
+    totalCount: {
+      label: "Total Candidates",
+      color: "var(--chart-2)",
+    },
+  };
+
+  const weirdKeys = ["activeCount"];
+
+  console.log(chartData);
   if (
     !snapshotTo.candidates ||
     !snapshotFrom.candidates ||
@@ -28,11 +47,12 @@ export function OverviewContent({
   } else {
     return (
       <>
-        <div>
+        <div className="mb-6">
           <AreaChartStackedCom
             data={chartData}
-            xKey="activeCount"
-            yKeys="time"
+            xKey="date"
+            yKeys={weirdKeys}
+            config={chartConfig}
           ></AreaChartStackedCom>
         </div>
         <div className="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
