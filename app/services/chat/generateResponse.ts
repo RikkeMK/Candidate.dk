@@ -235,7 +235,9 @@ You must assist with:
     return {
       message: {
         error:
-          "An error occurred while processing your request. Please try again.",
+          error instanceof Error
+            ? error.message
+            : "An error occurred while processing your request. Please try again.",
       },
     };
   }
@@ -257,7 +259,9 @@ async function searchCandidates({
     return candidates;
   } catch (error) {
     console.error("Error searching candidates:", error);
-    throw new Error("Failed to search candidates");
+    throw new Error(
+      "We couldn't find matching candidates at the moment. Please try a different search or try again.",
+    );
   }
 }
 
@@ -276,7 +280,7 @@ async function getEmbedding(query: string) {
     return response.data?.[0].embedding;
   } catch (error) {
     console.error("Error getting embedding:", error);
-    throw new Error("Failed to get embedding");
+    throw new Error("We couldn't process your search. Please try again.");
   }
 }
 
@@ -373,6 +377,8 @@ async function findSimilarCandidates({
     return candidates;
   } catch (error) {
     console.error("Error finding similar candidates:", error);
-    throw new Error("Failed to find similar candidates");
+    throw new Error(
+      "We couldn't find any matching candidates. Please try again.",
+    );
   }
 }
