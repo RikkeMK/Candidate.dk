@@ -3,6 +3,7 @@ import { BuildingIcon, EyeIcon, MailIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
 import { LineChartDefault } from "../ui/charts/line-chart-default";
 import { TopFilterList } from "../ui/charts/top-filter";
+import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 
 interface RecruitersContentProps {
   totalCompanies: number;
@@ -23,6 +24,10 @@ interface RecruitersContentProps {
 
 const chartConfig = {
   views: { label: "Views", color: "#242887" },
+  filter: {
+    label: "Searches",
+    color: "#242887",
+  },
 };
 
 export function RecruitersContent({
@@ -83,22 +88,33 @@ export function RecruitersContent({
 
       <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <TopFilterList
-          title="Top Skills Searched"
-          description="The most frequently used skills in recruiter searches"
+          title="Top skills searched"
+          description="The most frequently used skills filters in recruiter searches"
           data={topSkills.map((s) => ({ label: s.name, value: s.count }))}
           unit="searches"
         />
         <TopFilterList
-          title="Top Programs Searched"
-          description="Programs used as search filters"
+          title="Top programs searched"
+          description="The most frequently used programs filters in recruiter searches"
           data={topPrograms.map((p) => ({ label: p.name, value: p.count }))}
           unit="searches"
         />
         <TopFilterList
-          title="Top Educations Searched"
+          title="Top educations searched"
           description="Educations used as search filters"
           data={topEducations.map((e) => ({ label: e.name, value: e.count }))}
           unit="searches"
+        />
+        <BarChartHorizontal
+          title="Top Educations Searched"
+          description="Educations used as search filters"
+          data={topEducations.map((e) => ({
+            channel: e.name,
+            count: e.count,
+          }))}
+          xKey="channel"
+          yKey="filter"
+          config={chartConfig}
         />
       </div>
     </>

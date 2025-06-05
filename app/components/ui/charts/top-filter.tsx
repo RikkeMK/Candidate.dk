@@ -61,10 +61,6 @@ export function TopFilterList({
           ))
         )}
       </CardContent>
-      <CardFooter className="text-muted-foreground flex gap-2 text-sm">
-        <TrendingUp className="h-4 w-4" />
-        Showing top {limit}
-      </CardFooter>
     </Card>
   );
 }
