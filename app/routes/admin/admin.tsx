@@ -3,6 +3,7 @@ import { requireAdmin } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 import ContactLog from "~/db/models/ContactLog";
+import SearchLog from "~/db/models/SearchLog";
 import type { Route } from "./+types/admin";
 import Heading1 from "~/components/typography/Heading1";
 import { AdminDatePicker } from "~/components/admin/DatePicker";
