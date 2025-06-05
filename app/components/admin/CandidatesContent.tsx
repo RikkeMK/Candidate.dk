@@ -175,12 +175,13 @@ export function CandidatesContent({
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
         {eduTo.map((edu) => (
           <StatCard
-            title={edu.title}
+            title={`Studying ${edu.title}`}
             value={edu.count}
             difference={
               edu.count -
               (eduFrom.find((item) => item.title == edu.title).count | 0)
             }
+            icon={<GraduationCapIcon className="h-4 w-4" />}
           />
         ))}
       </div>
