@@ -30,7 +30,7 @@ export function AreaChartStackedWide({
   config,
   xKey,
   yKeys,
-  title = "Total Active Users",
+  title = "total active users",
   description = "",
 }: Props) {
   return (

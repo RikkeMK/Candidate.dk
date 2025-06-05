@@ -32,7 +32,7 @@ export function OverviewContent({
     },
   };
 
-  const weirdKeys = ["activeCount"];
+  const keyArray = ["activeCount"];
 
   if (
     !snapshotTo.candidates ||
@@ -50,7 +50,7 @@ export function OverviewContent({
             description={`Showing active users from ${snapshotFrom.time.toDateString()} to ${snapshotTo.time.toDateString()}`}
             data={chartData}
             xKey="date"
-            yKeys={weirdKeys}
+            yKeys={keyArray}
             config={chartConfig}
           ></AreaChartStackedWide>
         </div>
