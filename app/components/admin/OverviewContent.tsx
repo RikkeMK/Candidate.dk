@@ -34,7 +34,6 @@ export function OverviewContent({
 
   const weirdKeys = ["activeCount"];
 
-  console.log(chartData);
   if (
     !snapshotTo.candidates ||
     !snapshotFrom.candidates ||
