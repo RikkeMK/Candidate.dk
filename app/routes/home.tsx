@@ -260,7 +260,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   }, [currentUser, hasPersonalVideo, searchParams]);
 
   // logging recruiter searches and filters //
-  const logFetcher = useFetcher();
   const LOG_DEBOUNCE = 10000; // 10 sec
   const lastPayload = useRef(""); // to remember last payload
 
@@ -288,10 +287,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       console.log("⇢ log-search-terms", payload); // ← DEBUG
 
-      logFetcher.submit(params, {
-        method: "post",
-        action: "/log-search-terms",
-      });
+      fetch("/log-search-terms", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: params,
+        keepalive: true,
+      }).catch((err) =>
+        console.error("SearchLog call failed (men ingen UI-fejl):", err),
+      );
 
       lastPayload.current = payload;
     }, LOG_DEBOUNCE);
