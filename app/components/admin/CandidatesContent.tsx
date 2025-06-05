@@ -136,7 +136,7 @@ export function CandidatesContent({
   return (
     <>
       <Heading2 className="mb-4">Candidate details</Heading2>
-      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
         {snapshotFrom.candidates &&
           snapshotTo.candidates &&
           snapshotFrom.recruiters &&
@@ -172,7 +172,7 @@ export function CandidatesContent({
             </>
           )}
       </div>
-      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
         {eduTo.map((edu) => (
           <StatCard
             title={edu.title}
