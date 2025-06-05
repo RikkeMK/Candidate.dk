@@ -123,6 +123,27 @@ export function CandidatesContent({
     "Prompts",
   ];
 
+  // Create fallback data for jobPreferencesByEducation to ensure all categories are shown
+  const jobPreferencesByEducationMap = new Map();
+  jobPreferencesByEducation.forEach((item) => {
+    jobPreferencesByEducationMap.set(item.educationTitle, item);
+  });
+
+  // Use education stats to ensure all educations are included
+  const jobPreferencesByEducationData = educationStats.map((education) => {
+    const existingData = jobPreferencesByEducationMap.get(education.title);
+    return (
+      existingData || {
+        _id: education._id,
+        educationTitle: education.title,
+        wantInternship: 0,
+        wantPartTime: 0,
+        wantFullTime: 0,
+        totalCandidates: 0,
+      }
+    );
+  });
+
   // Create a lookup map to check if we have data for the sections
   const sectionMap = new Map(
     profileFillStats.map((item) => [item.section, item.percentage]),
@@ -219,7 +240,7 @@ export function CandidatesContent({
         </Paragraph>
         <div className="col-span-2 md:col-span-1">
           <BarChartStacked
-            data={jobPreferencesByEducation}
+            data={jobPreferencesByEducationData}
             config={chartConfig}
             xKey="educationTitle"
             yKeys={["wantInternship", "wantPartTime", "wantFullTime"]}

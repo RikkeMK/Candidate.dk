@@ -94,8 +94,17 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const snapshotFrom = await getSnapshotFrom(from);
   const snapshotTo = await getSnapshotTo(to);
+
+  // if no URL parameters for a date range are selected, select the latest snapshot, and compare it to 1 week ago
+  const dateFilter = createDateFilter(request);
+  const filterByDate =
+    Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
+
   // Get job preference statistics by education
   const jobPreferencesByEducation = await Candidate.aggregate([
+    {
+      $match: filterByDate,
+    },
     {
       $lookup: {
         from: "educations",
@@ -133,12 +142,6 @@ export async function loader({ request }: Route.LoaderArgs) {
       $sort: { totalCandidates: -1 },
     },
   ]);
-
-  // if no URL parameters for a date range are selected, select the latest snapshot, and compare it to 1 week ago
-
-  const dateFilter = createDateFilter(request);
-  const filterByDate =
-    Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
 
   const reasonStats = await ProfileHideReasonLog.aggregate([
     {
