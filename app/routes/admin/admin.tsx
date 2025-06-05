@@ -103,7 +103,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Get job preference statistics by education
   const jobPreferencesByEducation = await Candidate.aggregate([
     {
-      $match: filterByDate,
+      $match: {
+        visible: true,
+        ...filterByDate,
+      },
     },
     {
       $lookup: {
