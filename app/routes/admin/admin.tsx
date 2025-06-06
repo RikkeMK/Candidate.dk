@@ -86,12 +86,57 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   if (!from) {
     snapshotFrom = snapshotZero;
-    snapshotFrom.time = new Date(snapshotZero.time);
+    snapshotFrom.time = new Date(snapshotZero.time).toString();
   }
 
   const dateFilter = createDateFilter(request);
   const filterByDate =
     Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
+
+  // Get job preference statistics by education
+  let jobPreferencesByEducation = await Candidate.aggregate([
+    {
+      $match: {
+        visible: true,
+      },
+    },
+    {
+      $lookup: {
+        from: "educations",
+        localField: "educationId",
+        foreignField: "_id",
+        as: "education",
+      },
+    },
+    {
+      $unwind: "$education",
+    },
+    {
+      $group: {
+        _id: "$educationId",
+        educationTitle: { $first: "$education.title" },
+        wantInternship: {
+          $sum: {
+            $cond: [{ $eq: ["$internship.searching", true] }, 1, 0],
+          },
+        },
+        wantPartTime: {
+          $sum: {
+            $cond: [{ $eq: ["$partTime.searching", true] }, 1, 0],
+          },
+        },
+        wantFullTime: {
+          $sum: {
+            $cond: [{ $eq: ["$fullTime.searching", true] }, 1, 0],
+          },
+        },
+        totalCandidates: { $sum: 1 },
+      },
+    },
+    {
+      $sort: { totalCandidates: -1 },
+    },
+  ]);
 
   const reasonStats = await ProfileHideReasonLog.aggregate([
     {
@@ -420,6 +465,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     educationStats,
     totalCompanies,
     reasonStats,
+    jobPreferencesByEducation,
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
@@ -441,6 +487,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     snapshotArray,
     educationStats,
     reasonStats,
+    jobPreferencesByEducation,
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
@@ -499,6 +546,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             contactedEducations={contactedEducations}
             contactRateByCompletionLevel={contactRateByCompletionLevel}
             profileFillStats={profileFillStats}
+            jobPreferencesByEducation={jobPreferencesByEducation}
           />
         </TabsContent>
         <TabsContent value="recruiters">
