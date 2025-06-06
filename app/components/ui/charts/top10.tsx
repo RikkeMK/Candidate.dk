@@ -4,12 +4,11 @@ import {
   CardTitle,
   CardDescription,
   CardContent,
-  CardFooter,
 } from "app/components/ui/card";
-
-import { TrendingUp } from "lucide-react";
+import { Link } from "react-router";
 
 type TopItem = {
+  id: string;
   label: string;
   value: number;
 };
@@ -47,18 +46,22 @@ export function TopListChart({
           >
             <span className="text-muted-foreground truncate">
               {showRank ? `${index + 1}. ` : ""}
-              {item.label}
+              <Link
+                to={`/candidates/${item.id}`}
+                className="text-primary hover:underline"
+              >
+                {item.label}
+              </Link>
             </span>
             <span className="font-medium">
-              {item.value.toLocaleString()} {unit}
+              {item.value.toLocaleString()}
+              {unit
+                ? ` ${item.value === 1 ? unit.replace(/s$/, "") : unit}`
+                : ""}
             </span>
           </div>
         ))}
       </CardContent>
-      <CardFooter className="text-muted-foreground flex gap-2 text-sm">
-        <TrendingUp className="h-4 w-4" />
-        Showing top {limit}
-      </CardFooter>
     </Card>
   );
 }

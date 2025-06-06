@@ -1,0 +1,27 @@
+{
+  "_id": "68310ca10157eaa79a95ab55",
+  "time": "2025-01-01T00:00:01.813Z",
+  "candidates": {
+    "count": 0,
+    "activeCount": 0,
+    "visibleCount": 0,
+    "wantInternship": 0,
+    "wantPartTime": 0,
+    "wantFullTime": 0
+  },
+  "recruiters": {
+    "count": 0,
+    "activeCount": 0
+  },
+  "educations": [
+    {
+      "Web Development": 0
+    },
+    {
+      "Multimedia Design": 0
+    },
+    {
+      "Digital Concept Development": 0
+    }
+  ]
+}
