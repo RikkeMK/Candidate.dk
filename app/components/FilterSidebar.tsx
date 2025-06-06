@@ -6,6 +6,7 @@ import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import mongoose from "mongoose";
 import { objectIdToString } from "~/lib/objectId";
+import HiddenInputs from "~/components/HiddenSearchInput";
 
 /*===============================================
 =         This filter sidebar is hardcoded for now, but needs to be 
@@ -43,6 +44,12 @@ export default function FilterSidebar({
       id="filter-form"
       onChange={handleFormChange}
     >
+      {/* keep search field + other switches as hidden fields */}
+      <HiddenInputs
+        currentFilters={currentFilters}
+        exclude={["skill", "program", "education"]}
+      />
+
       {/* Education Section */}
       <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
         <h3 className="mb-4 text-lg font-medium">Educations</h3>

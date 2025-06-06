@@ -29,6 +29,7 @@ export default [
     route("companies", "routes/companies/index.tsx"),
     route("about", "routes/about.tsx"),
     route("recruiter-chat", "routes/recruiter/chat.tsx"),
+    route("/log-search-terms", "routes/admin/log-search-terms.ts"),
     route("/profile-snapshot", "routes/endpoints/admin/profile-snapshot.tsx"),
     route("/view-snapshot", "routes/endpoints/admin/view-snapshot.tsx"),
   ]),
