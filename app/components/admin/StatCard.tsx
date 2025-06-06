@@ -27,7 +27,7 @@ export function StatCard({
 
   return (
     <Card className={cn("gap-1", className)}>
-      <CardHeader className="flex flex-row items-start justify-between gap-2 md:gap-6">
+      <CardHeader className="flex flex-row items-start justify-between gap-2 md:gap-4">
         <CardTitle className="text-sm font-medium md:text-lg">
           {title}
         </CardTitle>

@@ -55,8 +55,8 @@ export function BarChartHorizontal({
             data={data}
             layout="vertical"
             margin={{
-              left: -20,
-              right: 16,
+              left: 10,
+              right: 30,
             }}
           >
             <CartesianGrid horizontal={false} />

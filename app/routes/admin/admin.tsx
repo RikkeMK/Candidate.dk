@@ -14,7 +14,12 @@ import Paragraph from "~/components/typography/Paragraph";
 import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import { createDateFilter } from "../../utils/admin/createDateFilter";
 import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
+import { calculatePreviousPeriodFilter } from "~/utils/admin/calculatePreviousPeriodFilter";
 import Snapshots from "~/db/models/Snapshots";
+import snapshotZero from "~/db/fallback-data/snapshotZero.json";
+import ViewLog from "~/db/models/ViewLog";
+import { getTopViewedCandidates } from "~/utils/admin/getTopViewedCandidates";
+import { getTopContactedCandidates } from "~/utils/admin/getTopContactedCandidates";
 
 export function meta({}: MetaArgs) {
   return [
@@ -32,70 +37,58 @@ export async function loader({ request }: Route.LoaderArgs) {
   const to = reqUrl.searchParams.get("to") as string;
 
   // functions to get the right snapshots based on the date:
-
-  // find a single snapshot of this date or older if it does not exist
-  async function getSnapshotFromDate(date: string | null) {
+  async function getFromDate(date: string) {
     if (!date) {
-      throw new Error("No date value was given to the snapshot fetcher");
+      return new Date(Date.now() - 7 * 24 * 60 * 60 * 1000); //default fallback set to 1 week ago
+    } else {
+      return new Date(date);
     }
-    const formattedDate = new Date(date);
-    formattedDate.setMinutes(formattedDate.getMinutes() + 1);
-    const snapshot = await Snapshots.find({
-      time: { $lte: formattedDate },
-    })
-      .sort({ time: -1 })
+  }
+
+  async function getToDate(date: string) {
+    if (!date) {
+      return new Date(Date.now());
+    } else {
+      return new Date(date);
+    }
+  }
+  const toDate = await getToDate(to);
+  const fromDate = await getFromDate(from);
+
+  // remove 3 hours from the oldest date - accounts for daylight savings time and snapshot creation time
+  fromDate.setHours(fromDate.getHours() - 3);
+  // add 3 hours to the newest date - same reasons as above
+  toDate.setHours(toDate.getHours() + 3);
+
+  //get a snapshot array from the calculated dates
+  const snapshotArray = await Snapshots.find({
+    time: { $gte: fromDate, $lte: toDate },
+  })
+    .sort({ time: 1 })
+    .lean();
+
+  // initialize variables so they can be reassigned in scope of the if/else check below
+  let snapshotFrom;
+  let snapshotTo;
+
+  // if there are no snapshots in the selected time period, fallback to the oldest to not break components
+  if (!snapshotArray.length) {
+    const fallbackSnapshot = await Snapshots.find()
+      .sort({ time: 1 })
       .limit(1)
       .lean();
-    return snapshot;
+    snapshotTo = fallbackSnapshot[0];
+    snapshotFrom = fallbackSnapshot[fallbackSnapshot.length - 1];
+  } else {
+    snapshotFrom = snapshotArray[0];
+    snapshotTo = snapshotArray[snapshotArray.length - 1];
   }
 
-  async function getSnapshotTo(date: string | null) {
-    if (!date) {
-      const snapshot = await Snapshots.find()
-        .sort({ time: -1 })
-        .limit(1)
-        .lean();
-      return snapshot;
-    } else {
-      const snapshot = await getSnapshotFromDate(date);
-      if (!snapshot[0]) {
-        const oldestSnapshot = await Snapshots.find()
-          .sort({ time: 1 })
-          .limit(1)
-          .lean();
-        return oldestSnapshot;
-      }
-      return snapshot;
-    }
+  if (!from) {
+    snapshotFrom = snapshotZero;
+    snapshotFrom.time = new Date(snapshotZero.time).toString();
   }
 
-  async function getSnapshotFrom(date: string | null) {
-    if (!date) {
-      const snapshot = await Snapshots.find({
-        time: {
-          $lte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-        },
-      })
-        .limit(1)
-        .lean();
-      return snapshot;
-    } else {
-      const snapshot = await getSnapshotFromDate(date);
-      if (!snapshot[0]) {
-        const oldestSnapshot = await Snapshots.find()
-          .sort({ time: 1 })
-          .limit(1)
-          .lean();
-        return oldestSnapshot;
-      }
-      return snapshot;
-    }
-  }
-
-  const snapshotFrom = await getSnapshotFrom(from);
-  const snapshotTo = await getSnapshotTo(to);
-
-  // if no URL parameters for a date range are selected, select the latest snapshot, and compare it to 1 week ago
   const dateFilter = createDateFilter(request);
   const filterByDate =
     Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
@@ -191,11 +184,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     },
   ]);
 
-  // Fetch candidate statistics
-  const totalCandidates = await Candidate.countDocuments();
-  const publicCandidates = await Candidate.countDocuments({ visible: true });
-  const privateCandidates = await Candidate.countDocuments({ visible: false });
-
   // Fetch education statistics
   const educationStats = await Candidate.aggregate([
     {
@@ -220,17 +208,6 @@ export async function loader({ request }: Route.LoaderArgs) {
       $sort: { count: -1 },
     },
   ]);
-
-  // Fetch job preference statistics
-  const internshipCandidates = await Candidate.countDocuments({
-    "internship.searching": true,
-  });
-  const partTimeCandidates = await Candidate.countDocuments({
-    "partTime.searching": true,
-  });
-  const fullTimeCandidates = await Candidate.countDocuments({
-    "fullTime.searching": true,
-  });
 
   // Fetch company statistics
   const totalCompanies = await Recruiter.countDocuments();
@@ -350,22 +327,156 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Use utility function to get profile fill stats
   const profileFillStats = await getProfileFillStats(dateFilter);
 
+  // Fetch profile view statistics
+  let viewLogStats = [];
+  try {
+    viewLogStats = await ViewLog.aggregate([
+      // match date filter if provided
+      { $match: filterByDate },
+      // Group by date and count views
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d", // ISO format for sorting
+              date: "$createdAt",
+            },
+          },
+          views: { $sum: 1 },
+          // Store the full date for formatting
+          fullDate: { $first: "$createdAt" },
+        },
+      },
+      // Sort by date ascending (works properly with ISO format)
+      {
+        $sort: { _id: 1 },
+      },
+      // Reshape and format for the chart
+      {
+        $project: {
+          _id: 0,
+          // Format the date for display as "Jan 01"
+          date: {
+            $dateToString: {
+              format: "%b %d",
+              date: "$fullDate",
+            },
+          },
+          // Keep the original date as a hidden sort key
+          sortDate: "$_id",
+          views: 1,
+        },
+      },
+    ]);
+  } catch (error) {
+    console.error("Error fetching view log statistics:", error);
+  }
+
+  // Count unique recruiters who have viewed candidate profiles
+  let uniqueRecruiterViews = 0;
+  try {
+    uniqueRecruiterViews = await ViewLog.distinct(
+      "recruiterId",
+      filterByDate,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching unique recruiter views:", error);
+  }
+
+  // Count contacted candidates
+  let contactedCandidates = 0;
+  try {
+    contactedCandidates = await ContactLog.distinct(
+      "candidateId",
+      filterByDate,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching contacted candidates:", error);
+  }
+
+  // Create previous period filter by calculating a comparable time frame
+  const prevPeriodFilter = calculatePreviousPeriodFilter(
+    dateFilter,
+    snapshotFrom,
+    snapshotTo,
+  );
+
+  // Get previous period view log statistics
+  let prevViewLogStats = [];
+  try {
+    prevViewLogStats = await ViewLog.aggregate([
+      { $match: prevPeriodFilter },
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              date: "$createdAt",
+            },
+          },
+          views: { $sum: 1 },
+        },
+      },
+    ]);
+  } catch (error) {
+    console.error("Error fetching previous view log statistics:", error);
+  }
+
+  // Calculate total views for previous period
+  const prevTotalViews = prevViewLogStats.reduce(
+    (sum, item) => sum + item.views,
+    0,
+  );
+
+  // Get previous unique recruiter views count
+  let prevUniqueRecruiterViews = 0;
+  try {
+    prevUniqueRecruiterViews = await ViewLog.distinct(
+      "recruiterId",
+      prevPeriodFilter,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching previous unique recruiter views:", error);
+  }
+  // Get previous contacted candidates count
+  let prevContactedCandidates = 0;
+  try {
+    prevContactedCandidates = await ContactLog.distinct(
+      "candidateId",
+      prevPeriodFilter,
+    ).then((arr) => arr.length);
+  } catch (error) {
+    console.error("Error fetching previous contacted candidates:", error);
+  }
+
+  // Get the top 5 most viewed candidates
+  const topViewedCandidates = await getTopViewedCandidates(filterByDate, 5);
+
+  // Get the top 5 most contacted candidates
+  const topContactedCandidates = await getTopContactedCandidates(
+    filterByDate,
+    5,
+  );
+
   return {
     snapshotFrom,
     snapshotTo,
-    totalCandidates,
-    publicCandidates,
-    privateCandidates,
+    snapshotArray,
     educationStats,
-    internshipCandidates,
-    partTimeCandidates,
-    fullTimeCandidates,
     totalCompanies,
     reasonStats,
     jobPreferencesByEducation,
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
+    topViewedCandidates,
+    topContactedCandidates,
+    viewLogStats,
+    uniqueRecruiterViews,
+    prevTotalViews,
+    prevUniqueRecruiterViews,
+    contactedCandidates,
+    prevContactedCandidates,
   };
 }
 
@@ -373,19 +484,21 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   const {
     snapshotFrom,
     snapshotTo,
-    totalCandidates,
-    publicCandidates,
-    privateCandidates,
+    snapshotArray,
     educationStats,
-    internshipCandidates,
-    partTimeCandidates,
-    fullTimeCandidates,
-    totalCompanies,
     reasonStats,
     jobPreferencesByEducation,
     contactedEducations,
     contactRateByCompletionLevel,
     profileFillStats,
+    viewLogStats,
+    uniqueRecruiterViews,
+    prevTotalViews,
+    prevUniqueRecruiterViews,
+    contactedCandidates,
+    prevContactedCandidates,
+    topViewedCandidates,
+    topContactedCandidates,
   } = loaderData;
 
   return (
@@ -416,15 +529,18 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
         <TabsContent value="overview">
           <OverviewContent
-            snapshotFrom={snapshotFrom[0]}
-            snapshotTo={snapshotTo[0]}
+            snapshots={snapshotArray}
+            snapshotFrom={snapshotFrom}
+            snapshotTo={snapshotTo}
+            topViewedCandidates={topViewedCandidates}
+            topContactedCandidates={topContactedCandidates}
           />
         </TabsContent>
 
         <TabsContent value="candidates">
           <CandidatesContent
-            snapshotFrom={snapshotFrom[0]}
-            snapshotTo={snapshotTo[0]}
+            snapshotFrom={snapshotFrom}
+            snapshotTo={snapshotTo}
             educationStats={educationStats}
             reasonStats={reasonStats}
             contactedEducations={contactedEducations}
@@ -435,8 +551,14 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         </TabsContent>
         <TabsContent value="recruiters">
           <RecruitersContent
-            totalCompanies={snapshotTo[0].recruiters.count}
-            prev={snapshotFrom[0].recruiters.count}
+            totalCompanies={snapshotTo.recruiters.count}
+            prev={snapshotFrom.recruiters.count}
+            viewLogStats={viewLogStats}
+            uniqueRecruiterViews={uniqueRecruiterViews}
+            prevTotalViews={prevTotalViews}
+            prevUniqueRecruiterViews={prevUniqueRecruiterViews}
+            contactedCandidates={contactedCandidates}
+            prevContactedCandidates={prevContactedCandidates}
           />
         </TabsContent>
       </Tabs>

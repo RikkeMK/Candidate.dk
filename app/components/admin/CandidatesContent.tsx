@@ -50,6 +50,17 @@ export function CandidatesContent({
   contactRateByCompletionLevel,
   profileFillStats = [],
 }: CandidatesContentProps) {
+  function convertData(array: Array<any>) {
+    return array.map((item) => ({
+      // Use the key as the title
+      title: Object.keys(item)[0],
+      // The value is the count
+      count: item[Object.keys(item)[0]],
+    }));
+  }
+
+  const eduFrom = convertData(snapshotFrom.educations);
+  const eduTo = convertData(snapshotTo.educations);
   const chartConfig = {
     //completion correlation chart
     average: { label: "Contacts", color: "#242887" },
@@ -61,9 +72,9 @@ export function CandidatesContent({
     reason: { color: "hsl(var(--background))" },
     count: { label: "Count", color: "#242887" },
 
-    wantInternship: { label: "Internship", color: "#10b981" },
-    wantPartTime: { label: "Parttime", color: "#f43f5e" },
-    wantFullTime: { label: "Fulltime", color: "#242887" },
+    wantInternship: { label: "Internship", color: "var(--chart-1)" },
+    wantPartTime: { label: "Parttime", color: "var(--chart-2)" },
+    wantFullTime: { label: "Fulltime", color: "var(--chart-3)" },
   };
 
   // Create a map of education names to contact counts
@@ -160,7 +171,7 @@ export function CandidatesContent({
   return (
     <>
       <Heading2 className="mb-4">Candidate details</Heading2>
-      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
         {snapshotFrom.candidates &&
           snapshotTo.candidates &&
           snapshotFrom.recruiters &&
@@ -196,18 +207,18 @@ export function CandidatesContent({
             </>
           )}
       </div>
-      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-        {educationStats.map((education) => (
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
+        {eduTo.map((edu) => (
           <StatCard
-            key={education._id}
-            title={`Studying ${education.title}`}
-            value={education.count}
+            title={`Studying ${edu.title}`}
+            value={edu.count}
+            difference={
+              edu.count -
+              (eduFrom.find((item) => item.title == edu.title).count | 0)
+            }
             icon={<GraduationCapIcon className="h-4 w-4" />}
           />
         ))}
-        {/* {snapshotTo.educations.map((edu) => (
-          <StatCard title={edu} />
-        ))} */}
       </div>
 
       <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">

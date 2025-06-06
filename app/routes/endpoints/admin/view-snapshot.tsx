@@ -2,8 +2,7 @@ import Candidate from "~/db/models/Candidate";
 import ViewLog from "~/db/models/ViewLog";
 import { type ObjectId } from "mongoose";
 import { requireUser } from "~/services/auth.server";
-import type { Route } from "./+types/view-snapshot";
-
+import type { Route } from "../admin/+types/view-snapshot";
 /**
  * Creates a view log with a profile snapshot when a recruiter views a candidate profile
  * @param candidateId - The ID of the candidate being viewed
