@@ -63,14 +63,14 @@ export function CandidatesContent({
   const eduTo = convertData(snapshotTo.educations);
   const chartConfig = {
     //completion correlation chart
-    average: { label: "Contacts", color: "#242887" },
+    average: { label: "Contacts", color: "var(--chart-1)" },
 
     //profile fill chart
-    percentage: { label: "Completion % ", color: "#242887" },
+    percentage: { label: "Completion % ", color: "var(--chart-1)" },
 
     //reason stats chart
     reason: { color: "hsl(var(--background))" },
-    count: { label: "Count", color: "#242887" },
+    count: { label: "Count", color: "var(--chart-1)" },
 
     wantInternship: { label: "Internship", color: "var(--chart-1)" },
     wantPartTime: { label: "Part-time", color: "var(--chart-2)" },
@@ -134,6 +134,19 @@ export function CandidatesContent({
     "Prompts",
   ];
 
+  // Create a lookup map to check if we have data for the sections
+  const sectionMap = new Map(
+    profileFillStats.map((item) => [item.section, item.percentage]),
+  );
+
+  // Ensure all sections appear in the chart, using real data or zeros
+  const profileFillData = expectedSections
+    .map((section) => ({
+      section: section,
+      percentage: sectionMap.get(section) || 0,
+    }))
+    .sort((a, b) => b.percentage - a.percentage); // Sort by highest percentage first
+
   // Create fallback data for jobPreferencesByEducation to ensure all categories are shown
   const jobPreferencesByEducationMap = new Map();
   jobPreferencesByEducation.forEach((item) => {
@@ -154,20 +167,6 @@ export function CandidatesContent({
       }
     );
   });
-
-  // Create a lookup map to check if we have data for the sections
-  const sectionMap = new Map(
-    profileFillStats.map((item) => [item.section, item.percentage]),
-  );
-
-  // Ensure all sections appear in the chart, using real data or zeros
-  const profileFillData = expectedSections
-    .map((section) => ({
-      section: section,
-      percentage: sectionMap.get(section) || 0,
-    }))
-    .sort((a, b) => b.percentage - a.percentage); // Sort by highest percentage first
-
   return (
     <>
       <Heading2 className="mb-4">Candidate details</Heading2>
