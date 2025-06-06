@@ -1,18 +1,30 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { Users2Icon, EyeIcon, EyeOffIcon, BuildingIcon } from "lucide-react";
 import type { SnapshotType } from "~/db/models/Snapshots";
-import { AreaChartStackedCom } from "../ui/charts/area-chart-staked";
+import { TopListChart } from "~/components/ui/charts/top10";
 import { AreaChartStackedWide } from "../ui/charts/area-chart-stacked2";
 
 interface OverviewContentProps {
   snapshotTo: SnapshotType;
   snapshotFrom: SnapshotType;
+  topViewedCandidates?: Array<{
+    id: string;
+    label: string;
+    value: number;
+  }>;
+  topContactedCandidates?: Array<{
+    id: string;
+    label: string;
+    value: number;
+  }>;
   snapshots: Array<SnapshotType>;
 }
 
 export function OverviewContent({
   snapshotTo,
   snapshotFrom,
+  topViewedCandidates = [],
+  topContactedCandidates = [],
   snapshots,
 }: OverviewContentProps) {
   const chartData = snapshots.map((snp) => ({
@@ -100,6 +112,33 @@ export function OverviewContent({
             icon={<EyeOffIcon className="h-4 w-4" />}
             description="Candidates not visible to recruiters"
           />
+        </div>
+
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          {topViewedCandidates.length > 0 && (
+            <div className="w-full">
+              <TopListChart
+                title="Top 5 viewed candidates"
+                description="Candidates with the most profile views"
+                data={topViewedCandidates}
+                unit="views"
+                limit={5}
+                showRank={true}
+              />
+            </div>
+          )}
+          {topContactedCandidates.length > 0 && (
+            <div className="w-full">
+              <TopListChart
+                title="Top 5 contacted candidates"
+                description="Candidates with the most contacts from recruiters"
+                data={topContactedCandidates}
+                unit="contacts"
+                limit={5}
+                showRank={true}
+              />
+            </div>
+          )}
         </div>
       </>
     );
