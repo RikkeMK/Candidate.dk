@@ -2,26 +2,11 @@ import Candidate from "~/db/models/Candidate";
 import ContactLog from "~/db/models/ContactLog";
 import { type ObjectId } from "mongoose";
 import { requireUser } from "~/services/auth.server";
-import type { Route } from "./+types/profile-snapshot";
+import type { Route } from "../admin/+types/profile-snapshot";
 import {
   calculateProfileCompleteness,
   type CandidateForCompletion,
 } from "~/utils/calculateProfileCompleteness";
-
-export async function action({ request }: Route.ActionArgs) {
-  const currentUser = await requireUser(request);
-
-  const formData = await request.formData();
-  const candidateId = formData.get("candidateId") as string;
-  const recruiterId = currentUser._id.toString();
-
-  if (!candidateId) {
-    return { error: "Missing candidateId" };
-  }
-
-  const contactLog = await createContactLog(candidateId, recruiterId);
-  return { success: true, contactLogId: contactLog._id };
-}
 
 /**
  * Creates a contact log with a profile snapshot when a recruiter contacts a candidate
@@ -79,4 +64,19 @@ export async function createContactLog(
   } catch (error) {
     throw error;
   }
+}
+
+export async function action({ request }: Route.ActionArgs) {
+  const currentUser = await requireUser(request);
+
+  const formData = await request.formData();
+  const candidateId = formData.get("candidateId") as string;
+  const recruiterId = currentUser._id.toString();
+
+  if (!candidateId) {
+    return { error: "Missing candidateId" };
+  }
+
+  const contactLog = await createContactLog(candidateId, recruiterId);
+  return { success: true, contactLogId: contactLog._id };
 }

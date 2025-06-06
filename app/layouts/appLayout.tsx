@@ -69,7 +69,8 @@ type Candidate = {
   city?: string;
   fullTime?: { searching: boolean };
   partTime?: { searching: boolean };
-  internship?: { searching: boolean };
+  internship?: { searching: boolean; start?: Date; end?: Date };
+  score: number;
 };
 
 export type ChatMessage = {
@@ -84,6 +85,12 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const fetcher = useFetcher();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // State for filters
+  const [filters, setFilters] = useState({
+    seekingJob: [] as string[],
+    education: [] as string[],
+  });
 
   useEffect(() => {
     if (!user || user.role !== "recruiter") {
@@ -156,6 +163,8 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
           setMessages={setMessages}
           messages={messages}
           user={user}
+          filters={filters}
+          setFilters={setFilters}
         >
           {messages.map((message, index) =>
             message.type === "user" ? (
@@ -223,6 +232,24 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                           </div>
                         </AccordionTrigger>
                         <AccordionContent className="px-3 pb-3">
+                          <div className="mb-2 ml-10 space-y-1">
+                            {(candidate.score || 0) > 0 && (
+                              <p className="text-sm text-black/70">
+                                Match:{" "}
+                                <span
+                                  className={`font-semibold ${
+                                    candidate.score * 100 >= 90
+                                      ? "text-green-600"
+                                      : candidate.score * 100 >= 80
+                                        ? "text-blue"
+                                        : ""
+                                  }`}
+                                >
+                                  {(candidate.score * 100).toFixed(0)}%
+                                </span>
+                              </p>
+                            )}
+                          </div>
                           <div className="ml-10 space-y-2">
                             {candidate.city && (
                               <div className="flex items-center gap-2 text-sm text-black/70">
@@ -242,6 +269,21 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                                 </span>
                               </div>
                             )}
+                            <div className="mb-2 space-y-1">
+                              {candidate.internship?.start &&
+                                candidate.internship?.end && (
+                                  <p className="text-sm text-black/70">
+                                    Internship Period:{" "}
+                                    {candidate.internship.start instanceof Date
+                                      ? candidate.internship.start.toLocaleDateString()
+                                      : candidate.internship.start}{" "}
+                                    -{" "}
+                                    {candidate.internship.end instanceof Date
+                                      ? candidate.internship.end.toLocaleDateString()
+                                      : candidate.internship.end}
+                                  </p>
+                                )}
+                            </div>
                             {(candidate.seeking || candidate.description) && (
                               <p className="text-sm text-black/70">
                                 {(

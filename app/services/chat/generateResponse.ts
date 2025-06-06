@@ -1,6 +1,6 @@
 import { z } from "zod";
 import mistral from "~/mistral.server";
-import Candidate from "~/db/models/Candidate";
+import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import { getUserData, requireRecruiter } from "../auth.server";
 import Recruiter from "~/db/models/Recruiter";
 import {
@@ -11,6 +11,7 @@ import {
   type ToolMessage,
   type UserMessage,
 } from "@mistralai/mistralai/models/components";
+import type { FilterQuery } from "mongoose";
 
 // Define schema for search candidates function parameters
 const searchCandidatesSchema = z.object({
@@ -27,10 +28,12 @@ type Messages =
 export async function generateResponse({
   message,
   previousMessages = [],
+  filters = { seekingJob: [], education: [] },
   request,
 }: {
   message?: string;
   previousMessages?: Array<{ type: "user" | "assistant"; text: string }>;
+  filters?: { seekingJob: string[]; education: string[] };
   request: Request;
 }) {
   if (!message) {
@@ -176,7 +179,10 @@ You must assist with:
     );
 
     // Find similar candidates based on the search query from the tool call using the searchCandidates function
-    const similarCandidates = await searchCandidates(functionParams.query);
+    const similarCandidates = await searchCandidates({
+      query: functionParams.query,
+      filters,
+    });
 
     // Add the assistant's tool call message to conversation history for context
     messages.push({
@@ -229,23 +235,33 @@ You must assist with:
     return {
       message: {
         error:
-          "An error occurred while processing your request. Please try again.",
+          error instanceof Error
+            ? error.message
+            : "An error occurred while processing your request. Please try again.",
       },
     };
   }
 }
 
-async function searchCandidates(query: string) {
+async function searchCandidates({
+  query,
+  filters,
+}: {
+  query: string;
+  filters: { seekingJob: string[]; education: string[] };
+}) {
   try {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     const embedding = await getEmbedding(query);
 
-    const candidates = await findSimilarCandidates(embedding);
+    const candidates = await findSimilarCandidates({ embedding, filters });
 
     return candidates;
   } catch (error) {
     console.error("Error searching candidates:", error);
-    throw new Error("Failed to search candidates");
+    throw new Error(
+      "We couldn't find matching candidates at the moment. Please try a different search or try again.",
+    );
   }
 }
 
@@ -264,12 +280,38 @@ async function getEmbedding(query: string) {
     return response.data?.[0].embedding;
   } catch (error) {
     console.error("Error getting embedding:", error);
-    throw new Error("Failed to get embedding");
+    throw new Error("We couldn't process your search. Please try again.");
   }
 }
 
-async function findSimilarCandidates(embedding: number[]) {
+async function findSimilarCandidates({
+  embedding,
+  filters,
+}: {
+  embedding: number[];
+  filters: { seekingJob: string[]; education: string[] };
+}) {
   try {
+    // Define base match query
+    const matchQuery: FilterQuery<CandidateType> = {
+      visible: true,
+      blocked: false,
+      score: { $gte: 0.8 },
+    };
+
+    // Add job seeking filters to the match query if they exist
+    if (filters.seekingJob.length > 0) {
+      const seeking = filters.seekingJob.map((job) => ({
+        [`${job}.searching`]: true,
+      }));
+      matchQuery.$or = seeking;
+    }
+
+    // Add education filters to the match query if they exist
+    if (filters.education.length > 0) {
+      matchQuery["education.title"] = { $in: filters.education };
+    }
+
     const candidates = await Candidate.aggregate([
       {
         $vectorSearch: {
@@ -285,13 +327,6 @@ async function findSimilarCandidates(embedding: number[]) {
           score: {
             $meta: "vectorSearchScore",
           },
-        },
-      },
-      {
-        $match: {
-          visible: true,
-          blocked: false,
-          score: { $gte: 0.8 },
         },
       },
       {
@@ -317,6 +352,9 @@ async function findSimilarCandidates(embedding: number[]) {
         $unwind: "$education",
       },
       {
+        $match: matchQuery,
+      },
+      {
         $project: {
           _id: 1,
           firstName: "$user.firstName",
@@ -339,6 +377,8 @@ async function findSimilarCandidates(embedding: number[]) {
     return candidates;
   } catch (error) {
     console.error("Error finding similar candidates:", error);
-    throw new Error("Failed to find similar candidates");
+    throw new Error(
+      "We couldn't find any matching candidates. Please try again.",
+    );
   }
 }
