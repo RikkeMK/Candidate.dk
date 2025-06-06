@@ -101,11 +101,10 @@ export async function loader({ request }: Route.LoaderArgs) {
     Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
 
   // Get job preference statistics by education
-  const jobPreferencesByEducation = await Candidate.aggregate([
+  let jobPreferencesByEducation = await Candidate.aggregate([
     {
       $match: {
         visible: true,
-        ...filterByDate,
       },
     },
     {

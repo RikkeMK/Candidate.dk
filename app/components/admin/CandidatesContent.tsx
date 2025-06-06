@@ -245,7 +245,7 @@ export function CandidatesContent({
             xKey="educationTitle"
             yKeys={["wantInternship", "wantPartTime", "wantFullTime"]}
             title="Job preferences by education"
-            description="Number of students from different educations that want internships, part-time, and full-time jobs"
+            description="Current number of students from different educations that want internships, part-time, and full-time jobs"
           />
         </div>
       </section>
