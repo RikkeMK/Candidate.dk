@@ -49,7 +49,7 @@ export function OverviewContent({
       <>
         <div className="mb-6">
           <AreaChartStackedWide
-            title="active users"
+            title="Active users"
             description={`Users who have used the platform within the last 14 days`}
             data={chartData}
             xKey="date"
