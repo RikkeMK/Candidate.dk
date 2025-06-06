@@ -222,11 +222,11 @@ export function CandidatesContent({
 
       <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
         <Heading2 className="col-span-2">
-          Where did candidates find their internship?
+          Where did candidates find their internships, and what roles are they looking
+          for?
         </Heading2>
         <Paragraph className="text-muted-foreground col-span-2">
-          How candidates found their internships, based on the data provided by
-          them.
+          Overview of internship sources and preferences for internships, part-time and full-time jobs
         </Paragraph>
         <div className="col-span-2 md:col-span-1">
           <BarChartHorizontal
@@ -238,29 +238,19 @@ export function CandidatesContent({
             description="Distribution of internship sources among candidates"
           />
         </div>
-      </section>
-
-      <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
-        <Heading2 className="col-span-2">
-          What are candidates’ job preferences?
-        </Heading2>
-        <Paragraph className="text-muted-foreground col-span-2">
-          Candidates’ preferences for internships, part-time, and full-time
-          jobs, based on their education.
-        </Paragraph>
         <div className="col-span-2 md:col-span-1">
           <BarChartStacked
             data={jobPreferencesByEducationData}
             config={chartConfig}
             xKey="educationTitle"
             yKeys={["wantInternship", "wantPartTime", "wantFullTime"]}
-            title="Job preferences by education"
+            title="Internship and job preferences by education"
             description="Total number of candidates from different educations that want internships, part-time, and full-time jobs"
           />
         </div>
       </section>
 
-      <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
+      <section className="col-span-2 mt-6 grid grid-cols-2 gap-4">
         <Heading2 className="col-span-2">
           What caught the recruiters’ attention?
         </Heading2>
