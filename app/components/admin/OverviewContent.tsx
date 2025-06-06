@@ -2,6 +2,7 @@ import { StatCard } from "~/components/admin/StatCard";
 import { Users2Icon, EyeIcon, EyeOffIcon, BuildingIcon } from "lucide-react";
 import type { SnapshotType } from "~/db/models/Snapshots";
 import { TopListChart } from "~/components/ui/charts/top10";
+import { AreaChartStackedWide } from "../ui/charts/area-chart-stacked2";
 
 interface OverviewContentProps {
   snapshotTo: SnapshotType;
@@ -16,6 +17,7 @@ interface OverviewContentProps {
     label: string;
     value: number;
   }>;
+  snapshots: Array<SnapshotType>;
 }
 
 export function OverviewContent({
@@ -23,7 +25,30 @@ export function OverviewContent({
   snapshotFrom,
   topViewedCandidates = [],
   topContactedCandidates = [],
+  snapshots,
 }: OverviewContentProps) {
+  const chartData = snapshots.map((snp) => ({
+    candidates: snp.candidates ? snp.candidates.activeCount : 0,
+    recruiters: snp.recruiters ? snp.recruiters.activeCount : 0,
+    date: snp.time.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+    }),
+  }));
+
+  const chartConfig = {
+    candidates: {
+      label: "Active candidates ",
+      color: "var(--blue)",
+    },
+    recruiters: {
+      label: "Active recruiters ",
+      color: "var(--chart-5)",
+    },
+  };
+
+  const keyArray = ["candidates", "recruiters"];
+
   if (
     !snapshotTo.candidates ||
     !snapshotFrom.candidates ||
@@ -34,6 +59,16 @@ export function OverviewContent({
   } else {
     return (
       <>
+        <div className="mb-6">
+          <AreaChartStackedWide
+            title="active users"
+            description={`Users who have used the platform within the last 14 days`}
+            data={chartData}
+            xKey="date"
+            yKeys={keyArray}
+            config={chartConfig}
+          ></AreaChartStackedWide>
+        </div>
         <div className="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <StatCard
             title="Total candidates"
