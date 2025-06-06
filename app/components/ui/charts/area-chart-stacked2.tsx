@@ -36,7 +36,7 @@ export function AreaChartStackedWide({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="capitalize">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <CardContent>
