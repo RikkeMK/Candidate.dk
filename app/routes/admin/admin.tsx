@@ -92,12 +92,17 @@ export async function loader({ request }: Route.LoaderArgs) {
   const dateFilter = createDateFilter(request);
   const filterByDate =
     Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
+    
+  // For job preferences, get all data up to the end date
+  const endDate = to ? toDate : new Date();
+  const jobPreferencesCutoffDate = { createdAt: { $lte: endDate } };
 
-  // Get job preference statistics by education
+  // Get job preference statistics by education as of the end date
   let jobPreferencesByEducation = await Candidate.aggregate([
     {
       $match: {
         visible: true,
+        ...jobPreferencesCutoffDate,
       },
     },
     {
