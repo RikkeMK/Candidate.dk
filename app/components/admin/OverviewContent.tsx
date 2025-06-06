@@ -93,7 +93,7 @@ export function OverviewContent({
             }
             difference={
               snapshotTo.candidates.count -
-              snapshotFrom.candidates.visibleCount -
+              snapshotTo.candidates.visibleCount -
               (snapshotFrom.candidates.count -
                 snapshotFrom.candidates.visibleCount)
             }
