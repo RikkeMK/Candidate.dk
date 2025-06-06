@@ -73,8 +73,8 @@ export function CandidatesContent({
     count: { label: "Count", color: "#242887" },
 
     wantInternship: { label: "Internship", color: "var(--chart-1)" },
-    wantPartTime: { label: "Parttime", color: "var(--chart-2)" },
-    wantFullTime: { label: "Fulltime", color: "var(--chart-3)" },
+    wantPartTime: { label: "Part-time", color: "var(--chart-2)" },
+    wantFullTime: { label: "Full-time", color: "var(--chart-3)" },
   };
 
   // Create a map of education names to contact counts
