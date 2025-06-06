@@ -50,7 +50,7 @@ export function OverviewContent({
         <div className="mb-6">
           <AreaChartStackedWide
             title="active users"
-            //description={`Showing active users from ${snapshotFrom.time.toDateString()} to ${snapshotTo.time.toDateString()}`}
+            description={`Users who have used the platform within the last 14 days`}
             data={chartData}
             xKey="date"
             yKeys={keyArray}
