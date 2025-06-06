@@ -79,17 +79,10 @@ export default function SearchControls({
       id="search-form"
       onChange={handleImmediateChange}
     >
-      {/* bevar filter-valgene som skjulte felter */}
+      {/* keep search field + other switches as hidden fields */}
       <HiddenInputs
         currentFilters={currentFilters}
-        exclude={[
-          // felter der allerede findes i denne form
-          "q",
-          "employmentType",
-          "anonymous",
-          "newOnly",
-          "bookmarked",
-        ]}
+        exclude={["q", "employmentType", "anonymous", "newOnly", "bookmarked"]}
       />
       <div>
         <RadioGroup
