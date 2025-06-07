@@ -18,8 +18,8 @@ interface RecruitersContentProps {
   prevUniqueRecruiterViews?: number;
   contactedCandidates?: number;
   prevContactedCandidates?: number;
-  topSkills?: { name: string; count: number; previousCount: number }[];
-  topPrograms?: { name: string; count: number; previousCount: number }[];
+  topSkills?: { name: string; count: number }[];
+  topPrograms?: { name: string; count: number }[];
   topEducations?: { name: string; count: number }[];
   searchModeStats: { mode: string; count: number }[];
 }
@@ -94,7 +94,6 @@ export function RecruitersContent({
           data={topSkills.map((s) => ({
             label: s.name,
             value: s.count,
-            previousValue: s.previousCount,
           }))}
           unit="searches"
         />
@@ -104,7 +103,6 @@ export function RecruitersContent({
           data={topPrograms.map((p) => ({
             label: p.name,
             value: p.count,
-            previousValue: p.previousCount,
           }))}
           unit="searches"
         />

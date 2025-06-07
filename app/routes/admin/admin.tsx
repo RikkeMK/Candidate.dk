@@ -460,7 +460,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   try {
     topSkills = await getTopFilter({
       matchFilter: filterByDate,
-      prevFilter: prevPeriodFilter,
       unwindField: "skills",
       lookupCollection: "skills",
       localField: "_id",
@@ -468,7 +467,6 @@ export async function loader({ request }: Route.LoaderArgs) {
 
     topPrograms = await getTopFilter({
       matchFilter: filterByDate,
-      prevFilter: prevPeriodFilter,
       unwindField: "programs",
       lookupCollection: "programs",
       localField: "_id",
@@ -476,7 +474,6 @@ export async function loader({ request }: Route.LoaderArgs) {
 
     topEducations = await getTopFilter({
       matchFilter: filterByDate,
-      prevFilter: prevPeriodFilter,
       unwindField: "educations",
       lookupCollection: "educations",
       localField: "_id",
