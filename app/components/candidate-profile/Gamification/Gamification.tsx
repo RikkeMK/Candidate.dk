@@ -102,7 +102,7 @@ export default function Gamification({
   return (
     <Card className="border-blue bg-white">
       <CardHeader
-        className="group flex cursor-pointer flex-row items-center justify-between transition-all duration-200 hover:bg-gray-50"
+        className="group flex cursor-pointer flex-row items-center justify-between"
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <div className="flex flex-1 items-center space-x-3">
