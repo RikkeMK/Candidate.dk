@@ -80,7 +80,7 @@ export function TopFilterList({
                   onClick={toggleExpanded}
                   className="text-primary m-0 p-0 text-sm"
                 >
-                  {expanded ? "Se færre" : "Se flere"}
+                  {expanded ? "See less" : "See more"}
                 </Button>
               </div>
             )}
