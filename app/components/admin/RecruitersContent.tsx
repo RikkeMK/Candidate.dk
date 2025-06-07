@@ -2,6 +2,8 @@ import { StatCard } from "~/components/admin/StatCard";
 import { BuildingIcon, EyeIcon, MailIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
 import { LineChartDefault } from "../ui/charts/line-chart-default";
+import { TopFilterList } from "../ui/charts/top-filter";
+import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 
 interface RecruitersContentProps {
   totalCompanies: number;
@@ -15,10 +17,16 @@ interface RecruitersContentProps {
   prevUniqueRecruiterViews?: number;
   contactedCandidates?: number;
   prevContactedCandidates?: number;
+  topSkills?: { name: string; count: number }[];
+  topPrograms?: { name: string; count: number }[];
+  topEducations?: { name: string; count: number }[];
+  searchModeStats: { mode: string; count: number }[];
 }
 
 const chartConfig = {
   views: { label: "Views", color: "#242887" },
+  filter: { label: "Searches", color: "#242887" },
+  count: { label: "Count", color: "#242887" },
 };
 
 export function RecruitersContent({
@@ -30,6 +38,10 @@ export function RecruitersContent({
   prevUniqueRecruiterViews = 0,
   contactedCandidates = 0,
   prevContactedCandidates = 0,
+  topSkills = [],
+  topPrograms = [],
+  topEducations = [],
+  searchModeStats = [],
 }: RecruitersContentProps) {
   // Calculate total views for StatCard
   const totalViews = viewLogStats.reduce((sum, item) => sum + item.views, 0);
@@ -64,6 +76,7 @@ export function RecruitersContent({
           description="Candidates who have received at least one contact request"
         />
       </div>
+
       <LineChartDefault
         title="Candidate profile views over time"
         description="Number of candidate profiles that recruiters have viewed over time"
@@ -73,6 +86,51 @@ export function RecruitersContent({
         data={viewLogStats}
         yAxisLabel="Views"
       />
+
+      <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-2">
+        <TopFilterList
+          title="Top skills searched"
+          description="The most frequently used skills filters in recruiter searches"
+          data={topSkills.map((s) => ({
+            label: s.name,
+            value: s.count,
+          }))}
+          unit="searches"
+        />
+        <TopFilterList
+          title="Top programs searched"
+          description="The most frequently used programs filters in recruiter searches"
+          data={topPrograms.map((p) => ({
+            label: p.name,
+            value: p.count,
+          }))}
+          unit="searches"
+        />
+      </div>
+      <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-2">
+        <BarChartHorizontal
+          title="Top educations searched"
+          description="The most frequently used educations as search filters"
+          data={topEducations.map((e) => ({
+            channel: e.name,
+            count: e.count,
+          }))}
+          xKey="channel"
+          yKey="count"
+          config={chartConfig}
+        />
+        <BarChartHorizontal
+          title="Search mode usage"
+          description="Number of searches using each search mode"
+          data={searchModeStats.map((item) => ({
+            name: item.mode,
+            count: item.count,
+          }))}
+          config={chartConfig}
+          xKey="name"
+          yKey="count"
+        />
+      </div>
     </>
   );
 }

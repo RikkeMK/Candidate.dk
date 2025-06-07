@@ -3,6 +3,7 @@ import { requireAdmin } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 import ContactLog from "~/db/models/ContactLog";
+import SearchLog from "~/db/models/SearchLog";
 import type { Route } from "./+types/admin";
 import Heading1 from "~/components/typography/Heading1";
 import { AdminDatePicker } from "~/components/admin/DatePicker";
@@ -20,6 +21,7 @@ import snapshotZero from "~/db/fallback-data/snapshotZero.json";
 import ViewLog from "~/db/models/ViewLog";
 import { getTopViewedCandidates } from "~/utils/admin/getTopViewedCandidates";
 import { getTopContactedCandidates } from "~/utils/admin/getTopContactedCandidates";
+import { getTopFilter } from "~/utils/admin/getTopFilter";
 import Heading2 from "~/components/typography/Heading2";
 
 export function meta({}: MetaArgs) {
@@ -455,6 +457,94 @@ export async function loader({ request }: Route.LoaderArgs) {
     console.error("Error fetching previous contacted candidates:", error);
   }
 
+  // Get Filter used in search logs
+  // Fetch top filters
+  let topSkills = [];
+  let topPrograms = [];
+  let topEducations = [];
+
+  try {
+    topSkills = await getTopFilter({
+      matchFilter: filterByDate,
+      unwindField: "skills",
+      lookupCollection: "skills",
+      localField: "_id",
+    });
+
+    topPrograms = await getTopFilter({
+      matchFilter: filterByDate,
+      unwindField: "programs",
+      lookupCollection: "programs",
+      localField: "_id",
+    });
+
+    topEducations = await getTopFilter({
+      matchFilter: filterByDate,
+      unwindField: "educations",
+      lookupCollection: "educations",
+      localField: "_id",
+      foreignTitleField: "title",
+      limit: 1000, // Increase limit to ensure we get all educations
+    });
+  } catch (error) {
+    console.error("Error fetching top search filters:", error);
+  }
+
+  // Create a map for quick lookup of top education counts
+  const topEducationMap = new Map(
+    topEducations.map((e) => [e.name, { count: e.count }]),
+  );
+  // Fetch all educations to ensure we have a complete list
+  const allEducations = await Candidate.db
+    .collection("educations")
+    .find({})
+    .project({ _id: 0, title: 1 })
+    .toArray();
+
+  //  Merge top educations with all educations to ensure all are represented + fallback to 0 count
+  const topEducationsMerged = allEducations.map((edu) => {
+    const found = topEducationMap.get(edu.title);
+    return {
+      name: edu.title,
+      count: found?.count ?? 0,
+    };
+  });
+  // Sort and limit to top 10 educations
+  topEducations = topEducationsMerged
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10);
+
+  // Get search mode statistics
+  let searchModeStats: { mode: string; count: number }[] = [];
+
+  try {
+    const [res] = await SearchLog.aggregate([
+      { $match: filterByDate },
+      {
+        $group: {
+          _id: null,
+          bookmarked: {
+            $sum: { $cond: [{ $eq: ["$bookmarked", true] }, 1, 0] },
+          },
+          newOnly: {
+            $sum: { $cond: [{ $eq: ["$newOnly", true] }, 1, 0] },
+          },
+          anonymous: {
+            $sum: { $cond: [{ $eq: ["$anonymous", true] }, 1, 0] },
+          },
+        },
+      },
+    ]);
+
+    searchModeStats = [
+      { mode: "Bookmarked", count: res?.bookmarked ?? 0 },
+      { mode: "New", count: res?.newOnly ?? 0 },
+      { mode: "Anonymous", count: res?.anonymous ?? 0 },
+    ];
+  } catch (error) {
+    console.error("Error aggregating search mode stats:", error);
+  }
+
   // Get the top 5 most viewed candidates
   const topViewedCandidates = await getTopViewedCandidates(filterByDate, 5);
 
@@ -484,6 +574,10 @@ export async function loader({ request }: Route.LoaderArgs) {
     prevUniqueRecruiterViews,
     contactedCandidates,
     prevContactedCandidates,
+    topSkills,
+    topPrograms,
+    topEducations,
+    searchModeStats,
   };
 }
 
@@ -505,8 +599,12 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     prevUniqueRecruiterViews,
     contactedCandidates,
     prevContactedCandidates,
+    topSkills,
+    topPrograms,
+    topEducations,
     topViewedCandidates,
     topContactedCandidates,
+    searchModeStats,
   } = loaderData;
 
   return (
@@ -567,6 +665,10 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             prevUniqueRecruiterViews={prevUniqueRecruiterViews}
             contactedCandidates={contactedCandidates}
             prevContactedCandidates={prevContactedCandidates}
+            topSkills={topSkills}
+            topPrograms={topPrograms}
+            topEducations={topEducations}
+            searchModeStats={searchModeStats}
           />
         </TabsContent>
       </Tabs>
