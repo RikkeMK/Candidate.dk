@@ -4,7 +4,6 @@ import Heading2 from "../typography/Heading2";
 import { LineChartDefault } from "../ui/charts/line-chart-default";
 import { TopFilterList } from "../ui/charts/top-filter";
 import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
-import { BarChartCom } from "../ui/charts/bar-chart";
 
 interface RecruitersContentProps {
   totalCompanies: number;
@@ -77,6 +76,7 @@ export function RecruitersContent({
           description="Candidates who have received at least one contact request"
         />
       </div>
+
       <LineChartDefault
         title="Candidate profile views over time"
         description="Number of candidate profiles that recruiters have viewed over time"
@@ -109,8 +109,8 @@ export function RecruitersContent({
       </div>
       <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-2">
         <BarChartHorizontal
-          title="Top Educations Searched"
-          description="The most frequently used Educations as search filters"
+          title="Top educations searched"
+          description="The most frequently used educations as search filters"
           data={topEducations.map((e) => ({
             channel: e.name,
             count: e.count,
@@ -120,7 +120,7 @@ export function RecruitersContent({
           config={chartConfig}
         />
         <BarChartHorizontal
-          title="Search Mode Usage"
+          title="Search mode usage"
           description="Number of searches using each search mode"
           data={searchModeStats.map((item) => ({
             name: item.mode,
