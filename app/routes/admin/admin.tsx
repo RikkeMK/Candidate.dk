@@ -478,7 +478,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       lookupCollection: "educations",
       localField: "_id",
       foreignTitleField: "title",
-      limit: 1000, // stort nok til at få alle der har været brugt
+      limit: 1000, // Increase limit to ensure we get all educations
     });
   } catch (error) {
     console.error("Error fetching top search filters:", error);
@@ -486,10 +486,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   // Create a map for quick lookup of top education counts
   const topEducationMap = new Map(
-    topEducations.map((e) => [
-      e.name,
-      { count: e.count },
-    ]),
+    topEducations.map((e) => [e.name, { count: e.count }]),
   );
   // Fetch all educations to ensure we have a complete list
   const allEducations = await Candidate.db
@@ -504,7 +501,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     return {
       name: edu.title,
       count: found?.count ?? 0,
-      previousCount: found?.previousCount ?? 0,
     };
   });
   // Sort and limit to top 10 educations
