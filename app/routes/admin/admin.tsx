@@ -95,7 +95,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const dateFilter = createDateFilter(request);
   const filterByDate =
     Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
-    
+
   // For job preferences, get all data up to the end date
   const endDate = to ? toDate : new Date();
   const jobPreferencesCutoffDate = { createdAt: { $lte: endDate } };
@@ -608,11 +608,12 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   } = loaderData;
 
   return (
-    <div className="p-6">
+    <div className="px-6 pt-0 pb-6">
       <Heading2>Hi {user.firstName}!</Heading2>
       <Heading1>Admin dashboard</Heading1>
       <Paragraph className="my-4">
-       Here you can find all the statistics about the platform, candidates and recruiters.
+        Here you can find all the statistics about the platform, candidates and
+        recruiters.
       </Paragraph>
 
       <Tabs defaultValue="overview" className="w-full">

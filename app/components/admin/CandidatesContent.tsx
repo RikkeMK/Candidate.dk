@@ -222,11 +222,12 @@ export function CandidatesContent({
 
       <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
         <Heading2 className="col-span-2">
-          Where did candidates find their internships, and what roles are they looking
-          for?
+          Where did candidates find their internships, and what roles are they
+          looking for?
         </Heading2>
         <Paragraph className="text-muted-foreground col-span-2">
-          Overview of internship sources and preferences for internships, part-time and full-time jobs
+          Overview of internship sources and preferences for internships,
+          part-time and full-time jobs
         </Paragraph>
         <div className="col-span-2 md:col-span-1">
           <BarChartHorizontal
