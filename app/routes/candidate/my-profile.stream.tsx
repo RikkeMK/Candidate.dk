@@ -4,6 +4,10 @@ export async function loader({ request }: { request: Request }) {
   const url = new URL(request.url);
   const message = url.searchParams.get("message");
   const language = url.searchParams.get("language") || "english";
+  const messagesHistoryRaw = url.searchParams.get("messagesHistory");
+  const messagesHistory: { type: string; text: string }[] = messagesHistoryRaw
+    ? JSON.parse(messagesHistoryRaw)
+    : [];
 
   if (!message) {
     return new Response("Message parameter is required", { status: 400 });
@@ -14,6 +18,7 @@ export async function loader({ request }: { request: Request }) {
       message,
       request,
       language,
+      messagesHistory,
     );
 
     const readableStream = new ReadableStream({
