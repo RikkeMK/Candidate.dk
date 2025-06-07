@@ -35,7 +35,6 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import SearchLog from "~/db/models/SearchLog";
-
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Candidate - Find Your Next Intern" },
@@ -292,9 +291,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: params,
         keepalive: true,
-      }).catch((err) =>
-        console.error("SearchLog call failed (men ingen UI-fejl):", err),
-      );
+      }).catch((err) => console.error("SearchLog call failed:", err));
 
       lastPayload.current = payload;
     }, LOG_DEBOUNCE);
