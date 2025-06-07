@@ -291,7 +291,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: params,
         keepalive: true,
-      }).catch((err) => console.error("SearchLog call failed:", error));
+      }).catch((err) => console.error("SearchLog call failed:", err));
 
       lastPayload.current = payload;
     }, LOG_DEBOUNCE);
