@@ -436,7 +436,6 @@ export async function loader({ request }: Route.LoaderArgs) {
   let topSkills = [];
   let topPrograms = [];
   let topEducations = [];
-  const allEducations = await Education.find({}, { title: 1 }).lean();
 
   try {
     topSkills = await SearchLog.aggregate([
