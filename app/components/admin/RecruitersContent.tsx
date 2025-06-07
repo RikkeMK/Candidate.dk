@@ -86,7 +86,7 @@ export function RecruitersContent({
         yAxisLabel="Views"
       />
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-2">
         <TopFilterList
           title="Top skills searched"
           description="The most frequently used skills filters in recruiter searches"
@@ -105,9 +105,11 @@ export function RecruitersContent({
           data={topEducations.map((e) => ({ label: e.name, value: e.count }))}
           unit="searches"
         />
+      </div>
+      <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <BarChartHorizontal
           title="Top Educations Searched"
-          description="Educations used as search filters"
+          description="The most frequently used Educations as search filters"
           data={topEducations.map((e) => ({
             channel: e.name,
             count: e.count,

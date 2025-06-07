@@ -6,8 +6,10 @@ import {
   CardContent,
   CardFooter,
 } from "app/components/ui/card";
+import { Button } from "app/components/ui/button";
 
-import { TrendingUp } from "lucide-react";
+import { TrendingUp, TrendingDown } from "lucide-react";
+import { useState } from "react";
 
 type TopItem = {
   label: string;
@@ -21,6 +23,7 @@ type Props = {
   unit?: string;
   limit?: number;
   showRank?: boolean;
+  initialVisible?: number;
 };
 
 export function TopFilterList({
@@ -30,8 +33,14 @@ export function TopFilterList({
   unit = "",
   limit = 10,
   showRank = true,
+  initialVisible = 5,
 }: Props) {
   const sorted = [...data].sort((a, b) => b.value - a.value).slice(0, limit);
+  const [expanded, setExpanded] = useState(false);
+
+  const visibleData = expanded ? sorted : sorted.slice(0, initialVisible);
+
+  const toggleExpanded = () => setExpanded(!expanded);
 
   return (
     <Card>
@@ -45,20 +54,37 @@ export function TopFilterList({
             No data available for this period.
           </p>
         ) : (
-          sorted.map((item, index) => (
-            <div
-              key={item.label}
-              className="flex items-center justify-between border-b pb-1 text-sm"
-            >
-              <span className="text-muted-foreground truncate">
-                {showRank ? `${index + 1}. ` : ""}
-                {item.label}
-              </span>
-              <span className="font-medium">
-                {item.value.toLocaleString()} {unit}
-              </span>
-            </div>
-          ))
+          <>
+            {visibleData.map((item, index) => (
+              <div
+                key={item.label}
+                className="flex items-center justify-between border-b pb-1 text-sm"
+              >
+                <span className="text-muted-foreground truncate">
+                  {showRank ? `${index + 1}. ` : ""}
+                  {item.label}
+                </span>
+                <span className="font-medium">
+                  {item.value.toLocaleString()}{" "}
+                  {item.value === 1
+                    ? unit.replace(/es$/, "") // ental
+                    : unit}
+                </span>
+              </div>
+            ))}
+            {sorted.length > initialVisible && (
+              <div className="pt-2">
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={toggleExpanded}
+                  className="text-primary m-0 p-0 text-sm"
+                >
+                  {expanded ? "Se færre" : "Se flere"}
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </CardContent>
     </Card>
