@@ -20,6 +20,7 @@ import snapshotZero from "~/db/fallback-data/snapshotZero.json";
 import ViewLog from "~/db/models/ViewLog";
 import { getTopViewedCandidates } from "~/utils/admin/getTopViewedCandidates";
 import { getTopContactedCandidates } from "~/utils/admin/getTopContactedCandidates";
+import Heading2 from "~/components/typography/Heading2";
 
 export function meta({}: MetaArgs) {
   return [
@@ -29,7 +30,7 @@ export function meta({}: MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireAdmin(request);
+  const user = await requireAdmin(request);
 
   // pull the dates from the URL
   const reqUrl = new URL(request.url);
@@ -464,6 +465,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   );
 
   return {
+    user,
     snapshotFrom,
     snapshotTo,
     snapshotArray,
@@ -487,6 +489,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function Admin({ loaderData }: Route.ComponentProps) {
   const {
+    user,
     snapshotFrom,
     snapshotTo,
     snapshotArray,
@@ -508,10 +511,10 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="p-6">
+      <Heading2>Hi {user.firstName}!</Heading2>
       <Heading1>Admin dashboard</Heading1>
       <Paragraph className="my-4">
-        Welcome to the admin dashboard. Here you can find an overview of the
-        platform's statistics.
+       Here you can find all the statistics about the platform, candidates and recruiters.
       </Paragraph>
 
       <Tabs defaultValue="overview" className="w-full">
