@@ -547,6 +547,25 @@ export async function loader({ request }: Route.LoaderArgs) {
     console.error("Error fetching top search filters:", error);
   }
 
+  // Create a map for quick lookup of top education counts
+  const topEducationMap = new Map(topEducations.map((e) => [e.name, e.count]));
+  // Fetch all educations to ensure we have a complete list
+  const allEducations = await Candidate.db
+    .collection("educations")
+    .find({})
+    .project({ _id: 0, title: 1 })
+    .toArray();
+
+  //  Merge top educations with all educations to ensure all are represented + fallback to 0 count
+  const topEducationsMerged = allEducations.map((edu) => ({
+    name: edu.title,
+    count: topEducationMap.get(edu.title) ?? 0,
+  }));
+  // Sort and limit to top 10 educations
+  topEducations = topEducationsMerged
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10);
+
   // Get the top 5 most viewed candidates
   const topViewedCandidates = await getTopViewedCandidates(filterByDate, 5);
 

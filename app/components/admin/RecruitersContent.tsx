@@ -24,10 +24,8 @@ interface RecruitersContentProps {
 
 const chartConfig = {
   views: { label: "Views", color: "#242887" },
-  filter: {
-    label: "Searches",
-    color: "#242887",
-  },
+  filter: { label: "Searches", color: "#242887" },
+  count: { label: "Count", color: "#242887" },
 };
 
 export function RecruitersContent({
@@ -99,14 +97,8 @@ export function RecruitersContent({
           data={topPrograms.map((p) => ({ label: p.name, value: p.count }))}
           unit="searches"
         />
-        <TopFilterList
-          title="Top educations searched"
-          description="Educations used as search filters"
-          data={topEducations.map((e) => ({ label: e.name, value: e.count }))}
-          unit="searches"
-        />
       </div>
-      <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-2">
         <BarChartHorizontal
           title="Top Educations Searched"
           description="The most frequently used Educations as search filters"
@@ -115,7 +107,7 @@ export function RecruitersContent({
             count: e.count,
           }))}
           xKey="channel"
-          yKey="filter"
+          yKey="count"
           config={chartConfig}
         />
       </div>
