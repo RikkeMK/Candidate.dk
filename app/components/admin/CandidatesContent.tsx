@@ -13,6 +13,7 @@ interface CompletionRateData {
 }
 
 import type { SnapshotType } from "~/db/models/Snapshots";
+import { BarChartStacked } from "../ui/charts/bar-chart-stacked";
 interface CandidatesContentProps {
   snapshotTo: SnapshotType;
   snapshotFrom: SnapshotType;
@@ -29,6 +30,14 @@ interface CandidatesContentProps {
   contactedEducations?: Array<{ channel: string; count: number }>;
   contactRateByCompletionLevel: CompletionRateData[];
   profileFillStats: Array<{ section: string; percentage: number }>;
+  jobPreferencesByEducation: Array<{
+    _id: string;
+    educationTitle: string;
+    wantInternship: number;
+    wantPartTime: number;
+    wantFullTime: number;
+    totalCandidates: number;
+  }>;
 }
 
 export function CandidatesContent({
@@ -36,6 +45,7 @@ export function CandidatesContent({
   snapshotTo,
   educationStats,
   reasonStats,
+  jobPreferencesByEducation,
   contactedEducations = [],
   contactRateByCompletionLevel,
   profileFillStats = [],
@@ -61,6 +71,10 @@ export function CandidatesContent({
     //reason stats chart
     reason: { color: "hsl(var(--background))" },
     count: { label: "Count", color: "#242887" },
+
+    wantInternship: { label: "Internship", color: "var(--chart-1)" },
+    wantPartTime: { label: "Part-time", color: "var(--chart-2)" },
+    wantFullTime: { label: "Full-time", color: "var(--chart-3)" },
   };
 
   // Create a map of education names to contact counts
@@ -119,6 +133,27 @@ export function CandidatesContent({
     "Timeline",
     "Prompts",
   ];
+
+  // Create fallback data for jobPreferencesByEducation to ensure all categories are shown
+  const jobPreferencesByEducationMap = new Map();
+  jobPreferencesByEducation.forEach((item) => {
+    jobPreferencesByEducationMap.set(item.educationTitle, item);
+  });
+
+  // Use education stats to ensure all educations are included
+  const jobPreferencesByEducationData = educationStats.map((education) => {
+    const existingData = jobPreferencesByEducationMap.get(education.title);
+    return (
+      existingData || {
+        _id: education._id,
+        educationTitle: education.title,
+        wantInternship: 0,
+        wantPartTime: 0,
+        wantFullTime: 0,
+        totalCandidates: 0,
+      }
+    );
+  });
 
   // Create a lookup map to check if we have data for the sections
   const sectionMap = new Map(
@@ -202,6 +237,26 @@ export function CandidatesContent({
             yKey="count"
             title="Internship sources"
             description="Distribution of internship sources among candidates"
+          />
+        </div>
+      </section>
+
+      <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
+        <Heading2 className="col-span-2">
+          What are candidates’ job preferences?
+        </Heading2>
+        <Paragraph className="text-muted-foreground col-span-2">
+          Candidates’ preferences for internships, part-time, and full-time
+          jobs, based on their education.
+        </Paragraph>
+        <div className="col-span-2 md:col-span-1">
+          <BarChartStacked
+            data={jobPreferencesByEducationData}
+            config={chartConfig}
+            xKey="educationTitle"
+            yKeys={["wantInternship", "wantPartTime", "wantFullTime"]}
+            title="Job preferences by education"
+            description="Current number of students from different educations that want internships, part-time, and full-time jobs"
           />
         </div>
       </section>

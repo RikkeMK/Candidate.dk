@@ -67,14 +67,6 @@ export function BarChartStacked({
           </BarChart>
         </ChartContainer>
       </CardContent>
-      <CardFooter className="flex-col items-start gap-2 text-sm">
-        <div className="flex gap-2 leading-none font-medium">
-          Trending up by 5.2% this term <TrendingUp className="h-4 w-4" />
-        </div>
-        <div className="text-muted-foreground leading-none">
-          Internship participation by education
-        </div>
-      </CardFooter>
     </Card>
   );
 }

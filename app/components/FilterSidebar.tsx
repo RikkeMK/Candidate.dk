@@ -44,15 +44,10 @@ export default function FilterSidebar({
       id="filter-form"
       onChange={handleFormChange}
     >
-      {/* bevar søgefelt + andre switches som skjulte felter */}
+      {/* keep search field + other switches as hidden fields */}
       <HiddenInputs
         currentFilters={currentFilters}
-        exclude={[
-          // her vil vi beholde alt *undtagen* selve filter-felterne
-          "skill",
-          "program",
-          "education",
-        ]}
+        exclude={["skill", "program", "education"]}
       />
 
       {/* Education Section */}
