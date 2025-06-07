@@ -4,14 +4,14 @@ export async function getTopFilter({
   matchFilter,
   unwindField,
   lookupCollection,
-  localField,
+  localField = "_id",
   foreignTitleField = "title",
   limit = 10,
 }: {
   matchFilter: any;
   unwindField: string;
   lookupCollection: string;
-  localField: string;
+  localField?: string;
   foreignTitleField?: string;
   limit?: number;
 }) {
@@ -28,7 +28,7 @@ export async function getTopFilter({
     {
       $lookup: {
         from: lookupCollection,
-        localField: "_id",
+        localField: localField,
         foreignField: "_id",
         as: "item",
       },
