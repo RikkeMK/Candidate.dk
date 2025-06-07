@@ -4,6 +4,7 @@ import Heading2 from "../typography/Heading2";
 import { LineChartDefault } from "../ui/charts/line-chart-default";
 import { TopFilterList } from "../ui/charts/top-filter";
 import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
+import { BarChartCom } from "../ui/charts/bar-chart";
 
 interface RecruitersContentProps {
   totalCompanies: number;
@@ -20,6 +21,7 @@ interface RecruitersContentProps {
   topSkills?: { name: string; count: number }[];
   topPrograms?: { name: string; count: number }[];
   topEducations?: { name: string; count: number }[];
+  searchModeStats: { mode: string; count: number }[];
 }
 
 const chartConfig = {
@@ -40,6 +42,7 @@ export function RecruitersContent({
   topSkills = [],
   topPrograms = [],
   topEducations = [],
+  searchModeStats = [],
 }: RecruitersContentProps) {
   // Calculate total views for StatCard
   const totalViews = viewLogStats.reduce((sum, item) => sum + item.views, 0);
@@ -109,6 +112,17 @@ export function RecruitersContent({
           xKey="channel"
           yKey="count"
           config={chartConfig}
+        />
+        <BarChartHorizontal
+          title="Search Mode Usage"
+          description="Number of searches using each search mode"
+          data={searchModeStats.map((item) => ({
+            name: item.mode,
+            count: item.count,
+          }))}
+          config={chartConfig}
+          xKey="name"
+          yKey="count"
         />
       </div>
     </>

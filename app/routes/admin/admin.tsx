@@ -566,6 +566,36 @@ export async function loader({ request }: Route.LoaderArgs) {
     .sort((a, b) => b.count - a.count)
     .slice(0, 10);
 
+  let searchModeStats: { mode: string; count: number }[] = [];
+
+  try {
+    const [res] = await SearchLog.aggregate([
+      { $match: filterByDate },
+      {
+        $group: {
+          _id: null,
+          bookmarked: {
+            $sum: { $cond: [{ $eq: ["$bookmarked", true] }, 1, 0] },
+          },
+          newOnly: {
+            $sum: { $cond: [{ $eq: ["$newOnly", true] }, 1, 0] },
+          },
+          anonymous: {
+            $sum: { $cond: [{ $eq: ["$anonymous", true] }, 1, 0] },
+          },
+        },
+      },
+    ]);
+
+    searchModeStats = [
+      { mode: "Bookmarked", count: res?.bookmarked ?? 0 },
+      { mode: "New", count: res?.newOnly ?? 0 },
+      { mode: "Anonymous", count: res?.anonymous ?? 0 },
+    ];
+  } catch (error) {
+    console.error("Error aggregating search mode stats:", error);
+  }
+
   // Get the top 5 most viewed candidates
   const topViewedCandidates = await getTopViewedCandidates(filterByDate, 5);
 
@@ -597,6 +627,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     topSkills,
     topPrograms,
     topEducations,
+    searchModeStats,
   };
 }
 
@@ -622,6 +653,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
     topEducations,
     topViewedCandidates,
     topContactedCandidates,
+    searchModeStats,
   } = loaderData;
 
   return (
@@ -685,6 +717,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             topSkills={topSkills}
             topPrograms={topPrograms}
             topEducations={topEducations}
+            searchModeStats={searchModeStats}
           />
         </TabsContent>
       </Tabs>
