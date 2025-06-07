@@ -474,40 +474,26 @@ export async function loader({ request }: Route.LoaderArgs) {
       localField: "_id",
     });
 
-    topEducations = await SearchLog.aggregate([
-      { $match: filterByDate },
-      { $unwind: "$educations" },
-      {
-        $group: {
-          _id: "$educations",
-          count: { $sum: 1 },
-        },
-      },
-      {
-        $lookup: {
-          from: "educations",
-          localField: "_id",
-          foreignField: "_id",
-          as: "education",
-        },
-      },
-      { $unwind: "$education" },
-      {
-        $project: {
-          _id: 0,
-          name: "$education.title",
-          count: 1,
-        },
-      },
-      { $sort: { count: -1 } },
-      { $limit: 10 },
-    ]);
+    topEducations = await getTopFilter({
+      matchFilter: filterByDate,
+      prevFilter: prevPeriodFilter,
+      unwindField: "educations",
+      lookupCollection: "educations",
+      localField: "_id",
+      foreignTitleField: "title",
+      limit: 1000, // stort nok til at få alle der har været brugt
+    });
   } catch (error) {
     console.error("Error fetching top search filters:", error);
   }
 
   // Create a map for quick lookup of top education counts
-  const topEducationMap = new Map(topEducations.map((e) => [e.name, e.count]));
+  const topEducationMap = new Map(
+    topEducations.map((e) => [
+      e.name,
+      { count: e.count, previousCount: e.previousCount },
+    ]),
+  );
   // Fetch all educations to ensure we have a complete list
   const allEducations = await Candidate.db
     .collection("educations")
@@ -516,15 +502,20 @@ export async function loader({ request }: Route.LoaderArgs) {
     .toArray();
 
   //  Merge top educations with all educations to ensure all are represented + fallback to 0 count
-  const topEducationsMerged = allEducations.map((edu) => ({
-    name: edu.title,
-    count: topEducationMap.get(edu.title) ?? 0,
-  }));
+  const topEducationsMerged = allEducations.map((edu) => {
+    const found = topEducationMap.get(edu.title);
+    return {
+      name: edu.title,
+      count: found?.count ?? 0,
+      previousCount: found?.previousCount ?? 0,
+    };
+  });
   // Sort and limit to top 10 educations
   topEducations = topEducationsMerged
     .sort((a, b) => b.count - a.count)
     .slice(0, 10);
 
+  // Get search mode statistics
   let searchModeStats: { mode: string; count: number }[] = [];
 
   try {

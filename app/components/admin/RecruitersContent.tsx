@@ -18,8 +18,8 @@ interface RecruitersContentProps {
   prevUniqueRecruiterViews?: number;
   contactedCandidates?: number;
   prevContactedCandidates?: number;
-  topSkills?: { name: string; count: number }[];
-  topPrograms?: { name: string; count: number }[];
+  topSkills?: { name: string; count: number; previousCount: number }[];
+  topPrograms?: { name: string; count: number; previousCount: number }[];
   topEducations?: { name: string; count: number }[];
   searchModeStats: { mode: string; count: number }[];
 }
@@ -91,13 +91,21 @@ export function RecruitersContent({
         <TopFilterList
           title="Top skills searched"
           description="The most frequently used skills filters in recruiter searches"
-          data={topSkills.map((s) => ({ label: s.name, value: s.count }))}
+          data={topSkills.map((s) => ({
+            label: s.name,
+            value: s.count,
+            previousValue: s.previousCount,
+          }))}
           unit="searches"
         />
         <TopFilterList
           title="Top programs searched"
           description="The most frequently used programs filters in recruiter searches"
-          data={topPrograms.map((p) => ({ label: p.name, value: p.count }))}
+          data={topPrograms.map((p) => ({
+            label: p.name,
+            value: p.count,
+            previousValue: p.previousCount,
+          }))}
           unit="searches"
         />
       </div>
