@@ -39,6 +39,7 @@ export async function getTopFilter({
         _id: 0,
         name: `$item.${foreignTitleField}`,
         count: 1,
+        lastUsed: 1,
       },
     },
     { $sort: { count: -1, lastUsed: -1, name: 1 } },
