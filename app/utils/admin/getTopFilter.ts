@@ -9,7 +9,7 @@ export async function getTopFilter({
   foreignTitleField = "title",
   limit = 10,
 }: {
-  matchFilter: FilterQuery<typeof SearchLog>;;
+  matchFilter: FilterQuery<typeof SearchLog>;
   unwindField: string;
   lookupCollection: string;
   localField?: string;
