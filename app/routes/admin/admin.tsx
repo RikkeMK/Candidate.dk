@@ -21,6 +21,7 @@ import snapshotZero from "~/db/fallback-data/snapshotZero.json";
 import ViewLog from "~/db/models/ViewLog";
 import { getTopViewedCandidates } from "~/utils/admin/getTopViewedCandidates";
 import { getTopContactedCandidates } from "~/utils/admin/getTopContactedCandidates";
+import { getTopFilter } from "~/utils/admin/getTopFilter";
 
 export function meta({}: MetaArgs) {
   return [
@@ -457,63 +458,21 @@ export async function loader({ request }: Route.LoaderArgs) {
   let topEducations = [];
 
   try {
-    topSkills = await SearchLog.aggregate([
-      { $match: filterByDate },
-      { $unwind: "$skills" },
-      {
-        $group: {
-          _id: "$skills",
-          count: { $sum: 1 },
-        },
-      },
-      {
-        $lookup: {
-          from: "skills",
-          localField: "_id",
-          foreignField: "_id",
-          as: "skill",
-        },
-      },
-      { $unwind: "$skill" },
-      {
-        $project: {
-          _id: 0,
-          name: "$skill.title", //
-          count: 1,
-        },
-      },
-      { $sort: { count: -1 } },
-      { $limit: 10 },
-    ]);
+    topSkills = await getTopFilter({
+      matchFilter: filterByDate,
+      prevFilter: prevPeriodFilter,
+      unwindField: "skills",
+      lookupCollection: "skills",
+      localField: "_id",
+    });
 
-    topPrograms = await SearchLog.aggregate([
-      { $match: filterByDate },
-      { $unwind: "$programs" },
-      {
-        $group: {
-          _id: "$programs",
-          count: { $sum: 1 },
-        },
-      },
-      {
-        $lookup: {
-          from: "programs",
-          localField: "_id",
-          foreignField: "_id",
-          as: "program",
-        },
-      },
-      { $unwind: "$program" },
-      {
-        $project: {
-          _id: 0,
-          name: "$program.title",
-          count: 1,
-        },
-      },
-      { $sort: { count: -1 } },
-      { $limit: 10 },
-    ]);
+    topPrograms = await getTopFilter({
+      matchFilter: filterByDate,
+      prevFilter: prevPeriodFilter,
+      unwindField: "programs",
+      lookupCollection: "programs",
+      localField: "_id",
+    });
 
     topEducations = await SearchLog.aggregate([
       { $match: filterByDate },
