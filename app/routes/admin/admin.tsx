@@ -488,7 +488,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const topEducationMap = new Map(
     topEducations.map((e) => [
       e.name,
-      { count: e.count, previousCount: e.previousCount },
+      { count: e.count },
     ]),
   );
   // Fetch all educations to ensure we have a complete list
