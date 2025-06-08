@@ -418,6 +418,16 @@ export default function ChatBox({
                       name="language"
                       value={currentLanguage || "english"}
                     />
+                    <input
+                      type="hidden"
+                      name="messagesHistory"
+                      value={JSON.stringify(
+                        messages.map((msg) => ({
+                          type: msg.type,
+                          text: msg.text,
+                        })),
+                      )}
+                    />
                     <div className="flex w-full items-center gap-2">
                       <div className="flex-1">
                         <Input

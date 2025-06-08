@@ -126,11 +126,13 @@ function buildFinalCandidateInfo(
     const pdfAttachments = getPdfAttachments(candidate.attachments);
 
     if (pdfAttachments.length > 0) {
-      finalCandidateInfo += `\\n# Documents:\\n\\nThe candidate has uploaded ${pdfAttachments.length} PDF document(s). 
-      You can analyze these documents to provide personalized advice. But only if the question is related to the documents. 
-      Otherwise, ignore them.\\n`;
+      finalCandidateInfo += `
+        IMPORTANT: The candidate has uploaded documents. 
+        Do NOT mention, use, or reference these documents unless the user's question is explicitly about them (e.g., "my CV", "my uploaded document", or similar). 
+        If the question is not clearly about the documents, you MUST ignore them completely.
+        `;
       pdfAttachments.forEach((attachment) => {
-        finalCandidateInfo += `## ${attachment.title || "Untitled Document"}\\n`;
+        finalCandidateInfo += `- ${attachment.title || "Untitled Document"}\n`;
       });
     }
   }
@@ -240,6 +242,7 @@ export async function* getMistralChatCompletionStreamGenerator(
   userContent: string,
   request: Request,
   language: string = "english",
+  messagesHistory: { type: string; text: string }[] = [],
 ): AsyncGenerator<string, void, unknown> {
   if (!client) {
     console.error(
@@ -273,12 +276,21 @@ export async function* getMistralChatCompletionStreamGenerator(
     console.log(
       "Starting Mistral real-time streaming generation with document_url attempt...",
     );
+
+    const mistralHistory = messagesHistory.map((msg) => ({
+      role: msg.type === "user" ? "user" : "assistant",
+      content: msg.text,
+    }));
+
+    const messages = [
+      { role: "system", content: systemMessage },
+      ...mistralHistory,
+      { role: "user", content: messageContent as MessageContent },
+    ];
+
     const stream = await client.chat.stream({
       model: "mistral-small-latest",
-      messages: [
-        { role: "system", content: systemMessage },
-        { role: "user", content: messageContent as MessageContent },
-      ],
+      messages,
     });
 
     for await (const chunk of stream) {

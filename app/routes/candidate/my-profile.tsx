@@ -179,8 +179,12 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
       eventSourceRef.current.close();
     }
     try {
+      const messagesHistory = JSON.stringify([
+        ...messages,
+        { type: "user", text: message, candidates: [] },
+      ]);
       const eventSource = new EventSource(
-        `/candidate/my-profile.stream?message=${encodeURIComponent(message)}&language=${encodeURIComponent(currentLanguage)}`,
+        `/candidate/my-profile.stream?message=${encodeURIComponent(message)}&language=${encodeURIComponent(currentLanguage)}&messagesHistory=${encodeURIComponent(messagesHistory)}`,
       );
       eventSourceRef.current = eventSource;
       let accumulatedStream = "";
@@ -318,12 +322,17 @@ export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const message = formData.get("message") as string;
   const language = (formData.get("language") as string) || "english";
+  const messagesHistoryRaw = formData.get("messagesHistory");
+  const messagesHistory: { type: string; text: string }[] = messagesHistoryRaw
+    ? JSON.parse(messagesHistoryRaw as string)
+    : [];
 
   try {
     const chatResponse = await getMistralChatCompletionStreamGenerator(
       message,
       request,
       language,
+      messagesHistory,
     );
 
     return {
