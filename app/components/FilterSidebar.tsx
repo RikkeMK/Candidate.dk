@@ -261,20 +261,23 @@ export default function FilterSidebar({
           )}
         </div>
 
-        {/* 🏆 BADGE FILTER - For recruiters */}
+        {/* 🏆 BADGE FILTER - For recruiters - INTEGRATED */}
         {role === "recruiter" && (
-          <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
+          <div className="overflow-visible rounded-lg bg-gray-50 p-6 shadow-sm">
             <h3 className="mb-4 text-lg font-medium">Achievement Badges</h3>
-            <div className="space-y-3">
+            <div className="space-y-3 overflow-visible">
               {/* Completed Profile Badge Filter */}
-              <label className="flex items-center gap-3">
+              <label className="flex items-center gap-3 overflow-visible">
                 <Checkbox
                   name="minCompleteness"
                   value="100"
                   defaultChecked={isCompletedFilterActive}
                 />
-                <div className="flex items-center gap-2">
-                  <div className="relative inline-flex" ref={completedBadgeRef}>
+                <div className="flex items-center gap-2 overflow-visible">
+                  <div
+                    className="relative inline-flex overflow-visible"
+                    ref={completedBadgeRef}
+                  >
                     <div
                       role="img"
                       aria-label="Complete profiles badge"
@@ -298,9 +301,18 @@ export default function FilterSidebar({
                       <div
                         id={completedTooltipId}
                         role="tooltip"
-                        className="absolute bottom-full left-1/2 z-50 mb-2 w-48 -translate-x-1/2 rounded border bg-white p-2 text-xs shadow-lg"
+                        className="fixed z-[9999] w-48 rounded border bg-white p-2 text-xs shadow-lg"
+                        style={{
+                          top: completedBadgeRef.current
+                            ? `${completedBadgeRef.current.getBoundingClientRect().top - 10}px`
+                            : "0px",
+                          left: completedBadgeRef.current
+                            ? `${completedBadgeRef.current.getBoundingClientRect().left + completedBadgeRef.current.offsetWidth / 2 - 96}px`
+                            : "0px",
+                          transform: "translateY(-100%)",
+                        }}
                       >
-                        <div className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b bg-white"></div>
+                        <div className="absolute top-full left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b bg-white"></div>
                         <p className="font-medium text-gray-800">
                           Complete Profiles
                         </p>
@@ -317,14 +329,17 @@ export default function FilterSidebar({
               </label>
 
               {/* Video Badge Filter */}
-              <label className="flex items-center gap-3">
+              <label className="flex items-center gap-3 overflow-visible">
                 <Checkbox
                   name="hasVideo"
                   value="true"
                   defaultChecked={isVideoFilterActive}
                 />
-                <div className="flex items-center gap-2">
-                  <div className="relative inline-flex" ref={videoBadgeRef}>
+                <div className="flex items-center gap-2 overflow-visible">
+                  <div
+                    className="relative inline-flex overflow-visible"
+                    ref={videoBadgeRef}
+                  >
                     <div
                       role="img"
                       aria-label="Video profiles badge"
@@ -348,9 +363,18 @@ export default function FilterSidebar({
                       <div
                         id={videoTooltipId}
                         role="tooltip"
-                        className="absolute bottom-full left-1/2 z-50 mb-2 w-48 -translate-x-1/2 rounded border bg-white p-2 text-xs shadow-lg"
+                        className="fixed z-[9999] w-48 rounded border bg-white p-2 text-xs shadow-lg"
+                        style={{
+                          top: videoBadgeRef.current
+                            ? `${videoBadgeRef.current.getBoundingClientRect().top - 10}px`
+                            : "0px",
+                          left: videoBadgeRef.current
+                            ? `${videoBadgeRef.current.getBoundingClientRect().left + videoBadgeRef.current.offsetWidth / 2 - 96}px`
+                            : "0px",
+                          transform: "translateY(-100%)",
+                        }}
                       >
-                        <div className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b bg-white"></div>
+                        <div className="absolute top-full left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b bg-white"></div>
                         <p className="font-medium text-gray-800">
                           Video Profiles
                         </p>
@@ -368,14 +392,17 @@ export default function FilterSidebar({
               </label>
 
               {/* New Users Badge Filter */}
-              <label className="flex items-center gap-3">
+              <label className="flex items-center gap-3 overflow-visible">
                 <Checkbox
                   name="newOnly"
                   value="true"
                   defaultChecked={isNewUsersFilterActive}
                 />
-                <div className="flex items-center gap-2">
-                  <div className="relative inline-flex" ref={newUsersBadgeRef}>
+                <div className="flex items-center gap-2 overflow-visible">
+                  <div
+                    className="relative inline-flex overflow-visible"
+                    ref={newUsersBadgeRef}
+                  >
                     <div
                       role="img"
                       aria-label="New users badge"
@@ -399,9 +426,18 @@ export default function FilterSidebar({
                       <div
                         id={newUsersTooltipId}
                         role="tooltip"
-                        className="absolute bottom-full left-1/2 z-50 mb-2 w-48 -translate-x-1/2 rounded border bg-white p-2 text-xs shadow-lg"
+                        className="fixed z-[9999] w-48 rounded border bg-white p-2 text-xs shadow-lg"
+                        style={{
+                          top: newUsersBadgeRef.current
+                            ? `${newUsersBadgeRef.current.getBoundingClientRect().top - 10}px`
+                            : "0px",
+                          left: newUsersBadgeRef.current
+                            ? `${newUsersBadgeRef.current.getBoundingClientRect().left + newUsersBadgeRef.current.offsetWidth / 2 - 96}px`
+                            : "0px",
+                          transform: "translateY(-100%)",
+                        }}
                       >
-                        <div className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b bg-white"></div>
+                        <div className="absolute top-full left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b bg-white"></div>
                         <p className="font-medium text-gray-800">New Users</p>
                         <p className="mt-1 text-gray-600">
                           Show only users who joined within the last 7 days.
