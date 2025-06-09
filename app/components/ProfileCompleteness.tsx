@@ -339,7 +339,7 @@ export function CompletenessSlider({
             onClick={() => handlePresetClick(preset)}
             className={`rounded px-2 py-1 text-xs transition-colors ${
               currentValue === preset
-                ? "bg-blue-600 text-white"
+                ? "bg-[#252887] text-white"
                 : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
             }`}
           >
