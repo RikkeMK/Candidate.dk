@@ -146,7 +146,10 @@ export default function CandidateCard({
                 )}
                 {/* 🎯 PROFILE COMPLETENESS BADGE - Desktop */}
                 {role === "recruiter" && !isAnonymous && (
-                  <ProfileCompletenessBadge percentage={completionPercentage} />
+                  <ProfileCompletenessBadge
+                    percentage={completionPercentage}
+                    hasVideo={Boolean(candidate.video)}
+                  />
                 )}
               </div>
               <div className="text-sm text-gray-600">
@@ -231,7 +234,10 @@ export default function CandidateCard({
                 )}
                 {/* 🎯 PROFILE COMPLETENESS BADGE - Mobile */}
                 {role === "recruiter" && !isAnonymous && (
-                  <ProfileCompletenessBadge percentage={completionPercentage} />
+                  <ProfileCompletenessBadge
+                    percentage={completionPercentage}
+                    hasVideo={Boolean(candidate.video)}
+                  />
                 )}
                 <Badge
                   variant="default"

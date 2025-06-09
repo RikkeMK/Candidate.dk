@@ -104,18 +104,24 @@ export function ProfileCompletenessDisplay({
 
 export function ProfileCompletenessBadge({
   percentage,
+  hasVideo = false, // 🎥 NEW: Add video prop
   className = "",
   showTooltip = true,
 }: {
   percentage: number;
+  hasVideo?: boolean; // 🎥 NEW: Video badge prop
   className?: string;
   showTooltip?: boolean;
 }) {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  const [isVideoTooltipVisible, setIsVideoTooltipVisible] = useState(false);
   const badgeRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLDivElement>(null);
   const tooltipId = useId();
+  const videoTooltipId = useId();
 
   const getTooltipText = (percentage: number) => {
+    if (percentage === 100) return "Complete profile - all sections filled out";
     if (percentage >= 80)
       return "Profile is well-detailed with most sections completed";
     if (percentage >= 60) return "Profile has good coverage of key information";
@@ -125,6 +131,9 @@ export function ProfileCompletenessBadge({
 
   const showTooltipHandler = () => setIsTooltipVisible(true);
   const hideTooltipHandler = () => setIsTooltipVisible(false);
+
+  const showVideoTooltipHandler = () => setIsVideoTooltipVisible(true);
+  const hideVideoTooltipHandler = () => setIsVideoTooltipVisible(false);
 
   // Handle keyboard events
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -136,44 +145,170 @@ export function ProfileCompletenessBadge({
     }
   };
 
-  const badge = (
-    <div className={`relative inline-flex ${className}`} ref={badgeRef}>
-      <span
-        role="img"
-        aria-label={`Profile ${percentage}% complete`}
-        aria-describedby={showTooltip ? tooltipId : undefined}
-        tabIndex={showTooltip ? 0 : -1}
-        className={`inline-flex items-center rounded-full border border-blue-200 bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800 ${
-          showTooltip
-            ? "cursor-help focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
-            : ""
-        }`}
-        onMouseEnter={showTooltip ? showTooltipHandler : undefined}
-        onMouseLeave={showTooltip ? hideTooltipHandler : undefined}
-        onFocus={showTooltip ? showTooltipHandler : undefined}
-        onBlur={showTooltip ? hideTooltipHandler : undefined}
-        onClick={showTooltip ? showTooltipHandler : undefined}
-        onKeyDown={showTooltip ? handleKeyDown : undefined}
-      >
-        {percentage}%
-      </span>
+  const handleVideoKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      setIsVideoTooltipVisible(true);
+    } else if (e.key === "Escape") {
+      setIsVideoTooltipVisible(false);
+    }
+  };
 
-      {/* Accessible tooltip - positioned below like NewUserBadge */}
-      {showTooltip && isTooltipVisible && (
-        <div
-          id={tooltipId}
-          role="tooltip"
-          className="absolute top-full left-0 z-50 mt-2 w-48 rounded border bg-white p-2 text-xs shadow-lg"
-        >
-          <div className="absolute -top-2 left-3 h-3 w-3 rotate-45 border-t border-l bg-white"></div>
-          <p className="font-medium text-gray-800">Profile Completion</p>
-          <p className="mt-1 text-gray-600">{getTooltipText(percentage)}</p>
+  // 🎯 COMPLETION BADGE COMPONENT
+  const completionBadge = () => {
+    // For 100% completion - show SVG badge
+    if (percentage === 100) {
+      return (
+        <div className="relative inline-flex" ref={badgeRef}>
+          <img
+            src="/badges/completed-profile-badge.svg"
+            alt="Completed Profile"
+            className="h-6 w-6 cursor-help focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
+            role="img"
+            aria-label="Profile 100% complete"
+            aria-describedby={showTooltip ? tooltipId : undefined}
+            tabIndex={showTooltip ? 0 : -1}
+            onMouseEnter={showTooltip ? showTooltipHandler : undefined}
+            onMouseLeave={showTooltip ? hideTooltipHandler : undefined}
+            onFocus={showTooltip ? showTooltipHandler : undefined}
+            onBlur={showTooltip ? hideTooltipHandler : undefined}
+            onClick={showTooltip ? showTooltipHandler : undefined}
+            onKeyDown={showTooltip ? handleKeyDown : undefined}
+            onError={(e) => {
+              console.error("❌ Failed to load completion SVG");
+              // Fallback to green checkmark
+              e.currentTarget.style.display = "none";
+              const fallback = e.currentTarget
+                .nextElementSibling as HTMLElement;
+              if (fallback) fallback.style.display = "inline-flex";
+            }}
+          />
+          {/* Fallback if SVG fails */}
+          <span
+            className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-green-500 text-xs font-bold text-white"
+            style={{ display: "none" }}
+          >
+            ✓
+          </span>
+
+          {/* Tooltip for completion badge */}
+          {showTooltip && isTooltipVisible && (
+            <div
+              id={tooltipId}
+              role="tooltip"
+              className="absolute top-full left-0 z-50 mt-2 w-48 rounded border bg-white p-2 text-xs shadow-lg"
+            >
+              <div className="absolute -top-2 left-3 h-3 w-3 rotate-45 border-t border-l bg-white"></div>
+              <p className="font-medium text-gray-800">Complete Profile</p>
+              <p className="mt-1 text-gray-600">{getTooltipText(percentage)}</p>
+            </div>
+          )}
         </div>
-      )}
+      );
+    }
+
+    // For other percentages - show percentage badge
+    return (
+      <div className="relative inline-flex" ref={badgeRef}>
+        <span
+          role="img"
+          aria-label={`Profile ${percentage}% complete`}
+          aria-describedby={showTooltip ? tooltipId : undefined}
+          tabIndex={showTooltip ? 0 : -1}
+          className="inline-flex cursor-help items-center rounded-full border border-blue-200 bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
+          onMouseEnter={showTooltip ? showTooltipHandler : undefined}
+          onMouseLeave={showTooltip ? hideTooltipHandler : undefined}
+          onFocus={showTooltip ? showTooltipHandler : undefined}
+          onBlur={showTooltip ? hideTooltipHandler : undefined}
+          onClick={showTooltip ? showTooltipHandler : undefined}
+          onKeyDown={showTooltip ? handleKeyDown : undefined}
+        >
+          {percentage}%
+        </span>
+
+        {/* Tooltip for percentage badge */}
+        {showTooltip && isTooltipVisible && (
+          <div
+            id={tooltipId}
+            role="tooltip"
+            className="absolute top-full left-0 z-50 mt-2 w-48 rounded border bg-white p-2 text-xs shadow-lg"
+          >
+            <div className="absolute -top-2 left-3 h-3 w-3 rotate-45 border-t border-l bg-white"></div>
+            <p className="font-medium text-gray-800">Profile Completion</p>
+            <p className="mt-1 text-gray-600">{getTooltipText(percentage)}</p>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // 🎥 VIDEO BADGE COMPONENT
+  const videoBadge = () => {
+    if (!hasVideo) return null;
+
+    return (
+      <div className="relative inline-flex" ref={videoRef}>
+        <img
+          src="/badges/video-badge.svg"
+          alt="Has Video"
+          className="h-6 w-6 cursor-help focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
+          role="img"
+          aria-label="Profile has video"
+          aria-describedby={showTooltip ? videoTooltipId : undefined}
+          tabIndex={showTooltip ? 0 : -1}
+          onMouseEnter={showTooltip ? showVideoTooltipHandler : undefined}
+          onMouseLeave={showTooltip ? hideVideoTooltipHandler : undefined}
+          onFocus={showTooltip ? showVideoTooltipHandler : undefined}
+          onBlur={showTooltip ? hideVideoTooltipHandler : undefined}
+          onClick={showTooltip ? showVideoTooltipHandler : undefined}
+          onKeyDown={showTooltip ? handleVideoKeyDown : undefined}
+          onError={(e) => {
+            console.error("❌ Failed to load video SVG");
+            // Fallback to video emoji
+            e.currentTarget.style.display = "none";
+            const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+            if (fallback) fallback.style.display = "inline-flex";
+          }}
+        />
+        {/* Fallback if SVG fails */}
+        <span
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-500 text-xs text-white"
+          style={{ display: "none" }}
+        >
+          🎥
+        </span>
+
+        {/* Tooltip for video badge */}
+        {showTooltip && isVideoTooltipVisible && (
+          <div
+            id={videoTooltipId}
+            role="tooltip"
+            className="absolute top-full left-0 z-50 mt-2 w-48 rounded border bg-white p-2 text-xs shadow-lg"
+          >
+            <div className="absolute -top-2 left-3 h-3 w-3 rotate-45 border-t border-l bg-white"></div>
+            <p className="font-medium text-gray-800">Video Profile</p>
+            <p className="mt-1 text-gray-600">
+              This candidate has uploaded a personal introduction video
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  // 🎯 RETURN BADGES WITH PROPER SPACING
+  if (!hasVideo) {
+    // Only show completion badge
+    return <div className={className}>{completionBadge()}</div>;
+  }
+
+  // Show both badges with spacing
+  return (
+    <div className={`flex items-center gap-1 ${className}`}>
+      {completionBadge()}
+      {videoBadge()}
     </div>
   );
-
-  return badge;
 }
 
 /*===============================================
@@ -339,7 +474,7 @@ export function CompletenessSlider({
             onClick={() => handlePresetClick(preset)}
             className={`rounded px-2 py-1 text-xs transition-colors ${
               currentValue === preset
-                ? "bg-[#252887] text-white"
+                ? "bg-[#242887] text-white"
                 : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
             }`}
           >

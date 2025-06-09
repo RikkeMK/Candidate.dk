@@ -114,7 +114,6 @@ export default function SearchControls({
             />
           </div>
 
-          {/* Add the "New" filter for recruiters */}
           {role === "recruiter" && (
             <div className="flex flex-col items-center gap-2">
               <p className="text-sm">New</p>
