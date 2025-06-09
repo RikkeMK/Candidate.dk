@@ -74,7 +74,7 @@ export default function FilterSidebar({
     );
     if (urlCompleteness !== completenessValue[0])
       setCompletenessValue([urlCompleteness]);
-  }, [currentFilters, completenessValue]);
+  }, [currentFilters, completenessValue[0]]);
 
   /** Handle every non‑slider change */
   const handleFormChange = (event: React.FormEvent<HTMLFormElement>) => {
