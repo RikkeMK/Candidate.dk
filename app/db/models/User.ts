@@ -9,6 +9,7 @@ const userSchema = new Schema(
       required: [true, "Email is required"],
       trim: true,
       unique: true,
+      match: [/@/, "Please provide a valid email address containing '@'."],
     },
     password: {
       type: String,
@@ -45,6 +46,10 @@ const userSchema = new Schema(
     cover: {
       type: String,
     },
+    lastActive: {
+      type: Date,
+      default: Date.now,
+    },
   },
   { timestamps: true },
 );
@@ -72,14 +77,3 @@ export type UserType = InferSchemaType<typeof userSchema> & {
 
 // Export the model
 export default model<UserType>("User", userSchema);
-
-// Helper function to check if a user is recently joined (within last 7 days)
-export function isUserRecentlyJoined(createdAt?: Date | string): boolean {
-  if (!createdAt) return false;
-
-  const userCreationDate = new Date(createdAt);
-  const currentDate = new Date();
-  const oneWeekInMs = 7 * 24 * 60 * 60 * 1000;
-
-  return currentDate.getTime() - userCreationDate.getTime() <= oneWeekInMs;
-}

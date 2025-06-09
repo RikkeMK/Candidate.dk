@@ -34,14 +34,14 @@ export default function Abilities({
     <Card className="gap-2">
       <CardHeader>
         <CardTitle className="flex justify-between">
-          <Heading2 title="Abilities" className="font-bold" />
+          <Heading2 className="font-bold">Abilities</Heading2>
           {editable && <EditButton to="edit-skills" title="Edit skills" />}
         </CardTitle>
       </CardHeader>
       <CardContent>
         {skills.length > 0 && (
           <>
-            <Heading3 title="Skills" className="font-medium" />
+            <Heading3 className="font-medium">Skills</Heading3>
             <ul className="flex flex-wrap gap-2">
               {skills.map((skill) => (
                 <Badge
@@ -59,9 +59,10 @@ export default function Abilities({
         {programs.length > 0 && (
           <>
             <Heading3
-              title="Tools and programs"
               className={skills.length > 0 ? "mt-3 font-medium" : "font-medium"}
-            />
+            >
+              Tools and programs
+            </Heading3>
             <ul className="flex flex-wrap gap-2">
               {programs.map((program) => (
                 <Badge
@@ -79,13 +80,14 @@ export default function Abilities({
         {personalCompetences.length > 0 && (
           <>
             <Heading3
-              title="Personal competences"
               className={
                 skills.length > 0 || programs.length > 0
                   ? "mt-3 font-medium"
                   : "font-medium"
               }
-            />
+            >
+              Personal competences
+            </Heading3>
             <ul className="flex flex-wrap gap-2">
               {personalCompetences.map((competence) => (
                 <Badge
