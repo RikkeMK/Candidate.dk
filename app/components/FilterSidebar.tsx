@@ -139,41 +139,6 @@ export default function FilterSidebar({
             onValueChange={handleCompletenessChange}
             onValueCommit={handleCompletenessCommit}
           />
-    <Form
-      method="get"
-      className="w-full space-y-4"
-      id="filter-form"
-      onChange={handleFormChange}
-    >
-      {/* keep search field + other switches as hidden fields */}
-      <HiddenInputs
-        currentFilters={currentFilters}
-        exclude={["skill", "program", "education"]}
-      />
-
-      {/* Education Section */}
-      <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
-        <h3 className="mb-4 text-lg font-medium">Educations</h3>
-        <div className="space-y-3">
-          {(showAllEducations
-            ? educations
-            : educations.slice(0, maxVisibleItems)
-          )?.map((education) => {
-            const idString = objectIdToString(education._id);
-            return (
-              <label key={idString} className="flex items-center gap-2">
-                <Checkbox
-                  id={`education-${idString}`}
-                  name="education"
-                  value={idString}
-                  defaultChecked={currentFilters
-                    .getAll("education")
-                    .includes(idString)}
-                />
-                <span className="text-sm">{education.title ?? "N/A"}</span>
-              </label>
-            );
-          })}
         </div>
       )}
 
@@ -192,6 +157,12 @@ export default function FilterSidebar({
             value={completenessValue[0]}
           />
         )}
+
+        {/* keep search field + other switches as hidden fields */}
+        <HiddenInputs
+          currentFilters={currentFilters}
+          exclude={["skill", "program", "education"]}
+        />
 
         {/* Education Section */}
         <div className="rounded-lg bg-gray-50 p-6 shadow-sm">

@@ -1,4 +1,3 @@
-
 import { useFetcher } from "react-router";
 import { Link, useNavigate } from "react-router";
 import { useEffect } from "react";
@@ -46,7 +45,6 @@ export default function CandidateCard({
   isAnonymous,
   role,
 }: CandidateCardProps) {
-
   // 🎯 CALCULATE PROFILE COMPLETENESS - Manual calculation to avoid type issues
   const calculateCompleteness = () => {
     const sections = [
@@ -106,7 +104,6 @@ export default function CandidateCard({
     }
   }, [viewLogFetcher.state, viewLogFetcher.data, navigate, candidateId]);
 
-
   // --- Transform raw data for display ---
   const candidateName = isAnonymous ? "Anonymous" : candidate.userId?.firstName;
   const positionTitle = candidate.educationId?.title;
@@ -139,10 +136,7 @@ export default function CandidateCard({
     ? "/placeholder-profilepic.jpg"
     : profileImageUrl || "/placeholder-profilepic.jpg";
 
-
   const category = positionTitle;
-  const candidateId = candidate.id || objectIdToString(candidate._id);
-
 
   return (
     <Card className={`h-[320px] overflow-hidden py-0 ${className}`}>
@@ -194,7 +188,6 @@ export default function CandidateCard({
                     hasVideo={Boolean(candidate.video)}
                   />
                 )}
-
               </div>
               <div className="text-sm text-gray-600">
                 {employmentTypes.length > 0 && (
