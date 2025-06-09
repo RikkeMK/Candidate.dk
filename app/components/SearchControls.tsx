@@ -27,17 +27,21 @@ export default function SearchControls({
   const isSearching = isLoading && navigation.location?.search?.includes("q=");
 
   const [searchValue, setSearchValue] = useState(currentFilters.get("q") || "");
+  const [isUserTyping, setIsUserTyping] = useState(false);
+  const [hasInitialized, setHasInitialized] = useState(false); // 🔧 NEW
   const formRef = useRef<HTMLFormElement>(null);
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newSearchValue = event.target.value;
     setSearchValue(newSearchValue);
+    setIsUserTyping(true); // 🔧 SET TYPING FLAG
 
     if (debounceTimeout.current) {
       clearTimeout(debounceTimeout.current);
     }
     debounceTimeout.current = setTimeout(() => {
+      setIsUserTyping(false); // 🔧 CLEAR TYPING FLAG
       if (formRef.current) {
         const isFirstSearch = currentFilters.get("q") === null;
         submit(formRef.current, {
@@ -53,14 +57,18 @@ export default function SearchControls({
     if (element.getAttribute("name") !== "q") {
       submit(event.currentTarget, {
         replace: true,
-        preventScrollReset: true, // Prevent scroll reset when changing filters
+        preventScrollReset: true,
       });
     }
   };
 
+  // 🔧 ONLY SYNC ONCE ON INITIAL LOAD - NO MORE URL SYNCING DURING USE
   useEffect(() => {
-    setSearchValue(currentFilters.get("q") || "");
-  }, [currentFilters]);
+    if (!hasInitialized) {
+      setSearchValue(currentFilters.get("q") || "");
+      setHasInitialized(true);
+    }
+  }, []); // 🔧 EMPTY DEPS - ONLY RUN ONCE
 
   useEffect(() => {
     return () => {
@@ -135,6 +143,7 @@ export default function SearchControls({
             name="q"
             value={searchValue}
             onChange={handleSearchChange}
+            autoComplete="off"
           />
           {isSearching && (
             <div className="absolute top-1/2 right-3 -translate-y-1/2">
