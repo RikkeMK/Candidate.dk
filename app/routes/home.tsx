@@ -1,6 +1,7 @@
 import type { Route } from "./+types/home";
 import Hero from "~/components/Hero";
 import SearchControls from "~/components/SearchControls";
+import { calculateProfileCompleteness } from "~/utils/useProfileCompleteness";
 import CandidateCard from "~/components/CandidateCard";
 import Candidate from "~/db/models/Candidate";
 import Education from "~/db/models/Education";
@@ -22,7 +23,6 @@ import {
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
-import { isUserRecentlyJoined } from "~/utils/userUtils";
 import { useEffect, useId, useRef, useState } from "react";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
 import {
@@ -35,6 +35,7 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import SearchLog from "~/db/models/SearchLog";
+
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Candidate - Find Your Next Intern" },
@@ -45,6 +46,20 @@ export function meta({}: Route.MetaArgs) {
     },
   ];
 }
+
+// Helper function to get recent user IDs
+const getRecentUserIds = async () => {
+  const recentThreshold = new Date();
+  recentThreshold.setDate(recentThreshold.getDate() - 7);
+
+  const recentUsers = await User.find({
+    createdAt: { $gte: recentThreshold },
+  })
+    .select("_id")
+    .lean();
+
+  return recentUsers.map((user) => user._id);
+};
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   // Parse URL search parameters
@@ -58,11 +73,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const employmentType = url.searchParams.get("employmentType");
   const signedIn = url.searchParams.get("signedIn") === "true";
   const isAnonymous = url.searchParams.has("anonymous");
-
-  // Get minimum completeness filter value
   const minCompleteness = url.searchParams.get("minCompleteness");
-
-  // 🎥 NEW: Get video filter value
   const hasVideoFilter = url.searchParams.has("hasVideo");
 
   // Get current user to check bookmarked status
@@ -76,6 +87,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         id.toString(),
       );
     }
+  }
+
+  // Get recent user IDs once if needed
+  let recentUserIds: any[] = [];
+  if (showNewOnly) {
+    recentUserIds = await getRecentUserIds();
   }
 
   // Build query for MongoDB
@@ -110,23 +127,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     query.educationId = { $in: educationsParams };
   }
 
-  // 🎥 NEW: Filter for candidates with videos
+  // Filter for candidates with videos
   if (hasVideoFilter) {
     query.video = { $exists: true, $ne: null };
   }
 
   // Handle newOnly filter at database level (for non-search queries)
-  if (showNewOnly && !q) {
-    const recentThreshold = new Date();
-    recentThreshold.setDate(recentThreshold.getDate() - 7);
-
-    const recentUsers = await User.find({
-      createdAt: { $gte: recentThreshold },
-    })
-      .select("_id")
-      .lean();
-
-    const recentUserIds = recentUsers.map((user) => user._id);
+  if (showNewOnly && !q && recentUserIds.length > 0) {
     query.userId = { $in: recentUserIds };
   }
 
@@ -134,24 +141,14 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const getMatchingIdsBySearch = async (searchTerm: string | null) => {
     if (!searchTerm) return null;
     try {
-      // Handle newOnly filter for search queries
       let searchQuery: any = {};
 
-      if (showNewOnly) {
-        const recentThreshold = new Date();
-        recentThreshold.setDate(recentThreshold.getDate() - 7);
-
-        const recentUsers = await User.find({
-          createdAt: { $gte: recentThreshold },
-        })
-          .select("_id")
-          .lean();
-
-        const recentUserIds = recentUsers.map((user) => user._id);
+      // Handle newOnly filter for search queries using existing recentUserIds
+      if (showNewOnly && recentUserIds.length > 0) {
         searchQuery.userId = { $in: recentUserIds };
       }
 
-      // 🎥 NEW: Add video filter to search query if needed
+      // Add video filter to search query if needed
       if (hasVideoFilter) {
         searchQuery.video = { $exists: true, $ne: null };
       }
@@ -184,16 +181,27 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       query._id = { $in: matchingIds };
     }
   }
-  // --- End Search Query Handling ---
-
   let sortOptions: any = {};
 
   if (q) {
-    // When searching, sort by latestActive (most recent first)
-    sortOptions = { latestActive: -1 };
+    // When searching, prioritize recently active users first
+    sortOptions = {
+      "userId.lastActive": -1, // Most recently active first
+      latestActive: -1, // Then by candidate's latest activity
+      createdAt: -1, // Finally by creation date
+    };
+  } else if (showNewOnly) {
+    // When showing new users, sort by creation date
+    sortOptions = {
+      createdAt: -1, // Newest first
+      "userId.lastActive": -1, // Then by activity
+    };
   } else {
-    // Default sorting when not searching (you can customize this)
-    sortOptions = { createdAt: -1 }; // or whatever your default sort is
+    // Default sorting - active users at top
+    sortOptions = {
+      "userId.lastActive": -1, // Most recently active first
+      createdAt: -1, // Then newest first
+    };
   }
 
   // Fetch candidates for the list
@@ -201,7 +209,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{
       userId: UserType;
-    }>("userId", "firstName lastName avatar createdAt")
+    }>("userId", "firstName lastName avatar createdAt lastActive")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
     .sort(sortOptions)
@@ -209,72 +217,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   let filteredCandidates = [...candidates];
 
-  // Filter for new users if the newOnly parameter is set
-  if (showNewOnly) {
-    filteredCandidates = filteredCandidates.filter((candidate) => {
-      return isUserRecentlyJoined(candidate.userId?.createdAt);
-    });
-  }
-
-  // Filter by profile completeness if specified
   if (minCompleteness && parseInt(minCompleteness) > 0) {
     const minPercentage = parseInt(minCompleteness);
-
     filteredCandidates = filteredCandidates.filter((candidate) => {
-      // Calculate completeness using the same logic as in useProfileCompleteness
-      const sections = [
-        {
-          isComplete: Boolean(
-            candidate.userId?.firstName && candidate.userId?.lastName,
-          ),
-        },
-        {
-          isComplete: Boolean(candidate.userId?.avatar),
-        },
-        {
-          isComplete: Boolean(candidate.description && candidate.seeking),
-        },
-        {
-          isComplete: Boolean(candidate.skills && candidate.skills.length > 0),
-        },
-        {
-          isComplete: Boolean(
-            candidate.programs && candidate.programs.length > 0,
-          ),
-        },
-        {
-          isComplete: Boolean(
-            candidate.timeline && candidate.timeline.length > 0,
-          ),
-        },
-        {
-          isComplete: Boolean(
-            (candidate.internship?.start && candidate.internship?.end) ||
-              candidate.fullTime?.searching ||
-              candidate.partTime?.searching,
-          ),
-        },
-        {
-          isComplete: Boolean(
-            candidate.projects && candidate.projects.length > 0,
-          ),
-        },
-        {
-          isComplete: Boolean(
-            candidate.prompts && candidate.prompts.length > 0,
-          ),
-        },
-        {
-          isComplete: Boolean(
-            candidate.attachments && candidate.attachments.length > 0,
-          ),
-        },
-      ];
-
-      const completed = sections.filter((section) => section.isComplete);
-      const percentage = Math.round((completed.length / sections.length) * 100);
-
-      return percentage >= minPercentage;
+      const { completionPercentage } = calculateProfileCompleteness(candidate);
+      return completionPercentage >= minPercentage;
     });
   }
 

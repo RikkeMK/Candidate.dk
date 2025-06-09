@@ -6,7 +6,8 @@ import { Badge } from "~/components/ui/badge";
 import BadgeContainer from "~/components/BadgeContainer";
 import NewUserBadge from "~/components/NewUserBadge";
 import BookmarkButton from "~/components/BookmarkButton";
-import { ProfileCompletenessBadge } from "~/components/ProfileCompleteness";
+import { ProfileCompletenessBadge } from "~/components/CompletenessFilter";
+import { calculateProfileCompleteness } from "~/utils/useProfileCompleteness";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
@@ -45,30 +46,8 @@ export default function CandidateCard({
   isAnonymous,
   role,
 }: CandidateCardProps) {
-  // 🎯 CALCULATE PROFILE COMPLETENESS - Manual calculation to avoid type issues
-  const calculateCompleteness = () => {
-    const sections = [
-      Boolean(candidate.userId?.firstName && candidate.userId?.lastName), // Personal Details
-      Boolean(candidate.userId?.avatar), // Profile Picture
-      Boolean(candidate.description && candidate.seeking), // Introduction
-      Boolean(candidate.skills && candidate.skills.length > 0), // Skills
-      Boolean(candidate.programs && candidate.programs.length > 0), // Programs
-      Boolean(candidate.timeline && candidate.timeline.length > 0), // Timeline
-      Boolean(
-        (candidate.internship?.start && candidate.internship?.end) ||
-          candidate.fullTime?.searching ||
-          candidate.partTime?.searching,
-      ), // Employment
-      Boolean(candidate.projects && candidate.projects.length > 0), // Projects
-      Boolean(candidate.prompts && candidate.prompts.length > 0), // Prompts
-      Boolean(candidate.attachments && candidate.attachments.length > 0), // Attachments
-    ];
+  const { completionPercentage } = calculateProfileCompleteness(candidate);
 
-    const completedSections = sections.filter(Boolean).length;
-    return Math.round((completedSections / sections.length) * 100);
-  };
-
-  const completionPercentage = calculateCompleteness();
   const viewLogFetcher = useFetcher();
   const navigate = useNavigate();
   const candidateId = objectIdToString(candidate._id);
@@ -181,11 +160,11 @@ export default function CandidateCard({
                 {!isAnonymous && role === "recruiter" && (
                   <NewUserBadge createdAt={candidate.userId?.createdAt} />
                 )}
-                {/* 🎯 PROFILE COMPLETENESS BADGE - Desktop */}
+                {/* 🎯 PROFILE COMPLETENESS BADGE - Mobile */}
                 {role === "recruiter" && !isAnonymous && (
                   <ProfileCompletenessBadge
                     percentage={completionPercentage}
-                    hasVideo={Boolean(candidate.video)}
+                    hasPersonalVideo={Boolean(candidate.video)}
                   />
                 )}
               </div>
@@ -269,11 +248,11 @@ export default function CandidateCard({
                 {!isAnonymous && role === "recruiter" && (
                   <NewUserBadge createdAt={candidate.userId?.createdAt} />
                 )}
-                {/* 🎯 PROFILE COMPLETENESS BADGE - Mobile */}
+                {/* 🎯 PROFILE COMPLETENESS BADGE - Desktop */}
                 {role === "recruiter" && !isAnonymous && (
                   <ProfileCompletenessBadge
                     percentage={completionPercentage}
-                    hasVideo={Boolean(candidate.video)}
+                    hasPersonalVideo={Boolean(candidate.video)}
                   />
                 )}
                 <Badge

@@ -8,10 +8,6 @@ import { Form, useSubmit, useNavigation } from "react-router";
 import { useState, useRef, useEffect } from "react";
 import HiddenInputs from "~/components/HiddenSearchInput";
 
-/*===============================================
-  =                =
-  ===============================================*/
-
 interface SearchControlsProps {
   currentFilters: URLSearchParams;
   role?: string;
@@ -29,20 +25,20 @@ export default function SearchControls({
 
   const [searchValue, setSearchValue] = useState(currentFilters.get("q") || "");
   const [isUserTyping, setIsUserTyping] = useState(false);
-  const [hasInitialized, setHasInitialized] = useState(false); // 🔧 NEW
+  const [hasInitialized, setHasInitialized] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newSearchValue = event.target.value;
     setSearchValue(newSearchValue);
-    setIsUserTyping(true); // 🔧 SET TYPING FLAG
+    setIsUserTyping(true);
 
     if (debounceTimeout.current) {
       clearTimeout(debounceTimeout.current);
     }
     debounceTimeout.current = setTimeout(() => {
-      setIsUserTyping(false); // 🔧 CLEAR TYPING FLAG
+      setIsUserTyping(false);
       if (formRef.current) {
         const isFirstSearch = currentFilters.get("q") === null;
         submit(formRef.current, {
@@ -63,13 +59,12 @@ export default function SearchControls({
     }
   };
 
-  // 🔧 ONLY SYNC ONCE ON INITIAL LOAD - NO MORE URL SYNCING DURING USE
   useEffect(() => {
     if (!hasInitialized) {
       setSearchValue(currentFilters.get("q") || "");
       setHasInitialized(true);
     }
-  }, []); // 🔧 EMPTY DEPS - ONLY RUN ONCE
+  }, [currentFilters, hasInitialized]);
 
   useEffect(() => {
     return () => {
@@ -90,7 +85,7 @@ export default function SearchControls({
       {/* keep search field + other switches as hidden fields */}
       <HiddenInputs
         currentFilters={currentFilters}
-        exclude={["q", "employmentType", "anonymous", "newOnly", "bookmarked"]}
+        exclude={["q", "employmentType", "anonymous", "bookmarked"]} // 🔧 REMOVED "newOnly" from exclude
       />
       <div>
         <RadioGroup
@@ -120,15 +115,7 @@ export default function SearchControls({
             />
           </div>
 
-          {role === "recruiter" && (
-            <div className="flex flex-col items-center gap-2">
-              <p className="text-sm">New</p>
-              <Switch
-                name="newOnly"
-                defaultChecked={currentFilters.has("newOnly")}
-              />
-            </div>
-          )}
+          {/* 🗑️ REMOVED: newOnly switch - now handled in FilterSidebar */}
 
           {role === "recruiter" && (
             <div className="flex flex-col items-center gap-2">

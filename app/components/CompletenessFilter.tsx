@@ -104,12 +104,12 @@ export function ProfileCompletenessDisplay({
 
 export function ProfileCompletenessBadge({
   percentage,
-  hasVideo = false, // 🎥 NEW: Add video prop
+  hasPersonalVideo = false, // 🎥 UPDATED: Changed from hasVideo to hasPersonalVideo
   className = "",
   showTooltip = true,
 }: {
   percentage: number;
-  hasVideo?: boolean; // 🎥 NEW: Video badge prop
+  hasPersonalVideo?: boolean; // 🎥 UPDATED: Changed prop name to match hook
   className?: string;
   showTooltip?: boolean;
 }) {
@@ -244,7 +244,7 @@ export function ProfileCompletenessBadge({
 
   // 🎥 VIDEO BADGE COMPONENT
   const videoBadge = () => {
-    if (!hasVideo) return null;
+    if (!hasPersonalVideo) return null; // 🎥 UPDATED: Changed from hasVideo
 
     return (
       <div className="relative inline-flex" ref={videoRef}>
@@ -297,7 +297,8 @@ export function ProfileCompletenessBadge({
   };
 
   // 🎯 RETURN BADGES WITH PROPER SPACING
-  if (!hasVideo) {
+  if (!hasPersonalVideo) {
+    // 🎥 UPDATED: Changed from hasVideo
     // Only show completion badge
     return <div className={className}>{completionBadge()}</div>;
   }
@@ -315,19 +316,19 @@ export function ProfileCompletenessBadge({
 =         Slider for FilterSidebar            =
 ===============================================*/
 
-interface CompletenessSliderProps {
+interface CompletenessFilterProps {
   value: number[];
   onValueChange: (value: number[]) => void;
   onValueCommit?: (value: number[]) => void;
   className?: string;
 }
 
-export function CompletenessSlider({
+export function CompletenessFilter({
   value,
   onValueChange,
   onValueCommit,
   className = "",
-}: CompletenessSliderProps) {
+}: CompletenessFilterProps) {
   // Local state for smooth UI updates
   const [localValue, setLocalValue] = useState(value);
   const [isDragging, setIsDragging] = useState(false);
@@ -495,7 +496,7 @@ export function CompactCompletenessSlider({
   onValueChange,
   onValueCommit,
   className = "",
-}: CompletenessSliderProps) {
+}: CompletenessFilterProps) {
   const [localValue, setLocalValue] = useState(value);
   const [isDragging, setIsDragging] = useState(false);
 
