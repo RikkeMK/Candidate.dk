@@ -185,6 +185,17 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
   // --- End Search Query Handling ---
 
+  // 🚀 NEW: Create the sort object based on whether we're searching
+  let sortOptions: any = {};
+
+  if (q) {
+    // When searching, sort by latestActive (most recent first)
+    sortOptions = { latestActive: -1 };
+  } else {
+    // Default sorting when not searching (you can customize this)
+    sortOptions = { createdAt: -1 }; // or whatever your default sort is
+  }
+
   // Fetch candidates for the list
   const candidates = await Candidate.find(query)
     .populate<{ educationId: EducationType }>("educationId")
@@ -193,6 +204,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     }>("userId", "firstName lastName avatar createdAt")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
+    .sort(sortOptions) // 🚀 NEW: Apply sorting here
     .lean();
 
   let filteredCandidates = [...candidates];
