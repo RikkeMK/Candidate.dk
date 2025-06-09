@@ -185,7 +185,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
   // --- End Search Query Handling ---
 
-  // 🚀 NEW: Create the sort object based on whether we're searching
   let sortOptions: any = {};
 
   if (q) {
@@ -204,7 +203,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     }>("userId", "firstName lastName avatar createdAt")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
-    .sort(sortOptions) // 🚀 NEW: Apply sorting here
+    .sort(sortOptions)
     .lean();
 
   let filteredCandidates = [...candidates];
