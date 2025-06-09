@@ -34,7 +34,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
-import SearchLog from "~/db/models/SearchLog";
 
 export function meta({}: Route.MetaArgs) {
   return [
