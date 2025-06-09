@@ -21,7 +21,7 @@ import {
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
-
+import { isUserRecentlyJoined } from "~/utils/userUtils";
 import { useEffect, useId, useRef, useState } from "react";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
 import {
@@ -57,6 +57,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const employmentType = url.searchParams.get("employmentType");
   const signedIn = url.searchParams.get("signedIn") === "true";
   const isAnonymous = url.searchParams.has("anonymous");
+
+  // Get minimum completeness filter value
+  const minCompleteness = url.searchParams.get("minCompleteness");
+
+  // 🎥 NEW: Get video filter value
+  const hasVideoFilter = url.searchParams.has("hasVideo");
 
   // Get current user to check bookmarked status
   const currentUser = await getUserData(request);
@@ -103,6 +109,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     query.educationId = { $in: educationsParams };
   }
 
+  // 🎥 NEW: Filter for candidates with videos
+  if (hasVideoFilter) {
+    query.video = { $exists: true, $ne: null };
+  }
+
   // Handle newOnly filter at database level (for non-search queries)
   if (showNewOnly && !q) {
     const recentThreshold = new Date();
@@ -137,6 +148,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
         const recentUserIds = recentUsers.map((user) => user._id);
         searchQuery.userId = { $in: recentUserIds };
+      }
+
+      // 🎥 NEW: Add video filter to search query if needed
+      if (hasVideoFilter) {
+        searchQuery.video = { $exists: true, $ne: null };
       }
 
       const allCandidates = await Candidate.find(searchQuery)
@@ -181,6 +197,76 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   let filteredCandidates = [...candidates];
 
+  // Filter for new users if the newOnly parameter is set
+  if (showNewOnly) {
+    filteredCandidates = filteredCandidates.filter((candidate) => {
+      return isUserRecentlyJoined(candidate.userId?.createdAt);
+    });
+  }
+
+  // Filter by profile completeness if specified
+  if (minCompleteness && parseInt(minCompleteness) > 0) {
+    const minPercentage = parseInt(minCompleteness);
+
+    filteredCandidates = filteredCandidates.filter((candidate) => {
+      // Calculate completeness using the same logic as in useProfileCompleteness
+      const sections = [
+        {
+          isComplete: Boolean(
+            candidate.userId?.firstName && candidate.userId?.lastName,
+          ),
+        },
+        {
+          isComplete: Boolean(candidate.userId?.avatar),
+        },
+        {
+          isComplete: Boolean(candidate.description && candidate.seeking),
+        },
+        {
+          isComplete: Boolean(candidate.skills && candidate.skills.length > 0),
+        },
+        {
+          isComplete: Boolean(
+            candidate.programs && candidate.programs.length > 0,
+          ),
+        },
+        {
+          isComplete: Boolean(
+            candidate.timeline && candidate.timeline.length > 0,
+          ),
+        },
+        {
+          isComplete: Boolean(
+            (candidate.internship?.start && candidate.internship?.end) ||
+              candidate.fullTime?.searching ||
+              candidate.partTime?.searching,
+          ),
+        },
+        {
+          isComplete: Boolean(
+            candidate.projects && candidate.projects.length > 0,
+          ),
+        },
+        {
+          isComplete: Boolean(
+            candidate.prompts && candidate.prompts.length > 0,
+          ),
+        },
+        {
+          isComplete: Boolean(
+            candidate.attachments && candidate.attachments.length > 0,
+          ),
+        },
+      ];
+
+      const completed = sections.filter((section) => section.isComplete);
+      const percentage = Math.round((completed.length / sections.length) * 100);
+
+      return percentage >= minPercentage;
+    });
+  }
+
+  // Apply anonymous shuffling if needed
   if (isAnonymous && filteredCandidates.length > 1) {
     for (let i = filteredCandidates.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -492,6 +578,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             skills={skills as unknown as SkillType[]}
             programs={programs as unknown as ProgramType[]}
             currentFilters={searchParams}
+            role={currentUser?.role}
           />
         </div>
         <div className="w-full">
