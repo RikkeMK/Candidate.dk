@@ -6,6 +6,7 @@ import { Switch } from "~/components/ui/switch";
 import { Input } from "~/components/ui/input";
 import { Form, useSubmit, useNavigation } from "react-router";
 import { useState, useRef, useEffect } from "react";
+import HiddenInputs from "~/components/HiddenSearchInput";
 
 /*===============================================
   =                =
@@ -86,6 +87,11 @@ export default function SearchControls({
       id="search-form"
       onChange={handleImmediateChange}
     >
+      {/* keep search field + other switches as hidden fields */}
+      <HiddenInputs
+        currentFilters={currentFilters}
+        exclude={["q", "employmentType", "anonymous", "newOnly", "bookmarked"]}
+      />
       <div>
         <RadioGroup
           defaultValue={currentFilters.get("employmentType") || "interns"}

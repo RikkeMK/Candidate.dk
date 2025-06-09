@@ -1,5 +1,7 @@
-// ~/components/CandidateCard.tsx
-import { Link } from "react-router";
+
+import { useFetcher } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useEffect } from "react";
 import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import BadgeContainer from "~/components/BadgeContainer";
@@ -44,6 +46,7 @@ export default function CandidateCard({
   isAnonymous,
   role,
 }: CandidateCardProps) {
+
   // 🎯 CALCULATE PROFILE COMPLETENESS - Manual calculation to avoid type issues
   const calculateCompleteness = () => {
     const sections = [
@@ -68,6 +71,41 @@ export default function CandidateCard({
   };
 
   const completionPercentage = calculateCompleteness();
+  const viewLogFetcher = useFetcher();
+  const navigate = useNavigate();
+  const candidateId = objectIdToString(candidate._id);
+
+  // view logging click handler for recruiters clicking on candidate cards
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Prevent default link behavior
+    e.preventDefault();
+
+    // Only create a view log for recruiters
+    if (role === "recruiter") {
+      const formData = new FormData();
+      formData.append("candidateId", candidateId);
+      formData.append("navigateTo", `/candidates/${candidateId}`);
+
+      // Log the view asynchronously
+      viewLogFetcher.submit(formData, {
+        method: "post",
+        action: "/view-snapshot",
+      });
+    } else {
+      // If not a recruiter, navigate immediately
+      navigate(`/candidates/${candidateId}`);
+    }
+  };
+
+  // handle navigation only after form submission
+  useEffect(() => {
+    // Check if we're waiting for navigation after a successful submission
+    if (viewLogFetcher.state === "idle" && viewLogFetcher.data?.success) {
+      // Navigate after the fetcher is done
+      navigate(`/candidates/${candidateId}`);
+    }
+  }, [viewLogFetcher.state, viewLogFetcher.data, navigate, candidateId]);
+
 
   // --- Transform raw data for display ---
   const candidateName = isAnonymous ? "Anonymous" : candidate.userId?.firstName;
@@ -101,15 +139,20 @@ export default function CandidateCard({
     ? "/placeholder-profilepic.jpg"
     : profileImageUrl || "/placeholder-profilepic.jpg";
 
+
   const category = positionTitle;
   const candidateId = candidate.id || objectIdToString(candidate._id);
+
 
   return (
     <Card className={`h-[320px] overflow-hidden py-0 ${className}`}>
       {/* 💻 DESKTOP LAYOUT */}
       <div className="hidden h-full sm:flex">
         <div className="relative w-[180px] flex-shrink-0">
-          <Link to={`/candidates/${candidateId}`} className="block h-full">
+          <div
+            onClick={handleCardClick}
+            className="block h-full cursor-pointer"
+          >
             <img
               src={imageSrc}
               alt={`Profile of ${candidateName}`}
@@ -118,11 +161,11 @@ export default function CandidateCard({
             <div className="absolute right-0 bottom-0 left-0 bg-[#252887] px-2 py-1 text-center text-xs text-white">
               {category}
             </div>
-          </Link>
+          </div>
         </div>
 
         <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
-          <div className="absolute top-4 right-4 z-20">
+          <div className="absolute top-4 right-4">
             {role === "recruiter" && (
               <BookmarkButton
                 candidateId={candidateId}
@@ -151,6 +194,7 @@ export default function CandidateCard({
                     hasVideo={Boolean(candidate.video)}
                   />
                 )}
+
               </div>
               <div className="text-sm text-gray-600">
                 {employmentTypes.length > 0 && (

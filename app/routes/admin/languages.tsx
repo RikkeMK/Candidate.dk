@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import type { Route } from "./+types/skills";
-import AdminItemList from "~/components/admin/AdminItemList";
-import AdminItemListAddButton from "~/components/admin/AdminItemListAddForm";
+import AdminItemList from "~/components/admin/ItemList";
+import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import { toast } from "sonner";
 import Language from "~/db/models/Language";
-import mongoose from "mongoose";
 import { requireAdmin } from "~/services/auth.server";
+import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -30,17 +30,12 @@ export default function AdminLanguagesDashboard({
     if (actionData?.success) {
       toast.success(actionData.success);
     }
-    if (actionData?.error) {
-      toast.error(actionData.error, {
-        duration: Infinity,
-      });
-    }
   }, [actionData]);
 
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 flex flex-row place-content-between items-center">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">Languages</h1>
+        <Heading1>Languages</Heading1>
 
         <AdminItemListAddButton
           label="language"
@@ -52,7 +47,7 @@ export default function AdminLanguagesDashboard({
       <AdminItemList
         list={languages}
         location="language"
-        title="Language Name"
+        title="Language title"
       ></AdminItemList>
     </div>
   );
@@ -60,26 +55,30 @@ export default function AdminLanguagesDashboard({
 
 export async function action({ request }: Route.ActionArgs) {
   await requireAdmin(request);
-
   const label = "language";
   try {
+    // pull out submitted item as a string to allow for length checking without type errors
     const formData = await request.formData();
     const newItem = formData.get(`new${label}`) as string;
 
-    const response = await Language.create({ title: newItem });
-    if (response) {
-      return { success: `${label} submitted` };
-    }
-  } catch (error) {
-    if (error instanceof mongoose.Error.ValidationError) {
-      const errorMessages = Object.values(error.errors).map(
-        (err) => err.message,
-      );
-      return { error: errorMessages.join(", ") };
-    } else if (error instanceof Error) {
-      return { error: error.message };
+    if (!newItem || newItem.trim() === "") {
+      return { error: `Please add a ${label} title` };
     }
 
-    return { error: "An unknown error occurred" };
+    // temporary: can be done on the database model instead
+    if (newItem && newItem.length > 50) {
+      return { error: `${label} title too long` };
+    }
+
+    // Submit to database and let the model handle duplicate validation
+    const response = await Language.create({ title: newItem });
+    if (response) {
+      return { success: `New ${label} added successfully!` };
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      return { error: error.message };
+    }
+    return { error: "An unexpected error occurred" };
   }
 }

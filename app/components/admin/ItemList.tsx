@@ -6,11 +6,12 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
-import DeleteItemForm from "~/components/DeleteItemForm";
-import EditItemForm from "~/components/admin/EditItemForm";
+import DeleteItemForm from "~/components/admin/DeleteItemForm";
+import EditItemForm from "~/components/admin/ItemListEditForm";
 import { objectIdToString } from "~/lib/objectId";
 import { useState } from "react";
 import { CustomPagination } from "~/components/Pagination";
+import Paragraph from "../typography/Paragraph";
 
 export default function AdminItemList({
   list,
@@ -21,35 +22,44 @@ export default function AdminItemList({
   location: string;
   title: string;
 }) {
-  // Add pagination state
+  // Simple pagination state
   const [currentPage, setCurrentPage] = useState(0);
   const pageSize = 10; // Items per page
 
-  // Calculate pagination variables
-  const pageCount = Math.ceil(list.length / pageSize);
-  const paginatedItems = list.slice(
+  // Sort the list alphabetically (A-Z)
+  const sortedList = [...list].sort((a, b) => {
+    const nameA = (a.title || a.question || "").toLowerCase();
+    const nameB = (b.title || b.question || "").toLowerCase();
+    return nameA.localeCompare(nameB);
+  });
+
+  // Get current page items
+  const paginatedItems = sortedList.slice(
     currentPage * pageSize,
     (currentPage + 1) * pageSize,
   );
+
+  const pageCount = Math.ceil(sortedList.length / pageSize);
 
   return (
     <>
       <Table>
         <TableHeader>
-          <TableRow>
-            <TableHead>{title}</TableHead>
+          <TableRow className="flex w-full">
+            <TableHead className="flex-1 py-3 pl-4">{title}</TableHead>
+            <TableHead className="w-24 py-3 text-center">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {paginatedItems.map((item) => (
-            <TableRow
-              // needed for correct ID handling
-              key={objectIdToString(item._id)}
-            >
-              <TableCell className="flex flex-row place-content-between">
-                {/* item.question can be used as fallback if title is not available */}
-                <p>{item.title || item.question}</p>
-                <div className="flex flex-row gap-2">
+            <TableRow key={objectIdToString(item._id)} className="flex w-full">
+              <TableCell className="flex-1 py-3">
+                <Paragraph className="m-0">
+                  {item.title || item.question}
+                </Paragraph>
+              </TableCell>
+              <TableCell className="w-24 py-3 text-right">
+                <div className="flex justify-end gap-2">
                   <EditItemForm
                     itemId={objectIdToString(item._id)}
                     location={location}

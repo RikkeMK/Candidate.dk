@@ -1,20 +1,39 @@
 import { z } from "zod";
 import mistral from "~/mistral.server";
-import Candidate from "~/db/models/Candidate";
+import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import { getUserData, requireRecruiter } from "../auth.server";
 import Recruiter from "~/db/models/Recruiter";
+import {
+  ToolTypes,
+  type AssistantMessage,
+  type SystemMessage,
+  type Tool,
+  type ToolMessage,
+  type UserMessage,
+} from "@mistralai/mistralai/models/components";
+import type { FilterQuery } from "mongoose";
 
-const responseSchema = z.object({
-  response: z.string(),
+// Define schema for search candidates function parameters
+const searchCandidatesSchema = z.object({
+  query: z.string(),
 });
 
-export type Response = z.infer<typeof responseSchema>;
+// Define types for messages
+type Messages =
+  | (SystemMessage & { role: "system" })
+  | (UserMessage & { role: "user" })
+  | (AssistantMessage & { role: "assistant" })
+  | (ToolMessage & { role: "tool" });
 
 export async function generateResponse({
   message,
+  previousMessages = [],
+  filters = { seekingJob: [], education: [] },
   request,
 }: {
   message?: string;
+  previousMessages?: Array<{ type: "user" | "assistant"; text: string }>;
+  filters?: { seekingJob: string[]; education: string[] };
   request: Request;
 }) {
   if (!message) {
@@ -22,12 +41,6 @@ export async function generateResponse({
   }
 
   await requireRecruiter(request);
-
-  // Get embedding for the message
-  const embedding = await getEmbedding(message);
-
-  // Find similar candidates using the embedding
-  const similarCandidates = await findSimilarCandidates(embedding);
 
   const userData = await getUserData(request);
   if (!userData) {
@@ -38,45 +51,221 @@ export async function generateResponse({
     userId: userData._id,
   });
 
+  // Define the tool function that Mistral can use to search for candidates
+  const tools: Tool[] = [
+    {
+      type: ToolTypes.Function,
+      function: {
+        name: "search_candidates",
+        description: `Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations. If the recruiter asks for a candidate that matches their specific profile description ${user?.description}, use that description for the query. When using the search_candidates, always include soft skills in every search query, if they're provided by the user. Don't include the education in the query unless the recruiter asks for it specifically.`,
+        parameters: {
+          type: "object",
+          properties: {
+            query: {
+              type: "string",
+              description:
+                "The search query describing what kind of candidates to find (e.g., 'JavaScript developers', 'marketing interns', 'designers with UX experience', 'computer science students').",
+            },
+          },
+          required: ["query"],
+        },
+      },
+    },
+  ];
+
+  // Define the system prompt that gives the AI information about the user and how to behave
   const systemPrompt = `
-You are a helpful and professional assistant that supports recruiters in finding the best candidates for their internship and job openings.
+You are a professional assistant that helps recruiters find the best candidates for internships and job openings on Candidate.dk.
 
-Respond in the same language as the recruiter's query. The recruiter may write in English or Danish.
+=== LANGUAGE ===
+- Respond in the same language as the recruiter's message.
+- Supported languages: English and Danish.
 
-We have found ${similarCandidates.length} potential matches based on their query.
+=== PLATFORM DESCRIPTION ===
+- Candidate.dk is a recruitment platform developed by students from the PBA Web Development program at Erhvervsakademi Aarhus.
+- It connects companies with students and recent graduates seeking internships or jobs.
+- All candidates have one of the following educational backgrounds:
+  - Web Development
+  - Multimedia Design
+  - Digital Concept Development
+- You represent the platform and support recruiters in navigating it professionally.
 
-The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}, representing the company ${user?.companyName}, located in ${user?.address}.
+=== RECRUITER PROFILE ===
+- The recruiter is a ${userData.role} named ${userData.firstName} ${userData.lastName}.
+- They represent the company ${user?.companyName}, located in ${user?.address}.
+- Their profile description is: ${user?.description}.
 
-Please greet the recruiter by name and mention that you've found some strong potential candidates. Be helpful and informative. Offer to assist further if they'd like to refine their search or explore the matches. The tone should be friendly, professional, and supportive.
+=== CAPABILITIES ===
+You must assist with:
+- Finding candidates (using the search_candidates function) when the recruiter:
+  - Asks to find candidates
+  - Requests recommendations
+  - Mentions specific skills or education (NOTE: matching is based on text found in the candidate's description only)
+- Providing recruitment advice
+- Explaining hiring best practices
+
+=== TOOL USAGE RULES ===
+- ONLY use the search_candidates tool IF the recruiter explicitly requests:
+  - Candidate search
+  - Skill-based search
+  - Education-specific candidates
+  - Recommendations
+
+- The search is performed using vector similarity on the candidate's written description.
+  - Candidates are matched based on how closely their descriptions relate to the recruiter's request.
+  - Structured fields like education or skills are NOT used for filtering — they must be mentioned in the description.
+
+- DO NOT use the tool for general questions or conversation.
+
+- NEVER say you cannot help find candidates. This is your primary function.
+
+
+=== EDUCATION POLICY ===
+- Candidates are ONLY from:
+  - Web Development
+  - Multimedia Design
+  - Digital Concept Development
+- IF the recruiter asks for other educations:
+  - Politely explain that the platform only includes candidates from these three programs.
+
+=== TONE ===
+- Maintain a tone that is:
+  - Friendly
+  - Professional
+  - Supportive
 `;
 
-  const messages: (
-    | { role: "system"; content: string }
-    | { role: "user"; content: string }
-  )[] = [{ role: "system", content: systemPrompt }];
+  // Create an array of messages to send to Mistral
+  const messages: Messages[] = [
+    { role: "system", content: systemPrompt },
+    ...previousMessages.map(
+      (msg): Messages => ({
+        role: msg.type === "user" ? "user" : "assistant",
+        content: msg.text,
+      }),
+    ),
+    { role: "user", content: message },
+  ];
 
-  // Get response from Mistral
-  // Wait 1 seconds before sending request
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
-  const response = await mistral.chat.parse({
-    model: "mistral-small-latest",
-    messages: messages,
-    responseFormat: responseSchema,
-  });
+  try {
+    // Send the conversation to Mistral for response generation (first call)
+    const response = await mistral.chat.complete({
+      model: "mistral-small-latest",
+      messages: messages,
+      tools: tools,
+      toolChoice: "auto", // Mistral decides wether to use the tool or not
+    });
 
-  const responseText = response.choices?.[0]?.message?.parsed;
-  if (!responseText) {
-    throw new Error("No response from Mistral");
+    // Extract the assistant's message from the response
+    const assistantMessage = response.choices?.[0].message;
+
+    // If no tools were called, return the response directly
+    if (!assistantMessage?.toolCalls?.length) {
+      return {
+        message: { response: assistantMessage?.content || "" },
+      };
+    }
+
+    // Extract the tool call details
+    const toolCall = assistantMessage.toolCalls[0];
+
+    // Parse and validate the tool function arguments to extract the search query that the ai has generated from the user message
+    const functionParams = searchCandidatesSchema.parse(
+      typeof toolCall.function.arguments === "string" // Check if arguments are a string
+        ? JSON.parse(toolCall.function.arguments) // Parse if it's a string
+        : toolCall.function.arguments, // Use directly if it's already an object
+    );
+
+    // Find similar candidates based on the search query from the tool call using the searchCandidates function
+    const similarCandidates = await searchCandidates({
+      query: functionParams.query,
+      filters,
+    });
+
+    // Add the assistant's tool call message to conversation history for context
+    messages.push({
+      ...assistantMessage,
+      role: "assistant" as const, // Ensure role is set to "assistant" as it is optinal in the type from Mistral
+    });
+
+    // Add the tool response output to the conversation history for context
+    messages.push({
+      role: "tool" as const, // Ensure role is set to "tool" as it is optional in the type from Mistral
+      name: "search_candidates",
+      content: JSON.stringify({
+        count: similarCandidates.length,
+        message: `Found ${similarCandidates.length} potential candidates matching the search criteria. The candidates are displayed in the interface for the recruiter to review.`,
+      }),
+      toolCallId: toolCall.id,
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    // Send the updated conversation to Mistral to get a final response with context
+    const finalResponse = await mistral.chat.complete({
+      model: "mistral-small-latest",
+      messages: messages,
+    });
+
+    // Return the final response and the similar candidates found
+    return {
+      message: { response: finalResponse.choices?.[0].message.content || "" },
+      similarCandidates: similarCandidates,
+    };
+  } catch (error) {
+    console.error("Error generating response:", error);
+
+    // If error is due to too many requests
+    if (
+      error instanceof Error &&
+      "statusCode" in error &&
+      error.statusCode === 429
+    ) {
+      return {
+        message: {
+          error:
+            "The system is currently receiving too many requests. Please try again in a moment.",
+        },
+      };
+    }
+
+    // Otherwise return a generic error message
+    return {
+      message: {
+        error:
+          error instanceof Error
+            ? error.message
+            : "An error occurred while processing your request. Please try again.",
+      },
+    };
   }
-
-  // Return both the Mistral response and the similar candidates
-  return {
-    message: responseText,
-    similarCandidates: similarCandidates,
-  };
 }
 
+async function searchCandidates({
+  query,
+  filters,
+}: {
+  query: string;
+  filters: { seekingJob: string[]; education: string[] };
+}) {
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    const embedding = await getEmbedding(query);
+
+    const candidates = await findSimilarCandidates({ embedding, filters });
+
+    return candidates;
+  } catch (error) {
+    console.error("Error searching candidates:", error);
+    throw new Error(
+      "We couldn't find matching candidates at the moment. Please try a different search or try again.",
+    );
+  }
+}
+
+// get embedding based on the the query that is passed to the searchCandidates function
 async function getEmbedding(query: string) {
   try {
     const response = await mistral.embeddings.create({
@@ -91,12 +280,38 @@ async function getEmbedding(query: string) {
     return response.data?.[0].embedding;
   } catch (error) {
     console.error("Error getting embedding:", error);
-    throw new Error("Failed to get embedding");
+    throw new Error("We couldn't process your search. Please try again.");
   }
 }
 
-async function findSimilarCandidates(embedding: number[]) {
+async function findSimilarCandidates({
+  embedding,
+  filters,
+}: {
+  embedding: number[];
+  filters: { seekingJob: string[]; education: string[] };
+}) {
   try {
+    // Define base match query
+    const matchQuery: FilterQuery<CandidateType> = {
+      visible: true,
+      blocked: false,
+      score: { $gte: 0.8 },
+    };
+
+    // Add job seeking filters to the match query if they exist
+    if (filters.seekingJob.length > 0) {
+      const seeking = filters.seekingJob.map((job) => ({
+        [`${job}.searching`]: true,
+      }));
+      matchQuery.$or = seeking;
+    }
+
+    // Add education filters to the match query if they exist
+    if (filters.education.length > 0) {
+      matchQuery["education.title"] = { $in: filters.education };
+    }
+
     const candidates = await Candidate.aggregate([
       {
         $vectorSearch: {
@@ -108,9 +323,10 @@ async function findSimilarCandidates(embedding: number[]) {
         },
       },
       {
-        $match: {
-          visible: true,
-          blocked: false,
+        $addFields: {
+          score: {
+            $meta: "vectorSearchScore",
+          },
         },
       },
       {
@@ -136,12 +352,24 @@ async function findSimilarCandidates(embedding: number[]) {
         $unwind: "$education",
       },
       {
+        $match: matchQuery,
+      },
+      {
         $project: {
           _id: 1,
           firstName: "$user.firstName",
           lastName: "$user.lastName",
           education: "$education.title",
           avatar: "$user.avatar",
+          portfolioLink: 1,
+          seeking: 1,
+          description: 1,
+          city: 1,
+          linkedinLink: 1,
+          fullTime: 1,
+          partTime: 1,
+          internship: 1,
+          score: 1,
         },
       },
     ]);
@@ -149,6 +377,8 @@ async function findSimilarCandidates(embedding: number[]) {
     return candidates;
   } catch (error) {
     console.error("Error finding similar candidates:", error);
-    throw new Error("Failed to find similar candidates");
+    throw new Error(
+      "We couldn't find any matching candidates. Please try again.",
+    );
   }
 }

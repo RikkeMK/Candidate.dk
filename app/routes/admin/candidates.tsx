@@ -27,11 +27,13 @@ import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
 import { Switch } from "~/components/ui/switch";
 import { CustomPagination } from "~/components/Pagination";
+import Paragraph from "~/components/typography/Paragraph";
+import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: MetaArgs) {
   return [
     { title: "Dashboard | Candidates" },
-    { name: "description", content: "Candidates Dashboard Page" },
+    { name: "description", content: "Candidates dashboard page" },
   ];
 }
 
@@ -275,20 +277,20 @@ export default function AdminCandidatesDashboard({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 space-y-4">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">Candidates</h1>
+        <Heading1>Candidates</Heading1>
         <div className="flex justify-between">
           <div className="flex gap-2">
             <Button onClick={gatherCheckedBoxes}>
               {checkboxesCopied
-                ? "Checkbox emails Copied!"
-                : "Gather Checked Emails"}
+                ? "Checkbox emails copied!"
+                : "Gather checked emails"}
             </Button>
             <Button onClick={gatherAllEmails}>
-              {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+              {emailsCopied ? "Emails copied!" : "Gather all emails"}
             </Button>
           </div>
           <Button variant="outline" onClick={resetFilters}>
-            Reset Filters
+            Reset filters
           </Button>
         </div>
         <div className="">
@@ -315,7 +317,7 @@ export default function AdminCandidatesDashboard({
               </div>
               <div className="my-4 flex justify-between gap-4">
                 <div className="">
-                  <p className="mb-1 text-sm">Education</p>
+                  <Paragraph className="mb-1">Education</Paragraph>
                   <Select
                     onValueChange={handleEducation}
                     value={educationFilter}
@@ -326,7 +328,7 @@ export default function AdminCandidatesDashboard({
                     <SelectContent>
                       <SelectItem value="all">All educations</SelectItem>
                       <SelectItem value="Multimedia Design">
-                        Multimediedesigner
+                        Multimedia Design
                       </SelectItem>
                       <SelectItem value="Digital Concept Development">
                         Digital Concept Development
@@ -338,7 +340,7 @@ export default function AdminCandidatesDashboard({
                   </Select>
                 </div>
                 <div className="">
-                  <p className="mb-1 text-sm">Visible status</p>
+                  <Paragraph className="mb-1">Visible status</Paragraph>
                   <Select
                     onValueChange={handleVisibility}
                     value={visibleFilter}
@@ -354,7 +356,7 @@ export default function AdminCandidatesDashboard({
                   </Select>
                 </div>
                 <div className="">
-                  <p className="mb-1 text-sm">Blocked status</p>
+                  <Paragraph className="mb-1">Blocked status</Paragraph>
                   <Select onValueChange={handleBlocked} value={blockedFilter}>
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="All Candidates" />
@@ -381,7 +383,7 @@ export default function AdminCandidatesDashboard({
               <TableHead>Email</TableHead>
               <TableHead>Visible</TableHead>
               <TableHead>Blocked</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead className="text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -440,7 +442,7 @@ export default function AdminCandidatesDashboard({
                     }}
                   />
                 </TableCell>
-                <TableCell>
+                <TableCell className="text-center">
                   <DeleteUserForm
                     userId={objectIdToString(candidate.userId?._id)}
                     prev={`${candidate.userId?.firstName} ${candidate.userId?.lastName}`}

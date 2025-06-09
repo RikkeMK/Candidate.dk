@@ -16,7 +16,12 @@ interface Heading2Props {
  */
 export default function Heading2({ children, className }: Heading2Props) {
   return (
-    <h2 className={cn("text-md tracking-tight md:text-lg", className)}>
+    <h2
+      className={cn(
+        "mb-2 text-lg font-semibold tracking-tight md:text-xl",
+        className,
+      )}
+    >
       {children}
     </h2>
   );

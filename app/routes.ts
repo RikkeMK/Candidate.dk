@@ -7,6 +7,7 @@ import {
 
 export default [
   layout("layouts/appLayout.tsx", [
+    route("graphs", "routes/graphsTest.tsx"),
     index("routes/home.tsx"),
     route("/candidates/:id", "routes/candidate/candidate.tsx"),
     route("/recruiter/:id", "routes/recruiter/recruiter-profile.tsx", [
@@ -27,6 +28,10 @@ export default [
     ]),
     route("companies", "routes/companies/index.tsx"),
     route("about", "routes/about.tsx"),
+    route("recruiter-chat", "routes/recruiter/chat.tsx"),
+    route("/log-search-terms", "routes/admin/log-search-terms.ts"),
+    route("/profile-snapshot", "routes/endpoints/admin/profile-snapshot.tsx"),
+    route("/view-snapshot", "routes/endpoints/admin/view-snapshot.tsx"),
   ]),
   layout("layouts/authLayout.tsx", [
     route("/auth/google/callback", "routes/auth/google-callback.ts"),
@@ -82,6 +87,10 @@ export default [
     route("/admin/educations", "routes/admin/educations.tsx"),
     route("/admin/posts", "routes/admin/posts.tsx"),
   ]),
+  route(
+    "/candidate/my-profile.stream",
+    "routes/candidate/my-profile.stream.tsx",
+  ),
   route("/my-profile/", "routes/candidate/my-profile.tsx", [
     route("general", "routes/candidate/edit/general-info.tsx"),
     route("edit-skills", "routes/candidate/edit/edit-skills.tsx"),

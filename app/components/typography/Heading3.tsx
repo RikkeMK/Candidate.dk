@@ -16,7 +16,12 @@ interface Heading3Props {
  */
 export default function Heading3({ children, className }: Heading3Props) {
   return (
-    <h3 className={cn("text-md md:text-md tracking-tight", className)}>
+    <h3
+      className={cn(
+        "text-base font-medium tracking-tight md:text-lg",
+        className,
+      )}
+    >
       {children}
     </h3>
   );

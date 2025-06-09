@@ -26,6 +26,8 @@ import {
   SelectValue,
 } from "~/components/ui/select.js";
 import { CustomPagination } from "~/components/Pagination";
+import Heading1 from "~/components/typography/Heading1.js";
+import Paragraph from "~/components/typography/Paragraph.js";
 
 export function meta({}: MetaArgs) {
   return [
@@ -242,20 +244,20 @@ export default function AdminRecruitersDashboard({
   return (
     <div className="h-full w-full p-6">
       <div className="mb-4 space-y-4">
-        <h1 className="mb-4 text-2xl font-bold text-gray-800">Recruiters</h1>
+        <Heading1>Recruiters</Heading1>
         <div className="flex justify-between">
           <div className="flex gap-2">
             <Button onClick={gatherCheckedBoxes}>
               {checkboxesCopied
-                ? "Checkbox emails Copied!"
-                : "Gather Checked Emails"}
+                ? "Checkbox emails copied!"
+                : "Gather checked emails"}
             </Button>
             <Button onClick={gatherAllEmails}>
-              {emailsCopied ? "Emails Copied!" : "Gather All Emails"}
+              {emailsCopied ? "Emails copied!" : "Gather all emails"}
             </Button>
           </div>
           <Button variant="outline" onClick={resetFilters}>
-            Reset Filters
+            Reset filters
           </Button>
         </div>
         <div className="">
@@ -282,7 +284,7 @@ export default function AdminRecruitersDashboard({
               </div>
               <div className="my-4 flex justify-between gap-4">
                 <div className="">
-                  <p className="mb-1 text-sm">Visible status</p>
+                  <Paragraph className="mb-1">Visible status</Paragraph>
                   <Select
                     onValueChange={handleVisibility}
                     value={visibleFilter}
@@ -300,7 +302,7 @@ export default function AdminRecruitersDashboard({
               </div>
               <div className="my-4 flex justify-between gap-4">
                 <div className="">
-                  <p className="mb-1 text-sm">Blocked status</p>
+                  <Paragraph className="mb-1">Blocked status</Paragraph>
                   <Select onValueChange={handleBlocked} value={blockedFilter}>
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="All" />

@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useLocation, useNavigation } from "react-router";
 import {
   Users,
   UserCheck,
@@ -24,10 +24,27 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function Admin() {
+  const navigation = useNavigation();
+  const location = useLocation();
+
+  // The current page URL path
+  const currentPathBase = location.pathname;
+
+  // The URL path we're navigating to
+  const pendingPathBase = navigation.location?.pathname;
+
+  // Only show loading spinners when actually changing pages,
+  // not when just updating filters or search parameters on the same page
+  // This prevents the sidebar from flickering
+  const isChangingRoute =
+    navigation.state === "loading" &&
+    pendingPathBase &&
+    pendingPathBase !== currentPathBase;
+
   const navItems = [
     {
       icon: <LayoutDashboard size={20} />,
-      to: "/admin/",
+      to: "/admin",
       label: "Admin dashboard",
     },
 
@@ -54,7 +71,7 @@ export default function Admin() {
   return (
     <div className="screen-height mx-auto flex max-w-7xl flex-col items-center justify-between p-4">
       <div className="mx-auto flex h-full w-full flex-col items-center justify-between gap-10 rounded-lg border-2 border-gray-200 p-4 sm:flex-row">
-        <ul className="flex flex-row flex-wrap gap-0 sm:h-full sm:flex-col sm:flex-nowrap sm:gap-2 lg:gap-4">
+        <ul className="flex flex-row flex-wrap gap-0 pt-6 sm:h-full sm:flex-col sm:flex-nowrap sm:gap-2 lg:gap-4">
           {navItems.map((item) => (
             <li key={item.to}>
               <NavLink
@@ -70,7 +87,8 @@ export default function Admin() {
               >
                 {({ isPending }) => (
                   <div className="flex items-center gap-2">
-                    {isPending ? (
+                    {/* Only show spinner if we're navigating to a new page, not just changing filters */}
+                    {isPending && isChangingRoute ? (
                       <LoaderCircle className="animate-spin" />
                     ) : (
                       item.icon
