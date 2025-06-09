@@ -1,9 +1,8 @@
 // ~/components/FilterSidebar.tsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useId } from "react";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Form, useSubmit, useNavigate } from "react-router";
-import { CompletenessSlider } from "~/components/ProfileCompleteness";
-import BadgeFilter from "~/components/BadgeFilter";
+import { CompactCompletenessSlider } from "~/components/ProfileCompleteness";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
@@ -40,6 +39,18 @@ export default function FilterSidebar({
     selectedCompleteness,
   ]);
 
+  // Badge tooltips state
+  const [completedTooltipVisible, setCompletedTooltipVisible] = useState(false);
+  const [videoTooltipVisible, setVideoTooltipVisible] = useState(false);
+  const [newUsersTooltipVisible, setNewUsersTooltipVisible] = useState(false);
+
+  const completedBadgeRef = useRef<HTMLDivElement>(null);
+  const videoBadgeRef = useRef<HTMLDivElement>(null);
+  const newUsersBadgeRef = useRef<HTMLDivElement>(null);
+  const completedTooltipId = useId();
+  const videoTooltipId = useId();
+  const newUsersTooltipId = useId();
+
   // Sync slider with URL params when they change externally
   useEffect(() => {
     const urlCompleteness = parseInt(
@@ -69,7 +80,51 @@ export default function FilterSidebar({
       newParams.delete("minCompleteness");
     }
 
-    navigate(`?${newParams.toString()}`, { replace: true });
+    navigate(`?${newParams.toString()}`, {
+      replace: true,
+      preventScrollReset: true,
+    });
+  };
+
+  // Badge filter state
+  const isCompletedFilterActive =
+    currentFilters.get("minCompleteness") === "100";
+  const isVideoFilterActive = currentFilters.has("hasVideo");
+  const isNewUsersFilterActive = currentFilters.has("newOnly");
+
+  // Tooltip handlers following NewUserBadge pattern
+  const showCompletedTooltip = () => setCompletedTooltipVisible(true);
+  const hideCompletedTooltip = () => setCompletedTooltipVisible(false);
+  const showVideoTooltip = () => setVideoTooltipVisible(true);
+  const hideVideoTooltip = () => setVideoTooltipVisible(false);
+  const showNewUsersTooltip = () => setNewUsersTooltipVisible(true);
+  const hideNewUsersTooltip = () => setNewUsersTooltipVisible(false);
+
+  const handleCompletedKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      setCompletedTooltipVisible(true);
+    } else if (e.key === "Escape") {
+      setCompletedTooltipVisible(false);
+    }
+  };
+
+  const handleVideoKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      setVideoTooltipVisible(true);
+    } else if (e.key === "Escape") {
+      setVideoTooltipVisible(false);
+    }
+  };
+
+  const handleNewUsersKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      setNewUsersTooltipVisible(true);
+    } else if (e.key === "Escape") {
+      setNewUsersTooltipVisible(false);
+    }
   };
 
   return (
@@ -78,7 +133,7 @@ export default function FilterSidebar({
       {role === "recruiter" && (
         <div className="rounded-lg bg-gray-50 p-4 shadow-sm">
           <h3 className="mb-3 text-base font-medium">Profile Completeness</h3>
-          <CompletenessSlider
+          <CompactCompletenessSlider
             value={completenessValue}
             onValueChange={handleCompletenessChange}
             onValueCommit={handleCompletenessCommit}
@@ -86,7 +141,7 @@ export default function FilterSidebar({
         </div>
       )}
 
-      {/* Rest of the filters in a form */}
+      {/* All filters in one form */}
       <Form
         method="get"
         className="w-full space-y-4"
@@ -94,22 +149,12 @@ export default function FilterSidebar({
         onChange={handleFormChange}
       >
         {/* Hidden input to maintain completeness value in form */}
-        {completenessValue[0] > 0 && (
+        {completenessValue[0] > 0 && completenessValue[0] !== 100 && (
           <input
             type="hidden"
             name="minCompleteness"
             value={completenessValue[0]}
           />
-        )}
-
-        {/* Hidden input to maintain video filter */}
-        {currentFilters.has("hasVideo") && (
-          <input type="hidden" name="hasVideo" value="true" />
-        )}
-
-        {/* Hidden input to maintain new users filter */}
-        {currentFilters.has("newOnly") && (
-          <input type="hidden" name="newOnly" value="true" />
         )}
 
         {/* Education Section */}
@@ -215,10 +260,164 @@ export default function FilterSidebar({
             </button>
           )}
         </div>
-      </Form>
 
-      {/* 🏆 BADGE FILTER - For recruiters */}
-      {role === "recruiter" && <BadgeFilter currentFilters={currentFilters} />}
+        {/* 🏆 BADGE FILTER - For recruiters */}
+        {role === "recruiter" && (
+          <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
+            <h3 className="mb-4 text-lg font-medium">Achievement Badges</h3>
+            <div className="space-y-3">
+              {/* Completed Profile Badge Filter */}
+              <label className="flex items-center gap-3">
+                <Checkbox
+                  name="minCompleteness"
+                  value="100"
+                  defaultChecked={isCompletedFilterActive}
+                />
+                <div className="flex items-center gap-2">
+                  <div className="relative inline-flex" ref={completedBadgeRef}>
+                    <div
+                      role="img"
+                      aria-label="Complete profiles badge"
+                      aria-describedby={completedTooltipId}
+                      tabIndex={0}
+                      className="cursor-help rounded-full focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
+                      onMouseEnter={showCompletedTooltip}
+                      onMouseLeave={hideCompletedTooltip}
+                      onFocus={showCompletedTooltip}
+                      onBlur={hideCompletedTooltip}
+                      onClick={showCompletedTooltip}
+                      onKeyDown={handleCompletedKeyDown}
+                    >
+                      <img
+                        src="/badges/completed-profile-badge.svg"
+                        alt="Completed Profile Badge"
+                        className="h-8 w-8"
+                      />
+                    </div>
+                    {completedTooltipVisible && (
+                      <div
+                        id={completedTooltipId}
+                        role="tooltip"
+                        className="absolute bottom-full left-1/2 z-50 mb-2 w-48 -translate-x-1/2 rounded border bg-white p-2 text-xs shadow-lg"
+                      >
+                        <div className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b bg-white"></div>
+                        <p className="font-medium text-gray-800">
+                          Complete Profiles
+                        </p>
+                        <p className="mt-1 text-gray-600">
+                          Show only candidates with 100% completed profiles.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-sm font-medium text-gray-700">
+                    Complete Profiles
+                  </span>
+                </div>
+              </label>
+
+              {/* Video Badge Filter */}
+              <label className="flex items-center gap-3">
+                <Checkbox
+                  name="hasVideo"
+                  value="true"
+                  defaultChecked={isVideoFilterActive}
+                />
+                <div className="flex items-center gap-2">
+                  <div className="relative inline-flex" ref={videoBadgeRef}>
+                    <div
+                      role="img"
+                      aria-label="Video profiles badge"
+                      aria-describedby={videoTooltipId}
+                      tabIndex={0}
+                      className="cursor-help rounded-full focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
+                      onMouseEnter={showVideoTooltip}
+                      onMouseLeave={hideVideoTooltip}
+                      onFocus={showVideoTooltip}
+                      onBlur={hideVideoTooltip}
+                      onClick={showVideoTooltip}
+                      onKeyDown={handleVideoKeyDown}
+                    >
+                      <img
+                        src="/badges/video-badge.svg"
+                        alt="Video Badge"
+                        className="h-8 w-8"
+                      />
+                    </div>
+                    {videoTooltipVisible && (
+                      <div
+                        id={videoTooltipId}
+                        role="tooltip"
+                        className="absolute bottom-full left-1/2 z-50 mb-2 w-48 -translate-x-1/2 rounded border bg-white p-2 text-xs shadow-lg"
+                      >
+                        <div className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b bg-white"></div>
+                        <p className="font-medium text-gray-800">
+                          Video Profiles
+                        </p>
+                        <p className="mt-1 text-gray-600">
+                          Show only candidates who have uploaded introduction
+                          videos.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-sm font-medium text-gray-700">
+                    Video Profiles
+                  </span>
+                </div>
+              </label>
+
+              {/* New Users Badge Filter */}
+              <label className="flex items-center gap-3">
+                <Checkbox
+                  name="newOnly"
+                  value="true"
+                  defaultChecked={isNewUsersFilterActive}
+                />
+                <div className="flex items-center gap-2">
+                  <div className="relative inline-flex" ref={newUsersBadgeRef}>
+                    <div
+                      role="img"
+                      aria-label="New users badge"
+                      aria-describedby={newUsersTooltipId}
+                      tabIndex={0}
+                      className="cursor-help rounded-full focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
+                      onMouseEnter={showNewUsersTooltip}
+                      onMouseLeave={hideNewUsersTooltip}
+                      onFocus={showNewUsersTooltip}
+                      onBlur={hideNewUsersTooltip}
+                      onClick={showNewUsersTooltip}
+                      onKeyDown={handleNewUsersKeyDown}
+                    >
+                      <img
+                        src="/logos/new-user-badge.svg"
+                        alt="New User Badge"
+                        className="h-8 w-8"
+                      />
+                    </div>
+                    {newUsersTooltipVisible && (
+                      <div
+                        id={newUsersTooltipId}
+                        role="tooltip"
+                        className="absolute bottom-full left-1/2 z-50 mb-2 w-48 -translate-x-1/2 rounded border bg-white p-2 text-xs shadow-lg"
+                      >
+                        <div className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-r border-b bg-white"></div>
+                        <p className="font-medium text-gray-800">New Users</p>
+                        <p className="mt-1 text-gray-600">
+                          Show only users who joined within the last 7 days.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-sm font-medium text-gray-700">
+                    New Users
+                  </span>
+                </div>
+              </label>
+            </div>
+          </div>
+        )}
+      </Form>
     </div>
   );
 }
