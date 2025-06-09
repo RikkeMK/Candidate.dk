@@ -1,28 +1,28 @@
 import { useFetcher } from "react-router";
 import { Link, useNavigate } from "react-router";
 import { useEffect } from "react";
-
 import { Card, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import BadgeContainer from "~/components/BadgeContainer";
 import NewUserBadge from "~/components/NewUserBadge";
+import BookmarkButton from "~/components/BookmarkButton";
+import { ProfileCompletenessBadge } from "~/components/CompletenessFilter";
+import { calculateProfileCompleteness } from "~/utils/useProfileCompleteness";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { CandidateType } from "~/db/models/Candidate";
 import { objectIdToString } from "~/lib/objectId";
-import BookmarkButton from "~/components/BookmarkButton";
 
 function formatDate(date: Date): string {
-  // Use ISO format YYYY-MM-DD which is consistent between server and client
   return date.toISOString().split("T")[0];
 }
+
 /*===============================================
 =         Candidate Card Component            =
 ===============================================*/
 
-// Update props to expect the raw type and isBookmarked
 interface CandidateCardProps {
   candidate: Omit<
     CandidateType,
@@ -46,6 +46,8 @@ export default function CandidateCard({
   isAnonymous,
   role,
 }: CandidateCardProps) {
+  const { completionPercentage } = calculateProfileCompleteness(candidate);
+
   const viewLogFetcher = useFetcher();
   const navigate = useNavigate();
   const candidateId = objectIdToString(candidate._id);
@@ -113,12 +115,11 @@ export default function CandidateCard({
     ? "/placeholder-profilepic.jpg"
     : profileImageUrl || "/placeholder-profilepic.jpg";
 
-  const category = positionTitle; // Or derive differently if needed
-  // --- End Transformation ---
+  const category = positionTitle;
 
   return (
-    <Card className={`h-[300px] overflow-hidden py-0 ${className}`}>
-      {/* Desktop Layout - Uses transformed variables */}
+    <Card className={`h-[320px] overflow-hidden py-0 ${className}`}>
+      {/* 💻 DESKTOP LAYOUT */}
       <div className="hidden h-full sm:flex">
         <div className="relative w-[180px] flex-shrink-0">
           <div
@@ -135,6 +136,7 @@ export default function CandidateCard({
             </div>
           </div>
         </div>
+
         <CardContent className="relative flex flex-1 flex-col overflow-hidden p-4">
           <div className="absolute top-4 right-4">
             {role === "recruiter" && (
@@ -155,6 +157,16 @@ export default function CandidateCard({
                 <h3 className="truncate text-lg font-semibold">
                   {candidateName}
                 </h3>
+                {!isAnonymous && role === "recruiter" && (
+                  <NewUserBadge createdAt={candidate.userId?.createdAt} />
+                )}
+                {/* 🎯 PROFILE COMPLETENESS BADGE - Mobile */}
+                {role === "recruiter" && !isAnonymous && (
+                  <ProfileCompletenessBadge
+                    percentage={completionPercentage}
+                    hasPersonalVideo={Boolean(candidate.video)}
+                  />
+                )}
               </div>
               <div className="text-sm text-gray-600">
                 {employmentTypes.length > 0 && (
@@ -186,14 +198,17 @@ export default function CandidateCard({
                 )}
               </div>
             </div>
+
             <div className="mb-3">
               <h4 className="mb-1.5 text-sm font-medium">Skills</h4>
               <BadgeContainer items={skillTitles || []} />
             </div>
+
             <div className="mb-3">
               <h4 className="mb-1.5 text-sm font-medium">Tools & Programs</h4>
               <BadgeContainer items={programTitles || []} />
             </div>
+
             <p className="mt-auto line-clamp-3 overflow-hidden text-sm text-gray-700">
               {descriptionText || "No description provided."}
             </p>
@@ -201,10 +216,9 @@ export default function CandidateCard({
         </CardContent>
       </div>
 
-      {/* Mobile Layout - Uses transformed variables */}
+      {/* 📱 MOBILE LAYOUT */}
       <CardContent className="relative flex h-full flex-col p-4 sm:hidden">
-        {/* Update mobile bookmark button */}
-        <div className="absolute top-4 right-4">
+        <div className="absolute top-4 right-4 z-20">
           {role === "recruiter" && (
             <BookmarkButton
               candidateId={candidateId}
@@ -226,14 +240,20 @@ export default function CandidateCard({
                 className="h-full w-full object-cover"
               />
             </div>
-            <div className="overflow-hidden">
-              <div className="mb-2 flex flex-wrap gap-2">
+            <div className="flex-1 overflow-hidden">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
                 <h3 className="truncate text-lg font-semibold">
                   {candidateName}
                 </h3>
-                {/* Add the NewUserBadge here for mobile view */}
                 {!isAnonymous && role === "recruiter" && (
                   <NewUserBadge createdAt={candidate.userId?.createdAt} />
+                )}
+                {/* 🎯 PROFILE COMPLETENESS BADGE - Desktop */}
+                {role === "recruiter" && !isAnonymous && (
+                  <ProfileCompletenessBadge
+                    percentage={completionPercentage}
+                    hasPersonalVideo={Boolean(candidate.video)}
+                  />
                 )}
                 <Badge
                   variant="default"
@@ -242,6 +262,7 @@ export default function CandidateCard({
                   {category}
                 </Badge>
               </div>
+
               <div className="mb-1 truncate text-sm text-gray-600">
                 {employmentTypes.length > 0 && (
                   <div className="mb-2">
@@ -273,6 +294,7 @@ export default function CandidateCard({
               </div>
             </div>
           </div>
+
           <div className="mb-3">
             <h4 className="mb-1.5 text-sm font-medium">Skills</h4>
             {skillTitles && skillTitles.length > 0 ? (
@@ -292,6 +314,7 @@ export default function CandidateCard({
               </p>
             )}
           </div>
+
           <p className="mt-auto line-clamp-2 overflow-hidden text-sm text-gray-700">
             {descriptionText || "No description provided."}
           </p>

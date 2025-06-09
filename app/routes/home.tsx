@@ -1,11 +1,13 @@
 import type { Route } from "./+types/home";
 import Hero from "~/components/Hero";
 import SearchControls from "~/components/SearchControls";
+import { calculateProfileCompleteness } from "~/utils/useProfileCompleteness";
 import CandidateCard from "~/components/CandidateCard";
 import Candidate from "~/db/models/Candidate";
 import Education from "~/db/models/Education";
 import Skill from "~/db/models/Skill";
 import Program from "~/db/models/Program";
+import User from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
 import type { UserType } from "~/db/models/User";
 import type { SkillType } from "~/db/models/Skill";
@@ -21,9 +23,7 @@ import {
 import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
-
-import { useEffect, useRef, useState } from "react";
-import { isUserRecentlyJoined } from "~/utils/userUtils";
+import { useEffect, useId, useRef, useState } from "react";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
 import {
   Dialog,
@@ -34,7 +34,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
-import SearchLog from "~/db/models/SearchLog";
+
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Candidate - Find Your Next Intern" },
@@ -45,6 +45,20 @@ export function meta({}: Route.MetaArgs) {
     },
   ];
 }
+
+// Helper function to get recent user IDs
+const getRecentUserIds = async () => {
+  const recentThreshold = new Date();
+  recentThreshold.setDate(recentThreshold.getDate() - 7);
+
+  const recentUsers = await User.find({
+    createdAt: { $gte: recentThreshold },
+  })
+    .select("_id")
+    .lean();
+
+  return recentUsers.map((user) => user._id);
+};
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   // Parse URL search parameters
@@ -58,6 +72,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const employmentType = url.searchParams.get("employmentType");
   const signedIn = url.searchParams.get("signedIn") === "true";
   const isAnonymous = url.searchParams.has("anonymous");
+  const minCompleteness = url.searchParams.get("minCompleteness");
+  const hasVideoFilter = url.searchParams.has("hasVideo");
 
   // Get current user to check bookmarked status
   const currentUser = await getUserData(request);
@@ -70,6 +86,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         id.toString(),
       );
     }
+  }
+
+  // Get recent user IDs once if needed
+  let recentUserIds: any[] = [];
+  if (showNewOnly) {
+    recentUserIds = await getRecentUserIds();
   }
 
   // Build query for MongoDB
@@ -104,11 +126,33 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     query.educationId = { $in: educationsParams };
   }
 
+  // Filter for candidates with videos
+  if (hasVideoFilter) {
+    query.video = { $exists: true, $ne: null };
+  }
+
+  // Handle newOnly filter at database level (for non-search queries)
+  if (showNewOnly && !q && recentUserIds.length > 0) {
+    query.userId = { $in: recentUserIds };
+  }
+
   // --- Search Query Handling ---
   const getMatchingIdsBySearch = async (searchTerm: string | null) => {
     if (!searchTerm) return null;
     try {
-      const allCandidates = await Candidate.find({})
+      let searchQuery: any = {};
+
+      // Handle newOnly filter for search queries using existing recentUserIds
+      if (showNewOnly && recentUserIds.length > 0) {
+        searchQuery.userId = { $in: recentUserIds };
+      }
+
+      // Add video filter to search query if needed
+      if (hasVideoFilter) {
+        searchQuery.video = { $exists: true, $ne: null };
+      }
+
+      const allCandidates = await Candidate.find(searchQuery)
         .populate<{ userId: UserType }>("userId")
         .lean();
 
@@ -136,20 +180,51 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       query._id = { $in: matchingIds };
     }
   }
-  // --- End Search Query Handling ---
+  let sortOptions: any = {};
+
+  if (q) {
+    // When searching, prioritize recently active users first
+    sortOptions = {
+      "userId.lastActive": -1, // Most recently active first
+      latestActive: -1, // Then by candidate's latest activity
+      createdAt: -1, // Finally by creation date
+    };
+  } else if (showNewOnly) {
+    // When showing new users, sort by creation date
+    sortOptions = {
+      createdAt: -1, // Newest first
+      "userId.lastActive": -1, // Then by activity
+    };
+  } else {
+    // Default sorting - active users at top
+    sortOptions = {
+      "userId.lastActive": -1, // Most recently active first
+      createdAt: -1, // Then newest first
+    };
+  }
 
   // Fetch candidates for the list
   const candidates = await Candidate.find(query)
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{
       userId: UserType;
-    }>("userId", "firstName lastName avatar createdAt")
+    }>("userId", "firstName lastName avatar createdAt lastActive")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
+    .sort(sortOptions)
     .lean();
 
   let filteredCandidates = [...candidates];
 
+  if (minCompleteness && parseInt(minCompleteness) > 0) {
+    const minPercentage = parseInt(minCompleteness);
+    filteredCandidates = filteredCandidates.filter((candidate) => {
+      const { completionPercentage } = calculateProfileCompleteness(candidate);
+      return completionPercentage >= minPercentage;
+    });
+  }
+
+  // Apply anonymous shuffling if needed
   if (isAnonymous && filteredCandidates.length > 1) {
     for (let i = filteredCandidates.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -222,18 +297,25 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [welcomeDialogOpen, setWelcomeDialogOpen] = useState(false);
   const [videoDialogOpen, setVideoDialogOpen] = useState(false);
 
-  const dialogShownRef = useRef(false);
-  const videoDialogShownRef = useRef(false);
+  const [completedTooltipVisible, setCompletedTooltipVisible] = useState(false);
+  const completedBadgeRef = useRef<HTMLDivElement>(null);
+  const completedTooltipId = useId();
+
+  const [videoTooltipVisible, setVideoTooltipVisible] = useState(false);
+  const videoBadgeRef = useRef<HTMLDivElement>(null);
+  const videoTooltipId = useId();
 
   // Show welcome dialog on sign in
   useEffect(() => {
+    const welcomeShown = sessionStorage.getItem("welcomeDialogShown");
     if (
       signedIn &&
       currentUser?.role === "candidate" &&
-      !dialogShownRef.current
+      !welcomeShown &&
+      completionPercentage < 100
     ) {
       setWelcomeDialogOpen(true);
-      dialogShownRef.current = true;
+      sessionStorage.setItem("welcomeDialogShown", "true");
 
       const params = new URLSearchParams(searchParams);
       params.delete("signedIn");
@@ -247,14 +329,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   // Show video dialog if missing personal video
   useEffect(() => {
+    const videoShown = sessionStorage.getItem("videoDialogShown");
     if (
       currentUser?.role === "candidate" &&
       !hasPersonalVideo &&
-      !videoDialogShownRef.current &&
+      !videoShown &&
       !searchParams.has("signedIn")
     ) {
       setVideoDialogOpen(true);
-      videoDialogShownRef.current = true;
+      sessionStorage.setItem("videoDialogShown", "true");
     }
   }, [currentUser, hasPersonalVideo, searchParams]);
 
@@ -314,7 +397,48 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 <br />
                 Get your completed badge now and stand out!
                 <br />
-                <br />
+                {/* Centered Completed Profile Badge with tooltip */}
+                <div className="my-2 flex justify-center">
+                  <span className="relative inline-flex align-middle">
+                    <div
+                      ref={completedBadgeRef}
+                      role="img"
+                      aria-label="Completed profile badge"
+                      aria-describedby={completedTooltipId}
+                      tabIndex={0}
+                      onMouseEnter={() => setCompletedTooltipVisible(true)}
+                      onMouseLeave={() => setCompletedTooltipVisible(false)}
+                      onBlur={() => setCompletedTooltipVisible(false)}
+                      onClick={() => setCompletedTooltipVisible(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === " " || e.key === "Enter") {
+                          e.preventDefault();
+                          setCompletedTooltipVisible(true);
+                        } else if (e.key === "Escape") {
+                          setCompletedTooltipVisible(false);
+                        }
+                      }}
+                    >
+                      <img
+                        src="/badges/completed-profile-badge.svg"
+                        alt="Completed profile badge"
+                        className="mt-2 mb-2 h-11 w-11"
+                      />
+                    </div>
+                    {completedTooltipVisible && (
+                      <div
+                        id={completedTooltipId}
+                        role="tooltip"
+                        className="absolute top-full left-1/2 z-50 mt-2 w-48 -translate-x-1/2 rounded bg-white p-2 text-xs shadow-lg"
+                      >
+                        <div className="absolute -top-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white"></div>
+                        <p className="mt-1 text-gray-600">
+                          Complete your profile to earn this badge!
+                        </p>
+                      </div>
+                    )}
+                  </span>
+                </div>
                 Need help? Mascot is here to assist you.
               </div>
             </DialogDescription>
@@ -359,8 +483,52 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <DialogTitle>🎥 Add a personal video to your profile!</DialogTitle>
             <DialogDescription>
               <div style={{ marginTop: 8 }}>
-                Stand out to recruiters by uploading a short introduction video
+                Stand out to recruiters by uploading a short video
+                <br />
                 and receive the video badge.
+                <br />
+                {/* Centered Video Badge with tooltip */}
+                <div className="my-2 flex justify-center">
+                  <span className="relative inline-flex align-middle">
+                    <div
+                      ref={videoBadgeRef}
+                      role="img"
+                      aria-label="Video badge"
+                      aria-describedby={videoTooltipId}
+                      tabIndex={0}
+                      onMouseEnter={() => setVideoTooltipVisible(true)}
+                      onMouseLeave={() => setVideoTooltipVisible(false)}
+                      onBlur={() => setVideoTooltipVisible(false)}
+                      onClick={() => setVideoTooltipVisible(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === " " || e.key === "Enter") {
+                          e.preventDefault();
+                          setVideoTooltipVisible(true);
+                        } else if (e.key === "Escape") {
+                          setVideoTooltipVisible(false);
+                        }
+                      }}
+                    >
+                      <img
+                        src="/badges/video-badge.svg"
+                        alt="Video badge"
+                        className="mt-2 mb-2 h-11 w-11"
+                      />
+                    </div>
+                    {videoTooltipVisible && (
+                      <div
+                        id={videoTooltipId}
+                        role="tooltip"
+                        className="absolute top-full left-1/2 z-50 mt-2 w-48 -translate-x-1/2 rounded bg-white p-2 text-xs shadow-lg"
+                      >
+                        <div className="absolute -top-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white"></div>
+                        <p className="mt-1 text-gray-600">
+                          Upload a personal video to earn this badge!
+                        </p>
+                      </div>
+                    )}
+                  </span>
+                </div>
               </div>
             </DialogDescription>
           </DialogHeader>
@@ -409,6 +577,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             skills={skills as unknown as SkillType[]}
             programs={programs as unknown as ProgramType[]}
             currentFilters={searchParams}
+            role={currentUser?.role}
           />
         </div>
         <div className="w-full">

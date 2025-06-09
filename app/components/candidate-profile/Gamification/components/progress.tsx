@@ -16,7 +16,7 @@ export const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
       <div
         ref={ref}
         className={cn(
-          "relative h-4 w-full overflow-hidden rounded-full bg-gray-100",
+          "relative h-4 w-full overflow-hidden rounded-full bg-gray-200",
           className,
         )}
         role="progressbar"

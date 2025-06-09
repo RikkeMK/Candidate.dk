@@ -8,10 +8,6 @@ import { Form, useSubmit, useNavigation } from "react-router";
 import { useState, useRef, useEffect } from "react";
 import HiddenInputs from "~/components/HiddenSearchInput";
 
-/*===============================================
-  =                =
-  ===============================================*/
-
 interface SearchControlsProps {
   currentFilters: URLSearchParams;
   role?: string;
@@ -28,17 +24,21 @@ export default function SearchControls({
   const isSearching = isLoading && navigation.location?.search?.includes("q=");
 
   const [searchValue, setSearchValue] = useState(currentFilters.get("q") || "");
+  const [isUserTyping, setIsUserTyping] = useState(false);
+  const [hasInitialized, setHasInitialized] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
 
   const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newSearchValue = event.target.value;
     setSearchValue(newSearchValue);
+    setIsUserTyping(true);
 
     if (debounceTimeout.current) {
       clearTimeout(debounceTimeout.current);
     }
     debounceTimeout.current = setTimeout(() => {
+      setIsUserTyping(false);
       if (formRef.current) {
         const isFirstSearch = currentFilters.get("q") === null;
         submit(formRef.current, {
@@ -54,14 +54,17 @@ export default function SearchControls({
     if (element.getAttribute("name") !== "q") {
       submit(event.currentTarget, {
         replace: true,
-        preventScrollReset: true, // Prevent scroll reset when changing filters
+        preventScrollReset: true,
       });
     }
   };
 
   useEffect(() => {
-    setSearchValue(currentFilters.get("q") || "");
-  }, [currentFilters]);
+    if (!hasInitialized) {
+      setSearchValue(currentFilters.get("q") || "");
+      setHasInitialized(true);
+    }
+  }, [currentFilters, hasInitialized]);
 
   useEffect(() => {
     return () => {
@@ -82,7 +85,7 @@ export default function SearchControls({
       {/* keep search field + other switches as hidden fields */}
       <HiddenInputs
         currentFilters={currentFilters}
-        exclude={["q", "employmentType", "anonymous", "newOnly", "bookmarked"]}
+        exclude={["q", "employmentType", "anonymous", "bookmarked"]} // 🔧 REMOVED "newOnly" from exclude
       />
       <div>
         <RadioGroup
@@ -112,16 +115,7 @@ export default function SearchControls({
             />
           </div>
 
-          {/* Add the "New" filter for recruiters */}
-          {role === "recruiter" && (
-            <div className="flex flex-col items-center gap-2">
-              <p className="text-sm">New</p>
-              <Switch
-                name="newOnly"
-                defaultChecked={currentFilters.has("newOnly")}
-              />
-            </div>
-          )}
+          {/* 🗑️ REMOVED: newOnly switch - now handled in FilterSidebar */}
 
           {role === "recruiter" && (
             <div className="flex flex-col items-center gap-2">
@@ -141,6 +135,7 @@ export default function SearchControls({
             name="q"
             value={searchValue}
             onChange={handleSearchChange}
+            autoComplete="off"
           />
           {isSearching && (
             <div className="absolute top-1/2 right-3 -translate-y-1/2">
