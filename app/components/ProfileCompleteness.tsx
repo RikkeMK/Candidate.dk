@@ -485,3 +485,97 @@ export function CompletenessSlider({
     </div>
   );
 }
+
+/*===============================================
+=         Compact Slider for FilterSidebar    =
+===============================================*/
+
+export function CompactCompletenessSlider({
+  value,
+  onValueChange,
+  onValueCommit,
+  className = "",
+}: CompletenessSliderProps) {
+  const [localValue, setLocalValue] = useState(value);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const currentValue = localValue[0] || 0;
+
+  // Sync with external value
+  useEffect(() => {
+    if (!isDragging) {
+      setLocalValue(value);
+    }
+  }, [value, isDragging]);
+
+  const handleValueChange = useCallback((newValue: number[]) => {
+    setLocalValue(newValue);
+    setIsDragging(true);
+  }, []);
+
+  const handleValueCommit = useCallback(
+    (newValue: number[]) => {
+      setIsDragging(false);
+      if (onValueCommit) {
+        onValueCommit(newValue);
+      } else {
+        onValueChange(newValue);
+      }
+    },
+    [onValueChange, onValueCommit],
+  );
+
+  const handlePresetClick = (preset: number) => {
+    const newValue = [preset];
+    setLocalValue(newValue);
+    setIsDragging(false);
+    if (onValueCommit) {
+      onValueCommit(newValue);
+    } else {
+      onValueChange(newValue);
+    }
+  };
+
+  return (
+    <div className={`space-y-3 ${className}`}>
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-gray-700">Min completion</span>
+        <span className="text-sm font-medium text-blue-600">
+          {currentValue}%
+        </span>
+      </div>
+
+      <Slider
+        value={localValue}
+        onValueChange={handleValueChange}
+        onValueCommit={handleValueCommit}
+        max={100}
+        min={0}
+        step={10}
+        className="w-full"
+      />
+
+      {/* Compact preset buttons */}
+      <div className="grid grid-cols-3 gap-1">
+        {[0, 50, 100].map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            onClick={() => handlePresetClick(preset)}
+            className={`rounded px-2 py-1 text-xs transition-colors ${
+              currentValue === preset
+                ? "bg-[#242887] text-white"
+                : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+            }`}
+          >
+            {preset === 0 ? "All" : `${preset}%`}
+          </button>
+        ))}
+      </div>
+
+      {currentValue > 0 && (
+        <p className="text-xs text-gray-600">Min {currentValue}% completion</p>
+      )}
+    </div>
+  );
+}

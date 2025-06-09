@@ -76,8 +76,8 @@ export default function FilterSidebar({
     <div className="w-full space-y-4">
       {/* 🎯 PROFILE COMPLETENESS SLIDER - For recruiters */}
       {role === "recruiter" && (
-        <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
-          <h3 className="mb-4 text-lg font-medium">Profile Completeness</h3>
+        <div className="rounded-lg bg-gray-50 p-4 shadow-sm">
+          <h3 className="mb-3 text-base font-medium">Profile Completeness</h3>
           <CompletenessSlider
             value={completenessValue}
             onValueChange={handleCompletenessChange}
@@ -217,7 +217,7 @@ export default function FilterSidebar({
         </div>
       </Form>
 
-      {/* 🏆 BADGE FILTER - For recruiters - MOVED TO BOTTOM */}
+      {/* 🏆 BADGE FILTER - For recruiters */}
       {role === "recruiter" && <BadgeFilter currentFilters={currentFilters} />}
     </div>
   );
