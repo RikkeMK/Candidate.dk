@@ -71,12 +71,14 @@ export default function Gamification({
   if (isProfileComplete && hasPersonalVideo) {
     return (
       <Card className="border-green-500 bg-gradient-to-r from-green-50 to-emerald-50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            🎉 Your profile is completed!
+          </CardTitle>
+        </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <h3 className="text-sm font-semibold text-green-800">
-                🎉 Your profile is completed!
-              </h3>
               <p className="text-xs text-green-700">
                 All set to impress employers!
               </p>
