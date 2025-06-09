@@ -61,6 +61,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // Get minimum completeness filter value
   const minCompleteness = url.searchParams.get("minCompleteness");
 
+  // 🎥 NEW: Get video filter value
+  const hasVideoFilter = url.searchParams.has("hasVideo");
+
   // Get current user to check bookmarked status
   const currentUser = await getUserData(request);
   let bookmarkedCandidates: string[] = [];
@@ -106,6 +109,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     query.educationId = { $in: educationsParams };
   }
 
+  // 🎥 NEW: Filter for candidates with videos
+  if (hasVideoFilter) {
+    query.video = { $exists: true, $ne: null };
+  }
+
   // Handle newOnly filter at database level (for non-search queries)
   if (showNewOnly && !q) {
     const recentThreshold = new Date();
@@ -140,6 +148,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
         const recentUserIds = recentUsers.map((user) => user._id);
         searchQuery.userId = { $in: recentUserIds };
+      }
+
+      // 🎥 NEW: Add video filter to search query if needed
+      if (hasVideoFilter) {
+        searchQuery.video = { $exists: true, $ne: null };
       }
 
       const allCandidates = await Candidate.find(searchQuery)
