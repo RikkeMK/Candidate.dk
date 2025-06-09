@@ -22,7 +22,7 @@ import { objectIdToString } from "~/lib/objectId";
 import { getUserData } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
 import { isUserRecentlyJoined } from "~/utils/userUtils";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
 import {
   Dialog,
@@ -326,6 +326,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [welcomeDialogOpen, setWelcomeDialogOpen] = useState(false);
   const [videoDialogOpen, setVideoDialogOpen] = useState(false);
 
+  const [completedTooltipVisible, setCompletedTooltipVisible] = useState(false);
+  const completedBadgeRef = useRef<HTMLDivElement>(null);
+  const completedTooltipId = useId();
+
+  const [videoTooltipVisible, setVideoTooltipVisible] = useState(false);
+  const videoBadgeRef = useRef<HTMLDivElement>(null);
+  const videoTooltipId = useId();
+
   // Show welcome dialog on sign in
   useEffect(() => {
     const welcomeShown = sessionStorage.getItem("welcomeDialogShown");
@@ -377,7 +385,48 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 <br />
                 Get your completed badge now and stand out!
                 <br />
-                <br />
+                {/* Centered Completed Profile Badge with tooltip */}
+                <div className="my-2 flex justify-center">
+                  <span className="relative inline-flex align-middle">
+                    <div
+                      ref={completedBadgeRef}
+                      role="img"
+                      aria-label="Completed profile badge"
+                      aria-describedby={completedTooltipId}
+                      tabIndex={0}
+                      onMouseEnter={() => setCompletedTooltipVisible(true)}
+                      onMouseLeave={() => setCompletedTooltipVisible(false)}
+                      onBlur={() => setCompletedTooltipVisible(false)}
+                      onClick={() => setCompletedTooltipVisible(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === " " || e.key === "Enter") {
+                          e.preventDefault();
+                          setCompletedTooltipVisible(true);
+                        } else if (e.key === "Escape") {
+                          setCompletedTooltipVisible(false);
+                        }
+                      }}
+                    >
+                      <img
+                        src="/badges/completed-profile-badge.svg"
+                        alt="Completed profile badge"
+                        className="mt-2 mb-2 h-11 w-11"
+                      />
+                    </div>
+                    {completedTooltipVisible && (
+                      <div
+                        id={completedTooltipId}
+                        role="tooltip"
+                        className="absolute top-full left-1/2 z-50 mt-2 w-48 -translate-x-1/2 rounded bg-white p-2 text-xs shadow-lg"
+                      >
+                        <div className="absolute -top-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white"></div>
+                        <p className="mt-1 text-gray-600">
+                          Complete your profile to earn this badge!
+                        </p>
+                      </div>
+                    )}
+                  </span>
+                </div>
                 Need help? Mascot is here to assist you.
               </div>
             </DialogDescription>
@@ -422,8 +471,52 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             <DialogTitle>🎥 Add a personal video to your profile!</DialogTitle>
             <DialogDescription>
               <div style={{ marginTop: 8 }}>
-                Stand out to recruiters by uploading a short introduction video
+                Stand out to recruiters by uploading a short video
+                <br />
                 and receive the video badge.
+                <br />
+                {/* Centered Video Badge with tooltip */}
+                <div className="my-2 flex justify-center">
+                  <span className="relative inline-flex align-middle">
+                    <div
+                      ref={videoBadgeRef}
+                      role="img"
+                      aria-label="Video badge"
+                      aria-describedby={videoTooltipId}
+                      tabIndex={0}
+                      onMouseEnter={() => setVideoTooltipVisible(true)}
+                      onMouseLeave={() => setVideoTooltipVisible(false)}
+                      onBlur={() => setVideoTooltipVisible(false)}
+                      onClick={() => setVideoTooltipVisible(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === " " || e.key === "Enter") {
+                          e.preventDefault();
+                          setVideoTooltipVisible(true);
+                        } else if (e.key === "Escape") {
+                          setVideoTooltipVisible(false);
+                        }
+                      }}
+                    >
+                      <img
+                        src="/badges/video-badge.svg"
+                        alt="Video badge"
+                        className="mt-2 mb-2 h-11 w-11"
+                      />
+                    </div>
+                    {videoTooltipVisible && (
+                      <div
+                        id={videoTooltipId}
+                        role="tooltip"
+                        className="absolute top-full left-1/2 z-50 mt-2 w-48 -translate-x-1/2 rounded bg-white p-2 text-xs shadow-lg"
+                      >
+                        <div className="absolute -top-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white"></div>
+                        <p className="mt-1 text-gray-600">
+                          Upload a personal video to earn this badge!
+                        </p>
+                      </div>
+                    )}
+                  </span>
+                </div>
               </div>
             </DialogDescription>
           </DialogHeader>
