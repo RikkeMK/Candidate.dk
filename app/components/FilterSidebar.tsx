@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Form, useSubmit, useNavigate } from "react-router";
 import { CompletenessSlider } from "~/components/ProfileCompleteness";
+import BadgeFilter from "~/components/BadgeFilter";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
@@ -53,15 +54,13 @@ export default function FilterSidebar({
     submit(event.currentTarget, { preventScrollReset: true, replace: true });
   };
 
-  // Handle slider changes with debouncing for smooth performance
+  // Handle slider changes separately since it's not part of the form
   const handleCompletenessChange = (value: number[]) => {
-    // Just update local state - the slider handles its own state now
     setCompletenessValue(value);
   };
 
-  // Handle committed slider changes (when user stops dragging) - THIS IS KEY!
+  // Handle committed slider changes (when user stops dragging)
   const handleCompletenessCommit = (value: number[]) => {
-    // Only update URL when user actually commits the change
     const newParams = new URLSearchParams(currentFilters);
 
     if (value[0] > 0) {
@@ -70,13 +69,12 @@ export default function FilterSidebar({
       newParams.delete("minCompleteness");
     }
 
-    // Use replace to avoid navigation history pollution
     navigate(`?${newParams.toString()}`, { replace: true });
   };
 
   return (
     <div className="w-full space-y-4">
-      {/* 🎯 PROFILE COMPLETENESS SLIDER - Only for recruiters */}
+      {/* 🎯 PROFILE COMPLETENESS SLIDER - For recruiters */}
       {role === "recruiter" && (
         <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
           <h3 className="mb-4 text-lg font-medium">Profile Completeness</h3>
@@ -88,20 +86,30 @@ export default function FilterSidebar({
         </div>
       )}
 
-      {/* 📝 REST OF FILTERS - In a form */}
+      {/* Rest of the filters in a form */}
       <Form
         method="get"
         className="w-full space-y-4"
         id="filter-form"
         onChange={handleFormChange}
       >
-        {/* Hidden input to maintain completeness value in form submissions */}
+        {/* Hidden input to maintain completeness value in form */}
         {completenessValue[0] > 0 && (
           <input
             type="hidden"
             name="minCompleteness"
             value={completenessValue[0]}
           />
+        )}
+
+        {/* Hidden input to maintain video filter */}
+        {currentFilters.has("hasVideo") && (
+          <input type="hidden" name="hasVideo" value="true" />
+        )}
+
+        {/* Hidden input to maintain new users filter */}
+        {currentFilters.has("newOnly") && (
+          <input type="hidden" name="newOnly" value="true" />
         )}
 
         {/* Education Section */}
@@ -208,6 +216,9 @@ export default function FilterSidebar({
           )}
         </div>
       </Form>
+
+      {/* 🏆 BADGE FILTER - For recruiters - MOVED TO BOTTOM */}
+      {role === "recruiter" && <BadgeFilter currentFilters={currentFilters} />}
     </div>
   );
 }
