@@ -617,24 +617,32 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       </Paragraph>
 
       <Tabs defaultValue="overview" className="w-full">
-        <div className="mb-4 flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
-          <div className="w-full md:w-1/2">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="overview" className="text-base md:text-lg">
-                Overview
-              </TabsTrigger>
-              <TabsTrigger value="candidates" className="text-base md:text-lg">
-                Candidates
-              </TabsTrigger>
-              <TabsTrigger value="recruiters" className="text-base md:text-lg">
-                Recruiters
-              </TabsTrigger>
-            </TabsList>
+        <div className="sticky top-0 z-10 bg-white pt-2 pb-4">
+          <div className="flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
+            <div className="w-full md:w-1/2">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="overview" className="text-base md:text-lg">
+                  Overview
+                </TabsTrigger>
+                <TabsTrigger
+                  value="candidates"
+                  className="text-base md:text-lg"
+                >
+                  Candidates
+                </TabsTrigger>
+                <TabsTrigger
+                  value="recruiters"
+                  className="text-base md:text-lg"
+                >
+                  Recruiters
+                </TabsTrigger>
+              </TabsList>
+            </div>
+            <AdminDatePicker />
           </div>
-          <AdminDatePicker />
         </div>
 
-        <TabsContent value="overview">
+        <TabsContent value="overview" className="px-1">
           <OverviewContent
             snapshots={snapshotArray}
             snapshotFrom={snapshotFrom}
@@ -644,7 +652,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           />
         </TabsContent>
 
-        <TabsContent value="candidates">
+        <TabsContent value="candidates" className="px-1">
           <CandidatesContent
             snapshotFrom={snapshotFrom}
             snapshotTo={snapshotTo}
@@ -656,7 +664,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             jobPreferencesByEducation={jobPreferencesByEducation}
           />
         </TabsContent>
-        <TabsContent value="recruiters">
+        <TabsContent value="recruiters" className="px-1">
           <RecruitersContent
             totalCompanies={snapshotTo.recruiters.count}
             prev={snapshotFrom.recruiters.count}
