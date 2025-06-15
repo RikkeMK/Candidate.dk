@@ -612,7 +612,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
       <Heading2>Hi {user.firstName}!</Heading2>
       <Heading1>Admin dashboard</Heading1>
       <Paragraph className="my-4">
-        Here you can find all the statistics about the platform, candidates and
+        Here you can find statistics about the platform, candidates and
         recruiters.
       </Paragraph>
 

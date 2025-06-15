@@ -1,6 +1,7 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
+import Heading3 from "../typography/Heading3";
 import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
 import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";
@@ -169,7 +170,23 @@ export function CandidatesContent({
   });
   return (
     <>
-      <Heading2 className="mb-4">Candidate details</Heading2>
+      <Heading2 className="my-4">Candidates studying</Heading2>
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
+        {eduTo.map((edu) => (
+          <StatCard
+            key={edu.title}
+            title={edu.title}
+            value={edu.count}
+            difference={
+              edu.count -
+              (eduFrom.find((item) => item.title == edu.title)?.count || 0)
+            }
+            icon={<GraduationCapIcon className="h-4 w-4" />}
+          />
+        ))}
+      </div>
+
+      <Heading2 className="mb-4">Candidates searching for</Heading2>
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
         {snapshotFrom.candidates &&
           snapshotTo.candidates &&
@@ -177,7 +194,7 @@ export function CandidatesContent({
           snapshotTo.recruiters && (
             <>
               <StatCard
-                title="Searching for internships"
+                title="Internships"
                 value={snapshotTo.candidates.wantInternship}
                 difference={
                   snapshotTo.candidates.wantInternship -
@@ -186,7 +203,7 @@ export function CandidatesContent({
                 icon={<GraduationCapIcon className="h-4 w-4" />}
               />
               <StatCard
-                title="Searching for part-time jobs"
+                title="Part-time jobs"
                 value={snapshotTo.candidates.wantPartTime}
                 difference={
                   snapshotTo.candidates.wantPartTime -
@@ -195,7 +212,7 @@ export function CandidatesContent({
                 icon={<BriefcaseIcon className="h-4 w-4" />}
               />
               <StatCard
-                title="Searching for full-time jobs"
+                title="Full-time jobs"
                 value={snapshotTo.candidates.wantFullTime}
                 difference={
                   snapshotTo.candidates.wantFullTime -
@@ -205,19 +222,6 @@ export function CandidatesContent({
               />
             </>
           )}
-      </div>
-      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
-        {eduTo.map((edu) => (
-          <StatCard
-            title={`Studying ${edu.title}`}
-            value={edu.count}
-            difference={
-              edu.count -
-              (eduFrom.find((item) => item.title == edu.title).count | 0)
-            }
-            icon={<GraduationCapIcon className="h-4 w-4" />}
-          />
-        ))}
       </div>
 
       <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
