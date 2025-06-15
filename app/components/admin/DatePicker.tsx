@@ -16,6 +16,7 @@ export function AdminDatePicker({
   className,
 }: React.HTMLAttributes<HTMLDivElement>) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const [open, setOpen] = useState(false);
 
   // Get date parameters from URL (if any)
   const fromParam = searchParams.get("from");
@@ -71,7 +72,7 @@ export function AdminDatePicker({
 
   return (
     <div className={cn("grid gap-2", className)}>
-      <Popover>
+      <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             id="date"
@@ -105,6 +106,7 @@ export function AdminDatePicker({
               onClick={() => {
                 setDateRange({ from: addDays(new Date(), -7), to: new Date() });
                 setActiveButton("7days");
+                setOpen(false);
               }}
             >
               7 days
@@ -118,6 +120,7 @@ export function AdminDatePicker({
                   to: new Date(),
                 });
                 setActiveButton("1month");
+                setOpen(false); // Auto-close when selecting a preset
               }}
             >
               1 month
@@ -131,6 +134,7 @@ export function AdminDatePicker({
                   to: new Date(),
                 });
                 setActiveButton("3months");
+                setOpen(false);
               }}
             >
               3 months
@@ -141,6 +145,7 @@ export function AdminDatePicker({
               onClick={() => {
                 setDateRange(undefined);
                 setActiveButton("alltime");
+                setOpen(false);
               }}
             >
               All time
@@ -172,6 +177,27 @@ export function AdminDatePicker({
               toDate={today} // Restrict selection to today and earlier
               disabled={{ after: today }} // Double-ensure no future dates can be selected
             />
+          </div>
+
+          <div className="border-t-accent flex justify-end gap-2 border-t p-4 pt-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setOpen(false);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="default"
+              size="sm"
+              onClick={() => {
+                setOpen(false);
+              }}
+            >
+              Done
+            </Button>
           </div>
         </PopoverContent>
       </Popover>
