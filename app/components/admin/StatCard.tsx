@@ -40,14 +40,16 @@ export function StatCard({
           <div className="text-blue mb-2 text-2xl font-bold md:text-3xl">
             {value}
           </div>
-          {positive ? (
-            <div className="bg-green/10 text-foreground flex max-h-fit flex-row place-items-center rounded-sm px-2 py-0.5 text-sm">
-              <TrendingUp className="mr-1 h-4"></TrendingUp> +{difference | 0}
-            </div>
-          ) : (
-            <div className="bg-destructive/10 text-foreground flex max-h-fit flex-row place-items-center rounded-sm px-2 py-0.5 text-sm">
-              <TrendingDown className="mr-1 h-4"></TrendingDown> {difference}
-            </div>
+          {Math.abs(difference) >= 1 && (
+            positive ? (
+              <div className="bg-green/10 text-foreground flex max-h-fit flex-row place-items-center rounded-sm px-2 py-0.5 text-sm">
+                <TrendingUp className="mr-1 h-4"></TrendingUp> +{difference | 0}
+              </div>
+            ) : (
+              <div className="bg-destructive/10 text-foreground flex max-h-fit flex-row place-items-center rounded-sm px-2 py-0.5 text-sm">
+                <TrendingDown className="mr-1 h-4"></TrendingDown> {difference}
+              </div>
+            )
           )}
         </div>
       </CardContent>
