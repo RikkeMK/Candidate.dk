@@ -1,7 +1,6 @@
 import { NavLink, Outlet, useLocation, useNavigation } from "react-router";
 import {
   Users,
-  UserCheck,
   Building,
   Shield,
   Wrench,
@@ -12,7 +11,6 @@ import {
   FileText,
   LoaderCircle,
   LayoutDashboard,
-  BookA,
   Globe,
 } from "lucide-react";
 import { ScrollArea } from "~/components/ui/scroll-area";
@@ -70,7 +68,7 @@ export default function Admin() {
 
   return (
     <div className="screen-height mx-auto flex max-w-7xl flex-col items-center justify-between p-4">
-      <div className="mx-auto flex h-full w-full flex-col items-center justify-between gap-10 rounded-lg border-2 border-gray-200 p-4 sm:flex-row">
+      <div className="border-accent mx-auto flex h-full w-full flex-col items-center justify-between gap-10 rounded-lg p-4 md:flex-row md:border-2">
         <ul className="flex flex-row flex-wrap gap-0 pt-6 sm:h-full sm:flex-col sm:flex-nowrap sm:gap-2 lg:gap-4">
           {navItems.map((item) => (
             <li key={item.to}>
@@ -101,7 +99,7 @@ export default function Admin() {
           ))}
         </ul>
 
-        <ScrollArea className="h-[500px] w-full sm:h-full">
+        <ScrollArea className="h-full w-full md:h-[calc(100vh-180px)]">
           <Outlet />
         </ScrollArea>
       </div>

@@ -1,6 +1,7 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
+import Heading3 from "../typography/Heading3";
 import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
 import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";
@@ -63,14 +64,14 @@ export function CandidatesContent({
   const eduTo = convertData(snapshotTo.educations);
   const chartConfig = {
     //completion correlation chart
-    average: { label: "Contacts", color: "#242887" },
+    average: { label: "Contacts", color: "var(--chart-1)" },
 
     //profile fill chart
-    percentage: { label: "Completion % ", color: "#242887" },
+    percentage: { label: "Completion % ", color: "var(--chart-1)" },
 
     //reason stats chart
     reason: { color: "hsl(var(--background))" },
-    count: { label: "Count", color: "#242887" },
+    count: { label: "Count", color: "var(--chart-1)" },
 
     wantInternship: { label: "Internship", color: "var(--chart-1)" },
     wantPartTime: { label: "Part-time", color: "var(--chart-2)" },
@@ -134,6 +135,19 @@ export function CandidatesContent({
     "Prompts",
   ];
 
+  // Create a lookup map to check if we have data for the sections
+  const sectionMap = new Map(
+    profileFillStats.map((item) => [item.section, item.percentage]),
+  );
+
+  // Ensure all sections appear in the chart, using real data or zeros
+  const profileFillData = expectedSections
+    .map((section) => ({
+      section: section,
+      percentage: sectionMap.get(section) || 0,
+    }))
+    .sort((a, b) => b.percentage - a.percentage); // Sort by highest percentage first
+
   // Create fallback data for jobPreferencesByEducation to ensure all categories are shown
   const jobPreferencesByEducationMap = new Map();
   jobPreferencesByEducation.forEach((item) => {
@@ -154,23 +168,25 @@ export function CandidatesContent({
       }
     );
   });
-
-  // Create a lookup map to check if we have data for the sections
-  const sectionMap = new Map(
-    profileFillStats.map((item) => [item.section, item.percentage]),
-  );
-
-  // Ensure all sections appear in the chart, using real data or zeros
-  const profileFillData = expectedSections
-    .map((section) => ({
-      section: section,
-      percentage: sectionMap.get(section) || 0,
-    }))
-    .sort((a, b) => b.percentage - a.percentage); // Sort by highest percentage first
-
   return (
     <>
-      <Heading2 className="mb-4">Candidate details</Heading2>
+      <Heading2 className="my-4">Candidates studying</Heading2>
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
+        {eduTo.map((edu) => (
+          <StatCard
+            key={edu.title}
+            title={edu.title}
+            value={edu.count}
+            difference={
+              edu.count -
+              (eduFrom.find((item) => item.title == edu.title)?.count || 0)
+            }
+            icon={<GraduationCapIcon className="h-4 w-4" />}
+          />
+        ))}
+      </div>
+
+      <Heading2 className="mb-4">Candidates searching for</Heading2>
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
         {snapshotFrom.candidates &&
           snapshotTo.candidates &&
@@ -178,7 +194,7 @@ export function CandidatesContent({
           snapshotTo.recruiters && (
             <>
               <StatCard
-                title="Searching for internships"
+                title="Internships"
                 value={snapshotTo.candidates.wantInternship}
                 difference={
                   snapshotTo.candidates.wantInternship -
@@ -187,7 +203,7 @@ export function CandidatesContent({
                 icon={<GraduationCapIcon className="h-4 w-4" />}
               />
               <StatCard
-                title="Searching for part-time jobs"
+                title="Part-time jobs"
                 value={snapshotTo.candidates.wantPartTime}
                 difference={
                   snapshotTo.candidates.wantPartTime -
@@ -196,7 +212,7 @@ export function CandidatesContent({
                 icon={<BriefcaseIcon className="h-4 w-4" />}
               />
               <StatCard
-                title="Searching for full-time jobs"
+                title="Full-time jobs"
                 value={snapshotTo.candidates.wantFullTime}
                 difference={
                   snapshotTo.candidates.wantFullTime -
@@ -207,27 +223,15 @@ export function CandidatesContent({
             </>
           )}
       </div>
-      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3">
-        {eduTo.map((edu) => (
-          <StatCard
-            title={`Studying ${edu.title}`}
-            value={edu.count}
-            difference={
-              edu.count -
-              (eduFrom.find((item) => item.title == edu.title).count | 0)
-            }
-            icon={<GraduationCapIcon className="h-4 w-4" />}
-          />
-        ))}
-      </div>
 
       <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
         <Heading2 className="col-span-2">
-          Where did candidates find their internship?
+          Where did candidates find their internships, and what roles are they
+          looking for?
         </Heading2>
         <Paragraph className="text-muted-foreground col-span-2">
-          How candidates found their internships, based on the data provided by
-          them.
+          Overview of internship sources and preferences for internships,
+          part-time and full-time jobs
         </Paragraph>
         <div className="col-span-2 md:col-span-1">
           <BarChartHorizontal
@@ -239,29 +243,19 @@ export function CandidatesContent({
             description="Distribution of internship sources among candidates"
           />
         </div>
-      </section>
-
-      <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
-        <Heading2 className="col-span-2">
-          What are candidates’ job preferences?
-        </Heading2>
-        <Paragraph className="text-muted-foreground col-span-2">
-          Candidates’ preferences for internships, part-time, and full-time
-          jobs, based on their education.
-        </Paragraph>
         <div className="col-span-2 md:col-span-1">
           <BarChartStacked
             data={jobPreferencesByEducationData}
             config={chartConfig}
             xKey="educationTitle"
             yKeys={["wantInternship", "wantPartTime", "wantFullTime"]}
-            title="Job preferences by education"
-            description="Current number of students from different educations that want internships, part-time, and full-time jobs"
+            title="Internship and job preferences by education"
+            description="Total number of candidates from different educations that want internships, part-time, and full-time jobs"
           />
         </div>
       </section>
 
-      <section className="col-span-2 mt-4 grid grid-cols-2 gap-4">
+      <section className="col-span-2 mt-6 grid grid-cols-2 gap-4">
         <Heading2 className="col-span-2">
           What caught the recruiters’ attention?
         </Heading2>
