@@ -9,7 +9,7 @@
     "typecheck": "react-router typegen && tsc",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "test": "echo \"No tests specified\" && exit 0"
+    "test": "vitest"
   },
   "prettier": {
     "plugins": [
@@ -85,6 +85,7 @@
     "tailwindcss": "^4.0.0",
     "typescript": "^5.8.3",
     "vite": "^5.4.19",
-    "vite-tsconfig-paths": "^5.1.4"
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^4.0.15"
   }
 }

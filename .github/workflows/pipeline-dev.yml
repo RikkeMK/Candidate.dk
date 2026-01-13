@@ -1,10 +1,9 @@
-name: CI/CD Pipeline
+name: CI/CD Pipeline DEV
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
+    branches: [dev]
 
 jobs:
   # This could be separated into multiple jobs, but to keep it simple and
