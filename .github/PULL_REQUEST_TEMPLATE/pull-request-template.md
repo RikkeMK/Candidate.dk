@@ -24,7 +24,7 @@ If some test fail on purpose for you code (e.g. you are changing some code but n
 
 
 ### 3: Copilot review
-Copilot will now review your code. It can be quite detail oriented, soo if it makes som comments that are not applicable to your code, please just close the comment with an 'n/a'.
+Copilot will now review your code. It can be quite detail oriented, so if it makes som comments that are not applicable to your code, please just close the comment with an 'n/a'.
 
 - [ ] Copilot has reviewed my code and i have implemented all its comments/specified why they are not necessary/marked them as n/a.
 
