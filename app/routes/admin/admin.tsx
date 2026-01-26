@@ -22,6 +22,7 @@ import ViewLog from "~/db/models/ViewLog";
 import { getTopViewedCandidates } from "~/utils/admin/getTopViewedCandidates";
 import { getTopContactedCandidates } from "~/utils/admin/getTopContactedCandidates";
 import { getTopFilter } from "~/utils/admin/getTopFilter";
+import Heading2 from "~/components/typography/Heading2";
 
 export function meta({}: MetaArgs) {
   return [
@@ -31,7 +32,7 @@ export function meta({}: MetaArgs) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireAdmin(request);
+  const user = await requireAdmin(request);
 
   // pull the dates from the URL
   const reqUrl = new URL(request.url);
@@ -95,11 +96,16 @@ export async function loader({ request }: Route.LoaderArgs) {
   const filterByDate =
     Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
 
-  // Get job preference statistics by education
+  // For job preferences, get all data up to the end date
+  const endDate = to ? toDate : new Date();
+  const jobPreferencesCutoffDate = { createdAt: { $lte: endDate } };
+
+  // Get job preference statistics by education as of the end date
   let jobPreferencesByEducation = await Candidate.aggregate([
     {
       $match: {
         visible: true,
+        ...jobPreferencesCutoffDate,
       },
     },
     {
@@ -549,6 +555,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   );
 
   return {
+    user,
     snapshotFrom,
     snapshotTo,
     snapshotArray,
@@ -576,6 +583,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function Admin({ loaderData }: Route.ComponentProps) {
   const {
+    user,
     snapshotFrom,
     snapshotTo,
     snapshotArray,
@@ -600,32 +608,41 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
   } = loaderData;
 
   return (
-    <div className="p-6">
+    <div className="px-6 pt-0 pb-6">
+      <Heading2>Hi {user.firstName}!</Heading2>
       <Heading1>Admin dashboard</Heading1>
       <Paragraph className="my-4">
-        Welcome to the admin dashboard. Here you can find an overview of the
-        platform's statistics.
+        Here you can find statistics about the platform, candidates and
+        recruiters.
       </Paragraph>
 
       <Tabs defaultValue="overview" className="w-full">
-        <div className="mb-4 flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
-          <div className="w-full md:w-1/2">
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="overview" className="text-base md:text-lg">
-                Overview
-              </TabsTrigger>
-              <TabsTrigger value="candidates" className="text-base md:text-lg">
-                Candidates
-              </TabsTrigger>
-              <TabsTrigger value="recruiters" className="text-base md:text-lg">
-                Recruiters
-              </TabsTrigger>
-            </TabsList>
+        <div className="sticky top-0 z-10 bg-white pt-2 pb-4">
+          <div className="flex flex-col items-center justify-between gap-4 md:flex-row md:items-end">
+            <div className="w-full md:w-1/2">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="overview" className="text-base md:text-lg">
+                  Overview
+                </TabsTrigger>
+                <TabsTrigger
+                  value="candidates"
+                  className="text-base md:text-lg"
+                >
+                  Candidates
+                </TabsTrigger>
+                <TabsTrigger
+                  value="recruiters"
+                  className="text-base md:text-lg"
+                >
+                  Recruiters
+                </TabsTrigger>
+              </TabsList>
+            </div>
+            <AdminDatePicker />
           </div>
-          <AdminDatePicker />
         </div>
 
-        <TabsContent value="overview">
+        <TabsContent value="overview" className="px-1">
           <OverviewContent
             snapshots={snapshotArray}
             snapshotFrom={snapshotFrom}
@@ -635,7 +652,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
           />
         </TabsContent>
 
-        <TabsContent value="candidates">
+        <TabsContent value="candidates" className="px-1">
           <CandidatesContent
             snapshotFrom={snapshotFrom}
             snapshotTo={snapshotTo}
@@ -647,7 +664,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
             jobPreferencesByEducation={jobPreferencesByEducation}
           />
         </TabsContent>
-        <TabsContent value="recruiters">
+        <TabsContent value="recruiters" className="px-1">
           <RecruitersContent
             totalCompanies={snapshotTo.recruiters.count}
             prev={snapshotFrom.recruiters.count}
