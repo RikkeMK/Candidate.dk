@@ -20,7 +20,7 @@ OR
 
 - [ ] Some tests fail, on purpose
 
-If some test fail on purpose for you code (e.g. you are changing some code but not the test suite right now), please specify which tests in which files fail, and why below:
+If some tests fail on purpose for your code (e.g. you are changing some code but not the test suite right now), please specify which tests in which files fail, and why below:
 
 
 ### 3: Copilot review
