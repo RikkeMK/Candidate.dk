@@ -29,7 +29,7 @@ Copilot will now review your code. It can be quite detail oriented, so if it mak
 - [ ] Copilot has reviewed my code and I have implemented all its comments/specified why they are not necessary/marked them as n/a.
 
 ## Time to go-live!
-When all the previous checks have been completed, you can now mark you PR as ready for review, and no longer a draft PR
+When all the previous checks have been completed, you can now mark your PR as ready for review, and no longer a draft PR
 
 - [ ] Mark the PR as ready for review
 
