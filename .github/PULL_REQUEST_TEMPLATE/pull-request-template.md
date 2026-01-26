@@ -37,13 +37,13 @@ When all the previous checks have been completed, you can now mark you PR as rea
 Now it is time to get one of your fellow students to review it!
 Who you pick decides on the context of the issue: Are you doing a sprint in a group then it might be best to pick someone from the group. Otherwise, pick you coding-buddy to review your code
 
-- [ ] The code has been review by another student, and all comments/suggestions have been resolved
+- [ ] The code has been reviewed by another student, and all comments/suggestions have been resolved
 
 
 ### 5: Señor devs 🥸
 Now it is time for the seniors to be involved! If not already put on as a reviewer, put MAGL or DOB on the PR, ping them to let them know the PR is ready for them, and wait for their final comments.
 
-- [ ] The code has been review by DOB/MAGL, and all comments/suggestions have been resolved.
+- [ ] The code has been reviewed by DOB/MAGL, and all comments/suggestions have been resolved.
 
 
 When this is done the PR is ready to be merged!
