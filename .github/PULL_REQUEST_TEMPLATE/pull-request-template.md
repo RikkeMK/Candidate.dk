@@ -35,7 +35,7 @@ When all the previous checks have been completed, you can now mark you PR as rea
 
 ### 4: Students review.
 Now it is time to get one of your fellow students to review it!
-Who you pick decides on the context of the issue: Are you doing a sprint in a group then it might be best to pick someone from the group. Otherwise, pick you coding-buddy to review your code
+Who you pick decides on the context of the issue: Are you doing a sprint in a group then it might be best to pick someone from the group. Otherwise, pick your coding-buddy to review your code
 
 - [ ] The code has been reviewed by another student, and all comments/suggestions have been resolved
 
