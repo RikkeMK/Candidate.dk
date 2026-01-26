@@ -4,7 +4,7 @@ Before marking your PR as ready for review, there are a few steps we need to tak
 
 - [ ] Start of by making this a **Draft Pull-request**.
 
-When the PR is marked as a draft, a series of automativ checks will run on your code.
+When the PR is marked as a draft, a series of automatic checks will run on your code.
 
 ### 1. check: Static checks 
 The first checks to run are static checks of the code. If they find any problems, the rest of the pipeline will fail, and you will need to fix the code again.
