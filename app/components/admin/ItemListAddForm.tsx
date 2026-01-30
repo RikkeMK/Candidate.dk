@@ -12,12 +12,13 @@ import { LoaderCircle } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 
+// typescript usageZ
 export default function AdminItemListAddButton({
   label,
   dialogTitle,
   dialogDesc,
   maxLength = 50,
-}: {
+}: { // typescript usage
   label: string;
   dialogTitle: string;
   dialogDesc: string;

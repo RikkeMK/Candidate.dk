@@ -14,7 +14,7 @@ import { useSearchParams } from "react-router";
 
 export function AdminDatePicker({
   className,
-}: React.HTMLAttributes<HTMLDivElement>) {
+}: React.HTMLAttributes<HTMLDivElement>) { // typescript usage
   const [searchParams, setSearchParams] = useSearchParams();
   const [open, setOpen] = useState(false);
 
@@ -206,6 +206,7 @@ export function AdminDatePicker({
 }
 
 // Helper function to determine which button should be active based on date range
+// typescript usage
 function getButtonForDateRange(
   fromParam: string | null,
   toParam: string | null,

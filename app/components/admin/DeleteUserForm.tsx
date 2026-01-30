@@ -13,7 +13,7 @@ import { Button } from "~/components/ui/button";
 export default function DeleteItemForm({
   userId,
   prev,
-}: {
+}: { // typescript usage
   userId: string;
   prev?: string;
 }) {

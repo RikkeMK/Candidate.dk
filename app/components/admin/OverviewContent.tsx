@@ -4,6 +4,7 @@ import type { SnapshotType } from "~/db/models/Snapshots";
 import { TopListChart } from "~/components/ui/charts/top10";
 import { AreaChartStackedWide } from "../ui/charts/area-chart-stacked2";
 
+// typescript usage
 interface OverviewContentProps {
   snapshotTo: SnapshotType;
   snapshotFrom: SnapshotType;
@@ -26,7 +27,7 @@ export function OverviewContent({
   topViewedCandidates = [],
   topContactedCandidates = [],
   snapshots,
-}: OverviewContentProps) {
+}: OverviewContentProps) { // typescript usage
   const chartData = snapshots.map((snp) => ({
     candidates: snp.candidates ? snp.candidates.activeCount : 0,
     recruiters: snp.recruiters ? snp.recruiters.activeCount : 0,

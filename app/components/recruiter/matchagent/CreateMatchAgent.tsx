@@ -6,25 +6,27 @@ import { SkillSelector } from "./SkillSelector";
 import { SkillBadge } from "~/components/recruiter/SkillBadge";
 import { type MatchAgent } from "./MatchAgentModal";
 
+// typescript usage
 interface CreateMatchAgentProps {
   onCancel: () => void;
   onSubmit: (matchAgent: Omit<MatchAgent, "_id">) => void;
 }
 
+
 export function CreateMatchAgent({
   onCancel,
   onSubmit,
-}: CreateMatchAgentProps) {
+}: CreateMatchAgentProps) { // typescript usage
   const [title, setTitle] = useState("");
-  const [skills, setSkills] = useState<Array<{ _id: string; title: string }>>(
+  const [skills, setSkills] = useState<Array<{ _id: string; title: string }>>( // typescript usage
     [],
   );
   const [sendEmail, setSendEmail] = useState(false);
-  const [errors, setErrors] = useState<{ title?: string; skills?: string }>({});
+  const [errors, setErrors] = useState<{ title?: string; skills?: string }>({}); // typescript usage
 
   const MAX_SKILLS = 5;
 
-  const handleAddSkill = (skill: { _id: string; title: string }) => {
+  const handleAddSkill = (skill: { _id: string; title: string }) => { // typescript usage
     if (
       skills.length < MAX_SKILLS &&
       !skills.some((s) => s._id === skill._id)
@@ -34,7 +36,7 @@ export function CreateMatchAgent({
     }
   };
 
-  const handleRemoveSkill = (skillId: string) => {
+  const handleRemoveSkill = (skillId: string) => { // typescript usage
     setSkills(skills.filter((skill) => skill._id !== skillId));
   };
 
@@ -53,7 +55,7 @@ export function CreateMatchAgent({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => { // typescript usage
     e.preventDefault();
 
     if (validateForm()) {

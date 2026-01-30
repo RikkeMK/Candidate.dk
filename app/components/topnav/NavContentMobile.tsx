@@ -11,6 +11,7 @@ import { links } from "./NavLinks";
 import UserMenu, { AuthButtons } from "./UserMenu";
 import type { UserData } from "~/services/auth.server";
 
+// typescript usage
 export default function NavContentMobile({
   userData,
 }: {

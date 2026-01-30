@@ -6,6 +6,7 @@ import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import BookmarkButton from "./BookmarkButton";
 
+// typescript usage
 interface RecruiterCandidateCardProps {
   candidate: {
     _id?: any;
@@ -23,7 +24,7 @@ interface RecruiterCandidateCardProps {
 export default function RecruiterCandidateCard({
   candidate,
   className = "",
-}: RecruiterCandidateCardProps) {
+}: RecruiterCandidateCardProps) { // typescript usage
   return (
     <div
       className={`flex items-center justify-between rounded-lg bg-gray-50 p-3 hover:bg-gray-100 ${className}`}

@@ -2,12 +2,13 @@ import { ArrowLeft } from "lucide-react";
 import React from "react";
 import type { ColorTheme } from "~/utils/chatThemes";
 
+// typescript usage
 interface BackButtonProps {
   onClick: () => void;
   theme: ColorTheme;
 }
 
-const BackButton: React.FC<BackButtonProps> = ({ onClick, theme }) => {
+const BackButton: React.FC<BackButtonProps> = ({ onClick, theme }) => { // typescript usage
   return (
     <button
       onClick={onClick}

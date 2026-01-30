@@ -8,6 +8,7 @@ import {
   PaginationPrevious,
 } from "~/components/ui/pagination";
 
+// typescript usage
 interface CustomPaginationProps {
   currentPage: number;
   pageCount: number;
@@ -22,7 +23,7 @@ export function CustomPagination({
   totalItems,
   pageSize,
   onPageChange,
-}: CustomPaginationProps) {
+}: CustomPaginationProps) { // typescript usage
   return (
     <div>
       <Pagination className="mt-4">

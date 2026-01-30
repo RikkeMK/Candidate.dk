@@ -3,6 +3,7 @@ import { cn } from "~/lib/utils";
 import Paragraph from "../typography/Paragraph";
 import { TrendingDown, TrendingUp } from "lucide-react";
 
+// typescript usage
 interface StatCardProps {
   title: string;
   value: number | null | undefined;
@@ -19,7 +20,7 @@ export function StatCard({
   description,
   icon,
   className,
-}: StatCardProps) {
+}: StatCardProps) { // typescript usage
   let positive = true;
   if (difference && difference < 0) {
     positive = false;

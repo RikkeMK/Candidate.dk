@@ -9,13 +9,15 @@ import { useRef, useState, useEffect } from "react";
  * <BadgeContainer items={["React", "TypeScript", "Node.js"]} />
  * ```
  */
+
+// typescript usage
 export interface BadgeContainerProps {
   items: string[];
   className?: string;
 }
 
-function BadgeContainer({ items, className }: BadgeContainerProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+function BadgeContainer({ items, className }: BadgeContainerProps) { // typescript usage
+  const containerRef = useRef<HTMLDivElement>(null); // typescript usage
   const [visibleItems, setVisibleItems] = useState<string[]>([]);
   const [hiddenCount, setHiddenCount] = useState(0);
 

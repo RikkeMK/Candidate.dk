@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 
-const NOTIFICATION_KEY = "chat-notification-seen";
+const NOTIFICATION_KEY = "chat-notification-seen"; // unused variable
 const NOTIFICATION_DELAY_MS = 1000;
 
 export default function ChatNotification({
@@ -11,7 +11,7 @@ export default function ChatNotification({
   onDismiss,
   onChatClick,
   isCandidateMode = false,
-}: {
+}: { // typescript usage
   isVisible?: boolean;
   onDismiss?: () => void;
   onChatClick?: () => void;

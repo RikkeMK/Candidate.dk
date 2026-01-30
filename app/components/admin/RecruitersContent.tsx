@@ -5,6 +5,7 @@ import { LineChartDefault } from "../ui/charts/line-chart-default";
 import { TopFilterList } from "../ui/charts/top-filter";
 import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 
+// typescript usage
 interface RecruitersContentProps {
   totalCompanies: number;
   prev: number;
@@ -42,7 +43,7 @@ export function RecruitersContent({
   topPrograms = [],
   topEducations = [],
   searchModeStats = [],
-}: RecruitersContentProps) {
+}: RecruitersContentProps) { // typescript usage
   // Calculate total views for StatCard
   const totalViews = viewLogStats.reduce((sum, item) => sum + item.views, 0);
 

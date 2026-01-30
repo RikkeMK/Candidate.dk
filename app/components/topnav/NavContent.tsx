@@ -8,6 +8,7 @@ import NavLinks from "./NavLinks";
 import UserMenu, { AuthButtons } from "./UserMenu";
 import type { UserData } from "~/services/auth.server";
 
+// typescript usage
 export default function NavContent({
   userData,
 }: {

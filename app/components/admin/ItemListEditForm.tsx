@@ -19,7 +19,7 @@ export default function EditItemForm({
   location,
   prev,
   maxLength,
-}: {
+}: { // typescript usage
   itemId: string;
   location: string;
   prev?: string;

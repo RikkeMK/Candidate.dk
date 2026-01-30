@@ -9,6 +9,7 @@ import { objectIdToString } from "~/lib/objectId";
 import { Button } from "~/components/ui/button";
 import type { UserData } from "~/services/auth.server";
 
+// typescript usage
 interface UserMenuProps {
   userData: UserData | null;
   isMobile?: boolean;
@@ -17,7 +18,7 @@ interface UserMenuProps {
 export default function UserMenu({
   userData,
   isMobile = false,
-}: UserMenuProps) {
+}: UserMenuProps) { // typescript usage
   // Return nothing if no user
   if (!userData || !userData._id) return null;
 

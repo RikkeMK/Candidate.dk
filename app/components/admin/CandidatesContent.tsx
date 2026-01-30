@@ -1,18 +1,21 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
+// unused import
 import Heading3 from "../typography/Heading3";
 import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
 import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";
 import { ProfileFillChart } from "../ui/charts/profile-fill-chart";
 
+// typescript usage
 interface CompletionRateData {
   _id: string;
   averageContacts: number;
   candidateCount: number;
 }
 
+// typescript usage
 import type { SnapshotType } from "~/db/models/Snapshots";
 import { BarChartStacked } from "../ui/charts/bar-chart-stacked";
 interface CandidatesContentProps {
@@ -50,7 +53,7 @@ export function CandidatesContent({
   contactedEducations = [],
   contactRateByCompletionLevel,
   profileFillStats = [],
-}: CandidatesContentProps) {
+}: CandidatesContentProps) { // typescript usage
   function convertData(array: Array<any>) {
     return array.map((item) => ({
       // Use the key as the title

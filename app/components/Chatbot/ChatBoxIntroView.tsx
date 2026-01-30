@@ -3,6 +3,7 @@ import { Badge } from "../ui/badge";
 import { cn } from "../../lib/utils";
 import type { ColorTheme } from "~/utils/chatThemes";
 
+// typescript usage
 interface BadgeCategory {
   key: string;
   label: string;
@@ -10,7 +11,7 @@ interface BadgeCategory {
 }
 
 // Define questions in multiple languages
-const getBadgeCategories = (language: string): BadgeCategory[] => {
+const getBadgeCategories = (language: string): BadgeCategory[] => { // typescript usage
   const questionsMap: Record<string, BadgeCategory[]> = {
     english: [
       {
@@ -229,8 +230,8 @@ const getBadgeCategories = (language: string): BadgeCategory[] => {
 };
 
 // Define intro text in multiple languages
-const getIntroText = (language: string): string => {
-  const introTextMap: Record<string, string> = {
+const getIntroText = (language: string): string => { // typescript usage
+  const introTextMap: Record<string, string> = { // typescript usage
     english:
       "As a career coach, I can optimize your profile, provide personal career guidance, and create value in your job search.",
     danish:
@@ -247,8 +248,8 @@ const getIntroText = (language: string): string => {
 };
 
 // Define button text in multiple languages
-const getButtonText = (language: string): string => {
-  const buttonTextMap: Record<string, string> = {
+const getButtonText = (language: string): string => { // typescript usage
+  const buttonTextMap: Record<string, string> = { // typescript usage
     english: "Chat with Coach",
     danish: "Chat med Coach",
     spanish: "Chatear con Coach",
@@ -262,8 +263,8 @@ const getButtonText = (language: string): string => {
 // Define navigation text in multiple languages
 const getNavigationText = (
   language: string,
-): { chat: string; settings: string } => {
-  const navTextMap: Record<string, { chat: string; settings: string }> = {
+): { chat: string; settings: string } => { // typescript usage
+  const navTextMap: Record<string, { chat: string; settings: string }> = { // typescript usage
     english: { chat: "Chat", settings: "Settings" },
     danish: { chat: "Chat", settings: "Indstillinger" },
     spanish: { chat: "Chat", settings: "Configuración" },
@@ -274,6 +275,7 @@ const getNavigationText = (
   return navTextMap[language] || navTextMap.english;
 };
 
+// typescript usage
 interface ChatBoxIntroViewProps {
   activeBadgeCategory: string;
   onChatWithCoachClick: () => void;
@@ -292,7 +294,7 @@ export default function ChatBoxIntroView({
   onBottomNavClick,
   theme,
   language,
-}: ChatBoxIntroViewProps) {
+}: ChatBoxIntroViewProps) { // typescript usage
   // Get localized content
   const badgeCategories = getBadgeCategories(language);
   const introText = getIntroText(language);

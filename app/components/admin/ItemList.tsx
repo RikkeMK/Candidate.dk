@@ -17,7 +17,7 @@ export default function AdminItemList({
   list,
   location,
   title,
-}: {
+}: { // typescript usage
   list: Array<any>;
   location: string;
   title: string;

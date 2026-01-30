@@ -12,6 +12,7 @@ import {
 import { Button } from "./ui/button";
 import { toast } from "sonner";
 
+// typescript usage
 interface BookmarkButtonProps {
   candidateId: string;
   isBookmarked: boolean;
@@ -24,7 +25,7 @@ export default function BookmarkButton({
   isBookmarked,
   candidateName = "this candidate",
   className = "",
-}: BookmarkButtonProps) {
+}: BookmarkButtonProps) { // typescript usage
   const fetcher = useFetcher();
   const [open, setOpen] = useState(false);
   const busy = fetcher.state !== "idle";

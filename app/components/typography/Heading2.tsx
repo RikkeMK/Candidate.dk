@@ -1,5 +1,6 @@
 import { cn } from "~/lib/utils";
 
+// typescript usage
 interface Heading2Props {
   children?: React.ReactNode;
   className?: string;
@@ -14,7 +15,7 @@ interface Heading2Props {
  * <Heading2 className="text-blue mb-6">Custom Title</Heading2>
  * ```
  */
-export default function Heading2({ children, className }: Heading2Props) {
+export default function Heading2({ children, className }: Heading2Props) { // typescript usage
   return (
     <h2
       className={cn(

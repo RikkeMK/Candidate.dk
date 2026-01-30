@@ -8,6 +8,7 @@ import {
 } from "@react-email/components";
 import type { UserType } from "~/db/models/User";
 
+// typescript usage
 export function UserVerification({
   token,
   firstname,
@@ -43,6 +44,7 @@ export function UserVerification({
   );
 }
 
+// typescript usage
 export function AdminVerification({
   token,
   adminUser,

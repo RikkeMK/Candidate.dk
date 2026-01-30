@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "~/components/ui/button";
 import { MatchAgentModal, type MatchAgent } from "./MatchAgentModal";
 
+// typescript usage
 interface MatchAgentButtonProps {
   variant?: "default" | "outline" | "secondary";
   matchAgents: MatchAgent[];
@@ -18,7 +19,7 @@ export function MatchAgentButton({
   onDeleteMatchAgent,
   maxAgents = 4,
   className,
-}: MatchAgentButtonProps) {
+}: MatchAgentButtonProps) { // typescript usage
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleOpenModal = () => {

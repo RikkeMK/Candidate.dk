@@ -3,6 +3,7 @@ import { Button } from "~/components/ui/button";
 import { SkillBadge } from "~/components/recruiter/SkillBadge";
 import { type MatchAgent } from "./MatchAgentModal";
 
+// typescript usage
 interface MatchAgentListProps {
   matchAgents: MatchAgent[];
   onAddNewClick: () => void;
@@ -15,7 +16,7 @@ export function MatchAgentList({
   onAddNewClick,
   maxAgents,
   onDeleteMatchAgent,
-}: MatchAgentListProps) {
+}: MatchAgentListProps) { // typescript usage
   const canAddMore = matchAgents.length < maxAgents;
 
   return (

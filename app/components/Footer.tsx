@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 
-export default function Footer({ userData }: { userData: UserData | null }) {
+export default function Footer({ userData }: { userData: UserData | null }) { // typescript usage
   return (
     <div className="mt-10 w-full border-t-2">
       <footer className="m-auto max-w-2xl py-5 text-center">

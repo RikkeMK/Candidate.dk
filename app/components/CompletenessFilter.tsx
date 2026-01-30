@@ -7,6 +7,7 @@ import { Slider } from "~/components/ui/slider";
 =         Profile Completeness Display        =
 ===============================================*/
 
+// typescript usage
 interface ProfileCompletenessDisplayProps {
   percentage: number;
   size?: "sm" | "md" | "lg";
@@ -21,7 +22,7 @@ export function ProfileCompletenessDisplay({
   showLabel = true,
   showPercentage = true,
   className = "",
-}: ProfileCompletenessDisplayProps) {
+}: ProfileCompletenessDisplayProps) { // typescript usage
   const getBarHeight = () => {
     switch (size) {
       case "sm":
@@ -44,14 +45,14 @@ export function ProfileCompletenessDisplay({
     }
   };
 
-  const getCompletenessColor = (percentage: number) => {
+  const getCompletenessColor = (percentage: number) => { // typescript usage
     if (percentage >= 80) return "bg-green-500";
     if (percentage >= 60) return "bg-yellow-500";
     if (percentage >= 40) return "bg-orange-500";
     return "bg-red-500";
   };
 
-  const getCompletenessText = (percentage: number) => {
+  const getCompletenessText = (percentage: number) => { // typescript usage
     if (percentage >= 80) return "Excellent";
     if (percentage >= 60) return "Good";
     if (percentage >= 40) return "Fair";
@@ -107,7 +108,7 @@ export function ProfileCompletenessBadge({
   hasPersonalVideo = false, // 🎥 UPDATED: Changed from hasVideo to hasPersonalVideo
   className = "",
   showTooltip = true,
-}: {
+}: { // typescript usage
   percentage: number;
   hasPersonalVideo?: boolean; // 🎥 UPDATED: Changed prop name to match hook
   className?: string;
@@ -115,12 +116,12 @@ export function ProfileCompletenessBadge({
 }) {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const [isVideoTooltipVisible, setIsVideoTooltipVisible] = useState(false);
-  const badgeRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLDivElement>(null); // typescript usage
+  const videoRef = useRef<HTMLDivElement>(null); // typescript usage
   const tooltipId = useId();
   const videoTooltipId = useId();
 
-  const getTooltipText = (percentage: number) => {
+  const getTooltipText = (percentage: number) => { // typescript usage
     if (percentage === 100) return "Complete profile - all sections filled out";
     if (percentage >= 80)
       return "Profile is well-detailed with most sections completed";
@@ -136,7 +137,7 @@ export function ProfileCompletenessBadge({
   const hideVideoTooltipHandler = () => setIsVideoTooltipVisible(false);
 
   // Handle keyboard events
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => { // typescript usage
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
       setIsTooltipVisible(true);
@@ -145,7 +146,7 @@ export function ProfileCompletenessBadge({
     }
   };
 
-  const handleVideoKeyDown = (e: React.KeyboardEvent) => {
+  const handleVideoKeyDown = (e: React.KeyboardEvent) => { // typescript usage
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
       setIsVideoTooltipVisible(true);
@@ -179,7 +180,7 @@ export function ProfileCompletenessBadge({
               // Fallback to green checkmark
               e.currentTarget.style.display = "none";
               const fallback = e.currentTarget
-                .nextElementSibling as HTMLElement;
+                .nextElementSibling as HTMLElement; // typescript usage
               if (fallback) fallback.style.display = "inline-flex";
             }}
           />
@@ -266,7 +267,7 @@ export function ProfileCompletenessBadge({
             console.error("❌ Failed to load video SVG");
             // Fallback to video emoji
             e.currentTarget.style.display = "none";
-            const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+            const fallback = e.currentTarget.nextElementSibling as HTMLElement; // typescript usage
             if (fallback) fallback.style.display = "inline-flex";
           }}
         />
@@ -316,6 +317,7 @@ export function ProfileCompletenessBadge({
 =         Slider for FilterSidebar            =
 ===============================================*/
 
+// typescript usage
 interface CompletenessFilterProps {
   value: number[];
   onValueChange: (value: number[]) => void;
@@ -328,14 +330,14 @@ export function CompletenessFilter({
   onValueChange,
   onValueCommit,
   className = "",
-}: CompletenessFilterProps) {
+}: CompletenessFilterProps) { // typescript usage
   // Local state for smooth UI updates
   const [localValue, setLocalValue] = useState(value);
   const [isDragging, setIsDragging] = useState(false);
   const [hasUserInteracted, setHasUserInteracted] = useState(false);
 
   // Debounce timer
-  const debounceTimer = useRef<NodeJS.Timeout | null>(null);
+  const debounceTimer = useRef<NodeJS.Timeout | null>(null); // typescript usage
   const isInitialMount = useRef(true);
 
   const currentValue = localValue[0] || 0;
@@ -350,12 +352,12 @@ export function CompletenessFilter({
     }
   }, [value, isDragging, hasUserInteracted]);
 
-  const getCompletenessText = (percentage: number) => {
+  const getCompletenessText = (percentage: number) => { // typescript usage
     return `${percentage}% profile completion`;
   };
 
   // Handle slider value changes (immediate UI update)
-  const handleValueChange = useCallback((newValue: number[]) => {
+  const handleValueChange = useCallback((newValue: number[]) => { // typescript usage
     setLocalValue(newValue);
     setIsDragging(true);
     setHasUserInteracted(true);
@@ -370,7 +372,7 @@ export function CompletenessFilter({
 
   // Handle slider commit (when user releases)
   const handleValueCommit = useCallback(
-    (newValue: number[]) => {
+    (newValue: number[]) => { // typescript usage
       setIsDragging(false);
 
       // Clear debounce timer
@@ -394,7 +396,7 @@ export function CompletenessFilter({
   );
 
   // Handle preset button clicks (immediate)
-  const handlePresetClick = (preset: number) => {
+  const handlePresetClick = (preset: number) => { // typescript usage
     const newValue = [preset];
     setLocalValue(newValue);
     setIsDragging(false);
@@ -496,7 +498,7 @@ export function CompactCompletenessSlider({
   onValueChange,
   onValueCommit,
   className = "",
-}: CompletenessFilterProps) {
+}: CompletenessFilterProps) { // typescript usage
   const [localValue, setLocalValue] = useState(value);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -509,13 +511,13 @@ export function CompactCompletenessSlider({
     }
   }, [value, isDragging]);
 
-  const handleValueChange = useCallback((newValue: number[]) => {
+  const handleValueChange = useCallback((newValue: number[]) => { // typescript usage
     setLocalValue(newValue);
     setIsDragging(true);
   }, []);
 
   const handleValueCommit = useCallback(
-    (newValue: number[]) => {
+    (newValue: number[]) => { // typescript usage
       setIsDragging(false);
       if (onValueCommit) {
         onValueCommit(newValue);
@@ -526,7 +528,7 @@ export function CompactCompletenessSlider({
     [onValueChange, onValueCommit],
   );
 
-  const handlePresetClick = (preset: number) => {
+  const handlePresetClick = (preset: number) => { // typescript usage
     const newValue = [preset];
     setLocalValue(newValue);
     setIsDragging(false);

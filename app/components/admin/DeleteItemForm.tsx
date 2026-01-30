@@ -16,7 +16,7 @@ export default function DeleteItemForm({
   itemId,
   location,
   prev,
-}: {
+}: { // typescript usage
   itemId: string;
   location: string;
   prev?: string;

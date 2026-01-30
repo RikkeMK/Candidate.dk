@@ -7,6 +7,7 @@ import {
   Img,
 } from "@react-email/components";
 
+// typescript usage
 export function PasswordReset({
   resetToken,
   firstName,

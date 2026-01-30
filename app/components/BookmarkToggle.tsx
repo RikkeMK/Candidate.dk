@@ -3,6 +3,7 @@ import { Bookmark } from "lucide-react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
 
+// typescript usage
 interface BookmarkToggleProps {
   candidateId: string;
   isBookmarked: boolean;
@@ -15,7 +16,7 @@ export default function BookmarkToggle({
   isBookmarked,
   candidateName = "this candidate",
   className = "",
-}: BookmarkToggleProps) {
+}: BookmarkToggleProps) { // typescript usage
   const fetcher = useFetcher();
   const [bookmarked, setBookmarked] = useState(isBookmarked);
   const busy = fetcher.state !== "idle";
@@ -56,7 +57,7 @@ export default function BookmarkToggle({
     }
   }, [fetcher.state, fetcher.data, candidateName, bookmarked]);
 
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = (e: React.MouseEvent) => { // typescript usage
     e.stopPropagation(); // Prevent accordion toggle
   };
 

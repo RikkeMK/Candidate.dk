@@ -8,6 +8,7 @@ import type { ProgramType } from "~/db/models/Program";
 import { objectIdToString } from "~/lib/objectId";
 import HiddenInputs from "~/components/HiddenSearchInput";
 
+// typescript usage
 interface FilterSidebarProps {
   educations: EducationType[];
   skills: SkillType[];
@@ -16,13 +17,14 @@ interface FilterSidebarProps {
   role?: string;
 }
 
+// typescript usage
 interface TooltipProps {
   children: React.ReactNode;
   content: React.ReactNode;
   className?: string;
 }
 
-function Tooltip({ children, content, className = "" }: TooltipProps) {
+function Tooltip({ children, content, className = "" }: TooltipProps) { // typescript usage
   const [visible, setVisible] = useState(false);
   return (
     <div className={`relative inline-flex ${className}`}>
@@ -52,7 +54,7 @@ export default function FilterSidebar({
   programs,
   currentFilters,
   role,
-}: FilterSidebarProps) {
+}: FilterSidebarProps) { // typescript usage
   const [showAllEducations, setShowAllEducations] = useState(false);
   const [showAllSkills, setShowAllSkills] = useState(false);
   const [showAllPrograms, setShowAllPrograms] = useState(false);
@@ -77,7 +79,7 @@ export default function FilterSidebar({
   }, [currentFilters, completenessValue[0]]);
 
   /** Handle every non‑slider change */
-  const handleFormChange = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleFormChange = (event: React.FormEvent<HTMLFormElement>) => { // typescript usage
     const formData = new FormData(event.currentTarget);
     const completeChecked =
       formData.has("minCompleteness") &&
@@ -115,9 +117,9 @@ export default function FilterSidebar({
   };
 
   /** Live slider */
-  const handleCompletenessChange = (v: number[]) => setCompletenessValue(v);
+  const handleCompletenessChange = (v: number[]) => setCompletenessValue(v); // typescript usage
   /** Commit slider */
-  const handleCompletenessCommit = (v: number[]) => {
+  const handleCompletenessCommit = (v: number[]) => { // typescript usage
     const params = new URLSearchParams(currentFilters);
     if (v[0] > 0) params.set("minCompleteness", v[0].toString());
     else params.delete("minCompleteness");

@@ -4,7 +4,7 @@ import NavContent from "./NavContent";
 import NavContentMobile from "./NavContentMobile";
 import type { UserData } from "~/services/auth.server";
 
-export default function Navbar({ userData }: { userData: UserData | null }) {
+export default function Navbar({ userData }: { userData: UserData | null }) { // typescript usage
   const [isShrunk, setShrunk] = useState(false);
 
   useEffect(() => {

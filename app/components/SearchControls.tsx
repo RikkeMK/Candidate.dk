@@ -8,6 +8,7 @@ import { Form, useSubmit, useNavigation } from "react-router";
 import { useState, useRef, useEffect } from "react";
 import HiddenInputs from "~/components/HiddenSearchInput";
 
+// typescript usage
 interface SearchControlsProps {
   currentFilters: URLSearchParams;
   role?: string;
@@ -16,7 +17,7 @@ interface SearchControlsProps {
 export default function SearchControls({
   currentFilters,
   role,
-}: SearchControlsProps) {
+}: SearchControlsProps) { // typescript usage
   const submit = useSubmit();
   const navigation = useNavigation();
 
@@ -26,10 +27,10 @@ export default function SearchControls({
   const [searchValue, setSearchValue] = useState(currentFilters.get("q") || "");
   const [isUserTyping, setIsUserTyping] = useState(false);
   const [hasInitialized, setHasInitialized] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
-  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
+  const formRef = useRef<HTMLFormElement>(null); // typescript usage
+  const debounceTimeout = useRef<NodeJS.Timeout | null>(null); // typescript usage
 
-  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => { // typescript usage
     const newSearchValue = event.target.value;
     setSearchValue(newSearchValue);
     setIsUserTyping(true);
@@ -49,8 +50,8 @@ export default function SearchControls({
     }, 500);
   };
 
-  const handleImmediateChange = (event: React.FormEvent<HTMLFormElement>) => {
-    const element = event.target as HTMLElement;
+  const handleImmediateChange = (event: React.FormEvent<HTMLFormElement>) => { // typescript usage
+    const element = event.target as HTMLElement; // typescript usage
     if (element.getAttribute("name") !== "q") {
       submit(event.currentTarget, {
         replace: true,

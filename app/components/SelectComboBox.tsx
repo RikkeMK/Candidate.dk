@@ -17,6 +17,7 @@ import { Badge } from "~/components/ui/badge";
 import { cn } from "~/lib/utils";
 import { useState } from "react";
 
+// typescript usage
 // Define type for the badge variant
 type BadgeType =
   | "outline"
@@ -25,6 +26,7 @@ type BadgeType =
   | "destructive"
   | "success";
 
+// typescript usage
 // Define props for the component
 type SelectComboBoxProps = {
   items: Array<{ id: string; title: string }>; // Array of items to select from (can be skills, tags, etc.)
@@ -48,12 +50,12 @@ export default function SelectComboBox({
   defaultSelected = [],
   badgeVariant = "default",
   onChange,
-}: SelectComboBoxProps) {
+}: SelectComboBoxProps) { // typescript usage
   const [open, setOpen] = useState(false);
   const [selectedItems, setSelectedItems] = useState<string[]>(defaultSelected);
 
   // Handle selection change to update the selected items
-  const handleSelectionChange = (newSelection: string[]) => {
+  const handleSelectionChange = (newSelection: string[]) => { // typescript usage
     setSelectedItems(newSelection);
     if (onChange) {
       onChange(newSelection);
@@ -61,7 +63,7 @@ export default function SelectComboBox({
   };
 
   // Handle item selection or deselection
-  const handleSelectItem = (itemId: string) => {
+  const handleSelectItem = (itemId: string) => { // typescript usage
     const newSelection = selectedItems.includes(itemId) // Check if the item is already selected
       ? selectedItems.filter((id) => id !== itemId) // Remove it if selected
       : selectedItems.length >= maxItems // Check if the max items limit is reached
@@ -72,7 +74,7 @@ export default function SelectComboBox({
   };
 
   // Handle item removal when the X icon is clicked
-  const removeItem = (itemId: string) => {
+  const removeItem = (itemId: string) => { // typescript usage
     const newSelection = selectedItems.filter((id) => id !== itemId);
     handleSelectionChange(newSelection);
   };

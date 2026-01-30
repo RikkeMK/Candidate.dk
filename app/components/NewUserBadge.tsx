@@ -1,6 +1,7 @@
 import { memo, useState, useRef, useId } from "react";
 import { isUserRecentlyJoined } from "~/utils/userUtils";
 
+// typescript usage
 interface NewUserBadgeProps {
   createdAt?: Date | string;
   className?: string;
@@ -10,12 +11,12 @@ interface NewUserBadgeProps {
  * An accessible badge component that shows the NEW logo for users
  * who registered within the last 7 days
  */
-const NewUserBadge: React.FC<NewUserBadgeProps> = ({
+const NewUserBadge: React.FC<NewUserBadgeProps> = ({ // typescript usage
   createdAt,
   className = "",
 }) => {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
-  const badgeRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLDivElement>(null); // typescript usage
   const tooltipId = useId(); // Generate unique ID for aria-describedby
 
   // Don't render anything if createdAt is not provided
@@ -31,7 +32,7 @@ const NewUserBadge: React.FC<NewUserBadgeProps> = ({
   const hideTooltip = () => setIsTooltipVisible(false);
 
   // Handle keyboard events
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => { // typescript usage
     // Show tooltip when Space or Enter is pressed
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();

@@ -9,12 +9,14 @@ import {
 import type { LanguageType } from "~/db/models/Language";
 import { colorThemes, getTheme } from "~/utils/chatThemes";
 
+// typescript usage
 // Define a flexible language type that works with both full and lean documents
 type FlexibleLanguage = {
   _id: any;
   title: string;
 };
 
+// typescript usage
 interface ChatBoxSettingsViewProps {
   allLanguages?: FlexibleLanguage[];
   initialLanguage?: string;
@@ -29,18 +31,18 @@ export default function ChatBoxSettingsView({
   onLanguageChange,
   initialTheme = "default-blue",
   onThemeChange,
-}: ChatBoxSettingsViewProps) {
+}: ChatBoxSettingsViewProps) { // typescript usage
   const [selectedLanguage, setSelectedLanguage] = useState(initialLanguage);
   const [selectedTheme, setSelectedTheme] = useState(initialTheme);
 
-  const handleLanguageChange = (value: string) => {
+  const handleLanguageChange = (value: string) => { // typescript usage
     setSelectedLanguage(value);
     if (onLanguageChange) {
       onLanguageChange(value);
     }
   };
 
-  const handleThemeChange = (value: string) => {
+  const handleThemeChange = (value: string) => { // typescript usage
     setSelectedTheme(value);
     if (onThemeChange) {
       onThemeChange(value);

@@ -22,18 +22,21 @@ import {
 =            ChatBox component            =
 ===============================================*/
 
+// typescript usage
 // Define a flexible language type that works with both full and lean documents
 type FlexibleLanguage = {
   _id: any;
   title: string;
 };
 
+// typescript usage
 type ChatBoxUser = {
   _id: any;
   firstName: string;
   lastName: string;
 };
 
+// typescript usage
 // Define type for recruiter filters
 type Filters = {
   seekingJob: string[];
@@ -63,7 +66,7 @@ export default function ChatBox({
   currentThemeName,
   filters = { seekingJob: [], education: [] },
   setFilters = () => {},
-}: {
+}: { // typescript usage
   title?: string;
   avatar?: string;
   placeholder?: string;
@@ -86,8 +89,8 @@ export default function ChatBox({
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const fetch = fetcher;
-  const chatContainerRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null); // typescript usage
+  const textareaRef = useRef<HTMLTextAreaElement>(null); // typescript usage
   const [showNotification, setShowNotification] = useState(true);
 
   const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
@@ -142,9 +145,9 @@ export default function ChatBox({
   };
 
   const handleChatWithCoachClick = () => setCurrentView("chat");
-  const handleBadgeClick = (categoryKey: string) =>
+  const handleBadgeClick = (categoryKey: string) => // typescript usage
     setActiveBadgeCategory(categoryKey);
-  const handleQuestionClick = (question: string) => {
+  const handleQuestionClick = (question: string) => { // typescript usage
     setInputValue(question);
     setCurrentView("chat");
   };
@@ -152,12 +155,12 @@ export default function ChatBox({
     setCurrentView(view);
 
   const handleTextareaKeyDown = (
-    e: React.KeyboardEvent<HTMLTextAreaElement>,
+    e: React.KeyboardEvent<HTMLTextAreaElement>, // typescript usage
   ) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       // Submit the form
-      const form = e.currentTarget.closest("form") as HTMLFormElement;
+      const form = e.currentTarget.closest("form") as HTMLFormElement; // typescript usage
       if (form) {
         form.requestSubmit();
       }
@@ -349,7 +352,7 @@ export default function ChatBox({
                     method="post"
                     className="mt-auto"
                     onSubmit={() => {
-                      setMessages?.((prevMessages: ChatMessage[]) => [
+                      setMessages?.((prevMessages: ChatMessage[]) => [ // typescript usage
                         ...prevMessages,
                         { type: "user", text: inputValue },
                       ]);
@@ -483,7 +486,7 @@ export function RecruiterPrompts({
   onPromptClick,
   user,
 }: {
-  onPromptClick: (prompt: string) => void;
+  onPromptClick: (prompt: string) => void; // typescript usage
   user?: ChatBoxUser;
 }) {
   const prompts = [
@@ -512,11 +515,11 @@ export function RecruiterPrompts({
 export function RecruiterFilters({
   filters,
   setFilters,
-}: {
+}: { // typescript usage
   filters: Filters;
   setFilters: React.Dispatch<React.SetStateAction<Filters>>;
 }) {
-  const toggleSeekingFilter = (jobType: string) => {
+  const toggleSeekingFilter = (jobType: string) => { // typescript usage
     setFilters((prev) => ({
       ...prev,
       seekingJob: prev.seekingJob.includes(jobType)
@@ -525,7 +528,7 @@ export function RecruiterFilters({
     }));
   };
 
-  const toggleEducationFilter = (education: string) => {
+  const toggleEducationFilter = (education: string) => { // typescript usage
     setFilters((prev) => ({
       ...prev,
       education: prev.education.includes(education)
@@ -613,7 +616,7 @@ export function Filterbadge({
   title,
   isSelected,
   onChange,
-}: {
+}: { // typescript usage
   title: string;
   isSelected: boolean;
   onChange: () => void;

@@ -15,6 +15,7 @@ import type { ProgramType } from "~/db/models/Program";
 import type { CandidateType } from "~/db/models/Candidate";
 import { objectIdToString } from "~/lib/objectId";
 
+// typescript usage
 function formatDate(date: Date): string {
   return date.toISOString().split("T")[0];
 }
@@ -23,6 +24,7 @@ function formatDate(date: Date): string {
 =         Candidate Card Component            =
 ===============================================*/
 
+// typescript usage
 interface CandidateCardProps {
   candidate: Omit<
     CandidateType,
@@ -45,7 +47,7 @@ export default function CandidateCard({
   className,
   isAnonymous,
   role,
-}: CandidateCardProps) {
+}: CandidateCardProps) { // typescript usage
   const { completionPercentage } = calculateProfileCompleteness(candidate);
 
   const viewLogFetcher = useFetcher();
@@ -53,7 +55,7 @@ export default function CandidateCard({
   const candidateId = objectIdToString(candidate._id);
 
   // view logging click handler for recruiters clicking on candidate cards
-  const handleCardClick = (e: React.MouseEvent) => {
+  const handleCardClick = (e: React.MouseEvent) => { // typescript usage
     // Prevent default link behavior
     e.preventDefault();
 
@@ -142,7 +144,7 @@ export default function CandidateCard({
             {role === "recruiter" && (
               <BookmarkButton
                 candidateId={candidateId}
-                isBookmarked={!!candidate.isBookmarked}
+                isBookmarked={!!candidate.isBookmarked} // forced boolean
                 candidateName={candidate.userId?.firstName || "this candidate"}
               />
             )}
@@ -222,7 +224,7 @@ export default function CandidateCard({
           {role === "recruiter" && (
             <BookmarkButton
               candidateId={candidateId}
-              isBookmarked={!!candidate.isBookmarked}
+              isBookmarked={!!candidate.isBookmarked} // forced boolean
               candidateName={candidate.userId?.firstName || "this candidate"}
             />
           )}
@@ -247,12 +249,12 @@ export default function CandidateCard({
                 </h3>
                 {!isAnonymous && role === "recruiter" && (
                   <NewUserBadge createdAt={candidate.userId?.createdAt} />
-                )}
+                )} 
                 {/* 🎯 PROFILE COMPLETENESS BADGE - Desktop */}
                 {role === "recruiter" && !isAnonymous && (
                   <ProfileCompletenessBadge
                     percentage={completionPercentage}
-                    hasPersonalVideo={Boolean(candidate.video)}
+                    hasPersonalVideo={Boolean(candidate.video)} 
                   />
                 )}
                 <Badge
@@ -260,7 +262,7 @@ export default function CandidateCard({
                   className="bg-[#252887] px-2 py-1 text-xs text-white"
                 >
                   {category}
-                </Badge>
+                </Badge> 
               </div>
 
               <div className="mb-1 truncate text-sm text-gray-600">
