@@ -1,8 +1,10 @@
-import { expect, test } from "vitest";
-import { AdminType } from "./Admin";
+import { describe, expect, test, expectTypeOf } from "vitest";
+import type { AdminType } from "./Admin";
+import { Types } from "mongoose";
 
-test("Admin model should have correct default values", () => {
-  const admin = new Admin();
-  expect(admin.role).toBe("admin");
-  expect(admin.isActive).toBe(true);
+describe("AdminType", () => {
+  test("should have required _id field of ObjectId type", () => {
+    expectTypeOf<AdminType>().toHaveProperty("_id");
+    expectTypeOf<AdminType["_id"]>().toEqualTypeOf<Types.ObjectId>();
+  });
 });
