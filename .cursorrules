@@ -1,0 +1,129 @@
+# Cursor Rules
+
+Cursor-specific instructions for this project.
+
+**Important:** See `AGENTS.md` for global project context, code patterns, and conventions.
+
+## Table of Contents
+
+- [Agent Strategy for Cursor](#agent-strategy-for-cursor)
+- [Autocomplete & Context](#autocomplete--context)
+- [Managing Tabs](#managing-tabs)
+- [Making Edits](#making-edits)
+- [Chatting with Cursor](#chatting-with-cursor)
+- [What NOT to Do](#what-not-to-do)
+- [Running Commands](#running-commands)
+
+## Agent Strategy for Cursor
+
+Cursor acts as an IDE agent with three main capabilities:
+
+### 1. Autocomplete Agent
+- Predicts and completes code based on patterns
+- Triggers: typing, context awareness, project patterns
+- Goal: Accelerate coding without interrupting flow
+
+### 2. Chat Agent
+- Understands questions about code
+- Analyzes files and patterns in context
+- Goal: Provide explanations and suggestions based on conversation
+
+### 3. Tab/Context Agent
+- Manages which files are in focus
+- Loads reference files proactively
+- Goal: Keep relevant context available for both autocomplete and chat
+
+**Agent Decision:**
+- Let autocomplete run passively - don't interrupt
+- Use chat for questions and problem-solving
+- Open tabs for reference when coding features
+- Switch between agents based on user action (typing vs asking)
+
+## Autocomplete & Context
+
+### What Files to Load First
+When editing files, Cursor should prioritize:
+1. Files in the same directory
+2. Referenced imports in the current file
+3. Key reference files: `auth.server.ts`, `Candidate.ts`, `lib/utils.ts`
+
+### How to Organize Imports
+- Use `~/` alias for app imports
+- Group order: React → external → internal → types
+- Prefer explicit type imports (`import type { X }`)
+
+### Smart Auto-Completion Triggers
+- Start typing `import` → suggest `~/` aliases first
+- Typing `interface` → suggest Props suffix naming
+- Typing `.find` or `.findById` → auto-suggest `.lean()`
+- Typing `function` in route files → suggest `loader` or `action` patterns
+
+## Managing Tabs
+
+### When to Open a New Tab
+- Opening reference files (auth, models, similar components)
+- Running terminal commands (npm build, format check)
+- Comparing two implementations side-by-side
+
+### Tab Organization
+- Keep current editing file active
+- Reference tabs to the right
+- Use terminal tab for build/test commands
+
+## Making Edits
+
+### What to Keep the Same
+- Existing import structure and grouping
+- File header comments
+- Blank line conventions between sections
+
+### When Adding Code
+- Match 2-space indentation exactly
+- Follow existing brace style (same line for functions)
+- Maintain consistent spacing around operators
+- Apply Tailwind class sorting (prettier will handle)
+
+## Chatting with Cursor
+
+### How to Answer Code Questions
+
+### When Asked About Code
+- Reference specific files and line numbers: `file.ts:123`
+- Show existing patterns before suggesting new code
+- Ask about auth requirements for protected routes
+- Suggest checking similar files for patterns
+
+### How to Write Code
+- Follow all patterns documented in AGENTS.md
+- Match style of similar existing files
+- Apply TypeScript strict mode requirements
+- Always include auth checks in loaders/actions
+
+### Helpful Links to Share
+- "Check AGENTS.md for TypeScript patterns"
+- "See Candidate.ts for complex Mongoose model reference"
+- "Look at auth.server.ts for authentication patterns"
+
+## What NOT to Do
+
+See AGENTS.md for comprehensive anti-patterns and code style guidelines. Key reminders for Cursor context:
+- Don't modify `app/components/ui/` - these are shadcn/ui generated
+- Don't use `var` or inline styles
+- Follow all TypeScript and component patterns in AGENTS.md
+
+## Running Commands
+
+### Useful Commands
+```bash
+npm run format         # Format code
+npm run format:check  # Check formatting
+npm run typecheck     # Type check
+npm run build        # Production build
+npm run dev          # Development server
+```
+
+### Before Commit
+- Run `npm run format:check`
+- Run `npm run typecheck`
+- Run `npm run build`
+
