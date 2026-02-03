@@ -1,12 +1,11 @@
 services:
   app:
     build: .
-    image: mortenkp/candidates:v1
     ports:
-      - "3000:3000"
-    env_file:
-      - .env
+      - "5173:5173"
     volumes:
       - .:/app
       - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
     command: npm run dev
