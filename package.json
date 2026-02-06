@@ -23,7 +23,7 @@
   "dependencies": {
     "@headlessui/react": "^2.2.9",
     "@mistralai/mistralai": "^1.14.0",
-    "@mjackson/form-data-parser": "^0.7.0",
+    "@mjackson/form-data-parser": "^0.9.1",
     "@react-email/components": "^0.0.36",
     "@react-router/node": "^7.6.0",
     "@react-router/serve": "^7.6.0",
