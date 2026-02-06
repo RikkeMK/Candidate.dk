@@ -8,4 +8,4 @@ services:
       - /app/node_modules
     environment:
       - CHOKIDAR_USEPOLLING=true
-    command: npm run dev
+    command: sh -c "rm -rf node_modules/.vite 2>/dev/null; npm run dev"
