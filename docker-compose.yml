@@ -1,6 +1,6 @@
 services:
   app:
-    build: .
+    image: mortenkp/candidates:v0.0.1
     ports:
       - "5173:5173"
     volumes:
