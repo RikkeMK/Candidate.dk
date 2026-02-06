@@ -6,3 +6,5 @@
 /build/
 .env
 .cursor/rules/candidate-rules.mdc
+
+/.vscode/
