@@ -2,7 +2,7 @@
 
 Global context and guidelines for all AI coding agents working on this project.
 
-**Note:** This document contains comprehensive project standards and patterns. CLAUDE.md contains Claude-specific agent guidance. IDE-specific rules are in .cursorrules (Cursor) and copilot-instructions.md (GitHub Copilot).
+**Note:** This document contains comprehensive project standards and patterns. IDE-specific rules for GitHub Copilot are in `.github/copilot-instructions.md`.
 
 ## Table of Contents
 
