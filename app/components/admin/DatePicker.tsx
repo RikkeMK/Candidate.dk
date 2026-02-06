@@ -1,22 +1,18 @@
 import { useState, useEffect } from "react";
-import { addDays, addMonths, format, startOfMonth } from "date-fns";
-import { CalendarIcon } from "lucide-react";
+import { addDays, addMonths, format } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { cn } from "~/lib/utils";
-import { Button } from "~/components/ui/button";
-import { Calendar } from "~/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "~/components/ui/popover";
 import { useSearchParams } from "react-router";
+import {
+  DateRangePicker,
+  type DateRangePreset,
+} from "~/components/ui/date-range-picker";
 
+// Admin-specific adapter that syncs selected date range with URL params.
 export function AdminDatePicker({
   className,
 }: React.HTMLAttributes<HTMLDivElement>) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [open, setOpen] = useState(false);
 
   // Get date parameters from URL (if any)
   const fromParam = searchParams.get("from");
@@ -71,138 +67,42 @@ export function AdminDatePicker({
   }, [dateRange, activeButton, searchParams, setSearchParams]);
 
   return (
-    <div className={cn("grid gap-2", className)}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            id="date"
-            variant="outline"
-            className={cn(
-              "font-base flex w-auto min-w-65 flex-row justify-start gap-2 rounded-md bg-transparent text-left text-sm",
-              !dateRange && "text-muted-foreground",
-            )}
-          >
-            <CalendarIcon className="w-4" />
-            {/* Display selected date range or "All time" */}
-            {dateRange?.from ? (
-              dateRange.to ? (
-                <>
-                  {format(dateRange.from, "LLL dd, yyyy")} –{" "}
-                  {format(dateRange.to, "LLL dd, yyyy")}
-                </>
-              ) : (
-                format(dateRange.from, "LLL dd, yyyy")
-              )
-            ) : (
-              <span>All time</span>
-            )}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
-          <div className="border-b-accent flex gap-2 border-b p-4">
-            <Button
-              size="xs"
-              variant={activeButton === "7days" ? "default" : "outline"}
-              onClick={() => {
-                setDateRange({ from: addDays(new Date(), -7), to: new Date() });
-                setActiveButton("7days");
-                setOpen(false);
-              }}
-            >
-              7 days
-            </Button>
-            <Button
-              size="xs"
-              variant={activeButton === "1month" ? "default" : "outline"}
-              onClick={() => {
-                setDateRange({
-                  from: addMonths(new Date(), -1),
-                  to: new Date(),
-                });
-                setActiveButton("1month");
-                setOpen(false); // Auto-close when selecting a preset
-              }}
-            >
-              1 month
-            </Button>
-            <Button
-              size="xs"
-              variant={activeButton === "3months" ? "default" : "outline"}
-              onClick={() => {
-                setDateRange({
-                  from: addMonths(new Date(), -3),
-                  to: new Date(),
-                });
-                setActiveButton("3months");
-                setOpen(false);
-              }}
-            >
-              3 months
-            </Button>
-            <Button
-              size="xs"
-              variant={activeButton === "alltime" ? "default" : "outline"}
-              onClick={() => {
-                setDateRange(undefined);
-                setActiveButton("alltime");
-                setOpen(false);
-              }}
-            >
-              All time
-            </Button>
-          </div>
-          <div className="flex w-full justify-center">
-            <Calendar
-              initialFocus
-              weekStartsOn={1}
-              mode="range"
-              selected={dateRange}
-              onSelect={(newDateRange) => {
-                // If only from date is selected, auto-set to date to the same day
-                if (newDateRange?.from && !newDateRange.to) {
-                  newDateRange = {
-                    from: newDateRange.from,
-                    to: newDateRange.from, // Set end date to same as start date
-                  };
-                }
-                // Don't allow selecting dates in the future
-                if (newDateRange?.to && newDateRange.to > today) {
-                  newDateRange.to = today;
-                }
-                setDateRange(newDateRange);
-                // Clear active button when manually selecting dates
-                setActiveButton("");
-              }}
-              numberOfMonths={1}
-              toDate={today} // Restrict selection to today and earlier
-              disabled={{ after: today }} // Double-ensure no future dates can be selected
-            />
-          </div>
-
-          <div className="border-t-accent flex justify-end gap-2 border-t p-4 pt-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setOpen(false);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              onClick={() => {
-                setOpen(false);
-              }}
-            >
-              Done
-            </Button>
-          </div>
-        </PopoverContent>
-      </Popover>
-    </div>
+    <DateRangePicker
+      className={cn("grid gap-2", className)}
+      value={dateRange}
+      activePresetId={activeButton}
+      maxDate={today}
+      placeholder="All time"
+      presets={getAdminPresets(today)}
+      onChange={setDateRange}
+      onPresetSelect={setActiveButton}
+    />
   );
+}
+
+function getAdminPresets(today: Date): DateRangePreset[] {
+  return [
+    {
+      id: "7days",
+      label: "7 days",
+      range: { from: addDays(today, -7), to: today },
+    },
+    {
+      id: "1month",
+      label: "1 month",
+      range: { from: addMonths(today, -1), to: today },
+    },
+    {
+      id: "3months",
+      label: "3 months",
+      range: { from: addMonths(today, -3), to: today },
+    },
+    {
+      id: "alltime",
+      label: "All time",
+      range: undefined,
+    },
+  ];
 }
 
 // Helper function to determine which button should be active based on date range
