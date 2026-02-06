@@ -6,7 +6,7 @@ description: This is a template skill, to show how to create a new skill.
 <!-- How to create skills:  -->
 <!--
   Navigate to the .agents/skills folder and use command npx skills add {skill-name}
-  For more information on how to add skills look: https://agentskills.io/home. Skil
+  For more information on how to add skills look: https://agentskills.io/home.
 
   You can find skills on: https://skills.sh/
   And use the install command provided by each skill
