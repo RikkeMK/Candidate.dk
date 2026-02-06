@@ -55,20 +55,19 @@ const userSchema = new Schema(
 );
 
 // Hash the password before saving
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   const user = this;
 
   if (!user.isModified("password")) {
-    return next();
+    return;
   }
 
   if (!user.password) {
-    return next();
+    return;
   }
 
   const salt = await bcrypt.genSalt(10);
   user.password = await bcrypt.hash(user.password, salt);
-  next();
 });
 
 export type UserType = InferSchemaType<typeof userSchema> & {

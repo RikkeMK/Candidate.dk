@@ -11,7 +11,7 @@ import {
   type ToolMessage,
   type UserMessage,
 } from "@mistralai/mistralai/models/components";
-import type { FilterQuery } from "mongoose";
+import type { QueryFilter } from "mongoose";
 
 // Define schema for search candidates function parameters
 const searchCandidatesSchema = z.object({
@@ -293,7 +293,7 @@ async function findSimilarCandidates({
 }) {
   try {
     // Define base match query
-    const matchQuery: FilterQuery<CandidateType> = {
+    const matchQuery: QueryFilter<CandidateType> = {
       visible: true,
       blocked: false,
       score: { $gte: 0.8 },
