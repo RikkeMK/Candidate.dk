@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react";
-import React from "react";
+import type { FC } from "react";
 import type { ColorTheme } from "~/utils/chatThemes";
 
 interface BackButtonProps {
@@ -7,7 +7,7 @@ interface BackButtonProps {
   theme: ColorTheme;
 }
 
-const BackButton: React.FC<BackButtonProps> = ({ onClick, theme }) => {
+const BackButton: FC<BackButtonProps> = ({ onClick, theme }) => {
   return (
     <button
       onClick={onClick}
