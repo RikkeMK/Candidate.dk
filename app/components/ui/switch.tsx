@@ -1,6 +1,6 @@
 import * as React from "react";
-import * as SwitchPrimitive from "@radix-ui/react-switch";
-import { Slot } from "@radix-ui/react-slot";
+import { Switch as SwitchPrimitive, Slot as SlotPrimitive } from "radix-ui";
+
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "~/lib/utils";
 
@@ -55,7 +55,7 @@ function Switch({
   VariantProps<typeof switchVariants> & {
     asChild?: boolean;
   }) {
-  const Comp = asChild ? Slot : SwitchPrimitive.Root;
+  const Comp = asChild ? SlotPrimitive.Slot : SwitchPrimitive.Root;
 
   return (
     <Comp
