@@ -21,7 +21,7 @@
     "react-dom": "^19.1.0"
   },
   "dependencies": {
-    "@headlessui/react": "^2.2.2",
+    "@headlessui/react": "^2.2.9",
     "@mistralai/mistralai": "^1.6.0",
     "@mjackson/form-data-parser": "^0.7.0",
     "@react-email/components": "^0.0.36",
