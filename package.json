@@ -36,7 +36,7 @@
     "date-fns": "^3.6.0",
     "embla-carousel-react": "^8.6.0",
     "isbot": "^5.1.27",
-    "lucide-react": "^0.479.0",
+    "lucide-react": "^0.563.0",
     "mongoose": "^8.14.2",
     "motion": "^12.29.2",
     "radix-ui": "^1.4.3",
