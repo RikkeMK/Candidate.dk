@@ -71,7 +71,7 @@ app/
 │   ├── admin/
 │   └── Chatbot/
 ├── db/
-│   ├── models/          # Mongoose schema definitions (26 models)
+│   ├── models/          # Mongoose schema definitions
 │   └── database.server.ts
 ├── services/
 │   ├── auth.server.ts   # Authentication logic
@@ -89,12 +89,14 @@ app/
 ## Code Style & Conventions
 
 ### Code Formatting (Prettier enforced)
+
 - 2 space indentation
 - Double quotes
 - Semicolons required
 - Tailwind class sorting via prettier-plugin-tailwindcss
 
 ### How to Name Things
+
 - **Files:** PascalCase for components, camelCase for utilities/services
 - **Routes:** kebab-case (e.g., `my-profile`, `general-info`)
 - **Variables:** camelCase
@@ -103,17 +105,20 @@ app/
 - **Types/Interfaces:** PascalCase with descriptive names
 
 ### TypeScript Settings
+
 - Strict mode enabled
 - Use explicit type imports: `import type { X } from "y"`
 - Prefer interfaces for object shapes, type aliases for unions/complex types
 - Use `InferSchemaType` for Mongoose model types
 
 ### Import Path Shortcuts
+
 - Use `~/` for imports from app directory (e.g., `~/components/ui/button`)
 
 ## React Router v7 Patterns
 
 ### Loaders (Data Fetching)
+
 ```typescript
 export async function loader({ request, params }: Route.LoaderArgs) {
   const user = await requireUser(request); // Auth check
@@ -123,6 +128,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 ```
 
 ### Actions (Mutations & Form Handling)
+
 ```typescript
 export async function action({ request, params }: Route.ActionArgs) {
   const user = await requireUser(request);
@@ -132,6 +138,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 ```
 
 ### Component Data Access
+
 ```typescript
 import type { Route } from "./+types/filename";
 
@@ -141,15 +148,20 @@ const { data } = useLoaderData<typeof loader>();
 ## Mongoose Database Patterns
 
 ### Schema Definition
+
 ```typescript
-const schema = new Schema({
-  field: { type: String, required: true, maxlength: 100 },
-  ref: { type: Schema.Types.ObjectId, ref: "ModelName" },
-  nested: [nestedSchema],
-}, { timestamps: true });
+const schema = new Schema(
+  {
+    field: { type: String, required: true, maxlength: 100 },
+    ref: { type: Schema.Types.ObjectId, ref: "ModelName" },
+    nested: [nestedSchema],
+  },
+  { timestamps: true },
+);
 ```
 
 ### Reading Data (Always Use `.lean()`)
+
 - Use `.lean()` for read-only queries (performance)
 - Use `.populate("field")` for references
 - Use `.select("-field")` to exclude fields
@@ -158,11 +170,13 @@ const schema = new Schema({
 ## UI Component Patterns
 
 ### shadcn/ui Components
+
 - Located in `app/components/ui/` (Do NOT modify - generated)
 - Use CVA variants for styling variations
 - Import example: `import { Button } from "~/components/ui/button"`
 
 ### Custom Components
+
 ```typescript
 interface Props {
   data: SomeType;
@@ -177,6 +191,7 @@ export function ComponentName({ data, onAction }: Props) {
 ## API Response Format
 
 ### Standard Responses
+
 ```typescript
 // Success
 return Response.json({ ok: true, data });
@@ -191,6 +206,7 @@ return redirect("/path");
 ## Authentication Patterns
 
 ### Auth Check Functions Available
+
 - `getUser(request)` - Returns user or null
 - `requireUser(request)` - Returns user or throws 401
 - `requireAdmin(request)` - Returns admin or throws 403
@@ -198,6 +214,7 @@ return redirect("/path");
 - `requireRecruiter(request)` - Returns recruiter or throws 403
 
 ### User Role Types
+
 - `admin` - Platform administrators
 - `recruiter` - Company recruiters
 - `candidate` - Job-seeking candidates
@@ -206,6 +223,7 @@ return redirect("/path");
 ## Testing
 
 Currently no test suite. When adding tests:
+
 - Use Vitest (compatible with Vite)
 - Place tests alongside files or in `__tests__` folders
 - Run with `npm test`
@@ -213,6 +231,7 @@ Currently no test suite. When adding tests:
 ## Git & Pull Requests
 
 ### Commit Message Format
+
 ```
 type: short description
 
@@ -222,11 +241,13 @@ type: short description
 **Types:** feat, fix, style, refactor, docs, test, chore
 
 ### Commit Examples
+
 - `feat: add candidate search filters`
 - `fix: resolve bookmark toggle race condition`
 - `style: format with prettier`
 
 ### Before Submitting PR
+
 - Run `npm run format:check`
 - Ensure `npm run build` passes
 - Write clear PR title and description
@@ -234,10 +255,12 @@ type: short description
 ## Security Best Practices
 
 ### Files to Never Commit
+
 - `.env` - Contains API keys and secrets
 - Any file with credentials or tokens
 
 ### Required Environment Variables
+
 ```
 MONGODB_URL
 GOOGLE_CLIENT_ID
@@ -252,6 +275,7 @@ COOKIE_SECRET
 ```
 
 ### Auth Security
+
 - Always use `require*` functions in loaders/actions
 - Validate user permissions before mutations
 - Hash passwords with bcryptjs (10 rounds)
@@ -267,6 +291,7 @@ COOKIE_SECRET
 ## TypeScript Patterns
 
 ### Type Conventions
+
 - Strict mode enabled - always use explicit types
 - Explicit type imports: `import type { X } from "y"`
 - Prefer `interface` for object shapes (props, requests)
@@ -275,6 +300,7 @@ COOKIE_SECRET
 - Use `InferSchemaType<typeof schema>` for Mongoose model types
 
 ### Function Signatures
+
 ```typescript
 // Components
 interface ComponentNameProps {
@@ -321,6 +347,7 @@ export async function action({ request }: Route.ActionArgs) {
 ## Mongoose Query Patterns
 
 ### Read-Only Queries (Always use `.lean()`)
+
 ```typescript
 const items = await Model.find({ field: value }).lean();
 const item = await Model.findById(id).lean();
@@ -330,12 +357,14 @@ const excluded = await Model.find().select("-embeddings").lean();
 ```
 
 ### Updates/Mutations
+
 ```typescript
 await Model.findByIdAndUpdate(id, { $set: { field: value } });
 await Model.updateMany({ filter }, { $set: { field: value } });
 ```
 
 ### Embedding Queries
+
 ```typescript
 const results = await Candidate.aggregate([
   {
@@ -345,19 +374,23 @@ const results = await Candidate.aggregate([
       k: 10,
     },
   },
-  { $project: { similarityScore: { $meta: "searchScore" }, document: "$$ROOT" } },
+  {
+    $project: { similarityScore: { $meta: "searchScore" }, document: "$$ROOT" },
+  },
 ]);
 ```
 
 ## Component Patterns
 
 ### shadcn/ui Components
+
 - Located in `app/components/ui/` (Do NOT modify - these are generated)
 - Import and use directly: `import { Button } from "~/components/ui/button"`
 - Use CVA variants for styling variations
 - Example: `<Button variant="default" size="sm">Click</Button>`
 
 ### Custom Component Structure
+
 ```typescript
 interface CustomComponentProps {
   data: DataType;
@@ -373,6 +406,7 @@ export function CustomComponent({ data, onAction, loading }: CustomComponentProp
 ```
 
 ### Conditional Styling with `cn()`
+
 ```typescript
 import { cn } from "~/lib/utils";
 
@@ -386,16 +420,22 @@ import { cn } from "~/lib/utils";
 ## API Response Patterns
 
 ### Success Response
+
 ```typescript
 return Response.json({ ok: true, data: result });
 ```
 
 ### Error Response
+
 ```typescript
-return Response.json({ errorMessage: "Descriptive error message" }, { status: 400 });
+return Response.json(
+  { errorMessage: "Descriptive error message" },
+  { status: 400 },
+);
 ```
 
 ### Redirect Response
+
 ```typescript
 return redirect("/new-path");
 ```
@@ -408,4 +448,3 @@ return redirect("/new-path");
 - Always use `cn()` from `~/lib/utils` for conditional classes
 - Follow existing spacing/sizing patterns from similar components
 - Tailwind class sorting via prettier-plugin-tailwindcss
-
