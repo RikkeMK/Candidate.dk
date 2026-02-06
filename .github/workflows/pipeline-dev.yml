@@ -1,10 +1,9 @@
-name: CI/CD Pipeline
+name: CI/CD Pipeline DEV
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
+    branches: [dev]
 
 jobs:
   # This could be separated into multiple jobs, but to keep it simple and
@@ -43,14 +42,4 @@ jobs:
     # The deployment will only happen if the previous job was successful
     needs: [validate-and-build]
     # This job will only run on the main branch, e.g. when a PR is merged
-    if: github.ref == 'refs/heads/main'
-    # Read environment variables from a specific environment on GitHub
-    environment: candidate-dk-staging
-    steps:
-      - name: Trigger Digital Ocean App Platform Deployment
-        uses: digitalocean/app_action/deploy@v2
-        with:
-          app_name: ${{ secrets.DIGITALOCEAN_APP_NAME }}
-          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-          print_build_logs: true
-          print_deploy_logs: true
+    #TODO: Right now there is no dev branch deployment set up, this should be implemented in the future 
