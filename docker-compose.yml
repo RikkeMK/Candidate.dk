@@ -1,0 +1,11 @@
+services:
+  app:
+    image: mortenkp/candidates:v0.0.2
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    command: sh -c "rm -rf node_modules/.vite 2>/dev/null; npm run dev"
