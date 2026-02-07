@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
-import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
@@ -44,10 +43,17 @@ export function DateRangePicker({
 }: DateRangePickerProps) {
   const [open, setOpen] = useState(false);
 
+  const formatRangeLabel = (date: Date) =>
+    date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "2-digit",
+      year: "numeric",
+    });
+
   const normalizedRangeLabel = value?.from
     ? value.to
-      ? `${format(value.from, "LLL dd, yyyy")} - ${format(value.to, "LLL dd, yyyy")}`
-      : format(value.from, "LLL dd, yyyy")
+      ? `${formatRangeLabel(value.from)} - ${formatRangeLabel(value.to)}`
+      : formatRangeLabel(value.from)
     : placeholder;
 
   const handleCalendarChange = (nextRange: DateRange | undefined) => {
