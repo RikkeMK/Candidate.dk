@@ -42,4 +42,4 @@ jobs:
     # The deployment will only happen if the previous job was successful
     needs: [validate-and-build]
     # This job will only run on the main branch, e.g. when a PR is merged
-    #TODO: Right now there is no dev branch deployment set up, this should be implemented in the future 
+    #TODO: Right now there is no dev branch deployment set up, this should be implemented in the future
