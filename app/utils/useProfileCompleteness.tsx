@@ -43,8 +43,8 @@ export function calculateProfileCompleteness(candidate?: any) {
       name: "Internship Period",
       isComplete: Boolean(
         (candidate?.internship?.start && candidate?.internship?.end) ||
-          candidate?.fullTime?.searching ||
-          candidate?.partTime?.searching,
+        candidate?.fullTime?.searching ||
+        candidate?.partTime?.searching,
       ),
       editPath: "edit-internship-period",
     },
