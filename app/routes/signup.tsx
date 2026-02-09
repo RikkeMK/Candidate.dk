@@ -8,6 +8,7 @@ import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 import { redirect } from "react-router";
 import type { Route } from "./+types/signup";
+import { validatePassword, validateRecruiterFields, validateRequiredFields } from "../utils/validators/signupValidators"
 
 export default function Signup({ actionData }: Route.ComponentProps) {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
@@ -266,35 +267,15 @@ export async function action({ request }: Route.ActionArgs) {
   try {
     const formData = await request.formData();
     const userData = Object.fromEntries(formData);
-    const role = userData.role;
 
     // Check for common errors for both roles
-    if (
-      !userData.email ||
-      !userData.password ||
-      !userData.firstName ||
-      !userData.lastName ||
-      !userData.confirmPassword
-    ) {
-      throw new Error("Please fill out all fields");
-    }
+    validateRequiredFields(userData);
 
     // Password validation
-    if (userData.password !== userData.confirmPassword) {
-      throw new Error("Passwords do not match");
-    }
+    validatePassword(userData);
 
     // Recruiter specific errors
-    if (role === "recruiter") {
-      if (
-        !userData.companyName ||
-        !userData.city ||
-        !userData.street ||
-        !userData.postalCode
-      ) {
-        throw new Error("Please fill out all fields");
-      }
-    }
+    validateRecruiterFields(userData);
 
     // check if user already exists
     const existingUser = await User.findOne({ email: userData.email });
