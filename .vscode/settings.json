@@ -1,0 +1,6 @@
+{
+  "chat.agentSkillsLocations": {
+    ".agents/skills": true,
+    "~/.agents/skills": true
+  }
+}
