@@ -1,5 +1,12 @@
 import { Link } from "react-router";
 
+interface UserData {
+  _id: string;
+  email: string;
+  name: string;
+  role: "admin" | "recruiter" | "candidate";
+}
+
 export default function Footer({ userData }: { userData: UserData | null }) {
   return (
     <div className="mt-10 w-full border-t-2">
