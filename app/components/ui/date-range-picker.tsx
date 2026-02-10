@@ -44,7 +44,7 @@ export function DateRangePicker({
   const [open, setOpen] = useState(false);
 
   const formatRangeLabel = (date: Date) =>
-    date.toLocaleDateString("en-US", {
+    date.toLocaleDateString("da-DK", {
       month: "short",
       day: "2-digit",
       year: "numeric",
@@ -117,7 +117,7 @@ export function DateRangePicker({
               selected={value}
               onSelect={handleCalendarChange}
               numberOfMonths={numberOfMonths}
-              toDate={maxDate}
+              endMonth={maxDate}
               disabled={maxDate ? { after: maxDate } : undefined}
             />
           </div>
