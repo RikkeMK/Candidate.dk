@@ -265,7 +265,7 @@ export default function CandidateProfile({
               email={candidate?.userId?.email}
               externalLinks={candidate?.externalLinks}
               editable={isOwner}
-              avatar={candidate?.userId?.avatar}
+              avatar={candidate?.userId?.avatar ?? undefined}
               viewMode={viewMode}
               isAuthenticated={!!currentUser}
               candidateId={objectIdToString(candidate._id)}
