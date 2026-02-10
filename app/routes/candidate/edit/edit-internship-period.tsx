@@ -10,11 +10,86 @@ import {
 } from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
 import { data, Form, redirect, useNavigate } from "react-router";
-import { Input } from "~/components/ui/input";
 import mongoose from "mongoose";
 import Candidate from "~/db/models/Candidate";
 import { useState } from "react";
 import { Checkbox } from "~/components/ui/checkbox";
+import type { DateRange } from "react-day-picker";
+import { DateRangePicker } from "~/components/ui/date-range-picker";
+import { Label } from "~/components/ui/label";
+
+type OptionalDateRange = DateRange | undefined;
+
+type InternshipPeriodActionErrors = {
+  internshipRange?: { message: string };
+};
+
+type InternshipPeriodActionData = {
+  errors?: InternshipPeriodActionErrors;
+};
+
+type SubmittedDateRange = {
+  start: string;
+  end: string;
+};
+
+export function parseOptionalDate(
+  value: Date | string | null | undefined,
+): Date | undefined {
+  if (!value) return undefined;
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return undefined;
+
+  return date;
+}
+
+export function getInitialDateRange(
+  startValue: Date | string | null | undefined,
+  endValue: Date | string | null | undefined,
+): OptionalDateRange {
+  const start = parseOptionalDate(startValue);
+  const end = parseOptionalDate(endValue);
+
+  if (!start && !end) return undefined;
+
+  return {
+    from: start ?? end,
+    to: end ?? start,
+  };
+}
+
+export function parseTimestampToDate(input: string): Date | null {
+  if (!input) return null;
+
+  const value = Number(input);
+  if (Number.isNaN(value)) return null;
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+
+  return date;
+}
+
+export function getSubmittedDateRange(
+  enabled: boolean,
+  range: OptionalDateRange,
+): SubmittedDateRange {
+  if (!enabled) {
+    return { start: "", end: "" };
+  }
+
+  return {
+    start: range?.from ? String(range.from.getTime()) : "",
+    end: range?.to ? String(range.to.getTime()) : "",
+  };
+}
+
+export function getInternshipRangeErrorMessage(
+  actionData: InternshipPeriodActionData | undefined,
+): string | undefined {
+  return actionData?.errors?.internshipRange?.message;
+}
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
@@ -26,20 +101,28 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function EditInternshipPeriod({
   loaderData,
+  actionData,
 }: Route.ComponentProps) {
   const candidate = loaderData;
   const navigate = useNavigate();
+  const initialRange = getInitialDateRange(
+    candidate?.internship?.start,
+    candidate?.internship?.end,
+  );
+  const internshipRangeErrorMessage = getInternshipRangeErrorMessage(
+    actionData as InternshipPeriodActionData | undefined,
+  );
 
-  // State for checkboxes
-  const [isInternshipChecked, setIsInternshipChecked] = useState(
-    candidate?.internship?.searching || false,
+  const [isInternshipEnabled, setIsInternshipEnabled] = useState(
+    candidate?.internship?.searching ?? false,
   );
-  const [isPartTimeChecked, setIsPartTimeChecked] = useState(
-    candidate?.partTime?.searching || false,
+  const [internshipRange, setInternshipRange] = useState<OptionalDateRange>(
+    initialRange,
   );
-  const [isFullTimeChecked, setIsFullTimeChecked] = useState(
-    candidate?.fullTime?.searching || false,
-  );
+
+  // Send timestamps so action parsing is locale-independent.
+  const { start: submittedStartDate, end: submittedEndDate } =
+    getSubmittedDateRange(isInternshipEnabled, internshipRange);
 
   return (
     <Dialog
@@ -55,76 +138,56 @@ export default function EditInternshipPeriod({
 
         <Form method="post" preventScrollReset>
           <section className="mb-6">
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <div className="flex items-center gap-2">
               <Checkbox
+                id="internship"
                 name="internship"
-                className="mr-2"
-                checked={isInternshipChecked}
+                checked={isInternshipEnabled}
                 onCheckedChange={(checked) =>
-                  setIsInternshipChecked(Boolean(checked))
+                  setIsInternshipEnabled(Boolean(checked))
                 }
               />
-              Internship
-            </label>
-            {isInternshipChecked && (
-              <>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Start date
-                </label>
-                <Input
-                  type="date"
-                  name="start"
-                  className="w-full rounded border border-gray-300 p-2"
-                  defaultValue={
-                    candidate?.internship?.start
-                      ? new Date(candidate.internship.start)
-                          .toISOString()
-                          .split("T")[0]
-                      : ""
-                  }
+              <Label htmlFor="internship">Internship</Label>
+            </div>
+
+            {isInternshipEnabled && (
+              <div className="mt-3 space-y-2">
+                <Label htmlFor="date-range">Internship period</Label>
+                <DateRangePicker
+                  value={internshipRange}
+                  onChange={setInternshipRange}
+                  numberOfMonths={1}
+                  placeholder="Pick internship period"
                 />
 
-                <label className="mt-4 mb-2 block text-sm font-medium text-gray-700">
-                  End date
-                </label>
-                <Input
-                  type="date"
-                  name="end"
-                  className="w-full rounded border border-gray-300 p-2"
-                  defaultValue={
-                    candidate?.internship?.end
-                      ? new Date(candidate.internship.end)
-                          .toISOString()
-                          .split("T")[0]
-                      : ""
-                  }
-                />
-              </>
+                {internshipRangeErrorMessage && (
+                  <p className="text-sm text-red-600">
+                    {internshipRangeErrorMessage}
+                  </p>
+                )}
+              </div>
             )}
 
-            <label className="mt-4 mb-2 block text-sm font-medium text-gray-700">
-              <Checkbox
-                name="partTime"
-                className="mr-2"
-                checked={isPartTimeChecked}
-                onCheckedChange={(checked) =>
-                  setIsPartTimeChecked(Boolean(checked))
-                }
-              />
-              Part-time
-            </label>
+            <input type="hidden" name="start" value={submittedStartDate} />
+            <input type="hidden" name="end" value={submittedEndDate} />
 
-            <label className="mt-4 mb-2 block text-sm font-medium text-gray-700">
+            <div className="mt-4 flex items-center gap-2">
               <Checkbox
-                name="fullTime"
-                className="mr-2"
-                checked={isFullTimeChecked}
-                onCheckedChange={(checked) =>
-                  setIsFullTimeChecked(Boolean(checked))
-                }
+                id="partTime"
+                name="partTime"
+                defaultChecked={candidate?.partTime?.searching ?? false}
               />
-              Full-time
-            </label>
+              <Label htmlFor="partTime">Part-time</Label>
+            </div>
+
+            <div className="mt-4 flex items-center gap-2">
+              <Checkbox
+                id="fullTime"
+                name="fullTime"
+                defaultChecked={candidate?.fullTime?.searching ?? false}
+              />
+              <Label htmlFor="fullTime">Full-time</Label>
+            </div>
           </section>
           <DialogFooter>
             <DialogClose asChild>
@@ -142,32 +205,42 @@ export default function EditInternshipPeriod({
 
 export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
-  const internship = formData.get("internship") === "on";
-  const start = formData.get("start");
-  const end = formData.get("end");
-  const partTime = formData.get("partTime") === "on";
-  const fullTime = formData.get("fullTime") === "on";
-
+  const wantsInternship = formData.get("internship") === "on";
+  const internshipStartInput = String(formData.get("start") ?? "").trim();
+  const internshipEndInput = String(formData.get("end") ?? "").trim();
+  const wantsPartTime = formData.get("partTime") === "on";
+  const wantsFullTime = formData.get("fullTime") === "on";
   const user = await requireCandidate(request);
+  const internshipStart = wantsInternship
+    ? parseTimestampToDate(internshipStartInput)
+    : null;
+  const internshipEnd = wantsInternship
+    ? parseTimestampToDate(internshipEndInput)
+    : null;
+
+  if (wantsInternship && (!internshipStart || !internshipEnd)) {
+    return data(
+      {
+        errors: {
+          internshipRange: {
+            message: "Please choose a start and end date for internship.",
+          },
+        },
+      },
+      { status: 400 },
+    );
+  }
 
   try {
-    const updateData: any = {
-      "partTime.searching": partTime,
-      "fullTime.searching": fullTime,
-      "internship.searching": internship,
+    const update = {
+      "partTime.searching": wantsPartTime,
+      "fullTime.searching": wantsFullTime,
+      "internship.searching": wantsInternship,
+      "internship.start": internshipStart,
+      "internship.end": internshipEnd,
     };
 
-    if (internship) {
-      updateData["internship.start"] =
-        typeof start === "string" ? new Date(start) : null;
-      updateData["internship.end"] =
-        typeof end === "string" ? new Date(end) : null;
-    } else {
-      updateData["internship.start"] = null;
-      updateData["internship.end"] = null;
-    }
-
-    await Candidate.updateOne({ userId: user._id }, { $set: updateData });
+    await Candidate.updateOne({ userId: user._id }, { $set: update });
     return redirect("/my-profile");
   } catch (error) {
     console.log(error);
