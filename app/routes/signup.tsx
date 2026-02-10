@@ -270,7 +270,9 @@ export default function Signup({ actionData }: Route.ComponentProps) {
 export async function action({ request }: Route.ActionArgs) {
   try {
     const formData = await request.formData();
-    const userData = Object.fromEntries(formData);
+    const userData = Object.fromEntries(formData) as {
+      [k: string]: string
+    };
 
     // Check for common errors for both roles
     validateRequiredFields(userData);
