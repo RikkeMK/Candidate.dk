@@ -270,6 +270,8 @@ export default function Signup({ actionData }: Route.ComponentProps) {
 export async function action({ request }: Route.ActionArgs) {
   try {
     const formData = await request.formData();
+    // NOTE: We will *assume* form data only contains text, no files,
+    // to satisfy type demands of `User.create(..)`
     const userData = Object.fromEntries(formData) as {
       [k: string]: string
     };
