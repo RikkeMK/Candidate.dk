@@ -3,4 +3,6 @@
     ".agents/skills": true,
     "~/.agents/skills": true
   }
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode"
 }
