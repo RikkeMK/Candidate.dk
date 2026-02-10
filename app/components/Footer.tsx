@@ -1,13 +1,11 @@
 import { Link } from "react-router";
+import type { UserData } from "~/services/auth.server";
 
-interface UserData {
-  _id: string;
-  email: string;
-  name: string;
-  role: "admin" | "recruiter" | "candidate";
+interface FooterProps {
+  userData: UserData | null;
 }
 
-export default function Footer({ userData }: { userData: UserData | null }) {
+export default function Footer({ userData }: FooterProps) {
   return (
     <div className="mt-10 w-full border-t-2">
       <footer className="m-auto max-w-2xl py-5 text-center">
