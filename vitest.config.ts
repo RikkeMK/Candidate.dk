@@ -6,11 +6,32 @@ import tsconfigPaths from "vite-tsconfig-paths";
 export default defineConfig({
   plugins: [react(), tsconfigPaths()],
   test: {
-    browser: {
-      enabled: true,
-      provider: playwright(),
-      // https://vitest.dev/config/browser/playwright
-      instances: [{ browser: "chromium" }],
-    },
+    projects: [
+      {
+        extends: true,
+        test: {
+          include: [
+            "app/db/**/*.test.{ts,tsx}",
+            "app/services/**/*.test.{ts,tsx}",
+            "app/utils/**/*.test.{ts,tsx}",
+            "app/lib/**/*.test.{ts,tsx}",
+          ],
+          name: "node",
+          environment: "node",
+        },
+      },
+      {
+        extends: true,
+        test: {
+          include: ["app/components/**/*.test.{ts,tsx}"],
+          name: "browser",
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+    ],
   },
 });
