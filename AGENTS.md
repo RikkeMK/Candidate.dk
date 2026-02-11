@@ -7,7 +7,7 @@ Candidate.dk is a full-stack candidate marketplace platform connecting job-seeki
 - **Runtime:** Node.js 20+
 - **Framework:** React Router v7 (SSR enabled) with React 19
 - **Language:** TypeScript (strict mode)
-- **Database:** MongoDB Atlas with Mongoose 8.x ODM (26 models)
+- **Database:** MongoDB Atlas with Mongoose 9.x ODM
 - **Authentication:** remix-auth with OAuth2 (Google, LinkedIn) + form-based
 - **Styling:** Tailwind CSS v4 + shadcn/ui (Radix primitives)
 - **AI/ML:** Mistral AI for embeddings (`mistral-embed`) and chat completions
