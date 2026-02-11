@@ -1,13 +1,8 @@
 import { Send, SlidersHorizontal, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Textarea } from "../ui/textarea";
-import { ScrollArea } from "../ui/scroll-area";
-import BackButton from "./BackButton";
-import ChatBoxIntroView from "./ChatBoxIntroView";
-import ChatBoxSettingsView from "./ChatBoxSettingsView";
-import ChatNotification from "./ChatNotification";
 import avatarLogo from "/logos/small-logo.svg";
+import { objectIdToString } from "~/lib/objectId";
 import type { ChatMessage } from "~/layouts/appLayout";
 import { getTheme } from "~/utils/chatThemes";
 import { Input } from "../ui/input";
@@ -17,16 +12,12 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "../ui/accordion";
+import ChatIntro from "~/components/Chatbot/ChatIntro";
+import ChatNotification from "~/components/Chatbot/ChatNotification";
 
 /*===============================================
 =            ChatBox component            =
 ===============================================*/
-
-// Define a flexible language type that works with both full and lean documents
-type FlexibleLanguage = {
-  _id: any;
-  title: string;
-};
 
 type ChatBoxUser = {
   _id: any;
@@ -34,10 +25,83 @@ type ChatBoxUser = {
   lastName: string;
 };
 
-// Define type for recruiter filters
 type Filters = {
   seekingJob: string[];
   education: string[];
+};
+
+type RecruiterCandidate = {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  education: string;
+  avatar?: string;
+  isBookmarked?: boolean;
+  portfolioLink?: string;
+  linkedinLink?: string;
+  seeking?: string;
+  description?: string;
+  city?: string;
+  fullTime?: { searching: boolean };
+  partTime?: { searching: boolean };
+  internship?: { searching: boolean; start?: Date; end?: Date };
+  score: number;
+};
+
+type ChatMode = "candidate" | "recruiter";
+
+type ChatFetcherData = {
+  message?: {
+    error?: string;
+    response?: string;
+  };
+  similarCandidates?: RecruiterCandidate[];
+};
+
+type ChatModeConfig = {
+  title: string;
+  placeholder: string;
+  action: string;
+  prompts: string[];
+  footerText: string;
+  subText?: string;
+  showFilters: boolean;
+  introBehavior: "always" | "empty";
+  introText: (user?: ChatBoxUser) => string;
+};
+
+const CHAT_MODE_CONFIG: Record<ChatMode, ChatModeConfig> = {
+  candidate: {
+    title: "Candidate Coach",
+    placeholder: "Type your message...",
+    action: "/chat-candidate",
+    prompts: [
+      "Review my profile and suggest improvements",
+      "Help me prepare for an interview",
+      "Suggest a strong headline for my profile",
+    ],
+    footerText: "Ask about your profile, skills, or career direction.",
+    showFilters: false,
+    introBehavior: "empty",
+    introText: () =>
+      "👋 Hi! I can help you improve your profile and prepare for internships or jobs. Try one of these to get started:",
+  },
+  recruiter: {
+    title: "Recruiter assistant",
+    placeholder: "Write your message...",
+    action: "/chat-recruiter",
+    prompts: [
+      "Find candidates based on my profile description",
+      "Find a web developer with passion for coding",
+      "What is candidate.dk about?",
+    ],
+    footerText: "Ask about candidates, roles, or hiring advice.",
+    subText: "Try one of these prompts to get started:",
+    showFilters: true,
+    introBehavior: "always",
+    introText: (user) =>
+      `👋 Hello ${user?.firstName ?? "there"}! I'm your recruitment assistant. How can I help you find candidates today? I can reply in both English and Danish.`,
+  },
 };
 
 /*===============================================
@@ -45,69 +109,65 @@ type Filters = {
 ===============================================*/
 
 export default function ChatBox({
-  title = "Recruiter assistant",
   avatar = avatarLogo,
-  placeholder = "Write your message...",
-  action,
   children,
-  isCandidateMode = false,
-  fetcher,
+  mode = "recruiter",
   setMessages,
-  allLanguages = [],
+  bookmarkedCandidateIds = [],
+  setErrorMessage,
   messages = [],
-  onSubmit,
+  fetcher,
   user,
-  currentLanguage,
-  onLanguageChange,
-  onThemeChange,
-  currentThemeName,
   filters = { seekingJob: [], education: [] },
   setFilters = () => {},
 }: {
-  title?: string;
   avatar?: string;
-  placeholder?: string;
-  action?: string;
   children?: React.ReactNode;
-  isCandidateMode?: boolean;
-  fetcher?: any;
-  setMessages?: Function;
-  allLanguages?: FlexibleLanguage[];
+  mode?: ChatMode;
+  setMessages: React.Dispatch<React.SetStateAction<ChatMessage[]>>;
+  bookmarkedCandidateIds?: string[];
+  setErrorMessage?: React.Dispatch<React.SetStateAction<string | null>>;
   messages?: ChatMessage[];
-  onSubmit?: (input: string) => void;
+  fetcher: ReturnType<typeof import("react-router").useFetcher>;
   user?: ChatBoxUser;
-  currentLanguage?: string;
-  onLanguageChange?: (newLanguage: string) => void;
-  onThemeChange?: (newTheme: string) => void;
-  currentThemeName?: string;
   filters?: Filters;
   setFilters?: React.Dispatch<React.SetStateAction<Filters>>;
 }) {
+  const lastResponseKeyRef = useRef<string | null>(null);
+  const isCandidateMode = mode === "candidate";
+  const modeConfig = CHAT_MODE_CONFIG[mode];
+  const shouldShowIntro =
+    modeConfig.introBehavior === "always" || messages.length === 0;
+  const chatFetcher = fetcher as ReturnType<
+    typeof import("react-router").useFetcher<ChatFetcherData>
+  >;
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
-  const fetch = fetcher;
+  const formRef = useRef<HTMLFormElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showNotification, setShowNotification] = useState(true);
+  const [isClient, setIsClient] = useState(false);
+  const messagesHistoryRef = useRef<
+    Array<{ type: "user" | "assistant"; text: string }>
+  >([]);
 
-  const [currentView, setCurrentView] = useState<"intro" | "chat" | "settings">(
-    isCandidateMode ? "intro" : "chat",
-  );
+  const currentTheme = getTheme("default-blue");
 
-  const [activeBadgeCategory, setActiveBadgeCategory] =
-    useState<string>("general");
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
-  // Modtag tema-navn som prop og udled currentTheme objektet
-  const currentTheme = getTheme(currentThemeName || "default-blue");
+  useEffect(() => {
+    const nextHistory = messages.map((msg) => ({
+      type: msg.type,
+      text: msg.text,
+    }));
+    messagesHistoryRef.current = nextHistory;
+  }, [messages]);
 
   const toggleChat = () => {
     setIsOpen(!isOpen);
     if (!isOpen) {
-      if (isCandidateMode) {
-        setCurrentView("intro");
-      } else {
-        setCurrentView("chat");
-      }
       // Hide notification when chat is opened
       setShowNotification(false);
     }
@@ -115,11 +175,6 @@ export default function ChatBox({
 
   const handleNotificationChatClick = () => {
     setIsOpen(true);
-    if (isCandidateMode) {
-      setCurrentView("intro");
-    } else {
-      setCurrentView("chat");
-    }
   };
 
   // Function to scroll to the bottom of the chat container
@@ -132,37 +187,149 @@ export default function ChatBox({
     }
   };
 
+  const submitMessage = (messageText: string) => {
+    const trimmedMessage = messageText.trim();
+    if (!trimmedMessage) {
+      return;
+    }
+
+    setInputValue(trimmedMessage);
+    setTimeout(() => {
+      formRef.current?.requestSubmit();
+    }, 0);
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmedMessage = inputValue.trim();
+    if (trimmedMessage === "") {
+      return;
+    }
+
+    const nextHistory: Array<{ type: "user" | "assistant"; text: string }> = [
+      ...messagesHistoryRef.current,
+      { type: "user", text: trimmedMessage },
+    ];
+    messagesHistoryRef.current = nextHistory;
+
+    const formData = new FormData(event.currentTarget);
+    formData.set("messagesHistory", JSON.stringify(nextHistory));
+    chatFetcher.submit(formData, {
+      method: "post",
+      action: modeConfig.action,
+    });
+
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      { type: "user", text: trimmedMessage },
+    ]);
+    setInputValue("");
+  };
+
+  useEffect(() => {
+    const messageData = chatFetcher.data?.message;
+    if (!messageData) {
+      return;
+    }
+
+    if (messageData.error) {
+      const errorKey = `error:${messageData.error}`;
+      if (lastResponseKeyRef.current === errorKey) {
+        return;
+      }
+      lastResponseKeyRef.current = errorKey;
+
+      if (isCandidateMode) {
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            type: "assistant",
+            text: `Error: ${messageData.error}`,
+          },
+        ]);
+        return;
+      }
+
+      if (setErrorMessage && mode === "recruiter") {
+        setErrorMessage(messageData.error);
+        setTimeout(() => {
+          setErrorMessage(null);
+        }, 5000);
+      }
+      return;
+    }
+
+    const responseText = messageData.response;
+    if (responseText) {
+      const candidateIds = (chatFetcher.data?.similarCandidates || [])
+        .map((candidate) => objectIdToString(candidate._id))
+        .join(",");
+      const responseKey = `response:${responseText}:${candidateIds}`;
+      if (lastResponseKeyRef.current === responseKey) {
+        return;
+      }
+      lastResponseKeyRef.current = responseKey;
+
+      if (isCandidateMode) {
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            type: "assistant",
+            text: responseText,
+          },
+        ]);
+        return;
+      }
+
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        {
+          type: "assistant",
+          text: responseText,
+          candidates: (chatFetcher.data?.similarCandidates || []).map(
+            (candidate) => ({
+              ...candidate,
+              isBookmarked: bookmarkedCandidateIds.includes(
+                objectIdToString(candidate._id),
+              ),
+            }),
+          ),
+        },
+      ]);
+    }
+  }, [
+    chatFetcher.data,
+    bookmarkedCandidateIds,
+    isCandidateMode,
+    mode,
+    setErrorMessage,
+    setMessages,
+  ]);
+
+  useEffect(() => {
+    if (mode !== "recruiter" || bookmarkedCandidateIds.length === 0) {
+      return;
+    }
+
+    setMessages((prevMessages) =>
+      prevMessages.map((message) => ({
+        ...message,
+        candidates: message.candidates?.map(
+          (candidate: RecruiterCandidate) => ({
+            ...candidate,
+            isBookmarked: bookmarkedCandidateIds.includes(
+              objectIdToString(candidate._id),
+            ),
+          }),
+        ),
+      })),
+    );
+  }, [bookmarkedCandidateIds, mode, setMessages]);
+
   // Scroll to the bottom when new messages are added
   useEffect(() => {
     setTimeout(scrollToBottom, 100);
   }, [children]);
-
-  const handleBackNavigation = () => {
-    setCurrentView("intro");
-  };
-
-  const handleChatWithCoachClick = () => setCurrentView("chat");
-  const handleBadgeClick = (categoryKey: string) =>
-    setActiveBadgeCategory(categoryKey);
-  const handleQuestionClick = (question: string) => {
-    setInputValue(question);
-    setCurrentView("chat");
-  };
-  const handleBottomNavClick = (view: "chat" | "settings") =>
-    setCurrentView(view);
-
-  const handleTextareaKeyDown = (
-    e: React.KeyboardEvent<HTMLTextAreaElement>,
-  ) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      // Submit the form
-      const form = e.currentTarget.closest("form") as HTMLFormElement;
-      if (form) {
-        form.requestSubmit();
-      }
-    }
-  };
 
   return (
     <div className="">
@@ -178,7 +345,7 @@ export default function ChatBox({
 
       {!isOpen && (
         <motion.div
-          className="fixed right-6 bottom-6 z-[var(--z-chat-icon)] flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
+          className="fixed right-6 bottom-6 z-(--z-chat-icon) flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
           style={{ backgroundColor: currentTheme.colors.accent }}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
@@ -206,86 +373,24 @@ export default function ChatBox({
               className="flex items-center justify-between border-b pb-2 lg:pb-4"
               style={{ borderColor: currentTheme.colors.border }}
             >
-              {currentView === "intro" ? (
-                <div className="flex items-center gap-1 lg:gap-2">
-                  <div
-                    className="flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7"
-                    style={{ backgroundColor: currentTheme.colors.accent }}
-                  >
-                    <img
-                      src={avatar}
-                      alt="Avatar"
-                      className="h-4 w-4 lg:h-5 lg:w-5"
-                    />
-                  </div>
-                </div>
-              ) : /*===============================================
-                =          Back button for intro view           =
-                ===============================================*/
-
-              currentView === "chat" ? (
-                <div className="flex flex-1 items-center gap-1 lg:gap-2">
-                  {isCandidateMode && (
-                    <BackButton
-                      onClick={handleBackNavigation}
-                      theme={currentTheme}
-                    />
-                  )}
-                  <div
-                    className="flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7"
-                    style={{ backgroundColor: currentTheme.colors.accent }}
-                  >
-                    <img
-                      src={avatar}
-                      alt="Avatar"
-                      className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
-                    />
-                  </div>
-                  <h2
-                    className="font-medium italic lg:text-lg"
-                    style={{ color: currentTheme.colors.text }}
-                  >
-                    {title}
-                  </h2>
-                </div>
-              ) : /*===============================================
-                =          Back button for settings view           =
-                ===============================================*/
-
-              currentView === "settings" ? (
-                <div className="flex flex-1 items-center">
-                  <BackButton
-                    onClick={handleBackNavigation}
-                    theme={currentTheme}
+              <div className="flex flex-1 items-center gap-1 lg:gap-2">
+                <div
+                  className="flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7"
+                  style={{ backgroundColor: currentTheme.colors.accent }}
+                >
+                  <img
+                    src={avatar}
+                    alt="Avatar"
+                    className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
                   />
-                  <h2
-                    className="flex-grow text-center font-medium lg:text-lg"
-                    style={{ color: currentTheme.colors.text }}
-                  >
-                    Settings
-                  </h2>
-                  <div className="w-6"></div>
                 </div>
-              ) : (
-                <div className="flex items-center gap-1 lg:gap-2">
-                  <div
-                    className="flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7"
-                    style={{ backgroundColor: currentTheme.colors.accent }}
-                  >
-                    <img
-                      src={avatar}
-                      alt="Avatar"
-                      className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
-                    />
-                  </div>
-                  <h2
-                    className="font-medium italic lg:text-lg"
-                    style={{ color: currentTheme.colors.text }}
-                  >
-                    {title}
-                  </h2>
-                </div>
-              )}
+                <h2
+                  className="font-medium italic lg:text-lg"
+                  style={{ color: currentTheme.colors.text }}
+                >
+                  {modeConfig.title}
+                </h2>
+              </div>
               <X
                 className="cursor-pointer"
                 style={{ color: currentTheme.colors.text }}
@@ -298,213 +403,88 @@ export default function ChatBox({
                 onClick={toggleChat}
               />
             </div>
-
-            {/*===============================================
-              =          Intro view           =
-              ===============================================*/}
-
-            {currentView === "intro" && (
-              <ChatBoxIntroView
-                activeBadgeCategory={activeBadgeCategory}
-                onChatWithCoachClick={handleChatWithCoachClick}
-                onBadgeClick={handleBadgeClick}
-                onQuestionClick={handleQuestionClick}
-                onBottomNavClick={handleBottomNavClick}
-                theme={currentTheme}
-                language={currentLanguage || "english"}
-              />
-            )}
-
-            {/*===============================================
-              =          Chat view           =
-              ===============================================*/}
-
-            {currentView === "chat" && (
-              <>
-                <div
-                  ref={chatContainerRef}
-                  className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
-                >
-                  {!isCandidateMode && (
-                    <>
-                      <div className="sticky top-0 z-10 bg-white pb-px">
-                        <RecruiterFilters
-                          filters={filters}
-                          setFilters={setFilters}
-                        />
-                      </div>
-                      <RecruiterPrompts
-                        user={user}
-                        onPromptClick={(prompt) => {
-                          setInputValue(prompt);
-                        }}
-                      />
-                    </>
-                  )}
-                  {children}
-                </div>
-                {fetch && action ? (
-                  <fetch.Form
-                    action={action}
-                    method="post"
-                    className="mt-auto"
-                    onSubmit={() => {
-                      setMessages?.((prevMessages: ChatMessage[]) => [
-                        ...prevMessages,
-                        { type: "user", text: inputValue },
-                      ]);
-                      setInputValue("");
+            <div
+              ref={chatContainerRef}
+              className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
+            >
+              {modeConfig.showFilters && isClient && (
+                <>
+                  <div className="sticky top-0 z-10 bg-white pb-px">
+                    <RecruiterFilters
+                      filters={filters}
+                      setFilters={setFilters}
+                    />
+                  </div>
+                  <ChatIntro
+                    introText={modeConfig.introText(user)}
+                    subText={modeConfig.subText}
+                    prompts={modeConfig.prompts}
+                    footerText={modeConfig.footerText}
+                    onSendPrompt={(prompt) => {
+                      submitMessage(prompt);
                     }}
-                  >
-                    {/* Hidden inputs for message history and filters */}
-                    <input
-                      type="hidden"
-                      name="messagesHistory"
-                      value={JSON.stringify(
-                        messages.map((msg) => ({
-                          type: msg.type,
-                          text: msg.text,
-                        })),
-                      )}
-                    />
-                    <input
-                      type="hidden"
-                      name="filters"
-                      value={JSON.stringify(filters)}
-                    />
-                    <div className="flex w-full items-end gap-2">
-                      <div className="flex-1">
-                        <Textarea
-                          ref={textareaRef}
-                          className="no-scrollbar max-h-[120px] min-h-[40px] resize-none whitespace-pre-wrap lg:text-base"
-                          name="message"
-                          placeholder={placeholder}
-                          value={inputValue}
-                          onChange={(e) => {
-                            setInputValue(e.target.value);
-                          }}
-                          onKeyDown={handleTextareaKeyDown}
-                          required
-                          disabled={
-                            fetch?.state === "submitting" ||
-                            fetch?.state === "loading"
-                          }
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        className="bg-blue flex cursor-pointer items-center justify-center rounded-full p-2 lg:p-3"
-                        disabled={
-                          fetch?.state === "submitting" ||
-                          fetch?.state === "loading"
-                        }
-                      >
-                        <Send className="h-4 w-4 text-white" />
-                      </button>
-                    </div>
-                  </fetch.Form>
-                ) : (
-                  <form
-                    className="mt-auto"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (inputValue.trim() === "" || !onSubmit) return;
-                      onSubmit(inputValue);
-                      setInputValue("");
-                    }}
-                  >
-                    <input
-                      type="hidden"
-                      name="language"
-                      value={currentLanguage || "english"}
-                    />
-                    <input
-                      type="hidden"
-                      name="messagesHistory"
-                      value={JSON.stringify(
-                        messages.map((msg) => ({
-                          type: msg.type,
-                          text: msg.text,
-                        })),
-                      )}
-                    />
-                    <div className="flex w-full items-center gap-2">
-                      <div className="flex-1">
-                        <Input
-                          className="lg:h-10"
-                          style={{
-                            backgroundColor: currentTheme.colors.secondary,
-                            borderColor: currentTheme.colors.border,
-                            color: currentTheme.colors.text,
-                          }}
-                          type="text"
-                          name="message"
-                          placeholder={placeholder}
-                          value={inputValue}
-                          onChange={(e) => setInputValue(e.target.value)}
-                          required
-                          autoComplete="off"
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        className="flex items-center justify-center rounded-full p-2 lg:p-3"
-                        style={{ backgroundColor: currentTheme.colors.accent }}
-                      >
-                        <Send className="h-4 w-4 text-white" />
-                      </button>
-                    </div>
-                  </form>
+                  />
+                </>
+              )}
+              {isCandidateMode && shouldShowIntro && (
+                <ChatIntro
+                  introText={modeConfig.introText(user)}
+                  prompts={modeConfig.prompts}
+                  footerText={modeConfig.footerText}
+                  onSendPrompt={(prompt) => {
+                    submitMessage(prompt);
+                  }}
+                />
+              )}
+              {children}
+            </div>
+            <chatFetcher.Form
+              ref={formRef}
+              method="post"
+              action={modeConfig.action}
+              className="mt-auto"
+              onSubmit={handleSubmit}
+            >
+              <input
+                type="hidden"
+                name="messagesHistory"
+                value={JSON.stringify(
+                  messages.map((msg) => ({
+                    type: msg.type,
+                    text: msg.text,
+                  })),
                 )}
-              </>
-            )}
-
-            {/*===============================================
-              =          Settings view           =
-              ===============================================*/}
-
-            {currentView === "settings" && (
-              <ChatBoxSettingsView
-                allLanguages={allLanguages}
-                initialLanguage={currentLanguage || "english"}
-                onLanguageChange={onLanguageChange}
-                initialTheme={currentThemeName || "default-blue"}
-                onThemeChange={onThemeChange}
+                readOnly
               />
-            )}
+              <input
+                type="hidden"
+                name="filters"
+                value={JSON.stringify(filters)}
+              />
+              <input type="hidden" name="language" value="auto" />
+              <div className="flex w-full items-center gap-2">
+                <div className="flex-1">
+                  <Input
+                    name="message"
+                    className="lg:text-base"
+                    placeholder={modeConfig.placeholder}
+                    value={inputValue}
+                    onChange={(event) => setInputValue(event.target.value)}
+                    required
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="bg-accent flex items-center justify-center rounded-full p-2 lg:p-3"
+                  style={{ backgroundColor: currentTheme.colors.accent }}
+                >
+                  <Send className="h-4 w-4 text-white" />
+                </button>
+              </div>
+            </chatFetcher.Form>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
-  );
-}
-
-export function RecruiterPrompts({
-  onPromptClick,
-  user,
-}: {
-  onPromptClick: (prompt: string) => void;
-  user?: ChatBoxUser;
-}) {
-  const prompts = [
-    "Find candidates based on my profile description",
-    "Find me a webdeveloper with passion for coding",
-    "What is candidate.dk about?",
-  ];
-
-  return (
-    <div className="bg-blue/10 mr-auto mb-3 w-10/12 rounded-lg p-3 text-sm">
-      <p className="mb-2">{`👋 Hello ${user?.firstName ?? "there"}! I'm your recruitment assistant. How can I help you find candidates today? I can reply in both English and Danish.`}</p>
-      <p className="mb-2">Try one of these prompts to get started:</p>
-      {prompts.map((prompt, index) => (
-        <button
-          key={index}
-          className="border-blue/20 mb-2 w-full cursor-pointer rounded border bg-white p-2 text-left text-sm"
-          onClick={() => onPromptClick(prompt)}
-        >
-          {prompt}
-        </button>
-      ))}
     </div>
   );
 }
