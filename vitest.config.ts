@@ -10,12 +10,7 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          include: [
-            "app/db/**/*.test.{ts,tsx}",
-            "app/services/**/*.test.{ts,tsx}",
-            "app/utils/**/*.test.{ts,tsx}",
-            "app/lib/**/*.test.{ts,tsx}",
-          ],
+          include: ["**/*.test.ts"],
           name: "node",
           environment: "node",
         },
@@ -23,7 +18,7 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          include: ["app/components/**/*.test.{ts,tsx}"],
+          include: ["**/*.test.tsx"],
           name: "browser",
           browser: {
             enabled: true,
