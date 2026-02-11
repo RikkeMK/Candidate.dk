@@ -9,7 +9,8 @@
     "typecheck": "react-router typegen && tsc",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "test": "vitest"
+    "test": "vitest",
+    "test:headless": "vitest --browser.headless"
   },
   "prettier": {
     "plugins": [
