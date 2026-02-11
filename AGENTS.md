@@ -1,29 +1,3 @@
-# AGENTS.md
-
-Global context and guidelines for all AI coding agents working on this project.
-
-**Note:** This document contains comprehensive project standards and patterns. IDE-specific rules for GitHub Copilot are in `.github/copilot-instructions.md`.
-
-## Table of Contents
-
-- [Project Overview](#project-overview)
-- [Tech Stack](#tech-stack)
-- [Setup Commands](#setup-commands)
-- [Project Structure](#project-structure)
-- [Code Style & Conventions](#code-style--conventions)
-- [TypeScript Patterns](#typescript-patterns)
-- [Import Conventions](#import-conventions)
-- [React Router v7 Patterns](#react-router-v7-patterns)
-- [Mongoose Database Patterns](#mongoose-database-patterns)
-- [UI Component Patterns](#ui-component-patterns)
-- [API Response Format](#api-response-format)
-- [Tailwind CSS v4 Patterns](#tailwind-css-v4-patterns)
-- [AI/Embeddings Architecture](#aiembeddings-architecture)
-- [Authentication Patterns](#authentication-patterns)
-- [Testing](#testing)
-- [Git & Pull Requests](#git--pull-requests)
-- [Security Best Practices](#security-best-practices)
-
 ## Project Overview
 
 Candidate.dk is a full-stack candidate marketplace platform connecting job-seeking candidates (students from multimedia design, web development, digital concept development programs) with recruiters. Features include AI-powered candidate matching, profile management, recruiter search with semantic embeddings, and an AI career coach chatbot.
@@ -120,6 +94,8 @@ app/
 ### Loaders (Data Fetching)
 
 ```typescript
+import type { Route } from "./+types/filename";
+
 export async function loader({ request, params }: Route.LoaderArgs) {
   const user = await requireUser(request); // Auth check
   const data = await Model.findById(params.id).lean();
@@ -130,6 +106,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 ### Actions (Mutations & Form Handling)
 
 ```typescript
+import type { Route } from "./+types/filename";
+
 export async function action({ request, params }: Route.ActionArgs) {
   const user = await requireUser(request);
   const formData = await request.formData();
@@ -142,7 +120,9 @@ export async function action({ request, params }: Route.ActionArgs) {
 ```typescript
 import type { Route } from "./+types/filename";
 
-const { data } = useLoaderData<typeof loader>();
+export default function ComponentName({ loaderData }: Route.ComponentProps) {
+  // Access loaderData via props
+}
 ```
 
 ## Mongoose Database Patterns
@@ -222,10 +202,9 @@ return redirect("/path");
 
 ## Testing
 
-Currently no test suite. When adding tests:
+Test suite currently being built out with Vitest and Playwright.
 
-- Use Vitest (compatible with Vite)
-- Place tests alongside files or in `__tests__` folders
+- Place tests alongside files, named `filename.test.ts` or `filename.test.tsx`
 - Run with `npm test`
 
 ## Git & Pull Requests
@@ -299,37 +278,6 @@ COOKIE_SECRET
 - Never use `any` - use `unknown` if type is truly unknown
 - Use `InferSchemaType<typeof schema>` for Mongoose model types
 
-### Function Signatures
-
-```typescript
-// Components
-interface ComponentNameProps {
-  prop: Type;
-  optional?: Type;
-}
-
-export function ComponentName({ prop, optional }: ComponentNameProps) {
-  return <div className="...">{/* content */}</div>;
-}
-
-// Loaders
-export async function loader({ request, params }: Route.LoaderArgs) {
-  const user = await requireUser(request);
-  return { data };
-}
-
-// Actions
-export async function action({ request, params }: Route.ActionArgs) {
-  const formData = await request.formData();
-  return Response.json({ ok: true });
-}
-
-// API Endpoints
-export async function action({ request }: Route.ActionArgs) {
-  // Validate, process, return Response.json() or redirect()
-}
-```
-
 ## Import Conventions
 
 - Use `~/` alias for app imports: `import { Button } from "~/components/ui/button"`
@@ -338,7 +286,6 @@ export async function action({ request }: Route.ActionArgs) {
 - Example:
   ```typescript
   import React from "react";
-  import { useLoaderData } from "react-router";
   import { Button } from "~/components/ui/button";
   import { requireUser } from "~/services/auth.server";
   import type { Route } from "./+types/route-name";
@@ -363,88 +310,10 @@ await Model.findByIdAndUpdate(id, { $set: { field: value } });
 await Model.updateMany({ filter }, { $set: { field: value } });
 ```
 
-### Embedding Queries
-
-```typescript
-const results = await Candidate.aggregate([
-  {
-    $search: {
-      cosmosSearch: true,
-      vector: embeddingVector,
-      k: 10,
-    },
-  },
-  {
-    $project: { similarityScore: { $meta: "searchScore" }, document: "$$ROOT" },
-  },
-]);
-```
-
-## Component Patterns
-
-### shadcn/ui Components
-
-- Located in `app/components/ui/` (Do NOT modify - these are generated)
-- Import and use directly: `import { Button } from "~/components/ui/button"`
-- Use CVA variants for styling variations
-- Example: `<Button variant="default" size="sm">Click</Button>`
-
-### Custom Component Structure
-
-```typescript
-interface CustomComponentProps {
-  data: DataType;
-  onAction?: (value: string) => void;
-  loading?: boolean;
-}
-
-export function CustomComponent({ data, onAction, loading }: CustomComponentProps) {
-  return (
-    <div className="...">{/* content */}</div>
-  );
-}
-```
-
-### Conditional Styling with `cn()`
-
-```typescript
-import { cn } from "~/lib/utils";
-
-<div className={cn(
-  "base-classes",
-  condition && "conditional-class",
-  isActive && "active-state"
-)} />
-```
-
-## API Response Patterns
-
-### Success Response
-
-```typescript
-return Response.json({ ok: true, data: result });
-```
-
-### Error Response
-
-```typescript
-return Response.json(
-  { errorMessage: "Descriptive error message" },
-  { status: 400 },
-);
-```
-
-### Redirect Response
-
-```typescript
-return redirect("/new-path");
-```
-
 ## Tailwind CSS v4 Patterns
 
 - Uses new `@import "tailwindcss"` syntax
 - CSS variables in OKLch format for theming
 - Custom colors defined in `app/app.css`
-- Always use `cn()` from `~/lib/utils` for conditional classes
 - Follow existing spacing/sizing patterns from similar components
 - Tailwind class sorting via prettier-plugin-tailwindcss
