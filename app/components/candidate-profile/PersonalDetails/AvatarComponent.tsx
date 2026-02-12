@@ -1,5 +1,4 @@
 import { Avatar, AvatarFallback } from "~/components/ui/avatar";
-import { UserIcon, PencilIcon } from "lucide-react";
 import { cn } from "~/lib/utils";
 import AvatarImage from "~/components/candidate-profile/PersonalDetails/AvatarImage";
 import EditButton from "~/components/EditButton";

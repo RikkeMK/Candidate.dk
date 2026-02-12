@@ -7,7 +7,6 @@ import {
   CardTitle,
 } from "../ui/card";
 import { CirclePlus, Pen } from "lucide-react";
-import { useParams } from "react-router";
 
 interface Project {
   slug?: string;
