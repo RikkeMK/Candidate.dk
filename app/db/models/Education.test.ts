@@ -35,7 +35,10 @@ describe("Education validation", () => {
   it("accepts all test data", async () => {
     for (const item of parsed) {
       const doc = new Education(item);
-      expect(await doc.validate()).toBe(true);
+      // await expect(doc.validate()).resolves.toBeUndefined()
+      // expect(await doc.validate()).toBe(true);
+      const ok = !doc.validateSync();
+      expect(ok).toBe(true);
     }
   });
 });
