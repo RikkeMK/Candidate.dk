@@ -1,4 +1,3 @@
-// app/utils/ai/responseValidators.ts
 export interface AIResponse {
   content: string;
   isValid: boolean;

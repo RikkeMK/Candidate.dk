@@ -1,5 +1,3 @@
-// --- Pure extraction functions ---
-
 export function extractCandidateName(data: any): string {
   const firstName = (data?.firstName || "").trim();
   const lastName = (data?.lastName || "").trim();
