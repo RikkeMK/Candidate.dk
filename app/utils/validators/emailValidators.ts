@@ -4,7 +4,7 @@ export function isValidEmailFormat(email: string): boolean {
 
   // ^ start, [^\s@"']+ local part (no whitespace, @, or quotes),
   // @ at-sign, [^\s@"']+ domain, \. dot, [^\s@"']+ TLD, $ end
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const emailRegex = /^[^\s@"']+@[^\s@"']+\.[^\s@"']+$/;
 
   return emailRegex.test(email);
 }
