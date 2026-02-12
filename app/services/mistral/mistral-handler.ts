@@ -5,6 +5,7 @@ import Candidate, {
   type TimelineItemType,
   type AttachmentType,
 } from "~/db/models/Candidate";
+import { truncateContext } from "~/utils/ai/promptBuilders";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
@@ -147,12 +148,13 @@ function buildSystemMessage(
   corePromptText: string,
   targetLanguage: string,
 ): string {
+  const context = truncateContext(
+    `${userInfo}\n${finalCandidateInfo}${corePromptText}`.trim(),
+  );
+
   return (
     (languageInstruction ? languageInstruction + "\n\n" : "") +
-    userInfo +
-    "\n" +
-    finalCandidateInfo +
-    corePromptText +
+    context +
     (languageInstruction
       ? `\n\nREMINDER: Respond in ${targetLanguage} only.`
       : "")
