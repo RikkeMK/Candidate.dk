@@ -59,6 +59,7 @@
   },
   "devDependencies": {
     "@react-router/dev": "^7.13.0",
+    "@rollup/rollup-linux-arm64-gnu": "^4.57.1",
     "@tailwindcss/vite": "^4.1.18",
     "@types/node": "^25.2.1",
     "@types/react": "^19.2.13",

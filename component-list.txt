@@ -1,0 +1,461 @@
+CANDIDATEDK REACT COMPONENTS
+============================
+Total: 205 components (excluding 3 test files)
+
+ASCII TREE STRUCTURE
+====================
+
+candidatedk/
+├── app/
+│   ├── root.tsx
+│   ├── entry.client.tsx
+│   ├── entry.server.tsx
+│   ├── routes/
+│   │   ├── about.tsx
+│   │   ├── signin.tsx
+│   │   ├── signup.tsx
+│   │   ├── logout.tsx
+│   │   ├── forgot-password.tsx
+│   │   ├── reset-password.tsx
+│   │   ├── graphsTest.tsx
+│   │   ├── home.tsx
+│   │   ├── onboarding/
+│   │   │   ├── candidateInfo.tsx
+│   │   │   ├── recruiterInfo.tsx
+│   │   │   └── role.tsx
+│   │   ├── companies/
+│   │   │   ├── index.tsx
+│   │   │   └── [companyId]/
+│   │   │       └── index.tsx
+│   │   ├── admin/
+│   │   │   ├── admin.tsx
+│   │   │   ├── admins.tsx
+│   │   │   ├── skills.tsx
+│   │   │   ├── testEmail.tsx
+│   │   │   ├── posts.tsx
+│   │   │   ├── educations.tsx
+│   │   │   ├── candidates.tsx
+│   │   │   ├── programs.tsx
+│   │   │   ├── prompts.tsx
+│   │   │   ├── recruiters.tsx
+│   │   │   ├── competences.tsx
+│   │   │   └── languages.tsx
+│   │   ├── recruiter/
+│   │   │   ├── create-matchagent.tsx
+│   │   │   ├── chat.tsx
+│   │   │   ├── recruiter-profile.tsx
+│   │   │   ├── matchagents.tsx
+│   │   │   ├── edit-matchagent.tsx
+│   │   │   └── edit/
+│   │   │       ├── edit-cover.tsx
+│   │   │       ├── edit-avatar.tsx
+│   │   │       ├── edit-recruiter.tsx
+│   │   │       ├── edit-contactperson.tsx
+│   │   │       └── edit-jobtype.tsx
+│   │   ├── candidate/
+│   │   │   ├── candidate.tsx
+│   │   │   ├── my-profile.tsx
+│   │   │   ├── my-profile.stream.tsx
+│   │   │   └── edit/
+│   │   │       ├── edit-skills.tsx
+│   │   │       ├── edit-timeline.tsx
+│   │   │       ├── add-timeline-event.tsx
+│   │   │       ├── edit-timeline-event.tsx
+│   │   │       ├── edit-video.tsx
+│   │   │       ├── edit-get-to-know-me.tsx
+│   │   │       ├── edit-project.tsx
+│   │   │       ├── edit-avatarimage.tsx
+│   │   │       ├── add-project.tsx
+│   │   │       ├── edit-introduction.tsx
+│   │   │       ├── general-info.tsx
+│   │   │       ├── edit-attachments.tsx
+│   │   │       ├── edit-coverimage.tsx
+│   │   │       └── edit-internship-period.tsx
+│   │   └── endpoints/
+│   │       ├── recruiter/
+│   │       │   └── toggleBookmark.tsx
+│   │       ├── candidate/
+│   │       │   └── profileHideManager.tsx
+│   │       └── admin/
+│   │           ├── deleteListItem.tsx
+│   │           ├── toggleVisibility.tsx
+│   │           ├── toggleBlocked.tsx
+│   │           ├── view-snapshot.tsx
+│   │           ├── profile-snapshot.tsx
+│   │           ├── editListItem.tsx
+│   │           └── deleteUser.tsx
+│   ├── layouts/
+│   │   ├── appLayout.tsx
+│   │   ├── adminSidebar.tsx
+│   │   ├── onboardingLayout.tsx
+│   │   └── authLayout.tsx
+│   ├── utils/
+│   │   ├── useProfileCompleteness.tsx
+│   │   ├── transformImage.tsx
+│   │   ├── sortTimelineEvents.tsx
+│   │   ├── calculateProfileCompleteness.tsx
+│   │   └── admin/
+│   │       ├── getProfileFillStats.tsx
+│   │       └── createDateFilter.tsx
+│   └── components/
+│       ├── SearchControls.tsx
+│       ├── BadgeContainer.tsx
+│       ├── CompletenessFilter.tsx
+│       ├── ToastTester.tsx
+│       ├── SelectComboBox.tsx
+│       ├── HiddenSearchInput.tsx
+│       ├── CandidateCard.tsx
+│       ├── FilterSidebar.tsx
+│       ├── BookmarkButton.tsx
+│       ├── BookmarkToggle.tsx
+│       ├── Footer.tsx
+│       ├── NewUserBadge.tsx
+│       ├── RecruiterCandidateCard.tsx
+│       ├── EditButton.tsx
+│       ├── Pagination.tsx
+│       ├── Hero.tsx
+│       ├── topnav/
+│       │   ├── NavContent.tsx
+│       │   ├── NavContentMobile.tsx
+│       │   ├── UserMenu.tsx
+│       │   ├── NavLinks.tsx
+│       │   └── Navbar.tsx
+│       ├── candidate-profile/
+│       │   ├── TimelineForm.tsx
+│       │   ├── SimilarCandidates.tsx
+│       │   ├── ToggleProfileVisibility.tsx
+│       │   ├── FeaturedProjects.tsx
+│       │   ├── IntroductionCard.tsx
+│       │   ├── AttachmentsCard.tsx
+│       │   ├── PersonalVideo.tsx
+│       │   ├── TimelineItem.tsx
+│       │   ├── Timeline.tsx
+│       │   ├── CandidateProfile.tsx
+│       │   ├── Abilities.tsx
+│       │   ├── Prompts.tsx
+│       │   ├── ProjectCard.tsx
+│       │   ├── InternshipPeriod.tsx
+│       │   ├── HideProfileModal.tsx
+│       │   ├── CoverImage.tsx
+│       │   ├── PersonalDetails/
+│       │   │   ├── ExternalLinks.tsx
+│       │   │   ├── AvatarComponent.tsx
+│       │   │   ├── PersonalDetails.tsx
+│       │   │   └── AvatarImage.tsx
+│       │   └── Gamification/
+│       │       ├── Gamification.tsx
+│       │       └── components/
+│       │           └── progress.tsx
+│       ├── emailTemplates/
+│       │   ├── verifyUser.tsx
+│       │   └── passwordReset.tsx
+│       ├── typography/
+│       │   ├── Heading1.tsx
+│       │   ├── Heading2.tsx
+│       │   ├── Heading3.tsx
+│       │   └── Paragraph.tsx
+│       ├── admin/
+│       │   ├── ItemListEditForm.tsx
+│       │   ├── AddAdminForm.tsx
+│       │   ├── ItemList.tsx
+│       │   ├── CandidatesContent.tsx
+│       │   ├── RecruitersContent.tsx
+│       │   ├── DeleteItemForm.tsx
+│       │   ├── StatCard.tsx
+│       │   ├── OverviewContent.tsx
+│       │   ├── DatePicker.tsx
+│       │   ├── ItemListAddForm.tsx
+│       │   └── DeleteUserForm.tsx
+│       ├── Chatbot/
+│       │   ├── ChatBoxIntroView.tsx
+│       │   ├── ChatBoxSettingsView.tsx
+│       │   ├── ChatNotification.tsx
+│       │   ├── ChatBox.tsx
+│       │   └── BackButton.tsx
+│       ├── recruiter/
+│       │   ├── EditButton.tsx
+│       │   ├── SkillBadge.tsx
+│       │   ├── ContactPersonCard.tsx
+│       │   ├── AvatarImage.tsx
+│       │   ├── ExternalLink.tsx
+│       │   ├── PerksAndBenefitsCard.tsx
+│       │   ├── CompanyCard.tsx
+│       │   ├── MaxWidth.tsx
+│       │   ├── CompanyImageWrapper.tsx
+│       │   ├── AvatarWrapper.tsx
+│       │   ├── ContactPersonSelector.tsx
+│       │   ├── LinkIcon.tsx
+│       │   ├── Cover.tsx
+│       │   ├── ExternalLinks.tsx
+│       │   ├── ToggleButton.tsx
+│       │   ├── ChangeCover.tsx
+│       │   ├── CompanyDetail.tsx
+│       │   ├── AdditionalDetailsRecruiter.tsx
+│       │   ├── MixinButton.tsx
+│       │   ├── CompanyImage.tsx
+│       │   └── matchagent/
+│       │       ├── CreateMatchAgent.tsx
+│       │       ├── SkillSelector.tsx
+│       │       ├── MatchAgentModal.tsx
+│       │       ├── MatchAgentButton.tsx
+│       │       └── MatchAgentList.tsx
+│       └── ui/
+│           ├── slider.tsx
+│           ├── card.tsx
+│           ├── popover.tsx
+│           ├── tabs.tsx
+│           ├── pagination.tsx
+│           ├── radio-group-forside.tsx
+│           ├── scroll-area.tsx
+│           ├── chart.tsx
+│           ├── label.tsx
+│           ├── table.tsx
+│           ├── checkbox.tsx
+│           ├── dropdown-menu.tsx
+│           ├── button.tsx
+│           ├── separator.tsx
+│           ├── select.tsx
+│           ├── badge.tsx
+│           ├── dialog.tsx
+│           ├── avatar.tsx
+│           ├── command.tsx
+│           ├── radio-group.tsx
+│           ├── carousel.tsx
+│           ├── skeleton.tsx
+│           ├── input.tsx
+│           ├── textarea.tsx
+│           ├── calendar.tsx
+│           ├── switch.tsx
+│           ├── accordion.tsx
+│           ├── sonner.tsx
+│           └── charts/
+│               ├── area-chart-staked.tsx
+│               ├── completion-correlation-chart.tsx
+│               ├── line-chart-default.tsx
+│               ├── bar-chart-label.tsx
+│               ├── bar-chart-horizontal.tsx
+│               ├── area-chart-stacked2.tsx
+│               ├── top-filter.tsx
+│               ├── bar-chart-stacked.tsx
+│               ├── area-chart-linear.tsx
+│               ├── top10.tsx
+│               ├── pie-chart.tsx
+│               ├── bar-chart.tsx
+│               └── profile-fill-chart.tsx
+
+
+COMPLETE LIST (RELATIVE PATHS FROM candidatedk/)
+=================================================
+
+1. app/root.tsx
+2. app/entry.client.tsx
+3. app/entry.server.tsx
+4. app/routes/about.tsx
+5. app/routes/signin.tsx
+6. app/routes/forgot-password.tsx
+7. app/routes/reset-password.tsx
+8. app/routes/signup.tsx
+9. app/routes/logout.tsx
+10. app/routes/graphsTest.tsx
+11. app/routes/home.tsx
+12. app/routes/onboarding/candidateInfo.tsx
+13. app/routes/onboarding/recruiterInfo.tsx
+14. app/routes/onboarding/role.tsx
+15. app/routes/companies/index.tsx
+16. app/routes/companies/[companyId]/index.tsx
+17. app/routes/admin/prompts.tsx
+18. app/routes/admin/programs.tsx
+19. app/routes/admin/recruiters.tsx
+20. app/routes/admin/competences.tsx
+21. app/routes/admin/candidates.tsx
+22. app/routes/admin/languages.tsx
+23. app/routes/admin/admins.tsx
+24. app/routes/admin/admin.tsx
+25. app/routes/admin/skills.tsx
+26. app/routes/admin/testEmail.tsx
+27. app/routes/admin/posts.tsx
+28. app/routes/admin/educations.tsx
+29. app/routes/recruiter/create-matchagent.tsx
+30. app/routes/recruiter/chat.tsx
+31. app/routes/recruiter/recruiter-profile.tsx
+32. app/routes/recruiter/matchagents.tsx
+33. app/routes/recruiter/edit-matchagent.tsx
+34. app/routes/recruiter/edit/edit-cover.tsx
+35. app/routes/recruiter/edit/edit-avatar.tsx
+36. app/routes/recruiter/edit/edit-recruiter.tsx
+37. app/routes/recruiter/edit/edit-contactperson.tsx
+38. app/routes/recruiter/edit/edit-jobtype.tsx
+39. app/routes/candidate/candidate.tsx
+40. app/routes/candidate/my-profile.tsx
+41. app/routes/candidate/my-profile.stream.tsx
+42. app/routes/candidate/edit/edit-skills.tsx
+43. app/routes/candidate/edit/edit-timeline.tsx
+44. app/routes/candidate/edit/add-timeline-event.tsx
+45. app/routes/candidate/edit/edit-timeline-event.tsx
+46. app/routes/candidate/edit/edit-video.tsx
+47. app/routes/candidate/edit/edit-get-to-know-me.tsx
+48. app/routes/candidate/edit/edit-project.tsx
+49. app/routes/candidate/edit/edit-avatarimage.tsx
+50. app/routes/candidate/edit/add-project.tsx
+51. app/routes/candidate/edit/edit-introduction.tsx
+52. app/routes/candidate/edit/general-info.tsx
+53. app/routes/candidate/edit/edit-attachments.tsx
+54. app/routes/candidate/edit/edit-coverimage.tsx
+55. app/routes/candidate/edit/edit-internship-period.tsx
+56. app/routes/endpoints/recruiter/toggleBookmark.tsx
+57. app/routes/endpoints/candidate/profileHideManager.tsx
+58. app/routes/endpoints/admin/deleteListItem.tsx
+59. app/routes/endpoints/admin/toggleVisibility.tsx
+60. app/routes/endpoints/admin/toggleBlocked.tsx
+61. app/routes/endpoints/admin/view-snapshot.tsx
+62. app/routes/endpoints/admin/profile-snapshot.tsx
+63. app/routes/endpoints/admin/editListItem.tsx
+64. app/routes/endpoints/admin/deleteUser.tsx
+65. app/layouts/appLayout.tsx
+66. app/layouts/adminSidebar.tsx
+67. app/layouts/onboardingLayout.tsx
+68. app/layouts/authLayout.tsx
+69. app/utils/useProfileCompleteness.tsx
+70. app/utils/transformImage.tsx
+71. app/utils/sortTimelineEvents.tsx
+72. app/utils/calculateProfileCompleteness.tsx
+73. app/utils/admin/getProfileFillStats.tsx
+74. app/utils/admin/createDateFilter.tsx
+75. app/components/SearchControls.tsx
+76. app/components/BadgeContainer.tsx
+77. app/components/CompletenessFilter.tsx
+78. app/components/ToastTester.tsx
+79. app/components/SelectComboBox.tsx
+80. app/components/HiddenSearchInput.tsx
+81. app/components/CandidateCard.tsx
+82. app/components/FilterSidebar.tsx
+83. app/components/BookmarkButton.tsx
+84. app/components/BookmarkToggle.tsx
+85. app/components/topnav/NavContent.tsx
+86. app/components/topnav/NavContentMobile.tsx
+87. app/components/topnav/UserMenu.tsx
+88. app/components/topnav/NavLinks.tsx
+89. app/components/topnav/Navbar.tsx
+90. app/components/Footer.tsx
+91. app/components/candidate-profile/TimelineForm.tsx
+92. app/components/candidate-profile/SimilarCandidates.tsx
+93. app/components/candidate-profile/ToggleProfileVisibility.tsx
+94. app/components/candidate-profile/FeaturedProjects.tsx
+95. app/components/candidate-profile/IntroductionCard.tsx
+96. app/components/candidate-profile/AttachmentsCard.tsx
+97. app/components/candidate-profile/PersonalVideo.tsx
+98. app/components/candidate-profile/TimelineItem.tsx
+99. app/components/candidate-profile/Timeline.tsx
+100. app/components/candidate-profile/CandidateProfile.tsx
+101. app/components/candidate-profile/Abilities.tsx
+102. app/components/candidate-profile/Prompts.tsx
+103. app/components/candidate-profile/ProjectCard.tsx
+104. app/components/candidate-profile/InternshipPeriod.tsx
+105. app/components/candidate-profile/HideProfileModal.tsx
+106. app/components/candidate-profile/CoverImage.tsx
+107. app/components/candidate-profile/PersonalDetails/ExternalLinks.tsx
+108. app/components/candidate-profile/PersonalDetails/AvatarComponent.tsx
+109. app/components/candidate-profile/PersonalDetails/PersonalDetails.tsx
+110. app/components/candidate-profile/PersonalDetails/AvatarImage.tsx
+111. app/components/candidate-profile/Gamification/Gamification.tsx
+112. app/components/candidate-profile/Gamification/components/progress.tsx
+113. app/components/emailTemplates/verifyUser.tsx
+114. app/components/emailTemplates/passwordReset.tsx
+115. app/components/typography/Heading1.tsx
+116. app/components/typography/Heading2.tsx
+117. app/components/typography/Heading3.tsx
+118. app/components/typography/Paragraph.tsx
+119. app/components/NewUserBadge.tsx
+120. app/components/admin/ItemListEditForm.tsx
+121. app/components/admin/AddAdminForm.tsx
+122. app/components/admin/ItemList.tsx
+123. app/components/admin/CandidatesContent.tsx
+124. app/components/admin/RecruitersContent.tsx
+125. app/components/admin/DeleteItemForm.tsx
+126. app/components/admin/StatCard.tsx
+127. app/components/admin/OverviewContent.tsx
+128. app/components/admin/DatePicker.tsx
+129. app/components/admin/ItemListAddForm.tsx
+130. app/components/admin/DeleteUserForm.tsx
+131. app/components/RecruiterCandidateCard.tsx
+132. app/components/EditButton.tsx
+133. app/components/Pagination.tsx
+134. app/components/Hero.tsx
+135. app/components/Chatbot/ChatBoxIntroView.tsx
+136. app/components/Chatbot/ChatBoxSettingsView.tsx
+137. app/components/Chatbot/ChatNotification.tsx
+138. app/components/Chatbot/ChatBox.tsx
+139. app/components/Chatbot/BackButton.tsx
+140. app/components/recruiter/EditButton.tsx
+141. app/components/recruiter/SkillBadge.tsx
+142. app/components/recruiter/ContactPersonCard.tsx
+143. app/components/recruiter/AvatarImage.tsx
+144. app/components/recruiter/ExternalLink.tsx
+145. app/components/recruiter/PerksAndBenefitsCard.tsx
+146. app/components/recruiter/CompanyCard.tsx
+147. app/components/recruiter/MaxWidth.tsx
+148. app/components/recruiter/CompanyImageWrapper.tsx
+149. app/components/recruiter/AvatarWrapper.tsx
+150. app/components/recruiter/ContactPersonSelector.tsx
+151. app/components/recruiter/LinkIcon.tsx
+152. app/components/recruiter/Cover.tsx
+153. app/components/recruiter/ExternalLinks.tsx
+154. app/components/recruiter/ToggleButton.tsx
+155. app/components/recruiter/ChangeCover.tsx
+156. app/components/recruiter/CompanyDetail.tsx
+157. app/components/recruiter/AdditionalDetailsRecruiter.tsx
+158. app/components/recruiter/MixinButton.tsx
+159. app/components/recruiter/CompanyImage.tsx
+160. app/components/recruiter/matchagent/CreateMatchAgent.tsx
+161. app/components/recruiter/matchagent/SkillSelector.tsx
+162. app/components/recruiter/matchagent/MatchAgentModal.tsx
+163. app/components/recruiter/matchagent/MatchAgentButton.tsx
+164. app/components/recruiter/matchagent/MatchAgentList.tsx
+165. app/components/ui/slider.tsx
+166. app/components/ui/card.tsx
+167. app/components/ui/popover.tsx
+168. app/components/ui/tabs.tsx
+169. app/components/ui/pagination.tsx
+170. app/components/ui/radio-group-forside.tsx
+171. app/components/ui/scroll-area.tsx
+172. app/components/ui/chart.tsx
+173. app/components/ui/label.tsx
+174. app/components/ui/table.tsx
+175. app/components/ui/checkbox.tsx
+176. app/components/ui/dropdown-menu.tsx
+177. app/components/ui/button.tsx
+178. app/components/ui/separator.tsx
+179. app/components/ui/select.tsx
+180. app/components/ui/badge.tsx
+181. app/components/ui/dialog.tsx
+182. app/components/ui/avatar.tsx
+183. app/components/ui/command.tsx
+184. app/components/ui/radio-group.tsx
+185. app/components/ui/carousel.tsx
+186. app/components/ui/skeleton.tsx
+187. app/components/ui/input.tsx
+188. app/components/ui/textarea.tsx
+189. app/components/ui/calendar.tsx
+190. app/components/ui/switch.tsx
+191. app/components/ui/accordion.tsx
+192. app/components/ui/sonner.tsx
+193. app/components/ui/charts/area-chart-staked.tsx
+194. app/components/ui/charts/completion-correlation-chart.tsx
+195. app/components/ui/charts/line-chart-default.tsx
+196. app/components/ui/charts/bar-chart-label.tsx
+197. app/components/ui/charts/bar-chart-horizontal.tsx
+198. app/components/ui/charts/area-chart-stacked2.tsx
+199. app/components/ui/charts/top-filter.tsx
+200. app/components/ui/charts/bar-chart-stacked.tsx
+201. app/components/ui/charts/area-chart-linear.tsx
+202. app/components/ui/charts/top10.tsx
+203. app/components/ui/charts/pie-chart.tsx
+204. app/components/ui/charts/bar-chart.tsx
+205. app/components/ui/charts/profile-fill-chart.tsx
+
+
+EXCLUDED TEST FILES
+===================
+- app/routes/about.test.tsx
+- app/components/admin/ItemList.test.tsx
+- app/components/admin/StatCard.test.tsx
