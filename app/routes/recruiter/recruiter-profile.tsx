@@ -8,7 +8,7 @@ import {
   useSubmit,
 } from "react-router";
 import { EyeOff, Eye } from "lucide-react";
-import { MaxWidth } from "~/components/recruiter/MaxWidth";
+
 import { CompanyDetails } from "~/components/recruiter/CompanyDetail";
 import { AdditionalDetailsRecruiter } from "~/components/recruiter/AdditionalDetailsRecruiter";
 import { Cover } from "~/components/recruiter/Cover";
@@ -37,6 +37,7 @@ import mongoose from "mongoose";
 import RecruiterCandidateCard from "~/components/RecruiterCandidateCard";
 import type { EducationType } from "~/db/models/Education";
 import BookmarkButton from "~/components/BookmarkButton";
+import CoverImage from "~/components/candidate-profile/CoverImage";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const userId = await requireUser(request);
@@ -249,314 +250,322 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <Cover imageUrl={profile.userId.cover || ""} edit={isOwner} />
-      <MaxWidth paddingY={true}>
-        <main className="relative grid gap-y-6 md:grid-cols-5 md:gap-x-12 lg:grid-cols-4">
-          {/* Sidebar */}
-          <aside className="col-span-1 flex flex-col gap-6 md:sticky md:top-24 md:col-span-2 lg:col-span-1">
-            {(activeTab === "profile" || activeTab === "bookmarks") && (
-              <>
-                <CompanyDetails
-                  firstName={profile.userId.firstName}
-                  lastName={profile.userId.lastName}
-                  avatar={profile.userId.avatar || ""}
-                  jobTitle={profile.jobTitle || ""}
-                  phoneNumber={profile.phoneNumber || ""}
-                  email={profile.userId.email || ""}
-                  companyName={profile.companyName}
-                  companyWebsiteLink={profile.companyWebsiteLink || ""}
-                  jobPostsLinks={profile.jobPostsLinks}
-                  edit={isOwner}
-                  companyImage={profile.companyImage || ""}
-                  showContactPerson={false}
-                  address={profile.address || {}}
-                  benefits={profile.benefits || []}
-                  skills={profile.skills || []}
-                  key={profile.userId.avatar} // forces re-render
-                />
+      <div className="relative pb-6">
+        <CoverImage
+          src={
+            profile?.userId?.cover ||
+            "https://t4.ftcdn.net/jpg/04/61/47/03/360_F_461470323_6TMQSkCCs9XQoTtyer8VCsFypxwRiDGU.jpg"
+          }
+          alt={`${profile?.userId?.firstName}'s cover image`}
+          isOwner={isOwner}
+          editPath={`/recruiter/${id}/edit/cover`}
+        />
+      </div>
+      <div className="relative grid gap-6 sm:px-6 md:grid-cols-[1fr_1.5fr] lg:grid-cols-[1fr_2fr_1fr] lg:px-60">
+        {/* Sidebar */}
+        <aside className="col-span-full flex flex-col gap-6 md:sticky md:top-24 md:col-span-1 lg:col-span-1">
+          {(activeTab === "profile" || activeTab === "bookmarks") && (
+            <>
+              <CompanyDetails
+                firstName={profile.userId.firstName}
+                lastName={profile.userId.lastName}
+                avatar={profile.userId.avatar || ""}
+                jobTitle={profile.jobTitle || ""}
+                phoneNumber={profile.phoneNumber || ""}
+                email={profile.userId.email || ""}
+                companyName={profile.companyName}
+                companyWebsiteLink={profile.companyWebsiteLink || ""}
+                jobPostsLinks={profile.jobPostsLinks}
+                edit={isOwner}
+                companyImage={profile.companyImage || ""}
+                showContactPerson={false}
+                address={profile.address || {}}
+                benefits={profile.benefits || []}
+                skills={profile.skills || []}
+                key={profile.userId.avatar} // forces re-render
+                edit={isOwner}
+                editAvatarPath={isOwner ? "edit/avatar" : undefined}
+              />
 
-                {errorMessage && (
-                  <div
-                    className="relative rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700"
-                    role="alert"
+              {errorMessage && (
+                <div
+                  className="relative rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700"
+                  role="alert"
+                >
+                  <span className="block sm:inline">{errorMessage}</span>
+                  <span
+                    className="absolute top-0 right-0 bottom-0 px-4 py-3"
+                    onClick={() => setErrorMessage(null)}
                   >
-                    <span className="block sm:inline">{errorMessage}</span>
-                    <span
-                      className="absolute top-0 right-0 bottom-0 px-4 py-3"
-                      onClick={() => setErrorMessage(null)}
+                    <svg
+                      className="h-6 w-6 fill-current text-red-500"
+                      role="button"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 20 20"
                     >
-                      <svg
-                        className="h-6 w-6 fill-current text-red-500"
-                        role="button"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <title>Close</title>
-                        <path d="M14.348 14.849a1.2 1.2 0 0 1-1.697 0L10 11.819l-2.651 3.029a1.2 1.2 0 1 1-1.697-1.697l2.758-3.15-2.759-3.152a1.2 1.2 0 1 1 1.697-1.697L10 8.183l2.651-3.031a1.2 1.2 0 1 1 1.697 1.697l-2.758 3.152 2.758 3.15a1.2 1.2 0 0 1 0 1.698z" />
-                      </svg>
-                    </span>
+                      <title>Close</title>
+                      <path d="M14.348 14.849a1.2 1.2 0 0 1-1.697 0L10 11.819l-2.651 3.029a1.2 1.2 0 1 1-1.697-1.697l2.758-3.15-2.759-3.152a1.2 1.2 0 1 1 1.697-1.697L10 8.183l2.651-3.031a1.2 1.2 0 1 1 1.697 1.697l-2.758 3.152 2.758 3.15a1.2 1.2 0 0 1 0 1.698z" />
+                    </svg>
+                  </span>
+                </div>
+              )}
+
+              <ContactPersonCard
+                contacts={contacts || []}
+                edit={isOwner}
+                recruiterId={`${id}`}
+                phoneNumber={profile.phoneNumber ?? undefined}
+              />
+            </>
+          )}
+
+          {isOwner && (
+            <Card>
+              <CardContent className="flex flex-col items-center gap-4 p-6">
+                <div className="text-center dark:text-slate-200">
+                  <h3 className="font-bold">Profile visibility</h3>
+                  <p>{profile.visible ? "Visible" : "Hidden"}</p>
+                </div>
+
+                <visibilityFetcher.Form
+                  method="post"
+                  className="mb-2 flex flex-row items-center gap-2"
+                >
+                  <Button
+                    type="submit"
+                    name="intent"
+                    value="hide"
+                    variant="ghost"
+                    size="icon"
+                    className={
+                      profile.visible
+                        ? "text-gray-400"
+                        : "text-black dark:text-white"
+                    }
+                  >
+                    <EyeOff size={20} />
+                  </Button>
+
+                  <ToggleButton
+                    enabled={profile.visible}
+                    onChange={handleVisibilityChange}
+                    value={String(profile.visible)}
+                  />
+
+                  <Button
+                    type="submit"
+                    name="intent"
+                    value="show"
+                    variant="ghost"
+                    size="icon"
+                    className={
+                      profile.visible
+                        ? "text-black dark:text-white"
+                        : "text-gray-400"
+                    }
+                  >
+                    <Eye size={20} />
+                  </Button>
+                </visibilityFetcher.Form>
+              </CardContent>
+            </Card>
+          )}
+        </aside>
+
+        {/* Main Content */}
+        <section className="relative col-span-full md:col-span-1 lg:col-span-2">
+          <div className="sticky top-24 z-10 bg-white pb-4 dark:bg-gray-900">
+            <Tabs
+              defaultValue="profile"
+              value={activeTab}
+              onValueChange={setActiveTab}
+              className="mb-8 w-full"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                {isOwner && (
+                  <TabsList>
+                    <TabsTrigger value="profile">Your profile</TabsTrigger>
+
+                    <TabsTrigger value="bookmarks">
+                      Candidates for you
+                    </TabsTrigger>
+                  </TabsList>
+                )}
+                {isOwner && (
+                  <div className="flex gap-2">
+                    <Button variant="outline">
+                      <Link to={`/recruiter/${id}/matchagents`}>
+                        Match Agents
+                      </Link>
+                    </Button>
+                    <Button asChild>
+                      <Link to={`/recruiter/${id}/edit`}>Edit</Link>
+                    </Button>
                   </div>
                 )}
+              </div>
 
-                <ContactPersonCard
-                  contacts={contacts || []}
+              <TabsContent value="profile">
+                <AdditionalDetailsRecruiter
+                  description={profile.description || ""}
                   edit={isOwner}
-                  recruiterId={`${id}`}
-                  phoneNumber={profile.phoneNumber ?? undefined}
+                  internDescription={profile.internDescription}
+                  jobPostsLink={profile.jobPostsLinks?.[0]}
+                  matchAgent={profile.matchAgent}
+                  benefits={profile?.benefits}
+                  companyName={profile.companyName}
                 />
-              </>
-            )}
+              </TabsContent>
 
-            {isOwner && (
-              <Card>
-                <CardContent className="flex flex-col items-center gap-4 p-6">
-                  <div className="text-center dark:text-slate-200">
-                    <h3 className="font-bold">Profile visibility</h3>
-                    <p>{profile.visible ? "Visible" : "Hidden"}</p>
+              <TabsContent value="bookmarks">
+                {/* Match agent selector */}
+                <Form>
+                  <div className="mb-4 flex items-center gap-4">
+                    <Select
+                      onValueChange={handleSelectChange}
+                      defaultValue={matchAgentId || ""}
+                    >
+                      <SelectTrigger className="w-[180px]">
+                        <SelectValue placeholder="Match Agents" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {matchAgents.map((agent) => (
+                          <SelectItem
+                            key={agent.id}
+                            value={agent.id}
+                            className="text-sm"
+                          >
+                            {agent.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p>Select a match agent to filter candidates</p>
                   </div>
+                </Form>
 
-                  <visibilityFetcher.Form
-                    method="post"
-                    className="mb-2 flex flex-row items-center gap-2"
-                  >
-                    <Button
-                      type="submit"
-                      name="intent"
-                      value="hide"
-                      variant="ghost"
-                      size="icon"
-                      className={
-                        profile.visible
-                          ? "text-gray-400"
-                          : "text-black dark:text-white"
-                      }
-                    >
-                      <EyeOff size={20} />
-                    </Button>
-
-                    <ToggleButton
-                      enabled={profile.visible}
-                      onChange={handleVisibilityChange}
-                      value={String(profile.visible)}
-                    />
-
-                    <Button
-                      type="submit"
-                      name="intent"
-                      value="show"
-                      variant="ghost"
-                      size="icon"
-                      className={
-                        profile.visible
-                          ? "text-black dark:text-white"
-                          : "text-gray-400"
-                      }
-                    >
-                      <Eye size={20} />
-                    </Button>
-                  </visibilityFetcher.Form>
-                </CardContent>
-              </Card>
-            )}
-          </aside>
-
-          {/* Main Content */}
-          <section className="relative col-span-full md:col-span-3">
-            <div className="sticky top-24 z-10 bg-white pb-4 dark:bg-gray-900">
-              <Tabs
-                defaultValue="profile"
-                value={activeTab}
-                onValueChange={setActiveTab}
-                className="mb-8 w-full"
-              >
-                <div className="mb-4 flex items-center justify-between">
-                  {isOwner && (
-                    <TabsList>
-                      <TabsTrigger value="profile">Your profile</TabsTrigger>
-
-                      <TabsTrigger value="bookmarks">
-                        Candidates for you
-                      </TabsTrigger>
-                    </TabsList>
-                  )}
-                  {isOwner && (
-                    <div className="flex gap-2">
-                      <Button variant="outline">
-                        <Link to={`/recruiter/${id}/matchagents`}>
-                          Match Agents
+                {/* Display candidates */}
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6 xl:grid-cols-3 xl:gap-8">
+                  {candidates.length > 0 ? (
+                    candidates.map((candidate) => (
+                      <Card
+                        key={candidate.id}
+                        className="relative flex w-9/12 flex-col justify-between overflow-hidden p-0 lg:w-auto"
+                      >
+                        <Link
+                          to={`/candidates/${candidate.id}`}
+                          className="flex h-full"
+                        >
+                          <CardContent className="p-0">
+                            <div className="absolute top-2 left-2 z-10">
+                              <Badge
+                                variant="secondary"
+                                className="bg-blue text-white"
+                              >
+                                {Math.round(
+                                  (candidate.matchingSkillsCount /
+                                    (matchAgents.find(
+                                      (a) => a.id === matchAgentId,
+                                    )?.skills?.length || 1)) *
+                                    100,
+                                )}
+                                % Match
+                              </Badge>
+                            </div>
+                            <img
+                              src={
+                                candidate.userId.avatar ||
+                                "/images/company-day.webp"
+                              }
+                              alt={`${candidate.userId.firstName}'s avatar`}
+                              className="mb-4 h-80 w-full object-cover object-top lg:h-96 xl:h-80"
+                            />
+                            <div className="my-4 px-4">
+                              <h3 className="text-lg font-semibold">
+                                {candidate.userId.firstName}{" "}
+                                {candidate.userId.lastName}
+                              </h3>
+                              <div className="mt-2">
+                                <div className="flex flex-wrap gap-1">
+                                  {candidate.skills.length > 0 ? (
+                                    candidate.skills.map((skill: SkillType) => (
+                                      <Badge
+                                        key={skill.title}
+                                        variant="outline"
+                                        className="text-xs"
+                                      >
+                                        {skill.title}
+                                      </Badge>
+                                    ))
+                                  ) : (
+                                    <p className="text-sm text-gray-500">
+                                      No skills listed
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </CardContent>
                         </Link>
-                      </Button>
-                      <Button asChild>
-                        <Link to={`/recruiter/${id}/edit`}>Edit</Link>
-                      </Button>
+                        {/* Bookmark button */}
+                        <div className="absolute top-2 right-2 z-10">
+                          <BookmarkButton
+                            candidateId={candidate.id}
+                            candidateName={
+                              candidate.userId.firstName || "this candidate"
+                            }
+                            isBookmarked={bookmarkedCandidates.some(
+                              (bc) => bc.id === candidate.id,
+                            )}
+                          />
+                        </div>
+                      </Card>
+                    ))
+                  ) : (
+                    <div className="col-span-full text-center">
+                      <p className="text-gray-500">
+                        No candidates found matching your criteria
+                      </p>
                     </div>
                   )}
                 </div>
-
-                <TabsContent value="profile">
-                  <AdditionalDetailsRecruiter
-                    description={profile.description || ""}
-                    edit={isOwner}
-                    internDescription={profile.internDescription}
-                    jobPostsLink={profile.jobPostsLinks?.[0]}
-                    matchAgent={profile.matchAgent}
-                    benefits={profile?.benefits}
-                    companyName={profile.companyName}
-                  />
-                </TabsContent>
-
-                <TabsContent value="bookmarks">
-                  {/* Match agent selector */}
-                  <Form>
-                    <div className="mb-4 flex items-center gap-4">
-                      <Select
-                        onValueChange={handleSelectChange}
-                        defaultValue={matchAgentId || ""}
-                      >
-                        <SelectTrigger className="w-[180px]">
-                          <SelectValue placeholder="Match Agents" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {matchAgents.map((agent) => (
-                            <SelectItem
-                              key={agent.id}
-                              value={agent.id}
-                              className="text-sm"
-                            >
-                              {agent.title}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <p>Select a match agent to filter candidates</p>
+                {/* Bookmarked candidates section */}
+                <Card className="mt-16 mb-8">
+                  <CardContent className="p-6">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h2 className="text-xl font-bold text-[#252887]">
+                        Bookmarked candidates
+                      </h2>
                     </div>
-                  </Form>
 
-                  {/* Display candidates */}
-                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6 xl:grid-cols-3 xl:gap-8">
-                    {candidates.length > 0 ? (
-                      candidates.map((candidate) => (
-                        <Card
-                          key={candidate.id}
-                          className="relative flex w-9/12 flex-col justify-between overflow-hidden p-0 lg:w-auto"
-                        >
-                          <Link
-                            to={`/candidates/${candidate.id}`}
-                            className="flex h-full"
-                          >
-                            <CardContent className="p-0">
-                              <div className="absolute top-2 left-2 z-10">
-                                <Badge
-                                  variant="secondary"
-                                  className="bg-blue text-white"
-                                >
-                                  {Math.round(
-                                    (candidate.matchingSkillsCount /
-                                      (matchAgents.find(
-                                        (a) => a.id === matchAgentId,
-                                      )?.skills?.length || 1)) *
-                                      100,
-                                  )}
-                                  % Match
-                                </Badge>
-                              </div>
-                              <img
-                                src={
-                                  candidate.userId.avatar ||
-                                  "/images/company-day.webp"
-                                }
-                                alt={`${candidate.userId.firstName}'s avatar`}
-                                className="mb-4 h-80 w-full object-cover object-top lg:h-96 xl:h-80"
-                              />
-                              <div className="my-4 px-4">
-                                <h3 className="text-lg font-semibold">
-                                  {candidate.userId.firstName}{" "}
-                                  {candidate.userId.lastName}
-                                </h3>
-                                <div className="mt-2">
-                                  <div className="flex flex-wrap gap-1">
-                                    {candidate.skills.length > 0 ? (
-                                      candidate.skills.map(
-                                        (skill: SkillType) => (
-                                          <Badge
-                                            key={skill.title}
-                                            variant="outline"
-                                            className="text-xs"
-                                          >
-                                            {skill.title}
-                                          </Badge>
-                                        ),
-                                      )
-                                    ) : (
-                                      <p className="text-sm text-gray-500">
-                                        No skills listed
-                                      </p>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Link>
-                          {/* Bookmark button */}
-                          <div className="absolute top-2 right-2 z-10">
-                            <BookmarkButton
-                              candidateId={candidate.id}
-                              candidateName={
-                                candidate.userId.firstName || "this candidate"
-                              }
-                              isBookmarked={bookmarkedCandidates.some(
-                                (bc) => bc.id === candidate.id,
-                              )}
-                            />
-                          </div>
-                        </Card>
-                      ))
+                    {bookmarkedCandidates.length > 0 ? (
+                      <div className="space-y-4">
+                        {bookmarkedCandidates.map((candidate) => (
+                          <RecruiterCandidateCard
+                            key={candidate.id}
+                            candidate={{ ...candidate, isBookmarked: true }}
+                            recruiterId={id}
+                          />
+                        ))}
+                      </div>
                     ) : (
-                      <div className="col-span-full text-center">
+                      <div className="rounded-lg bg-gray-50 p-6 text-center">
                         <p className="text-gray-500">
-                          No candidates found matching your criteria
+                          You haven't bookmarked any candidates yet.
+                        </p>
+                        <p className="mt-2 text-sm text-gray-400">
+                          Bookmark candidates that you're interested in to keep
+                          track of them here.
                         </p>
                       </div>
                     )}
-                  </div>
-                  {/* Bookmarked candidates section */}
-                  <Card className="mt-16 mb-8">
-                    <CardContent className="p-6">
-                      <div className="mb-4 flex items-center justify-between">
-                        <h2 className="text-xl font-bold text-[#252887]">
-                          Bookmarked candidates
-                        </h2>
-                      </div>
-
-                      {bookmarkedCandidates.length > 0 ? (
-                        <div className="space-y-4">
-                          {bookmarkedCandidates.map((candidate) => (
-                            <RecruiterCandidateCard
-                              key={candidate.id}
-                              candidate={{ ...candidate, isBookmarked: true }}
-                              recruiterId={id}
-                            />
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="rounded-lg bg-gray-50 p-6 text-center">
-                          <p className="text-gray-500">
-                            You haven't bookmarked any candidates yet.
-                          </p>
-                          <p className="mt-2 text-sm text-gray-400">
-                            Bookmark candidates that you're interested in to
-                            keep track of them here.
-                          </p>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </TabsContent>
-              </Tabs>
-            </div>
-          </section>
-        </main>
-      </MaxWidth>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </section>
+      </div>
       <Outlet />
     </>
   );

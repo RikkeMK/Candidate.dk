@@ -11,69 +11,95 @@ import { Label } from "../../../components/ui/label";
 import { requireRecruiter } from "~/services/auth.server";
 import User from "~/db/models/User"; // Assuming you have a User model
 import type { Route } from "./+types/edit-cover";
+import EditImage from "~/components/EditImage";
+import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
+import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
+import { uploadImage } from "~/services/fileHandler/cloudinary-upload.server";
 
-export default function EditCover() {
-  const navigate = useNavigate();
+export async function loader({ request, params }: Route.LoaderArgs) {
+  const user = await requireRecruiter(request);
+  if (!user) return redirect("/signin");
+
+  return { user, recruiterId: params.id ?? user._id.toString() };
+}
+
+export default function EditCover({ loaderData }: Route.ComponentProps) {
+  const { user, recruiterId } = loaderData;
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) navigate(-1);
-      }}
-    >
-      <DialogContent>
-        <DialogTitle>Update cover image</DialogTitle>
-        <Form className="flex w-full flex-col gap-2" method="post">
-          <Label>Image URL</Label>
-          <p className="text-muted-foreground text-sm">
-            Paste an image URL to use as your profile image.
-          </p>
-          <Input
-            type="text"
-            id="cover"
-            name="cover"
-            placeholder="Image URL"
-            className="w-full"
-          />
-          <div className="flex w-full flex-row gap-4">
-            <DialogTrigger className="w-full" asChild>
-              <Button type="reset" className="w-full" variant="outline">
-                Cancel
-              </Button>
-            </DialogTrigger>
-            <Button type="submit" className="w-full">
-              Save image
-            </Button>
-          </div>
-        </Form>
-      </DialogContent>
-    </Dialog>
+    <EditImage
+      currentImage={user.cover}
+      redirectPath={`/recruiter/${recruiterId}`}
+      imageType="cover"
+    />
   );
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
   const user = await requireRecruiter(request);
-  const { id } = params;
-  // Get the current user ID from the session
+  if (!user) return new Response("Unauthorized", { status: 401 });
 
-  // Get form data from the request
-  const formData = await request.formData();
-  const cover = formData.get("cover") as string | null;
-  console.log("Form data:", { cover });
+  const recruiterId = params.id ?? user._id.toString();
 
-  // Update the user's cover image in the database
-  const updatedUser = await User.findByIdAndUpdate(
-    user._id,
-    { cover: cover || undefined },
-    { new: true },
-  );
+  try {
+    const clone = request.clone();
+    const formData = await clone.formData();
+    const action = formData.get("action");
 
-  if (!updatedUser) {
-    throw new Error("Failed to update cover image");
+    if (action === "remove" && user.cover) {
+      try {
+        const publicId = extractPublicIdFromUrl(user.cover);
+        if (publicId) {
+          await deleteFile(publicId, "covers");
+        }
+        await User.findByIdAndUpdate(user._id, { cover: null });
+        return redirect(`/recruiter/${recruiterId}`);
+      } catch (error) {
+        console.error("Error removing cover image:", error);
+        return { errors: { message: "Failed to remove cover image" } };
+      }
+    }
+
+    const uploadHandler = async (fileUpload: FileUpload) => {
+      if (fileUpload.fieldName === "cover") {
+        const uploadResult = await uploadImage(fileUpload, "covers");
+        return uploadResult.secure_url;
+      }
+    };
+
+    const parsedFormData = await parseFormData(request, uploadHandler);
+    const fileUploadUrl = parsedFormData.get("cover") as string | null;
+
+    if (!fileUploadUrl) {
+      return {
+        errors: { message: "Please select an image file to upload." },
+      };
+    }
+
+    if (user.cover) {
+      const publicId = extractPublicIdFromUrl(user.cover);
+      if (publicId) {
+        try {
+          await deleteFile(publicId, "covers");
+        } catch (error) {
+          console.error("Error deleting old cover:", error);
+        }
+      }
+    }
+
+    await User.findByIdAndUpdate(user._id, { cover: fileUploadUrl });
+    return redirect(`/recruiter/${recruiterId}`);
+  } catch (error) {
+    console.error("Error updating cover image:", error);
+    return {
+      errors: { message: error.message || "Failed to update cover image." },
+    };
   }
+}
 
-  // Redirect back to the profile page
-  // Adjust the redirect path based on your application's routes
-  return redirect(`/recruiter/${id}`);
+function extractPublicIdFromUrl(url: string) {
+  const match = url.match(
+    /\/(?:v\d+\/)?([^\/]+\/[^\/\.]+)(?:\.[a-zA-Z0-9]+)?$/,
+  );
+  return match ? match[1] : null;
 }

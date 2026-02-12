@@ -21,6 +21,7 @@ import type { Route } from "./+types/edit-coverimage";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
 import { uploadImage } from "~/services/fileHandler/cloudinary-upload.server";
 import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
+import EditImage from "~/components/EditImage";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
@@ -31,143 +32,13 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function EditCoverImage({ loaderData }: Route.ComponentProps) {
   const { user } = loaderData;
-  const navigate = useNavigate();
-  const [fileName, setFileName] = useState<string | null>(null);
-  const actionData = useActionData<{ errors?: { message?: string } }>();
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.length) setFileName(e.target.files[0].name);
-    else setFileName(null);
-  };
 
   return (
-    <Dialog open onOpenChange={(open) => !open && navigate("/my-profile")}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">Cover image</DialogTitle>
-        </DialogHeader>
-
-        <div className="mb-6">
-          <div className="relative h-40 w-full overflow-hidden rounded-lg border-2 border-dashed border-gray-300 bg-gray-50">
-            {user.cover ? (
-              <img
-                src={user.cover}
-                alt="Current cover"
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center">
-                <ImageIcon className="h-16 w-16 text-gray-400" />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {user.cover ? (
-          <div className="flex justify-between">
-            <Form method="post" encType="multipart/form-data">
-              <div className="space-y-4">
-                <p className="mb-2 font-medium">Choose a new image file</p>
-                <div className="rounded-md border border-gray-200 p-0">
-                  <label
-                    htmlFor="cover-upload"
-                    className="flex w-full cursor-pointer items-center overflow-hidden"
-                  >
-                    <div className="border-r border-gray-200 px-4 py-2">
-                      <span className="text-sm font-medium">Choose file</span>
-                    </div>
-                    <div className="overflow-hidden px-4 py-2 text-sm text-ellipsis whitespace-nowrap text-gray-500">
-                      {fileName || "No file chosen"}
-                    </div>
-                    <Input
-                      type="file"
-                      id="cover-upload"
-                      name="cover"
-                      accept=".jpg, .jpeg, .png, .webp"
-                      className="hidden"
-                      onChange={handleFileChange}
-                    />
-                  </label>
-                </div>
-
-                {actionData?.errors?.message && (
-                  <div className="text-sm text-red-500">
-                    {actionData.errors.message}
-                  </div>
-                )}
-
-                <div className="flex justify-between gap-4">
-                  <Button type="submit">Update cover image</Button>
-
-                  <div className="flex gap-3">
-                    <Form method="post" encType="multipart/form-data">
-                      <input type="hidden" name="action" value="remove" />
-                      <Button type="submit" variant="destructive">
-                        Remove cover
-                      </Button>
-                    </Form>
-
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => navigate("/my-profile")}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </Form>
-          </div>
-        ) : (
-          <Form method="post" encType="multipart/form-data">
-            <div className="space-y-6">
-              <div className="mb-4">
-                <p className="mb-2 font-medium">Choose an image file</p>
-                <div className="rounded-md border border-gray-200 p-0">
-                  <label
-                    htmlFor="cover-upload"
-                    className="flex w-full cursor-pointer items-center overflow-hidden"
-                  >
-                    <div className="border-r border-gray-200 px-4 py-2">
-                      <span className="text-sm font-medium">Choose file</span>
-                    </div>
-                    <div className="overflow-hidden px-4 py-2 text-sm text-ellipsis whitespace-nowrap text-gray-500">
-                      {fileName || "No file chosen"}
-                    </div>
-                    <Input
-                      type="file"
-                      id="cover-upload"
-                      name="cover"
-                      accept=".jpg, .jpeg, .png, .webp"
-                      className="hidden"
-                      onChange={handleFileChange}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              {actionData?.errors?.message && (
-                <div className="text-sm text-red-500">
-                  {actionData.errors.message}
-                </div>
-              )}
-
-              <div className="flex justify-between">
-                <Button type="submit">Upload cover image</Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => navigate("/my-profile")}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          </Form>
-        )}
-      </DialogContent>
-    </Dialog>
+    <EditImage
+      currentImage={user.cover}
+      redirectPath="/my-profile"
+      imageType="cover"
+    />
   );
 }
 
