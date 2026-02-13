@@ -12,6 +12,13 @@ import {
   type UserMessage,
 } from "@mistralai/mistralai/models/components";
 import type { QueryFilter } from "mongoose";
+import {
+  formatUserMessage,
+  formatSystemMessage,
+  formatToolMessage,
+  buildConversationHistory,
+  mapToMistralFormat,
+} from "~/utils/ai/messageFormatters";
 
 // Define schema for search candidates function parameters
 const searchCandidatesSchema = z.object({
@@ -135,25 +142,23 @@ You must assist with:
   - Supportive
 `;
 
-  // Create an array of messages to send to Mistral
-  const messages: Messages[] = [
-    { role: "system", content: systemPrompt },
-    ...previousMessages.map(
-      (msg): Messages => ({
-        role: msg.type === "user" ? "user" : "assistant",
-        content: msg.text,
-      }),
-    ),
-    { role: "user", content: message },
+  // Create an array of formatted messages (includes timestamp for internal use)
+  const formattedMessages = [
+    formatSystemMessage(systemPrompt),
+    ...buildConversationHistory(previousMessages),
+    formatUserMessage(message),
   ];
 
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
   try {
+    // Map to Mistral format (removes timestamp and ensures correct schema)
+    const mistralMessages = formattedMessages.map(mapToMistralFormat);
+
     // Send the conversation to Mistral for response generation (first call)
     const response = await mistral.chat.complete({
       model: "mistral-small-latest",
-      messages: messages,
+      messages: mistralMessages as Messages[],
       tools: tools,
       toolChoice: "auto", // Mistral decides wether to use the tool or not
     });
@@ -168,51 +173,72 @@ You must assist with:
       };
     }
 
-    // Extract the tool call details
-    const toolCall = assistantMessage.toolCalls[0];
-
-    // Parse and validate the tool function arguments to extract the search query that the ai has generated from the user message
-    const functionParams = searchCandidatesSchema.parse(
-      typeof toolCall.function.arguments === "string" // Check if arguments are a string
-        ? JSON.parse(toolCall.function.arguments) // Parse if it's a string
-        : toolCall.function.arguments, // Use directly if it's already an object
-    );
-
-    // Find similar candidates based on the search query from the tool call using the searchCandidates function
-    const similarCandidates = await searchCandidates({
-      query: functionParams.query,
-      filters,
-    });
-
     // Add the assistant's tool call message to conversation history for context
-    messages.push({
-      ...assistantMessage,
-      role: "assistant" as const, // Ensure role is set to "assistant" as it is optinal in the type from Mistral
+    formattedMessages.push({
+      role: "assistant" as const,
+      content: assistantMessage.content,
+      timestamp: new Date(),
     });
 
-    // Add the tool response output to the conversation history for context
-    messages.push({
-      role: "tool" as const, // Ensure role is set to "tool" as it is optional in the type from Mistral
-      name: "search_candidates",
-      content: JSON.stringify({
-        count: similarCandidates.length,
-        message: `Found ${similarCandidates.length} potential candidates matching the search criteria. The candidates are displayed in the interface for the recruiter to review.`,
-      }),
-      toolCallId: toolCall.id,
-    });
+    // Handle all tool calls and add corresponding tool responses
+    const similarCandidatesResults: any[] = [];
+
+    for (const toolCall of assistantMessage.toolCalls) {
+      if (toolCall.function.name === "search_candidates") {
+        // Validate that toolCall.id exists - required for tool output correlation
+        if (!toolCall.id) {
+          throw new Error(
+            "Tool call ID is missing. Cannot correlate tool output to assistant's tool call.",
+          );
+        }
+
+        // Parse and validate the tool function arguments to extract the search query
+        const functionParams = searchCandidatesSchema.parse(
+          typeof toolCall.function.arguments === "string"
+            ? JSON.parse(toolCall.function.arguments)
+            : toolCall.function.arguments,
+        );
+
+        // Find similar candidates based on the search query from the tool call
+        const similarCandidates = await searchCandidates({
+          query: functionParams.query,
+          filters,
+        });
+
+        similarCandidatesResults.push(similarCandidates);
+
+        // Add the tool response for this specific tool call
+        formattedMessages.push(
+          formatToolMessage(
+            "search_candidates",
+            JSON.stringify({
+              count: similarCandidates.length,
+              message: `Found ${similarCandidates.length} potential candidates matching the search criteria. The candidates are displayed in the interface for the recruiter to review.`,
+            }),
+            toolCall.id,
+          ),
+        );
+      }
+    }
+
+    // Combine all candidate results if multiple searches were performed
+    const allSimilarCandidates = similarCandidatesResults.flat();
 
     await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    // Map to Mistral format (removes timestamp and ensures correct schema)
+    const mistralMessagesForFinal = formattedMessages.map(mapToMistralFormat);
 
     // Send the updated conversation to Mistral to get a final response with context
     const finalResponse = await mistral.chat.complete({
       model: "mistral-small-latest",
-      messages: messages,
+      messages: mistralMessagesForFinal as Messages[],
     });
 
     // Return the final response and the similar candidates found
     return {
       message: { response: finalResponse.choices?.[0].message.content || "" },
-      similarCandidates: similarCandidates,
+      similarCandidates: allSimilarCandidates,
     };
   } catch (error) {
     console.error("Error generating response:", error);
