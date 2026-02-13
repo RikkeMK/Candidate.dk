@@ -132,8 +132,8 @@ function buildFinalCandidateInfo(
 
     if (pdfAttachments.length > 0) {
       finalCandidateInfo += `
-        IMPORTANT: The candidate has uploaded documents. 
-        Do NOT mention, use, or reference these documents unless the user's question is explicitly about them (e.g., "my CV", "my uploaded document", or similar). 
+        IMPORTANT: The candidate has uploaded documents.
+        Do NOT mention, use, or reference these documents unless the user's question is explicitly about them (e.g., "my CV", "my uploaded document", or similar).
         If the question is not clearly about the documents, you MUST ignore them completely.
         `;
       pdfAttachments.forEach((attachment) => {
@@ -152,9 +152,11 @@ function buildSystemMessage(
   corePromptText: string,
   targetLanguage: string,
 ): string {
-  const context = truncateContext(
-    `${userInfo}\n${finalCandidateInfo}${corePromptText}`.trim(),
+  const variableContext = truncateContext(
+    `${userInfo}\n${finalCandidateInfo}`.trim(),
   );
+
+  const context = `${variableContext}\n${corePromptText}`.trim();
 
   return (
     (languageInstruction ? languageInstruction + "\n\n" : "") +
