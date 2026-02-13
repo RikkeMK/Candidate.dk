@@ -34,7 +34,7 @@ _Assert_
 2. The button should take you to `/signup` route. The `Signup.tsx` component will render a header, subheader and two buttons: "Candidate" and "Recruiter".
 3. A react `Form` component will render a form with 5 fields: `First name`, `Last name`, `Email`, `Password` and `Confirm password`. There will be a signup button and text button for signing in.
 4. On button click, the page will redirect to `/signin` - you receive no toast-message or confirmation of successful signup. The `Signin.tsx` component renders a `Form` with "email" and "password" fields and a "log in" button.
-5. On successful log in, the `CandidateInfo.tsx` component renders a header, subheader and a `Form` with a select and two input fields: `Education`, `Skills (up to 5)` and `Tools & Programs`. The two input fields have several `span` elements masquerading as buttons, funcitoning as quick select options.
+5. On successful log in, the `CandidateInfo.tsx` component renders a header, subheader and a `Form` with a select and two input fields: `Education`, `Skills (up to 5)` and `Tools & Programs`. The two input fields have several `span` elements masquerading as buttons, functioning as quick select options.
    If selecting 5 skills, the remaining choices become greyed out. Tools and programs has no limit.
 6. On continue, `/` route is rendered, with a logged in user and a modal prompting the user to add a personal video. The video is optional and the modal can be closed with either the `Close` or the `x` button, without uploading anything.
 
