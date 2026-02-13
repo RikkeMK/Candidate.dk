@@ -21,3 +21,54 @@ _Assert_
 ## Result
 
 The flow is is implemented and the excpected behaviour is there
+
+
+## Goal
+
+Add/edit profile avatar
+
+## Step-by-step actions (loosely following AAA-pattern for easy testing)
+
+_Arrange_ (prerequisite if any)
+
+- Make sure the user is logged in as recruiter
+
+_Act_
+
+- Navigate to profile page
+- Click the edit button that appears over the "avater" button
+- Paste URL
+- Click "save image" button
+
+_Assert_
+
+- The image should now reflect the pasted URL on both the profile page and "mini" avatar icon in the top right corner.
+
+## Result
+
+The flow is implemented and the excpected behaviour is there
+
+## Goal
+
+Add/edit profile avatar
+
+## Step-by-step actions (loosely following AAA-pattern for easy testing)
+
+_Arrange_ (prerequisite if any)
+
+- Make sure the user is logged in as recruiter
+
+_Act_
+
+- Navigate to profile page
+- Click the edit button that appears over the "avater" button
+- Paste URL
+- Click "save image" button
+
+_Assert_
+
+- The image should now reflect the pasted URL on both the profile page and "mini" avatar icon in the top right corner.
+
+## Result
+
+The flow is implemented and the excpected behaviour is there
