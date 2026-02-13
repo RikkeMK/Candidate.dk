@@ -40,7 +40,7 @@ _Assert_
 
 ## Result
 
-A candidate profile with minimum requirements fullfilled has been created.
+A candidate profile with minimum requirements fulfilled has been created.
 
 Minimum requirements:
 First and last name, email, password and education.
