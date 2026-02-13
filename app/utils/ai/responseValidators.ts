@@ -11,7 +11,27 @@ export function isResponseEmpty(response: string): boolean {
 export function extractResponseContent(rawResponse: any): string {
   // Handle different response structures from AI APIs
   if (typeof rawResponse === "string") return rawResponse;
-  if (rawResponse?.content) return rawResponse.content;
-  if (rawResponse?.message?.content) return rawResponse.message.content;
+
+  const directContent = rawResponse?.content;
+  if (typeof directContent === "string") {
+    return directContent;
+  } else if (directContent != null) {
+    try {
+      return JSON.stringify(directContent);
+    } catch {
+      return String(directContent);
+    }
+  }
+
+  const messageContent = rawResponse?.message?.content;
+  if (typeof messageContent === "string") {
+    return messageContent;
+  } else if (messageContent != null) {
+    try {
+      return JSON.stringify(messageContent);
+    } catch {
+      return String(messageContent);
+    }
+  }
   return "";
 }
