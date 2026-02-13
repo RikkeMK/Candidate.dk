@@ -8,7 +8,11 @@ import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 import { redirect } from "react-router";
 import type { Route } from "./+types/signup";
-import { validatePassword, validateRecruiterFields, validateRequiredFields } from "~/utils/validators/signupValidators";
+import {
+  validatePassword,
+  validateRecruiterFields,
+  validateRequiredFields,
+} from "~/utils/validators/signupValidators";
 
 export default function Signup({ actionData }: Route.ComponentProps) {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
@@ -285,11 +289,11 @@ export async function action({ request }: Route.ActionArgs) {
 
     // Create the user
     const newUser = await User.create({
-      email: userData.email,
-      password: userData.password,
-      firstName: userData.firstName,
-      lastName: userData.lastName,
-      role: userData.role,
+      email: userData.email.toString(),
+      password: userData.password.toString(),
+      firstName: userData.firstName.toString(),
+      lastName: userData.lastName.toString(),
+      role: userData.role.toString(),
       emailVerified: false,
     });
 
@@ -310,11 +314,11 @@ export async function action({ request }: Route.ActionArgs) {
         internship: {
           searching: false,
         },
-        companyName: userData.companyName,
+        companyName: userData.companyName.toString(),
         address: {
-          city: userData.city,
-          street: userData.street,
-          postalCode: userData.postalCode,
+          city: userData.city.toString(),
+          street: userData.street.toString(),
+          postalCode: userData.postalCode.toString(),
         },
       });
     }
