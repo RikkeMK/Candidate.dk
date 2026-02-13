@@ -1,53 +1,27 @@
 import * as React from "react";
-import * as SelectPrimitive from "@radix-ui/react-select";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { Select as SelectPrimitive } from "radix-ui";
 
 import { cn } from "~/lib/utils";
 
-/**
- * Select component collection built on Radix UI Select
- *
- * @example
- * ```tsx
- * <Select>
- *   <SelectTrigger className="w-[180px]">
- *     <SelectValue placeholder="Theme" />
- *   </SelectTrigger>
- *   <SelectContent>
- *     <SelectItem value="light">Light</SelectItem>
- *     <SelectItem value="dark">Dark</SelectItem>
- *     <SelectItem value="system">System</SelectItem>
- *   </SelectContent>
- * </Select>
- * ```
- */
 function Select({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
 }
 
-/**
- * Group related select items
- */
 function SelectGroup({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return <SelectPrimitive.Group data-slot="select-group" {...props} />;
 }
 
-/**
- * Displays the selected value in the trigger
- */
 function SelectValue({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />;
 }
 
-/**
- * Button that opens the select dropdown
- */
 function SelectTrigger({
   className,
   size = "default",
@@ -74,13 +48,11 @@ function SelectTrigger({
   );
 }
 
-/**
- * Contains the select items
- */
 function SelectContent({
   className,
   children,
   position = "popper",
+  align = "center",
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
@@ -94,6 +66,7 @@ function SelectContent({
           className,
         )}
         position={position}
+        align={align}
         {...props}
       >
         <SelectScrollUpButton />
@@ -112,9 +85,6 @@ function SelectContent({
   );
 }
 
-/**
- * Label for a group of select items
- */
 function SelectLabel({
   className,
   ...props
@@ -128,9 +98,6 @@ function SelectLabel({
   );
 }
 
-/**
- * Individual select option
- */
 function SelectItem({
   className,
   children,
@@ -145,7 +112,10 @@ function SelectItem({
       )}
       {...props}
     >
-      <span className="absolute right-2 flex size-3.5 items-center justify-center">
+      <span
+        data-slot="select-item-indicator"
+        className="absolute right-2 flex size-3.5 items-center justify-center"
+      >
         <SelectPrimitive.ItemIndicator>
           <CheckIcon className="size-4" />
         </SelectPrimitive.ItemIndicator>
@@ -155,9 +125,6 @@ function SelectItem({
   );
 }
 
-/**
- * Visual separator between select items
- */
 function SelectSeparator({
   className,
   ...props
@@ -171,9 +138,6 @@ function SelectSeparator({
   );
 }
 
-/**
- * Button for scrolling up through options
- */
 function SelectScrollUpButton({
   className,
   ...props
@@ -192,9 +156,6 @@ function SelectScrollUpButton({
   );
 }
 
-/**
- * Button for scrolling down through options
- */
 function SelectScrollDownButton({
   className,
   ...props

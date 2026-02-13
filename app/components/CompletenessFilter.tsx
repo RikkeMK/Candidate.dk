@@ -1,6 +1,7 @@
 // ~/components/ProfileCompleteness.tsx
 
-import React, { useState, useCallback, useEffect, useRef, useId } from "react";
+import { useState, useCallback, useEffect, useRef, useId } from "react";
+import type { KeyboardEvent } from "react";
 import { Slider } from "~/components/ui/slider";
 
 /*===============================================
@@ -136,7 +137,7 @@ export function ProfileCompletenessBadge({
   const hideVideoTooltipHandler = () => setIsVideoTooltipVisible(false);
 
   // Handle keyboard events
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
       setIsTooltipVisible(true);
@@ -145,7 +146,7 @@ export function ProfileCompletenessBadge({
     }
   };
 
-  const handleVideoKeyDown = (e: React.KeyboardEvent) => {
+  const handleVideoKeyDown = (e: KeyboardEvent) => {
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
       setIsVideoTooltipVisible(true);
