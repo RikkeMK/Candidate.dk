@@ -257,6 +257,24 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
 
+  if (
+    wantsInternship &&
+    internshipStart &&
+    internshipEnd &&
+    internshipStart > internshipEnd
+  ) {
+    return data(
+      {
+        errors: {
+          internshipRange: {
+            message:
+              "Internship start date must be before or the same as the end date.",
+          },
+        },
+      },
+      { status: 400 },
+    );
+  }
   try {
     const update = {
       "partTime.searching": wantsPartTime,
