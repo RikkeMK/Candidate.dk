@@ -8,7 +8,7 @@ import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 import { redirect } from "react-router";
 import type { Route } from "./+types/signup";
-import { validatePassword, validateRecruiterFields, validateRequiredFields } from "../utils/validators/signupValidators"
+import { validatePassword, validateRecruiterFields, validateRequiredFields } from "~/utils/validators/signupValidators";
 
 export default function Signup({ actionData }: Route.ComponentProps) {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);

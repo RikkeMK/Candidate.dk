@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   validateRequiredFields,
   validatePassword,
@@ -130,7 +130,7 @@ describe('validateRecruiterFields', () => {
       companyName: 'Company',
       city: 'City',
       street: 'Street',
-      postalCode: 12345
+      postalCode: '12345'
     });
 
     expect(result).toBeNull();
@@ -142,7 +142,7 @@ describe('validateRecruiterFields', () => {
       companyName: '',
       city: 'City',
       street: 'Street',
-      postalCode: 12345
+      postalCode: '12345'
     });
 
     expect(result).toBe('Please fill out all fields');

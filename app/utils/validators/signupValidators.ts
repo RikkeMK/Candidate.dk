@@ -8,27 +8,27 @@ export interface SignupFormData {
   companyName?: string;
   city?: string;
   street?: string;
-  postalCode?: number;
+  postalCode?: string;
 }
 
-export function validateRequiredFields(data: SignupFormData): string | null {
+export function validateRequiredFields(data: SignupFormData): Error | null {
   if (!data.email || !data.password || !data.confirmPassword || !data.firstName || !data.lastName) {
-    return "Please fill out all fields";
+    throw new Error("Please fill out all fields");
   }
   return null;
 }
 
-export function validatePassword(data: SignupFormData): string | null {
+export function validatePassword(data: SignupFormData): Error | null {
   if (data.password !== data.confirmPassword) {
-    return "Passwords do not match";
+    throw new Error("Passwords do not match");
   }
   return null;
 }
 
-export function validateRecruiterFields(data: SignupFormData): string | null {
-  if (data.role === 'recruiter') {
+export function validateRecruiterFields(data: SignupFormData): Error | null {
+  if (data.role === "recruiter") {
     if (!data.companyName || !data.city || !data.street || !data.postalCode) {
-      return "Please fill out all fields"
+      throw new Error("Please fill out all fields");
     }
   }
   return null;
