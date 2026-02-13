@@ -185,6 +185,13 @@ You must assist with:
 
     for (const toolCall of assistantMessage.toolCalls) {
       if (toolCall.function.name === "search_candidates") {
+        // Validate that toolCall.id exists - required for tool output correlation
+        if (!toolCall.id) {
+          throw new Error(
+            "Tool call ID is missing. Cannot correlate tool output to assistant's tool call.",
+          );
+        }
+
         // Parse and validate the tool function arguments to extract the search query
         const functionParams = searchCandidatesSchema.parse(
           typeof toolCall.function.arguments === "string"
@@ -208,7 +215,7 @@ You must assist with:
               count: similarCandidates.length,
               message: `Found ${similarCandidates.length} potential candidates matching the search criteria. The candidates are displayed in the interface for the recruiter to review.`,
             }),
-            toolCall.id || "",
+            toolCall.id,
           ),
         );
       }
