@@ -41,7 +41,19 @@ export function parseOptionalDate(
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return undefined;
 
-  return date;
+  // Return a Date object that represents the date at UTC midnight.
+  // This ensures consistent display across timezones for date-only values.
+  return new Date(
+    Date.UTC(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate(),
+      0,
+      0,
+      0,
+      0,
+    ),
+  );
 }
 
 export function getInitialDateRange(
@@ -80,9 +92,23 @@ export function getSubmittedDateRange(
     return { start: "", end: "" };
   }
 
+  // Normalize dates to UTC midnight to avoid timezone issues.
+  // This ensures that a date selected in any timezone is stored consistently.
+  const normalizeToUTC = (date: Date): number => {
+    return Date.UTC(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
+      0,
+      0,
+      0,
+      0,
+    );
+  };
+
   return {
-    start: range?.from ? String(range.from.getTime()) : "",
-    end: range?.to ? String(range.to.getTime()) : "",
+    start: range?.from ? String(normalizeToUTC(range.from)) : "",
+    end: range?.to ? String(normalizeToUTC(range.to)) : "",
   };
 }
 
@@ -120,7 +146,7 @@ export default function EditInternshipPeriod({
   const [internshipRange, setInternshipRange] =
     useState<OptionalDateRange>(initialRange);
 
-  // Send timestamps so action parsing is locale-independent.
+  // Convert dates to UTC-normalized timestamps for timezone-independent storage.
   const { start: submittedStartDate, end: submittedEndDate } =
     getSubmittedDateRange(isInternshipEnabled, internshipRange);
 
