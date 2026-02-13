@@ -600,7 +600,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             ) : (
               <div className="flex flex-col gap-10">
                 <p className="text-md -mb-8 text-center text-sm font-semibold">
-                  {candidates.length} results
+                  {candidates.length} result{candidates.length === 1 ? "" : "s"}
                 </p>
                 {candidates.map((candidateItem: any) => (
                   <CandidateCard
