@@ -1,5 +1,5 @@
 import SearchLog from "~/db/models/SearchLog";
-import type { FilterQuery } from "mongoose";
+import type { QueryFilter } from "mongoose";
 
 export async function getTopFilter({
   matchFilter,
@@ -9,7 +9,7 @@ export async function getTopFilter({
   foreignTitleField = "title",
   limit = 10,
 }: {
-  matchFilter: FilterQuery<typeof SearchLog>;
+  matchFilter: QueryFilter<typeof SearchLog>;
   unwindField: string;
   lookupCollection: string;
   localField?: string;
