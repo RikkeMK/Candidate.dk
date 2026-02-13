@@ -116,9 +116,8 @@ export default function EditInternshipPeriod({
   const [isInternshipEnabled, setIsInternshipEnabled] = useState(
     candidate?.internship?.searching ?? false,
   );
-  const [internshipRange, setInternshipRange] = useState<OptionalDateRange>(
-    initialRange,
-  );
+  const [internshipRange, setInternshipRange] =
+    useState<OptionalDateRange>(initialRange);
 
   // Send timestamps so action parsing is locale-independent.
   const { start: submittedStartDate, end: submittedEndDate } =
