@@ -52,10 +52,11 @@ export function getInitialDateRange(
   const end = parseOptionalDate(endValue);
 
   if (!start && !end) return undefined;
+  if (!start || !end) return undefined;
 
   return {
-    from: start ?? end,
-    to: end ?? start,
+    from: start,
+    to: end,
   };
 }
 
