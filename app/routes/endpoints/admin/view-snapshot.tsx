@@ -5,10 +5,7 @@ import type { Route } from "./+types/view-snapshot";
  * @param recruiterId - The ID of the recruiter viewing the profile
  * @returns The created view log document
  */
-export async function createViewLog(
-  candidateId: string,
-  recruiterId: string,
-) {
+export async function createViewLog(candidateId: string, recruiterId: string) {
   try {
     const [{ default: Candidate }, { default: ViewLog }] = await Promise.all([
       import("~/db/models/Candidate"),

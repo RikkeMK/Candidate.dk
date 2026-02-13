@@ -15,11 +15,9 @@ export async function createContactLog(
   recruiterId: string,
 ) {
   try {
-    const [{ default: Candidate }, { default: ContactLog }] =
-      await Promise.all([
-        import("~/db/models/Candidate"),
-        import("~/db/models/ContactLog"),
-      ]);
+    const [{ default: Candidate }, { default: ContactLog }] = await Promise.all(
+      [import("~/db/models/Candidate"), import("~/db/models/ContactLog")],
+    );
 
     // Fetch the full candidate profile with all necessary related data
     const candidate = await Candidate.findById(candidateId)
