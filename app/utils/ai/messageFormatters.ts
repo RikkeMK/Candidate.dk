@@ -80,3 +80,26 @@ export function buildConversationHistory(
     timestamp: new Date(),
   }));
 }
+
+/**
+ * Maps internal formatted messages to Mistral API message shape
+ * Removes timestamp field which is not part of Mistral's expected schema
+ */
+export function mapToMistralFormat(
+  message: ChatMessage | ToolMessage,
+): Record<string, unknown> {
+  if (message.role === "tool") {
+    const toolMsg = message as ToolMessage;
+    return {
+      role: toolMsg.role,
+      content: toolMsg.content,
+      name: toolMsg.name,
+      toolCallId: toolMsg.toolCallId,
+    };
+  }
+
+  return {
+    role: message.role,
+    content: message.content,
+  };
+}

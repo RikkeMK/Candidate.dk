@@ -17,6 +17,7 @@ import {
   formatSystemMessage,
   formatToolMessage,
   buildConversationHistory,
+  mapToMistralFormat,
 } from "~/utils/ai/messageFormatters";
 
 // Define schema for search candidates function parameters
@@ -141,24 +142,23 @@ You must assist with:
   - Supportive
 `;
 
-  // Create an array of messages to send to Mistral
-  const messages: Messages[] = [
-    formatSystemMessage(systemPrompt) as SystemMessage & { role: "system" },
-    ...buildConversationHistory(previousMessages).map((msg) =>
-      msg.role === "user"
-        ? (msg as UserMessage & { role: "user" })
-        : (msg as AssistantMessage & { role: "assistant" }),
-    ),
-    formatUserMessage(message) as UserMessage & { role: "user" },
+  // Create an array of formatted messages (includes timestamp for internal use)
+  const formattedMessages = [
+    formatSystemMessage(systemPrompt),
+    ...buildConversationHistory(previousMessages),
+    formatUserMessage(message),
   ];
 
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
   try {
+    // Map to Mistral format (removes timestamp and ensures correct schema)
+    const mistralMessages = formattedMessages.map(mapToMistralFormat);
+
     // Send the conversation to Mistral for response generation (first call)
     const response = await mistral.chat.complete({
       model: "mistral-small-latest",
-      messages: messages,
+      messages: mistralMessages as Messages[],
       tools: tools,
       toolChoice: "auto", // Mistral decides wether to use the tool or not
     });
@@ -174,9 +174,10 @@ You must assist with:
     }
 
     // Add the assistant's tool call message to conversation history for context
-    messages.push({
-      ...assistantMessage,
-      role: "assistant" as const, // Ensure role is set to "assistant" as it is optional in the type from Mistral
+    formattedMessages.push({
+      role: "assistant" as const,
+      content: assistantMessage.content,
+      timestamp: new Date(),
     });
 
     // Handle all tool calls and add corresponding tool responses
@@ -200,7 +201,7 @@ You must assist with:
         similarCandidatesResults.push(similarCandidates);
 
         // Add the tool response for this specific tool call
-        messages.push(
+        formattedMessages.push(
           formatToolMessage(
             "search_candidates",
             JSON.stringify({
@@ -208,7 +209,7 @@ You must assist with:
               message: `Found ${similarCandidates.length} potential candidates matching the search criteria. The candidates are displayed in the interface for the recruiter to review.`,
             }),
             toolCall.id || "",
-          ) as ToolMessage & { role: "tool" },
+          ),
         );
       }
     }
@@ -218,10 +219,13 @@ You must assist with:
 
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
+    // Map to Mistral format (removes timestamp and ensures correct schema)
+    const mistralMessagesForFinal = formattedMessages.map(mapToMistralFormat);
+
     // Send the updated conversation to Mistral to get a final response with context
     const finalResponse = await mistral.chat.complete({
       model: "mistral-small-latest",
-      messages: messages,
+      messages: mistralMessagesForFinal as Messages[],
     });
 
     // Return the final response and the similar candidates found
