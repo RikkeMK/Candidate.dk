@@ -20,4 +20,4 @@ _Assert_
 
 ## Result
 
-The flow is is implemented and the excpected behaviour is there
+The flow is implemented and the expected behaviour is there
