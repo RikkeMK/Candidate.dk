@@ -13,7 +13,7 @@ services:
       - NODE_ENV=development
     entrypoint: []
     # --host so dev server is reachable from host; required for Docker
-    command: sh -c "npm install --legacy-peer-deps && rm -rf node_modules/.vite 2>/dev/null; npm run dev -- --host"
+    command: sh -c "npm install && rm -rf node_modules/.vite 2>/dev/null; npm run dev -- --host"
     tty: true
     stdin_open: true
 volumes:
