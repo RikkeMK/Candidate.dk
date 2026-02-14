@@ -19,6 +19,7 @@ import {
   formatSystemMessage,
   formatToolMessage,
   buildConversationHistory,
+  mapToMistralFormat,
 } from "~/utils/ai/messageFormatters";
 
 const searchCandidatesSchema = z.object({
@@ -229,8 +230,8 @@ export async function getRecruiterChatReply({
               count: similarCandidates.length,
               message: `Found ${similarCandidates.length} potential candidates matching the search criteria. The candidates are displayed in the interface for the recruiter to review.`,
             }),
-            toolCall.id || "",
-          ) as ToolMessage & { role: "tool" },
+            toolCall.id,
+          ),
         );
       }
     }

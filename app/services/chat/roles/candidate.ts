@@ -8,6 +8,7 @@ import Candidate, {
   type CandidateType,
   type TimelineItemType,
 } from "~/db/models/Candidate";
+import { truncateContext } from "~/utils/ai/promptBuilders";
 import type { EducationType } from "~/db/models/Education";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { ProgramType } from "~/db/models/Program";

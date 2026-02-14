@@ -1,8 +1,4 @@
-import Candidate from "~/db/models/Candidate";
-import ContactLog from "~/db/models/ContactLog";
-import { type ObjectId } from "mongoose";
-import { requireUser } from "~/services/auth.server";
-import type { Route } from "../admin/+types/profile-snapshot";
+import type { Route } from "./+types/profile-snapshot";
 import {
   calculateProfileCompleteness,
   type CandidateForCompletion,
@@ -15,10 +11,14 @@ import {
  * @returns The created contact log document
  */
 export async function createContactLog(
-  candidateId: string | ObjectId,
-  recruiterId: string | ObjectId,
+  candidateId: string,
+  recruiterId: string,
 ) {
   try {
+    const [{ default: Candidate }, { default: ContactLog }] = await Promise.all(
+      [import("~/db/models/Candidate"), import("~/db/models/ContactLog")],
+    );
+
     // Fetch the full candidate profile with all necessary related data
     const candidate = await Candidate.findById(candidateId)
       .populate("userId")
@@ -67,6 +67,7 @@ export async function createContactLog(
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  const { requireUser } = await import("~/services/auth.server");
   const currentUser = await requireUser(request);
 
   const formData = await request.formData();
