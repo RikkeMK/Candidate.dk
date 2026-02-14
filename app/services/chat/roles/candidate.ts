@@ -8,7 +8,11 @@ import Candidate, {
   type CandidateType,
   type TimelineItemType,
 } from "~/db/models/Candidate";
-import { truncateContext } from "~/utils/ai/promptBuilders";
+import {
+  buildCandidateContext,
+  buildUserInfo,
+} from "~/utils/ai/candidateContextBuilders";
+import { buildConversationHistory } from "~/utils/ai/messageFormatters";
 import type { EducationType } from "~/db/models/Education";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { ProgramType } from "~/db/models/Program";
@@ -195,46 +199,8 @@ export async function getCandidateChatContext(request: Request) {
     }>("personalCompetences")
     .lean<LeanCandidateType | null>();
 
-  const userInfo = `User profile:\n- Name: ${currentUser.firstName ?? ""} ${currentUser.lastName ?? ""}\n- Role: ${currentUser.role ?? ""}\n`;
-
-  let baseCandidateInfo = "";
-  if (candidate) {
-    baseCandidateInfo += `Candidate profile:\n`;
-    if (candidate.educationId)
-      baseCandidateInfo += `- Education: ${candidate.educationId.title ?? "N/A"}\n`;
-    if (candidate.skills && candidate.skills.length)
-      baseCandidateInfo += `- Skills: ${candidate.skills.map((skill) => skill.title).join(", ")}\n`;
-    if (candidate.programs && candidate.programs.length)
-      baseCandidateInfo += `- Programs: ${candidate.programs.map((program) => program.title).join(", ")}\n`;
-    if (candidate.personalCompetences && candidate.personalCompetences.length)
-      baseCandidateInfo += `- Personal Competences: ${candidate.personalCompetences
-        .map((competence) => competence.title)
-        .join(", ")}\n`;
-    if (candidate.description)
-      baseCandidateInfo += `- Description: ${candidate.description}\n`;
-    if (candidate.seeking)
-      baseCandidateInfo += `- Seeking: ${candidate.seeking}\n`;
-    if (candidate.city) baseCandidateInfo += `- City: ${candidate.city}\n`;
-    if (candidate.age) baseCandidateInfo += `- Age: ${candidate.age}\n`;
-    if (candidate.timeline && candidate.timeline.length > 0) {
-      baseCandidateInfo += `- Experience Timeline:\n`;
-      candidate.timeline.forEach((event: any, idx: number) => {
-        const start = event.start
-          ? new Date(event.start).toLocaleDateString("en-GB", {
-              month: "short",
-              year: "numeric",
-            })
-          : "";
-        const end = event.end
-          ? new Date(event.end).toLocaleDateString("en-GB", {
-              month: "short",
-              year: "numeric",
-            })
-          : "Present";
-        baseCandidateInfo += `  ${idx + 1}. [${event.eventtype || "experience"}] ${event.title || "Untitled"} at ${event.place || "Unknown"} (${start} - ${end})${event.description ? `: ${event.description}` : ""}\n`;
-      });
-    }
-  }
+  const userInfo = buildUserInfo(currentUser);
+  const baseCandidateInfo = buildCandidateContext(candidate);
 
   return {
     candidate,
@@ -247,7 +213,7 @@ export async function buildCandidateMessages(
   request: Request,
   userContent: string,
   language: string,
-  messagesHistory: { type: string; text: string }[] = [],
+  messagesHistory: { type: "user" | "assistant"; text: string }[] = [],
 ): Promise<
   Array<
     | (SystemMessage & { role: "system" })
@@ -275,10 +241,12 @@ export async function buildCandidateMessages(
     targetLanguage,
   );
 
-  const mistralHistory = messagesHistory.map((msg) => ({
-    role: msg.type === "user" ? "user" : "assistant",
-    content: msg.text,
-  })) as Array<{ role: "user" | "assistant"; content: string }>;
+  const mistralHistory = buildConversationHistory(messagesHistory).map(
+    (msg) => ({
+      role: msg.role === "assistant" ? "assistant" : "user",
+      content: msg.content,
+    }),
+  ) as Array<{ role: "user" | "assistant"; content: string }>;
 
   return [
     { role: "system", content: systemMessage },

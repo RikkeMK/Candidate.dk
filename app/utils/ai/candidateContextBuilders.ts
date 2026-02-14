@@ -6,7 +6,10 @@ export function extractCandidateName(data: any): string {
 }
 
 export function extractCandidateEducation(candidate: any): string {
-  return candidate?.educationId?.title ?? "";
+  if (candidate?.educationId == null) {
+    return "";
+  }
+  return candidate.educationId?.title ?? "N/A";
 }
 
 export function extractCandidateSkills(candidate: any): string[] {
@@ -58,15 +61,17 @@ export function formatTimelineEntry(event: any, index: number): string {
         year: "numeric",
       })
     : "Present";
-  return `  ${index + 1}. [${event?.eventtype || "experience"}] ${event?.title || "Untitled"} at ${event?.place || "Unknown"} (${start} - ${end})${event?.description ? `: ${event.description}` : ""}\\n`;
+  return `  ${index + 1}. [${event?.eventtype || "experience"}] ${event?.title || "Untitled"} at ${event?.place || "Unknown"} (${start} - ${end})${event?.description ? `: ${event.description}` : ""}\n`;
 }
 
 // --- Composite builder functions ---
 
 export function buildUserInfo(userData: any): string {
-  const name = extractCandidateName(userData);
+  const firstName = userData?.firstName ?? "";
+  const lastName = userData?.lastName ?? "";
+  const name = `${firstName} ${lastName}`.trim();
   const role = userData?.role ?? "";
-  return `User profile:\\n- Name: ${name}\\n- Role: ${role}\\n`;
+  return `User profile:\n- Name: ${name}\n- Role: ${role}\n`;
 }
 
 export function buildCandidateContext(candidate: any): string {
@@ -74,46 +79,46 @@ export function buildCandidateContext(candidate: any): string {
     return "";
   }
 
-  let context = `Candidate profile:\\n`;
+  let context = `Candidate profile:\n`;
 
   const education = extractCandidateEducation(candidate);
   if (education) {
-    context += `- Education: ${education}\\n`;
+    context += `- Education: ${education}\n`;
   }
 
   const skills = extractCandidateSkills(candidate);
   if (skills.length) {
-    context += `- Skills: ${formatTitleList(skills)}\\n`;
+    context += `- Skills: ${formatTitleList(skills)}\n`;
   }
 
   const programs = extractCandidatePrograms(candidate);
   if (programs.length) {
-    context += `- Programs: ${formatTitleList(programs)}\\n`;
+    context += `- Programs: ${formatTitleList(programs)}\n`;
   }
 
   const competences = extractCandidatePersonalCompetences(candidate);
   if (competences.length) {
-    context += `- Personal Competences: ${formatTitleList(competences)}\\n`;
+    context += `- Personal Competences: ${formatTitleList(competences)}\n`;
   }
 
   if (candidate.description) {
-    context += `- Description: ${candidate.description}\\n`;
+    context += `- Description: ${candidate.description}\n`;
   }
 
   if (candidate.seeking) {
-    context += `- Seeking: ${candidate.seeking}\\n`;
+    context += `- Seeking: ${candidate.seeking}\n`;
   }
 
   if (candidate.city) {
-    context += `- City: ${candidate.city}\\n`;
+    context += `- City: ${candidate.city}\n`;
   }
 
   if (candidate.age) {
-    context += `- Age: ${candidate.age}\\n`;
+    context += `- Age: ${candidate.age}\n`;
   }
 
   if (candidate.timeline && candidate.timeline.length > 0) {
-    context += `- Experience Timeline:\\n`;
+    context += `- Experience Timeline:\n`;
     candidate.timeline.forEach((event: any, idx: number) => {
       context += formatTimelineEntry(event, idx);
     });

@@ -1,6 +1,10 @@
 import { buildCandidateMessages } from "~/services/chat/roles/candidate";
 import { parseChatForm } from "~/services/chat/chatForm.server";
 import { requireMistralClient } from "~/services/chat/client";
+import {
+  extractResponseContent,
+  isResponseEmpty,
+} from "~/utils/ai/responseValidators";
 
 export async function action({ request }: { request: Request }) {
   const formData = await request.formData();
@@ -25,7 +29,14 @@ export async function action({ request }: { request: Request }) {
       model: "mistral-small-latest",
       messages,
     });
-    const content = response.choices?.[0].message.content || "";
+    const content = extractResponseContent(response.choices?.[0].message ?? "");
+    if (isResponseEmpty(content)) {
+      return Response.json({
+        message: {
+          error: "We couldn't generate a response right now. Please try again.",
+        },
+      });
+    }
 
     return Response.json({ message: { response: content } });
   } catch (error) {

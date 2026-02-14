@@ -19,8 +19,11 @@ import {
   formatSystemMessage,
   formatToolMessage,
   buildConversationHistory,
-  mapToMistralFormat,
 } from "~/utils/ai/messageFormatters";
+import {
+  extractResponseContent,
+  isResponseEmpty,
+} from "~/utils/ai/responseValidators";
 
 const searchCandidatesSchema = z.object({
   query: z.string(),
@@ -196,8 +199,17 @@ export async function getRecruiterChatReply({
     const assistantMessage = response.choices?.[0].message;
 
     if (!assistantMessage?.toolCalls?.length) {
+      const content = extractResponseContent(assistantMessage ?? "");
+      if (isResponseEmpty(content)) {
+        return {
+          message: {
+            error:
+              "We couldn't generate a response right now. Please try again.",
+          },
+        };
+      }
       return {
-        message: { response: assistantMessage?.content || "" },
+        message: { response: content },
       };
     }
 
@@ -230,7 +242,7 @@ export async function getRecruiterChatReply({
               count: similarCandidates.length,
               message: `Found ${similarCandidates.length} potential candidates matching the search criteria. The candidates are displayed in the interface for the recruiter to review.`,
             }),
-            toolCall.id,
+            toolCall.id ?? "",
           ),
         );
       }
@@ -245,8 +257,20 @@ export async function getRecruiterChatReply({
       messages,
     });
 
+    const finalContent = extractResponseContent(
+      finalResponse.choices?.[0].message ?? "",
+    );
+    if (isResponseEmpty(finalContent)) {
+      return {
+        message: {
+          error: "We couldn't generate a response right now. Please try again.",
+        },
+        similarCandidates: allSimilarCandidates,
+      };
+    }
+
     return {
-      message: { response: finalResponse.choices?.[0].message.content || "" },
+      message: { response: finalContent },
       similarCandidates: allSimilarCandidates,
     };
   } catch (error) {

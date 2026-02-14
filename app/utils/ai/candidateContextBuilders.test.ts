@@ -71,8 +71,8 @@ describe("Candidate Context Builders", () => {
       expect(extractCandidateEducation(null)).toBe("");
     });
 
-    test("should return empty string when title is missing", () => {
-      expect(extractCandidateEducation({ educationId: {} })).toBe("");
+    test('should return "N/A" when title is missing', () => {
+      expect(extractCandidateEducation({ educationId: {} })).toBe("N/A");
     });
   });
 
@@ -289,12 +289,12 @@ describe("Candidate Context Builders", () => {
 
     test("should handle null userData", () => {
       const result = buildUserInfo(null);
-      expect(result).toContain("Anonymous");
+      expect(result).toContain("- Name: ");
     });
 
     test("should handle empty userData", () => {
       const result = buildUserInfo({});
-      expect(result).toContain("Anonymous");
+      expect(result).toContain("- Name: ");
     });
   });
 
@@ -316,6 +316,13 @@ describe("Candidate Context Builders", () => {
         educationId: { title: "BSc Computer Science" },
       });
       expect(result).toContain("- Education: BSc Computer Science");
+    });
+
+    test("should default education to N/A when title missing", () => {
+      const result = buildCandidateContext({
+        educationId: {},
+      });
+      expect(result).toContain("- Education: N/A");
     });
 
     test("should exclude education when missing", () => {
