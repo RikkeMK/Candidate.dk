@@ -5,7 +5,6 @@ import Candidate from "~/db/models/Candidate";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import type { PopulatedCandidateType } from "~/components/candidate-profile/CandidateProfile";
 import { requireCandidate } from "~/services/auth.server";
-import { getTheme } from "~/utils/chatThemes";
 import CandidateChatMessages from "~/components/Chatbot/CandidateChatMessages";
 import { useFetcher } from "react-router";
 import type { ChatMessage } from "~/layouts/appLayout";
@@ -97,7 +96,6 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
       });
     }
   };
-  const currentTheme = getTheme("default-blue");
 
   useEffect(() => {
     scrollToBottom();
