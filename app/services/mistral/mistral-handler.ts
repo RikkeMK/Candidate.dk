@@ -5,12 +5,17 @@ import Candidate, {
   type TimelineItemType,
   type AttachmentType,
 } from "~/db/models/Candidate";
+import { truncateContext } from "~/utils/ai/promptBuilders";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { Types } from "mongoose";
 import { corePromptText } from "./system-prompt";
+import {
+  buildUserInfo,
+  buildCandidateContext,
+} from "~/utils/ai/candidateContextBuilders";
 
 // --- Helper Types ---
 
@@ -127,8 +132,8 @@ function buildFinalCandidateInfo(
 
     if (pdfAttachments.length > 0) {
       finalCandidateInfo += `
-        IMPORTANT: The candidate has uploaded documents. 
-        Do NOT mention, use, or reference these documents unless the user's question is explicitly about them (e.g., "my CV", "my uploaded document", or similar). 
+        IMPORTANT: The candidate has uploaded documents.
+        Do NOT mention, use, or reference these documents unless the user's question is explicitly about them (e.g., "my CV", "my uploaded document", or similar).
         If the question is not clearly about the documents, you MUST ignore them completely.
         `;
       pdfAttachments.forEach((attachment) => {
@@ -147,12 +152,15 @@ function buildSystemMessage(
   corePromptText: string,
   targetLanguage: string,
 ): string {
+  const variableContext = truncateContext(
+    `${userInfo}\n${finalCandidateInfo}`.trim(),
+  );
+
+  const context = `${variableContext}\n${corePromptText}`.trim();
+
   return (
     (languageInstruction ? languageInstruction + "\n\n" : "") +
-    userInfo +
-    "\n" +
-    finalCandidateInfo +
-    corePromptText +
+    context +
     (languageInstruction
       ? `\n\nREMINDER: Respond in ${targetLanguage} only.`
       : "")
@@ -183,46 +191,8 @@ export async function getMistralChatContext(request: Request) {
 =         Gather Candidate Info           =
 ===============================================*/
 
-  const userInfo = `User profile:\\n- Name: ${userData.firstName ?? ""} ${userData.lastName ?? ""}\\n- Role: ${userData.role ?? ""}\\n`;
-
-  let baseCandidateInfo = "";
-  if (candidate) {
-    baseCandidateInfo += `Candidate profile:\\n`;
-    if (candidate.educationId)
-      baseCandidateInfo += `- Education: ${candidate.educationId.title ?? "N/A"}\\n`;
-    if (candidate.skills && candidate.skills.length)
-      baseCandidateInfo += `- Skills: ${candidate.skills.map((skill) => skill.title).join(", ")}\\n`;
-    if (candidate.programs && candidate.programs.length)
-      baseCandidateInfo += `- Programs: ${candidate.programs.map((program) => program.title).join(", ")}\\n`;
-    if (candidate.personalCompetences && candidate.personalCompetences.length)
-      baseCandidateInfo += `- Personal Competences: ${candidate.personalCompetences
-        .map((competence) => competence.title)
-        .join(", ")}\\n`;
-    if (candidate.description)
-      baseCandidateInfo += `- Description: ${candidate.description}\\n`;
-    if (candidate.seeking)
-      baseCandidateInfo += `- Seeking: ${candidate.seeking}\\n`;
-    if (candidate.city) baseCandidateInfo += `- City: ${candidate.city}\\n`;
-    if (candidate.age) baseCandidateInfo += `- Age: ${candidate.age}\\n`;
-    if (candidate.timeline && candidate.timeline.length > 0) {
-      baseCandidateInfo += `- Experience Timeline:\\n`;
-      candidate.timeline.forEach((event: any, idx: number) => {
-        const start = event.start
-          ? new Date(event.start).toLocaleDateString("en-GB", {
-              month: "short",
-              year: "numeric",
-            })
-          : "";
-        const end = event.end
-          ? new Date(event.end).toLocaleDateString("en-GB", {
-              month: "short",
-              year: "numeric",
-            })
-          : "Present";
-        baseCandidateInfo += `  ${idx + 1}. [${event.eventtype || "experience"}] ${event.title || "Untitled"} at ${event.place || "Unknown"} (${start} - ${end})${event.description ? `: ${event.description}` : ""}\\n`;
-      });
-    }
-  }
+  const userInfo = buildUserInfo(userData);
+  const baseCandidateInfo = buildCandidateContext(candidate);
 
   return {
     currentUser,

@@ -1,5 +1,3 @@
-"use client";
-
 import { Form, redirect, useNavigate } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -8,7 +6,7 @@ import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import type { Route } from "./+types/edit-recruiter";
-import User, { type UserType } from "~/db/models/User";
+import type { UserType } from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { requireRecruiter } from "~/services/auth.server";
 import Benefit, { type BenefitType } from "~/db/models/Benefit";
