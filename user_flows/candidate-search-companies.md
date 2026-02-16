@@ -1,4 +1,4 @@
-# Search/filter list of Th
+# Search/filter list of companies
 
 ## Goal
 

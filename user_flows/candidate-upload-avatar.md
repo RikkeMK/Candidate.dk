@@ -41,4 +41,4 @@ _Assert_
 
 ## Result
 
-The avatar image is uploaded, and update on the profile page
+The avatar image is uploaded, and updated on the profile page
