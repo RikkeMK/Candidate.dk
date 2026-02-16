@@ -1,19 +1,17 @@
-import Candidate from "~/db/models/Candidate";
-import ViewLog from "~/db/models/ViewLog";
-import { type ObjectId } from "mongoose";
-import { requireUser } from "~/services/auth.server";
-import type { Route } from "../admin/+types/view-snapshot";
+import type { Route } from "./+types/view-snapshot";
 /**
  * Creates a view log with a profile snapshot when a recruiter views a candidate profile
  * @param candidateId - The ID of the candidate being viewed
  * @param recruiterId - The ID of the recruiter viewing the profile
  * @returns The created view log document
  */
-export async function createViewLog(
-  candidateId: string | ObjectId,
-  recruiterId: string | ObjectId,
-) {
+export async function createViewLog(candidateId: string, recruiterId: string) {
   try {
+    const [{ default: Candidate }, { default: ViewLog }] = await Promise.all([
+      import("~/db/models/Candidate"),
+      import("~/db/models/ViewLog"),
+    ]);
+
     // Fetch the full candidate profile with all necessary related data
     const candidate = await Candidate.findById(candidateId)
       .populate("userId")
@@ -56,6 +54,7 @@ export async function createViewLog(
 }
 
 export async function action({ request }: Route.ActionArgs) {
+  const { requireUser } = await import("~/services/auth.server");
   const currentUser = await requireUser(request);
 
   const formData = await request.formData();
