@@ -22,7 +22,8 @@ function Calendar({
         caption_label: "text-sm font-medium",
         nav: "absolute inset-x-0 top-4 flex items-center justify-between",
         button: "!rounded-full",
-        nav_button: "rounded-full p-1 opacity-100 shadow-xs border hover:bg-background hover:text-foreground",
+        nav_button:
+          "rounded-full p-1 opacity-100 shadow-xs border hover:bg-background hover:text-foreground",
 
         nav_button_previous: "absolute left-0",
         nav_button_next: "absolute right-0",
