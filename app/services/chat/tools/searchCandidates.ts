@@ -22,7 +22,7 @@ export const searchCandidatesTool: Tool = {
   },
 };
 
-async function searchCandidates({
+export async function searchCandidates({
   query,
   filters,
 }: {
