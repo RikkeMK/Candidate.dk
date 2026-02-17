@@ -14,10 +14,12 @@ _Act_
 
 - Log in as the admin user
 - Navigate to /admin
+- Adjust the date in the date picker
 
 _Assert_
 
 - The admin dashboard should be loaded and contain a stable attribute 'data-slot=card'. We have to make sure that the data slot contains a number above 0.
+- The data chart should update based on the current date or whenever the user changes the date value in the date picker.
 
 ## Result
 

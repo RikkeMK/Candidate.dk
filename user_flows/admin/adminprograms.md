@@ -13,11 +13,11 @@ _Arrange_ (prerequisite if any)
 _Act_
 
 - Log in as the admin user
-- Navigate to /admin/skills
+- Navigate to /admin/programs
 
 _Assert_
 
-- The admin skill overview, should contain a table with table rows, for each skill
+- The admin program overview, should contain a table with table rows, for each program
 
 ## Result
 
