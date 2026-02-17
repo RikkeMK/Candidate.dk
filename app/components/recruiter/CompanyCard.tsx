@@ -47,8 +47,10 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
             </p>{" "}
             {company.skills && company.skills.length > 0 && (
               <div className="mt-2">
-                <p className="text-sm font-semibold">Skills:</p>
-                <div className="flex flex-wrap gap-2">
+                <p className="text-m pt-4 font-semibold">
+                  Looking for candidates with these skills:
+                </p>
+                <div className="flex flex-wrap gap-2 pt-2">
                   {company.skills.map((skill, index) => (
                     <Badge variant="outline" key={index}>
                       {skill.title}
