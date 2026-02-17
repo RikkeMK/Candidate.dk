@@ -202,10 +202,26 @@ return redirect("/path");
 
 ## Testing
 
-Test suite currently being built out with Vitest and Playwright.
+The project uses two complementary testing frameworks:
 
-- Place tests alongside files, named `filename.test.ts` or `filename.test.tsx`
-- Run with `npm test`
+### Vitest (Unit & Component Tests)
+
+- Browser-based testing for React components
+- Place tests alongside source files: `filename.test.ts` or `filename.test.tsx`
+- Runs headless by default for CI/CD compatibility
+- Scripts:
+  - `npm test` - Run tests in headless browser mode
+  - `npm run test:ui` - Run tests with interactive UI
+
+### Playwright (E2E Tests)
+
+- End-to-end testing of complete user flows
+- Test files located in `e2e-tests/` directory
+- Scripts:
+  - `npm run test:e2e` - Run e2e tests
+  - `npm run test:e2e:ui` - Run e2e tests with Playwright UI
+
+**Testing Strategy:** Use Vitest for isolated unit tests and component behavior testing. Use Playwright for critical user journeys and integration flows across multiple pages.
 
 ## Git & Pull Requests
 
