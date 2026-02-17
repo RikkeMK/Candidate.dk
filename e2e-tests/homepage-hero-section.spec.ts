@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("Homepage hero section", async ({ page }) => {
+test("homepage hero section", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Welcome to" })).toBeVisible();
   await expect(
