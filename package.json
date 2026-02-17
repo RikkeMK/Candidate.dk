@@ -9,11 +9,13 @@
     "typecheck": "react-router typegen && tsc",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "test": "vitest",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "lint:cache": "eslint . --cache --cache-location node_modules/.cache/eslint/.eslintcache",
-    "test:headless": "vitest --browser.headless"
+    "test": "vitest --browser.headless",
+    "test:ui": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "prettier": {
     "plugins": [
@@ -64,6 +66,7 @@
   "devDependencies": {
     "@eslint/js": "~9.39.2",
     "@react-router/dev": "~7.13.0",
+    "@playwright/test": "~1.58.2",
     "@tailwindcss/vite": "~4.1.18",
     "@types/node": "~25.2.1",
     "@types/react": "~19.2.13",
@@ -84,5 +87,7 @@
     "vite-tsconfig-paths": "~6.0.5",
     "vitest": "~4.0.18",
     "vitest-browser-react": "~2.0.5"
+    "@vitest/browser-playwright": "~4.0.18",
+    "@vitejs/plugin-react": "~5.1.4",
   }
 }
