@@ -220,6 +220,7 @@ The project uses two complementary testing frameworks:
 - Scripts:
   - `npm run test:e2e` - Run e2e tests
   - `npm run test:e2e:ui` - Run e2e tests with Playwright UI
+- Note: Ensure the application development server is running (for example, `npm run dev`) before running these commands, unless a `webServer` is configured in `playwright.config.ts` to start it automatically.
 
 **Testing Strategy:** Use Vitest for isolated unit tests and component behavior testing. Use Playwright for critical user journeys and integration flows across multiple pages.
 
