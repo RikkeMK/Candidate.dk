@@ -4,11 +4,14 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
+  DialogClose,
+  DialogFooter,
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
-import { useState } from "react";
-import { ImageIcon, UserIcon } from "lucide-react";
+import { useState, useRef } from "react";
+import { ImageIcon, UserIcon, Trash } from "lucide-react";
 
 interface EditImageProps {
   currentImage?: string | null;
@@ -23,6 +26,8 @@ export default function EditImage({
 }: EditImageProps) {
   const navigate = useNavigate();
   const [fileName, setFileName] = useState<string | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const deleteFormRef = useRef<HTMLFormElement>(null);
   const actionData = useActionData<{ errors?: { message?: string } }>();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -40,7 +45,6 @@ export default function EditImage({
   const updateButtonText = isAvatar
     ? "Update profile picture"
     : "Update cover image";
-  const removeButtonText = isAvatar ? "Remove profile picture" : "Remove cover";
 
   return (
     <Dialog open onOpenChange={(open) => !open && navigate(redirectPath)}>
@@ -48,41 +52,80 @@ export default function EditImage({
         className={isAvatar ? "sm:max-w-[600px]" : "sm:max-w-[500px]"}
       >
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">{title}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
 
         <div className={isAvatar ? "mb-6 flex justify-center" : "mb-6"}>
-          <div
-            className={
-              isAvatar
-                ? "relative h-48 w-48 overflow-hidden rounded-full border-2 border-dashed border-gray-300 bg-gray-50"
-                : "relative h-40 w-full overflow-hidden rounded-lg border-2 border-dashed border-gray-300 bg-gray-50"
-            }
-          >
-            {currentImage ? (
-              <img
-                src={currentImage}
-                alt={isAvatar ? "Current avatar" : "Current cover"}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center">
-                {isAvatar ? (
-                  <UserIcon className="h-16 w-16 text-gray-400" />
-                ) : (
-                  <ImageIcon className="h-16 w-16 text-gray-400" />
-                )}
+          <div className="relative">
+            <div
+              className={
+                isAvatar
+                  ? "relative h-48 w-48 overflow-hidden rounded-full border-2 border-dashed border-gray-300 bg-gray-50"
+                  : "relative h-40 w-full overflow-hidden rounded-lg border-2 border-dashed border-gray-300 bg-gray-50"
+              }
+            >
+              {currentImage ? (
+                <img
+                  src={currentImage}
+                  alt={isAvatar ? "Current avatar" : "Current cover"}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center">
+                  {isAvatar ? (
+                    <UserIcon className="h-16 w-16 text-gray-400" />
+                  ) : (
+                    <ImageIcon className="h-16 w-16 text-gray-400" />
+                  )}
+                </div>
+              )}
+            </div>
+            {currentImage && (
+              <div className="absolute top-2 right-2">
+                <Form ref={deleteFormRef} method="post" className="hidden">
+                  <input type="hidden" name="action" value="remove" />
+                </Form>
+                <Dialog
+                  open={showDeleteConfirm}
+                  onOpenChange={setShowDeleteConfirm}
+                >
+                  <DialogTrigger asChild>
+                    <button
+                      type="button"
+                      className="cursor-pointer rounded-full bg-white p-2 shadow-md hover:bg-gray-100"
+                      title="Delete image"
+                    >
+                      <Trash className="h-5 w-5 text-red-500" />
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Delete image</DialogTitle>
+                    </DialogHeader>
+                    <p>
+                      Are you sure you want to delete this{" "}
+                      {isAvatar ? "profile picture" : "cover image"}?
+                    </p>
+                    <DialogFooter>
+                      <DialogClose asChild>
+                        <Button variant="outline">Cancel</Button>
+                      </DialogClose>
+                      <Button
+                        variant="destructive"
+                        onClick={() => deleteFormRef.current?.submit()}
+                      >
+                        Delete
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </div>
             )}
           </div>
         </div>
 
         {currentImage ? (
-          <div
-            className={
-              isAvatar ? "flex flex-col space-y-6" : "flex justify-between"
-            }
-          >
+          <div>
             <Form method="post" encType="multipart/form-data">
               <div className="space-y-4">
                 <p className="mb-2 font-medium">Choose a new image file</p>
@@ -114,25 +157,16 @@ export default function EditImage({
                   </div>
                 )}
 
-                <div className="flex justify-between gap-4">
+                <div className="flex justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => navigate(redirectPath)}
+                  >
+                    Cancel
+                  </Button>
+
                   <Button type="submit">{updateButtonText}</Button>
-
-                  <div className="flex gap-3">
-                    <Form method="post" encType="multipart/form-data">
-                      <input type="hidden" name="action" value="remove" />
-                      <Button type="submit" variant="destructive">
-                        {removeButtonText}
-                      </Button>
-                    </Form>
-
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => navigate(redirectPath)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
                 </div>
               </div>
             </Form>
@@ -162,6 +196,8 @@ export default function EditImage({
                       onChange={handleFileChange}
                     />
                   </label>
+
+                  <label></label>
                 </div>
               </div>
 
@@ -171,7 +207,7 @@ export default function EditImage({
                 </div>
               )}
 
-              <div className="flex justify-between">
+              <div className="flex justify-end gap-2">
                 <Button
                   type="button"
                   variant="outline"

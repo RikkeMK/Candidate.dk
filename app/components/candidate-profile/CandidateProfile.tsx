@@ -137,7 +137,7 @@ export default function CandidateProfile({
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:px-6 md:grid-cols-[1fr_1.5fr] lg:grid-cols-[1fr_2fr_1fr] lg:px-60">
+      <div className="grid grid-cols-1 gap-6 sm:px-6 md:grid-cols-[1fr_1.5fr] lg:grid-cols-[1fr_2fr_1fr] lg:px-20 xl:px-40 2xl:px-60">
         {/* Mobile - Top Section */}
         <div className="order-1 -mt-20 md:hidden">
           <PersonalDetails

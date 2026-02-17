@@ -149,9 +149,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
     >
       <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold">
-            Edit general details
-          </DialogTitle>
+          <DialogTitle>Edit general details</DialogTitle>
         </DialogHeader>
 
         <Form method="post" className="space-y-6">
@@ -160,7 +158,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             <legend className="mb-2 text-lg font-bold">Personal details</legend>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <Label htmlFor="firstName" className="mb-1 block">
+                <Label htmlFor="firstName" className="text-md mb-1 block">
                   First name
                 </Label>
                 <Input
@@ -171,7 +169,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 />
               </div>
               <div>
-                <Label htmlFor="lastName" className="mb-1 block">
+                <Label htmlFor="lastName" className="text-md mb-1 block">
                   Last name
                 </Label>
                 <Input
@@ -204,7 +202,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             <legend className="mb-2 text-lg font-bold">Location</legend>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <Label htmlFor="city" className="mb-1 block">
+                <Label htmlFor="city" className="text-md mb-1 block">
                   City
                 </Label>
                 <Input
@@ -215,7 +213,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
                 />
               </div>
               <div>
-                <Label htmlFor="postalCode" className="mb-1 block">
+                <Label htmlFor="postalCode" className="text-md mb-1 block">
                   Postal code
                 </Label>
                 <Input
@@ -273,7 +271,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
           <fieldset className="space-y-3">
             <legend className="mb-2 text-lg font-bold">Links</legend>
             <div>
-              <Label htmlFor="portfolioLink" className="mb-1 block">
+              <Label htmlFor="portfolioLink" className="text-md mb-1 block">
                 Portfolio
               </Label>
               <Input
@@ -284,7 +282,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
               />
             </div>
             <div>
-              <Label htmlFor="contactEmail" className="mb-1 block">
+              <Label htmlFor="contactEmail" className="text-md mb-1 block">
                 Contact Email
               </Label>
               <Input
@@ -296,7 +294,7 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             </div>
 
             <div className="mt-4">
-              <Label htmlFor="externalLinks" className="mb-1 block">
+              <Label htmlFor="externalLinks" className="text-md mb-1 block">
                 Additional links
               </Label>
               <p className="mb-1 text-xs text-gray-500">One link per line</p>
@@ -311,13 +309,13 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
             </div>
           </fieldset>
 
-          <DialogFooter className="flex justify-start space-x-4 pt-4">
-            <Button type="submit">Save</Button>
+          <DialogFooter className="flex pt-4">
             <DialogClose asChild>
               <Button variant="outline" type="button">
                 Cancel
               </Button>
             </DialogClose>
+            <Button type="submit">Save</Button>
           </DialogFooter>
         </Form>
       </DialogContent>

@@ -126,7 +126,7 @@ export default function FindCompaniesPage({
 
   return (
     <main className="min-h-screen">
-      <div className="mt-28 flex flex-row gap-6 py-8 sm:px-6 md:px-10 lg:px-60">
+      <div className="mt-28 flex flex-row gap-6 py-8 sm:px-6 md:px-10 lg:px-20 xl:px-40 2xl:px-60">
         <div className="md:sticky md:top-10 md:h-screen md:w-1/3 md:overflow-y-auto">
           <CompanyFilterSidebar currentFilters={searchParams} />
         </div>
