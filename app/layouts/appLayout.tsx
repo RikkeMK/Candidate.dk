@@ -9,6 +9,7 @@ import ChatBox from "~/components/Chatbot/ChatBox";
 import { type RecruiterChatMessage } from "~/components/Chatbot/RecruiterChatMessages";
 import RecruiterChatMessages from "~/components/Chatbot/RecruiterChatMessages";
 import { useFetcher } from "react-router";
+import ChatSection from "~/components/Chatbot/ChatSection";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserData(request);
@@ -54,6 +55,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
+      <ChatSection mode="candidate" />
       <Outlet />
       {user && user.role === "recruiter" && (
         <ChatBox
