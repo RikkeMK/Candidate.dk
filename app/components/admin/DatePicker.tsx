@@ -26,6 +26,16 @@ function formatDateForParam(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+function parseDateParam(param: string): Date | undefined {
+  const [year, month, day] = param.split("-").map((value) => Number(value));
+  if (!year || !month || !day) return undefined;
+
+  const parsedDate = new Date(year, month - 1, day);
+  if (Number.isNaN(parsedDate.getTime())) return undefined;
+
+  return parsedDate;
+}
+
 export function AdminDatePicker({
   className,
 }: React.HTMLAttributes<HTMLDivElement>) {
@@ -35,15 +45,15 @@ export function AdminDatePicker({
   const fromParam = searchParams.get("from");
   const toParam = searchParams.get("to");
 
-  // Set initial date range state - either from URL or default to last 7 days
+  // Set initial date range state based on URL values.
   const [dateRange, setDateRange] = useState<DateRange | undefined>(() => {
     if (fromParam || toParam) {
       return {
-        from: fromParam ? new Date(fromParam) : undefined,
-        to: toParam ? new Date(toParam) : undefined,
+        from: fromParam ? parseDateParam(fromParam) : undefined,
+        to: toParam ? parseDateParam(toParam) : undefined,
       };
     }
-    return { from: addDays(new Date(), -7), to: new Date() };
+    return undefined;
   });
 
   // Track which quick-select button is active (7d, 1m, 3m, all time)
@@ -79,8 +89,10 @@ export function AdminDatePicker({
       newParams.delete("to");
     }
 
-    // Update URL without causing navigation/reload
-    setSearchParams(newParams, { replace: true });
+    if (newParams.toString() !== searchParams.toString()) {
+      // Update URL without causing navigation/reload
+      setSearchParams(newParams, { replace: true });
+    }
   }, [dateRange, activeButton, searchParams, setSearchParams]);
 
   return (
@@ -89,6 +101,7 @@ export function AdminDatePicker({
       value={dateRange}
       activePresetId={activeButton}
       maxDate={today}
+      numberOfMonths={2}
       placeholder="All time"
       presets={getAdminPresets(today)}
       onChange={setDateRange}
@@ -127,11 +140,13 @@ function getButtonForDateRange(
   fromParam: string | null,
   toParam: string | null,
 ): string {
-  if (!fromParam && !toParam) return "7days";
+  if (!fromParam && !toParam) return "alltime";
   if (!fromParam || !toParam) return "";
 
-  const fromDate = new Date(fromParam);
-  const toDate = new Date(toParam);
+  const fromDate = parseDateParam(fromParam);
+  const toDate = parseDateParam(toParam);
+  if (!fromDate || !toDate) return "";
+
   const diffDays = Math.round(
     (toDate.getTime() - fromDate.getTime()) / (1000 * 60 * 60 * 24),
   );

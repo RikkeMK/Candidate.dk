@@ -117,7 +117,7 @@ export function DateRangePicker({
               selected={value}
               onSelect={handleCalendarChange}
               numberOfMonths={numberOfMonths}
-              endMonth={maxDate}
+              toMonth={maxDate}
               disabled={maxDate ? { after: maxDate } : undefined}
             />
           </div>
