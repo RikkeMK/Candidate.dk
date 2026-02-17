@@ -46,7 +46,7 @@ export async function getChatResponse(
     model: model,
     messages: messages,
     tools: tools,
-    toolChoice: "auto",
+    toolChoice: "any",
     temperature: temperature,
     topP: topP,
   });

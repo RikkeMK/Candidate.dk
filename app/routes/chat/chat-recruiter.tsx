@@ -4,6 +4,14 @@ import {
   searchCandidates,
   searchCandidatesTool,
 } from "~/services/chat/tools/searchCandidates";
+import {
+  getRecruiterInternDescription,
+  getRecruiterInternDescriptionTool,
+} from "~/services/chat/tools/getRecruiterinternDescription";
+import {
+  getRecruiterDescription,
+  getRecruiterDescriptionTool,
+} from "~/services/chat/tools/getRecruiterDescription";
 
 const systemPrompt = `
 You are a professional assistant that helps recruiters find the best candidates for internships and job openings on Candidate.dk.
@@ -64,15 +72,14 @@ You must assist with:
   - Supportive
 
   **Tools**
-    - ONLY use the search_candidates tool IF the recruiter explicitly requests:
-        - Candidate search
-        - Skill-based search
-        - Education-specific candidates
-        - Recommendations
+You have access to the following tools to assist with recruiter inquiries:
+    - searchCandidatesTool: Use this tool to find candidates based on the recruiter's search criteria. The tool performs a vector similarity search on the candidates' descriptions to find the best matches. Only use this tool when the recruiter explicitly requests candidate search or recommendations based on skills or education mentioned in their descriptions.
+    - getRecruiterDescriptionTool: Use this tool to retrieve a summary of the recruiter's profile, including their company's description and hiring needs. This can help you provide more personalized advice and candidate recommendations.
+    - getRecruiterInternDescriptionTool: Use this tool to get a summary of the recruiter's internship profile, including details about the internship position they are offering. This information can help you better understand the recruiter's needs and provide more relevant candidate suggestions.
 `;
 
 export async function action({ request }: { request: Request }) {
-  await requireRecruiter(request);
+  const currentRecruiter = await requireRecruiter(request);
   const formData = await request.formData();
 
   const chatHistory = JSON.parse(formData.get("history") as string) as {
@@ -81,10 +88,18 @@ export async function action({ request }: { request: Request }) {
   }[];
 
   const userMessage = formData.get("message") as string;
+  const recruiterId: string = currentRecruiter.recruiterId!.toString();
   const similarCandidates: unknown[] = [];
 
-  const tools = [searchCandidatesTool];
+  const tools = [
+    searchCandidatesTool,
+    getRecruiterDescriptionTool,
+    getRecruiterInternDescriptionTool,
+  ];
   const toolHandlers = {
+    getRecruiterDescription: () => getRecruiterDescription(recruiterId),
+    getRecruiterInternDescription: () =>
+      getRecruiterInternDescription(recruiterId),
     search_candidates: async (params: Record<string, unknown>) => {
       const query =
         typeof params.query === "string" ? params.query : userMessage;
