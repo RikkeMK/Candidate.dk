@@ -1,5 +1,4 @@
 import * as React from "react";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { DayPicker } from "react-day-picker";
 
 import { cn } from "~/lib/utils";
@@ -23,10 +22,11 @@ function Calendar({
         nav: "absolute inset-x-0 top-4 flex items-center justify-between",
         button: "!rounded-full",
         nav_button:
-          "rounded-full p-1 opacity-100 shadow-xs border hover:bg-background hover:text-foreground",
+          "rounded-full p-2 opacity-100 shadow-xs border hover:bg-background hover:text-foreground",
 
         nav_button_previous: "absolute left-0",
         nav_button_next: "absolute right-0",
+        nav_icon: "size-3",
         table: "w-full border-collapse space-y-1",
         head_row: "flex",
         head_cell:
@@ -54,23 +54,6 @@ function Calendar({
         day_hidden: "invisible",
         ...classNames,
       }}
-      components={{
-        IconLeft: ({ className, ...iconProps }) => (
-          <ChevronLeft
-            size={20}
-            className={cn("text-muted-foreground", className)}
-            {...iconProps}
-          />
-        ),
-        IconRight: ({ className, ...iconProps }) => (
-          <ChevronRight
-            size={20}
-            className={cn("text-muted-foreground", className)}
-            {...iconProps}
-          />
-        ),
-      }}
-      {...props}
     />
   );
 }
