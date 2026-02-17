@@ -12,19 +12,19 @@ import {
 import { useSearchParams } from "react-router";
 
 // Helper functions to replace date-fns
-function addDays(date: Date, days: number): Date {
+export function addDays(date: Date, days: number): Date {
   const result = new Date(date);
   result.setDate(result.getDate() + days);
   return result;
 }
 
-function addMonths(date: Date, months: number): Date {
+export function addMonths(date: Date, months: number): Date {
   const result = new Date(date);
   result.setMonth(result.getMonth() + months);
   return result;
 }
 
-function formatDate(date: Date, formatStr: string): string {
+export function formatDate(date: Date, formatStr: string): string {
   if (formatStr === "yyyy-MM-dd") {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
