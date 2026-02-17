@@ -157,7 +157,7 @@ export default [
       // ===================================
 
       // Console usage - can be too strict in development, but it should be "warn or error" in production
-      "no-console": ["off", { allow: ["warn", "error", "info"] }],
+      "no-console": "off",
 
       // Debugger - warn instead of error for development, but it should be "error" in production
       "no-debugger": "warn",
