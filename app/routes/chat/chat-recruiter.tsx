@@ -1,5 +1,5 @@
 import { getChatResponse } from "~/services/chat/getChatResponse";
-import { requireCandidate } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import {
   searchCandidates,
   searchCandidatesTool,
@@ -72,7 +72,7 @@ You must assist with:
 `;
 
 export async function action({ request }: { request: Request }) {
-  const currentUser = await requireCandidate(request);
+  await requireRecruiter(request);
   const formData = await request.formData();
 
   const chatHistory = JSON.parse(formData.get("history") as string) as {
@@ -81,12 +81,21 @@ export async function action({ request }: { request: Request }) {
   }[];
 
   const userMessage = formData.get("message") as string;
-  const candidateId: string = currentUser.candidateId!.toString();
+  const similarCandidates: unknown[] = [];
 
   const tools = [searchCandidatesTool];
   const toolHandlers = {
-    searchCandidates: () =>
-      searchCandidates({ query: userMessage, filters: {} }),
+    search_candidates: async (params: Record<string, unknown>) => {
+      const query =
+        typeof params.query === "string" ? params.query : userMessage;
+      const candidates = await searchCandidates({ query });
+      similarCandidates.push(...candidates);
+
+      return JSON.stringify({
+        count: candidates.length,
+        message: `Found ${candidates.length} potential candidates matching the search criteria. The candidates are displayed in the interface for the recruiter to review.`,
+      });
+    },
   };
 
   const response = await getChatResponse(
@@ -97,5 +106,8 @@ export async function action({ request }: { request: Request }) {
     toolHandlers,
   );
 
-  return Response.json({ message: response });
+  return Response.json({
+    message: { response },
+    similarCandidates,
+  });
 }

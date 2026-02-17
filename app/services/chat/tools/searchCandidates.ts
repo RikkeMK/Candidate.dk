@@ -1,13 +1,15 @@
 import type { Tool } from "@mistralai/mistralai/models/components";
 import { ToolTypes } from "@mistralai/mistralai/models/components";
-import type { RecruiterFilters } from "../types";
+import type { QueryFilter } from "mongoose";
+import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import { requireMistralClient } from "~/services/chat/client";
 
 export const searchCandidatesTool: Tool = {
   type: ToolTypes.Function,
   function: {
     name: "search_candidates",
-    description: `Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations. If the recruiter asks for a candidate that matches their specific profile description ${user?.description}, use that description for the query. When using the search_candidates, always include soft skills in every search query, if they're provided by the user. Don't include the education in the query unless the recruiter asks for it specifically.`,
+    description:
+      "Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations.",
     parameters: {
       type: "object",
       properties: {
@@ -22,18 +24,12 @@ export const searchCandidatesTool: Tool = {
   },
 };
 
-export async function searchCandidates({
-  query,
-  filters,
-}: {
-  query: string;
-  filters: RecruiterFilters;
-}) {
+export async function searchCandidates({ query }: { query: string }) {
   try {
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    const embedding = await embedding(query);
+    const embedding = await getEmbedding(query);
 
-    const candidates = await findSimilarCandidates({ embedding, filters });
+    const candidates = await findSimilarCandidates({ embedding });
 
     return candidates;
   } catch (error) {
@@ -67,30 +63,13 @@ async function getEmbedding(query: string) {
   }
 }
 
-async function findSimilarCandidates({
-  embedding,
-  filters,
-}: {
-  embedding: number[];
-  filters: RecruiterFilters;
-}) {
+async function findSimilarCandidates({ embedding }: { embedding: number[] }) {
   try {
     const matchQuery: QueryFilter<CandidateType> = {
       visible: true,
       blocked: false,
       score: { $gte: 0.8 },
     };
-
-    if (filters.seekingJob.length > 0) {
-      const seeking = filters.seekingJob.map((job) => ({
-        [`${job}.searching`]: true,
-      }));
-      matchQuery.$or = seeking;
-    }
-
-    if (filters.education.length > 0) {
-      matchQuery["education.title"] = { $in: filters.education };
-    }
 
     const candidates = await Candidate.aggregate([
       {
