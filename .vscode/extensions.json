@@ -7,12 +7,12 @@
     "bradlc.vscode-tailwindcss",
     "esbenp.prettier-vscode",
     "github.copilot-chat",
-    "github.copilot",
     "gitHub.vscode-pull-request-github",
     "mhutchie.git-graph",
     "mongodb.mongodb-vscode",
     "ms-playwright.playwright",
     "dbaeumer.vscode-eslint"
+    "vitest.explorer"
   ],
   // List of extensions recommended by VS Code that should not be recommended for users of this workspace.
   "unwantedRecommendations": []

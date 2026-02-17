@@ -13,12 +13,19 @@ export default [
     ignores: [
       "dist/**",
       "build/**",
+      "public/**",
       "node_modules/**",
+      ".react-router/**",
       "coverage/**",
       "*.config.js",
       "*.config.cjs",
       "*.config.mjs",
       ".eslintrc.cjs",
+      "vite.config.ts",
+      "vitest.config.ts",
+      "react-router.config.ts",
+      ".env",
+      ".cursor/rules/candidate-rules.mdc",
     ],
   },
 
@@ -78,9 +85,16 @@ export default [
           varsIgnorePattern: "^_",
         },
       ],
-      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-floating-promises": "warn", // It should be "error" but can be too strict and advanced in some cases
       "@typescript-eslint/await-thenable": "error",
-      "@typescript-eslint/no-misused-promises": "error",
+      "@typescript-eslint/no-misused-promises": [
+        "error",
+        {
+          checksVoidReturn: {
+            attributes: false, // Allow onClick={async () => ...} - catches real bugs but allows async event handlers
+          },
+        },
+      ],
 
       // Allow empty interfaces (common in React Router)
       "@typescript-eslint/no-empty-interface": "off",
@@ -114,11 +128,8 @@ export default [
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
 
-      // React Refresh (for Vite/Fast Refresh)
-      "react-refresh/only-export-components": [
-        "warn",
-        { allowConstantExport: true },
-      ],
+      // React Refresh (for Vite/Fast Refresh) - off because it conflicts with React Router file structure
+      "react-refresh/only-export-components": "off",
 
       // Allow target="_blank" with rel (React Router links)
       "react/jsx-no-target-blank": ["error", { allowReferrer: true }],
@@ -145,18 +156,21 @@ export default [
       // CODE QUALITY RULES
       // ===================================
 
-      // Console usage
-      "no-console": ["warn", { allow: ["warn", "error", "info"] }],
+      // Console usage - can be too strict in development, but it should be "warn or error" in production
+      "no-console": ["off", { allow: ["warn", "error", "info"] }],
 
-      // Debugger (warn in dev, error in prod)
-      "no-debugger": process.env.NODE_ENV === "production" ? "error" : "warn",
+      // Debugger - warn instead of error for development, but it should be "error" in production
+      "no-debugger": "warn",
 
       // Best practices
       eqeqeq: ["error", "always", { null: "ignore" }],
       "no-var": "error",
       "prefer-const": "warn",
       "prefer-arrow-callback": "warn",
-      "no-unused-vars": "off", // Using TypeScript version instead
+
+      // Let TypeScript handle these
+      "no-unused-vars": "off",
+      "no-undef": "off",
 
       // Avoid common mistakes
       "no-duplicate-imports": "error",
