@@ -1,8 +1,7 @@
-import { describe, test, expect, vi } from "vitest";
+import { describe, test, expect } from "vitest";
 import { render, type RenderResult } from "vitest-browser-react";
 import IntroductionCard from "./IntroductionCard";
 import { createRoutesStub } from "react-router";
-import type { Locator } from "vitest/browser";
 
 describe("IntroductionCard render test", () => {
   test("IntroductionCard renders props and edit button without errors", async () => {
@@ -26,6 +25,9 @@ describe("IntroductionCard render test", () => {
     // Assert
     await expect
       .element(rendered.getByText("Introduction"))
+      .toBeInTheDocument();
+    await expect
+      .element(rendered.getByText("What I'm looking for"))
       .toBeInTheDocument();
     await expect
       .element(rendered.getByText("Looking for a frontend role"))
