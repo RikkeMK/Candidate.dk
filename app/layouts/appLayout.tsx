@@ -55,7 +55,9 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      <ChatSection mode="candidate" />
+      <ChatSection
+        mode={user?.role === "candidate" ? "candidate" : "recruiter"}
+      />
       <Outlet />
       {user && user.role === "recruiter" && (
         <ChatBox

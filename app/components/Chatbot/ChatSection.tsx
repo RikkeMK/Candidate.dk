@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useFetcher } from "react-router";
+import RecruiterChatMessages, {
+  type Candidate,
+  type RecruiterChatMessage,
+} from "~/components/Chatbot/RecruiterChatMessages";
 
 export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
+  candidates?: Candidate[];
 };
 
 interface ChatSectionProps {
@@ -13,7 +18,8 @@ interface ChatSectionProps {
 
 interface ChatResponseData {
   ok?: boolean;
-  message?: string;
+  message?: string | { response?: string; error?: string };
+  similarCandidates?: Candidate[];
   errorMessage?: string;
 }
 
@@ -38,16 +44,32 @@ export default function ChatSection({ mode }: ChatSectionProps) {
       return;
     }
 
-    if (fetcher.data.message) {
+    const messagePayload = fetcher.data.message;
+    const responseText =
+      typeof messagePayload === "string"
+        ? messagePayload
+        : messagePayload?.response;
+    const responseError =
+      typeof messagePayload === "string" ? undefined : messagePayload?.error;
+
+    if (responseError) {
+      setErrorMessage(responseError);
+      return;
+    }
+
+    if (responseText) {
+      const assistantText = responseText;
+      const candidates = fetcher.data?.similarCandidates || [];
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: fetcher.data.message,
+          content: assistantText,
+          candidates: mode === "recruiter" ? candidates : [],
         },
       ]);
     }
-  }, [fetcher.data]);
+  }, [fetcher.data, mode]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     const nextMessage = inputValue.trim();
@@ -82,24 +104,39 @@ export default function ChatSection({ mode }: ChatSectionProps) {
             Start the conversation below.
           </div>
         )}
-        {messages.map((message, index) => (
-          <div
-            key={`${message.role}-${index}`}
-            className={`rounded-lg px-3 py-2 text-sm ${
-              message.role === "user"
-                ? "ml-auto bg-blue-100 text-blue-900"
-                : "mr-auto bg-slate-100 text-slate-900"
-            }`}
-          >
-            <p className="text-xs font-semibold tracking-wide uppercase">
-              {message.role}
-            </p>
-            <p>{message.content}</p>
-          </div>
-        ))}
+        {mode === "recruiter" ? (
+          <RecruiterChatMessages
+            messages={messages.map(
+              (message): RecruiterChatMessage => ({
+                type: message.role,
+                text: message.content,
+                candidates: message.candidates,
+              }),
+            )}
+            bookmarkedCandidateIds={[]}
+            errorMessage={errorMessage}
+            isSubmitting={isSubmitting}
+          />
+        ) : (
+          messages.map((message, index) => (
+            <div
+              key={`${message.role}-${index}`}
+              className={`rounded-lg px-3 py-2 text-sm ${
+                message.role === "user"
+                  ? "ml-auto bg-blue-100 text-blue-900"
+                  : "mr-auto bg-slate-100 text-slate-900"
+              }`}
+            >
+              <p className="text-xs font-semibold tracking-wide uppercase">
+                {message.role}
+              </p>
+              <p>{message.content}</p>
+            </div>
+          ))
+        )}
       </div>
 
-      {errorMessage && (
+      {errorMessage && mode !== "recruiter" && (
         <div className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {errorMessage}
         </div>
