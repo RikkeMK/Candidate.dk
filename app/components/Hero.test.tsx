@@ -1,81 +1,84 @@
-import {describe, expect, test, vi} from 'vitest';
-import {render, type RenderResult} from 'vitest-browser-react';
-import { createRoutesStub } from 'react-router';
-import Hero from './Hero'
+import { describe, expect, test, vi } from "vitest";
+import { render, type RenderResult } from "vitest-browser-react";
+import { createRoutesStub } from "react-router";
+import Hero from "./Hero";
 
+describe("Hero", () => {
+  test("image renders", async () => {
+    //Arrange
+    const Stub = createRoutesStub([
+      {
+        path: "/",
+        Component: () => <Hero />,
+      },
+    ]);
 
-describe ('Hero', () => {
-    test('image renders', async () => {
-        //Arrange
-        const Stub = createRoutesStub([
-            {
-                path: "/", 
-                Component: () => <Hero/>,
-            }
-        ])
+    //Act
+    const rendered = await render(<Stub />);
 
-        //Act
-        const rendered = await render (<Stub/>);
+    //Assert
 
-        //Assert
-       // const component: HTMLElement = rendered.container;
-        //expect(component).toBeTruthy();
+    const component = rendered.getByAltText(
+      "People walking around at company day",
+    );
+    await expect.element(component).toBeInTheDocument();
+    await expect.element(component).toHaveAttribute("src");
+  });
 
-        const component = rendered.getByAltText("People walking around at company day")
-        await expect.element (component).toBeInTheDocument();
-        await expect.element (component).toHaveAttribute("src");
+  test("text renders without error", async () => {
+    //Arrange
+    const Stub = createRoutesStub([
+      {
+        path: "/",
+        Component: () => <Hero />,
+      },
+    ]);
 
-    })
+    //Act
+    const rendered = await render(<Stub />);
 
-    test('text renders without error', async () => {
-        //Arrange
-        const Stub = createRoutesStub([
-            {
-                path: "/", 
-                Component: () => <Hero/>,
-            }
-        ])
+    //Assert
+    const component = rendered.getByText("Welcome to");
+    await expect.element(component).toBeInTheDocument();
+  });
 
-        //Act
-        const rendered = await render (<Stub/>);
+  test("button is interactable", async () => {
+    //Arrange
+    const Stub = createRoutesStub([
+      {
+        path: "/",
+        Component: () => <Hero />,
+      },
+      {
+        path: "/signup",
+        Component: () => <div>Sign Up Page</div>,
+      }
+    ]);
 
-    
-        //Assert
-        const component = rendered.getByText("Welcome to")
-        await expect.element (component).toBeInTheDocument();
-    })
+    //Act
+    const rendered = await render(<Stub />);
+    const signUpBtn = rendered.getByRole("button", {name: /sign up/i });
+    await signUpBtn.click();
 
-    test('button is interactable', async () => {
-         //Arrange
-        const Stub = createRoutesStub([
-            {
-                path: "/", 
-                Component: () => <Hero/>,
-            }
-        ])
+    //Assert
+  });
 
-        //Act
-        const rendered = await render (<Stub/>);
-        const signUpBtn = rendered.getByRole('Button')
-        await signUpBtn.click(); 
+  test("link is interactable", async () => {
+    //Arrange
+    const Stub = createRoutesStub([
+      {
+        path: "/",
+        Component: () => <Hero />,
+      },
+      {
+        path: "/signin",
+        Component: () => <div>Log in</div>,
+      }
+    ]);
 
-    })
-
-    test('link is interactable', async () => {
-         //Arrange
-        const Stub = createRoutesStub([
-            {
-                path: "/", 
-                Component: () => <Hero/>,
-            }
-        ])
-
-        //Act
-        const rendered = await render (<Stub/>);
-        const signInLink = rendered.getByRole('Button')
-        await signInLink.click(); 
-
-    })
-    
-
-})
+    //Act
+    const rendered = await render(<Stub />);
+    const signInLink = rendered.getByText("Already have an account? Sign in")
+    await signInLink.click();
+  });
+});
