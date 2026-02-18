@@ -1,5 +1,4 @@
 import { Send, SlidersHorizontal, X } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import avatarLogo from "/logos/small-logo.svg";
 import { objectIdToString } from "~/lib/objectId";
@@ -13,7 +12,6 @@ import {
   AccordionTrigger,
 } from "../ui/accordion";
 import ChatIntro from "~/components/Chatbot/ChatIntro";
-import ChatNotification from "~/components/Chatbot/ChatNotification";
 
 /*===============================================
 =            ChatBox component            =
@@ -145,7 +143,6 @@ export default function ChatBox({
   const [inputValue, setInputValue] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const [showNotification, setShowNotification] = useState(true);
   const [isClient, setIsClient] = useState(false);
   const messagesHistoryRef = useRef<
     Array<{ type: "user" | "assistant"; text: string }>
@@ -164,18 +161,6 @@ export default function ChatBox({
     }));
     messagesHistoryRef.current = nextHistory;
   }, [messages]);
-
-  const toggleChat = () => {
-    setIsOpen(!isOpen);
-    if (!isOpen) {
-      // Hide notification when chat is opened
-      setShowNotification(false);
-    }
-  };
-
-  const handleNotificationChatClick = () => {
-    setIsOpen(true);
-  };
 
   // Function to scroll to the bottom of the chat container
   const scrollToBottom = () => {
@@ -332,159 +317,137 @@ export default function ChatBox({
   }, [children]);
 
   return (
-    <div className="">
-      {/* Chat Notification */}
+    <div>
       {!isOpen && (
-        <ChatNotification
-          isVisible={showNotification}
-          onDismiss={() => setShowNotification(false)}
-          onChatClick={handleNotificationChatClick}
-          isCandidateMode={isCandidateMode}
-        />
-      )}
-
-      {!isOpen && (
-        <motion.div
-          className="fixed right-6 bottom-6 z-(--z-chat-icon) flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full"
+        <div
+          className="fixed right-6 bottom-6 z-(--z-chat-icon) flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full transition-transform duration-200 hover:scale-110 active:scale-90"
           style={{ backgroundColor: currentTheme.colors.accent }}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
-          onClick={toggleChat}
+          onClick={() => setIsOpen(!isOpen)}
         >
           <img src={avatar} alt="candidate logo small white" className="w-6" />
-        </motion.div>
+        </div>
       )}
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            className="fixed right-6 bottom-6 z-100 mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md lg:p-6"
-            style={{
-              backgroundColor: currentTheme.colors.primary,
-              borderColor: currentTheme.colors.border,
-            }}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.2 }}
+      {isOpen && (
+        <div
+          className="animate-in fade-in zoom-in-95 fixed right-6 bottom-6 z-100 mx-auto flex max-h-11/12 min-h-10/12 w-5/6 max-w-lg origin-bottom-right flex-col rounded-xl border p-4 shadow-md transition-all duration-200 lg:p-6"
+          style={{
+            backgroundColor: currentTheme.colors.primary,
+            borderColor: currentTheme.colors.border,
+          }}
+        >
+          <div
+            className="flex items-center justify-between border-b pb-2 lg:pb-4"
+            style={{ borderColor: currentTheme.colors.border }}
           >
-            <div
-              className="flex items-center justify-between border-b pb-2 lg:pb-4"
-              style={{ borderColor: currentTheme.colors.border }}
-            >
-              <div className="flex flex-1 items-center gap-1 lg:gap-2">
-                <div
-                  className="flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7"
-                  style={{ backgroundColor: currentTheme.colors.accent }}
-                >
-                  <img
-                    src={avatar}
-                    alt="Avatar"
-                    className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
-                  />
-                </div>
-                <h2
-                  className="font-medium italic lg:text-lg"
-                  style={{ color: currentTheme.colors.text }}
-                >
-                  {modeConfig.title}
-                </h2>
+            <div className="flex flex-1 items-center gap-1 lg:gap-2">
+              <div
+                className="flex h-6 w-6 items-center justify-center rounded-full lg:h-7 lg:w-7"
+                style={{ backgroundColor: currentTheme.colors.accent }}
+              >
+                <img
+                  src={avatar}
+                  alt="Avatar"
+                  className="h-4 w-4 rounded-full lg:h-5 lg:w-5"
+                />
               </div>
-              <X
-                className="cursor-pointer"
+              <h2
+                className="font-medium italic lg:text-lg"
                 style={{ color: currentTheme.colors.text }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = currentTheme.colors.accent;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = currentTheme.colors.text;
-                }}
-                onClick={toggleChat}
-              />
+              >
+                {modeConfig.title}
+              </h2>
             </div>
-            <div
-              ref={chatContainerRef}
-              className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
-            >
-              {modeConfig.showFilters && isClient && (
-                <>
-                  <div className="sticky top-0 z-10 bg-white pb-px">
-                    <RecruiterFilters
-                      filters={filters}
-                      setFilters={setFilters}
-                    />
-                  </div>
-                  <ChatIntro
-                    introText={modeConfig.introText(user)}
-                    subText={modeConfig.subText}
-                    prompts={modeConfig.prompts}
-                    footerText={modeConfig.footerText}
-                    onSendPrompt={(prompt) => {
-                      submitMessage(prompt);
-                    }}
-                  />
-                </>
-              )}
-              {isCandidateMode && shouldShowIntro && (
+            <X
+              className="cursor-pointer"
+              style={{ color: currentTheme.colors.text }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = currentTheme.colors.accent;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = currentTheme.colors.text;
+              }}
+              onClick={() => setIsOpen(!isOpen)}
+            />
+          </div>
+          <div
+            ref={chatContainerRef}
+            className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
+          >
+            {modeConfig.showFilters && isClient && (
+              <>
+                <div className="sticky top-0 z-10 bg-white pb-px">
+                  <RecruiterFilters filters={filters} setFilters={setFilters} />
+                </div>
                 <ChatIntro
                   introText={modeConfig.introText(user)}
+                  subText={modeConfig.subText}
                   prompts={modeConfig.prompts}
                   footerText={modeConfig.footerText}
                   onSendPrompt={(prompt) => {
                     submitMessage(prompt);
                   }}
                 />
+              </>
+            )}
+            {isCandidateMode && shouldShowIntro && (
+              <ChatIntro
+                introText={modeConfig.introText(user)}
+                prompts={modeConfig.prompts}
+                footerText={modeConfig.footerText}
+                onSendPrompt={(prompt) => {
+                  submitMessage(prompt);
+                }}
+              />
+            )}
+            {children}
+          </div>
+          <chatFetcher.Form
+            ref={formRef}
+            method="post"
+            action={modeConfig.action}
+            className="mt-auto"
+            onSubmit={handleSubmit}
+          >
+            <input
+              type="hidden"
+              name="messagesHistory"
+              value={JSON.stringify(
+                messages.map((msg) => ({
+                  type: msg.type,
+                  text: msg.text,
+                })),
               )}
-              {children}
-            </div>
-            <chatFetcher.Form
-              ref={formRef}
-              method="post"
-              action={modeConfig.action}
-              className="mt-auto"
-              onSubmit={handleSubmit}
-            >
-              <input
-                type="hidden"
-                name="messagesHistory"
-                value={JSON.stringify(
-                  messages.map((msg) => ({
-                    type: msg.type,
-                    text: msg.text,
-                  })),
-                )}
-                readOnly
-              />
-              <input
-                type="hidden"
-                name="filters"
-                value={JSON.stringify(filters)}
-              />
-              <input type="hidden" name="language" value="auto" />
-              <div className="flex w-full items-center gap-2">
-                <div className="flex-1">
-                  <Input
-                    name="message"
-                    className="lg:text-base"
-                    placeholder={modeConfig.placeholder}
-                    value={inputValue}
-                    onChange={(event) => setInputValue(event.target.value)}
-                    required
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="bg-accent flex items-center justify-center rounded-full p-2 lg:p-3"
-                  style={{ backgroundColor: currentTheme.colors.accent }}
-                >
-                  <Send className="h-4 w-4 text-white" />
-                </button>
+              readOnly
+            />
+            <input
+              type="hidden"
+              name="filters"
+              value={JSON.stringify(filters)}
+            />
+            <input type="hidden" name="language" value="auto" />
+            <div className="flex w-full items-center gap-2">
+              <div className="flex-1">
+                <Input
+                  name="message"
+                  className="lg:text-base"
+                  placeholder={modeConfig.placeholder}
+                  value={inputValue}
+                  onChange={(event) => setInputValue(event.target.value)}
+                  required
+                />
               </div>
-            </chatFetcher.Form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <button
+                type="submit"
+                className="bg-accent flex items-center justify-center rounded-full p-2 lg:p-3"
+                style={{ backgroundColor: currentTheme.colors.accent }}
+              >
+                <Send className="h-4 w-4 text-white" />
+              </button>
+            </div>
+          </chatFetcher.Form>
+        </div>
+      )}
     </div>
   );
 }
