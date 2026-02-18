@@ -70,7 +70,7 @@ describe("Button component rendering tests", () => {
     ]);
     // Act
     const rendered: RenderResult = await render(<Stub />);
-    const button = await rendered.getByRole("button").element();
+    const button = rendered.getByRole("button").element();
     // Assert
     expect(button.classList).not.toContain("bg-secondary");
   });
@@ -85,8 +85,43 @@ describe("Button component rendering tests", () => {
     ]);
     // Act
     const rendered: RenderResult = await render(<Stub />);
-    const button = await rendered.getByRole("button").element();
+    const button = rendered.getByRole("button").element();
     // Assert
     expect(button.classList).toContain("h-8");
+  });
+});
+
+describe("Button component interaction tests", () => {
+  test("detects click", async () => {
+    // Arrange
+    const handleClick = vi.fn();
+    const Stub = createRoutesStub([
+      {
+        path: "/",
+        Component: () => <Button onClick={handleClick}>Detects click</Button>,
+      },
+    ]);
+    // Act
+    const rendered: RenderResult = await render(<Stub />);
+    const button = rendered.getByRole("button");
+    await button.click();
+    // Assert
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  test("changes on hover", async () => {
+    // Arrange
+    const Stub = createRoutesStub([
+      {
+        path: "/",
+        Component: () => <Button variant="default">Hover button</Button>,
+      },
+    ]);
+    // Act
+    const rendered: RenderResult = await render(<Stub />);
+    const button = rendered.getByRole("button");
+    await button.hover();
+    // Assert
+    expect(button.element().classList).toContain("hover:bg-primary/90");
   });
 });
