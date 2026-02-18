@@ -8,6 +8,26 @@ import {
   getCandidateTimeline,
   getCandidateTimelineTool,
 } from "~/services/chat/tools/getCandidateTimeline";
+import {
+  getCandidateEducation,
+  getCandidateEducationTool,
+} from "~/services/chat/tools/getCandidateEducation";
+import {
+  getCandidateExperience,
+  getCandidateExperienceTool,
+} from "~/services/chat/tools/getCandidateExperience";
+import {
+  getCandidatePersonalCompetences,
+  getCandidatePersonalCompetencesTool,
+} from "~/services/chat/tools/getCandidatePersonalCompetences";
+import {
+  getCandidatePrograms,
+  getCandidateProgramsTool,
+} from "~/services/chat/tools/getCandidatePrograms";
+import {
+  getCandidateSkills,
+  getCandidateSkillsTool,
+} from "~/services/chat/tools/getCandidateSkills";
 
 const systemPrompt = `
 You are Candidate Coach - a career guidance assistant designed to support students in multimedia design, web development, and digital concept development. Your job is to help students understand their strengths, optimize their profiles, and get ready for internships and jobs in digital industries.
@@ -60,10 +80,24 @@ export async function action({ request }: { request: Request }) {
   const userMessage = formData.get("message") as string;
   const candidateId: string = currentUser.candidateId!.toString();
 
-  const tools = [getCandidateDescriptionTool, getCandidateTimelineTool];
+  const tools = [
+    getCandidateDescriptionTool,
+    getCandidateTimelineTool,
+    getCandidateEducationTool,
+    getCandidateExperienceTool,
+    getCandidatePersonalCompetencesTool,
+    getCandidateProgramsTool,
+    getCandidateSkillsTool,
+  ];
   const toolHandlers = {
     getCandidateDescription: () => getCandidateDescription(candidateId),
     getCandidateTimeline: () => getCandidateTimeline(candidateId),
+    getCandidateEducation: () => getCandidateEducation(candidateId),
+    getCandidateExperience: () => getCandidateExperience(candidateId),
+    getCandidatePersonalCompetences: () =>
+      getCandidatePersonalCompetences(candidateId),
+    getCandidatePrograms: () => getCandidatePrograms(candidateId),
+    getCandidateSkills: () => getCandidateSkills(candidateId),
   };
 
   const response = await getChatResponse(
