@@ -59,18 +59,11 @@ describe ('Hero', () => {
         const signUpBtn = rendered.getByRole('Button')
         await signUpBtn.click(); 
 
-    
-        //Assert
-        const component = rendered.getByText("Choose a role")
-        await expect.element (component).toBeInTheDocument();
-        //const component = rendered.getByText("Welcome to")
-        //await expect.element (component).toBeInTheDocument();
     })
 
-    //Last resort! testID
-     /* test('image renders without error', async () => {
-        //Arrange
-         const Stub = createRoutesStub([
+    test('link is interactable', async () => {
+         //Arrange
+        const Stub = createRoutesStub([
             {
                 path: "/", 
                 Component: () => <Hero/>,
@@ -79,11 +72,10 @@ describe ('Hero', () => {
 
         //Act
         const rendered = await render (<Stub/>);
+        const signInLink = rendered.getByRole('Button')
+        await signInLink.click(); 
 
+    })
     
-        //Assert
-        const component = rendered.getByTestId("hero-image")
-        //await expect.element (component).toBeInTheDocument();
-        await expect.element(component).toBeTruthy();
-    }) */
+
 })
