@@ -52,12 +52,12 @@ describe("Hero", () => {
       {
         path: "/signup",
         Component: () => <div>Sign Up Page</div>,
-      }
+      },
     ]);
 
     //Act
     const rendered = await render(<Stub />);
-    const signUpBtn = rendered.getByRole("button", {name: /sign up/i });
+    const signUpBtn = rendered.getByRole("button", { name: /sign up/i });
     await signUpBtn.click();
 
     //Assert
@@ -73,12 +73,12 @@ describe("Hero", () => {
       {
         path: "/signin",
         Component: () => <div>Log in</div>,
-      }
+      },
     ]);
 
     //Act
     const rendered = await render(<Stub />);
-    const signInLink = rendered.getByText("Already have an account? Sign in")
+    const signInLink = rendered.getByText("Already have an account? Sign in");
     await signInLink.click();
   });
 });
