@@ -598,15 +598,20 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 <p>There are currently no candidates matching your filters.</p>
               </div>
             ) : (
-              <div className="flex flex-col gap-10">
-                {candidates.map((candidateItem: any) => (
-                  <CandidateCard
-                    candidate={candidateItem}
-                    key={objectIdToString(candidateItem._id)}
-                    isAnonymous={isAnonymous}
-                    role={currentUser?.role}
-                  />
-                ))}
+              <div>
+                <p className="p-3 text-center text-sm font-semibold">
+                  {candidates.length} result{candidates.length === 1 ? "" : "s"}
+                </p>
+                <div className="flex flex-col gap-10">
+                  {candidates.map((candidateItem: any) => (
+                    <CandidateCard
+                      candidate={candidateItem}
+                      key={objectIdToString(candidateItem._id)}
+                      isAnonymous={isAnonymous}
+                      role={currentUser?.role}
+                    />
+                  ))}
+                </div>
               </div>
             )}
           </div>
