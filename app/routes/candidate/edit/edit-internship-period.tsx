@@ -55,7 +55,7 @@ export default function EditInternshipPeriod({
 
         <Form method="post" preventScrollReset>
           <section className="mb-6">
-            <label className="mb-2 block text-sm font-medium text-gray-700">
+            <label className="text-md mb-2 block font-medium text-gray-700">
               <Checkbox
                 name="internship"
                 className="mr-2"
@@ -102,7 +102,7 @@ export default function EditInternshipPeriod({
               </>
             )}
 
-            <label className="mt-4 mb-2 block text-sm font-medium text-gray-700">
+            <label className="text-md mt-4 mb-2 block font-medium text-gray-700">
               <Checkbox
                 name="partTime"
                 className="mr-2"
@@ -114,7 +114,7 @@ export default function EditInternshipPeriod({
               Part-time
             </label>
 
-            <label className="mt-4 mb-2 block text-sm font-medium text-gray-700">
+            <label className="text-md mt-4 mb-2 block font-medium text-gray-700">
               <Checkbox
                 name="fullTime"
                 className="mr-2"
@@ -126,10 +126,10 @@ export default function EditInternshipPeriod({
               Full-time
             </label>
           </section>
-          <DialogFooter>
+          <DialogFooter className="flex gap-2">
             <DialogClose asChild>
-              <Button variant="secondary" type="button">
-                Close
+              <Button variant="outline" type="button">
+                Cancel
               </Button>
             </DialogClose>
             <Button type="submit">Save</Button>

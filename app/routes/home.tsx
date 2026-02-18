@@ -569,7 +569,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <div
         className={`${
           currentUser ? "mt-28" : "mt-10"
-        } flex flex-col gap-6 px-4 md:flex-row md:px-10`}
+        } flex flex-row gap-6 py-8 sm:px-6 md:px-10 lg:px-20 xl:px-40 2xl:px-60`}
       >
         <div className="md:sticky md:top-10 md:h-screen md:w-1/3 md:overflow-y-auto">
           <FilterSidebar
