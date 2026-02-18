@@ -12,6 +12,7 @@ import {
   AccordionTrigger,
 } from "../ui/accordion";
 import ChatIntro from "~/components/Chatbot/ChatIntro";
+import ChatNotification from "~/components/Chatbot/ChatNotification";
 
 /*===============================================
 =            ChatBox component            =
@@ -143,6 +144,7 @@ export default function ChatBox({
   const [inputValue, setInputValue] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const [showNotification, setShowNotification] = useState(true);
   const [isClient, setIsClient] = useState(false);
   const messagesHistoryRef = useRef<
     Array<{ type: "user" | "assistant"; text: string }>
@@ -161,6 +163,18 @@ export default function ChatBox({
     }));
     messagesHistoryRef.current = nextHistory;
   }, [messages]);
+
+  const toggleChat = () => {
+    setIsOpen(!isOpen);
+    if (!isOpen) {
+      // Hide notification when chat is opened
+      setShowNotification(false);
+    }
+  };
+
+  const handleNotificationChatClick = () => {
+    setIsOpen(true);
+  };
 
   // Function to scroll to the bottom of the chat container
   const scrollToBottom = () => {
@@ -318,6 +332,15 @@ export default function ChatBox({
 
   return (
     <div>
+      {/* Chat Notification */}
+      {!isOpen && (
+        <ChatNotification
+          isVisible={showNotification}
+          onDismiss={() => setShowNotification(false)}
+          onChatClick={handleNotificationChatClick}
+          isCandidateMode={isCandidateMode}
+        />
+      )}
       {!isOpen && (
         <div
           className="fixed right-6 bottom-6 z-(--z-chat-icon) flex h-14 w-14 cursor-pointer items-center justify-center rounded-t-full rounded-l-full transition-transform duration-200 hover:scale-110 active:scale-90"
