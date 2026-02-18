@@ -41,17 +41,16 @@ describe("Avatar", () => {
   });
 
   test("shows fallback when image fails to load", async () => {
-    // Use a URL that will fail to load so Radix displays the fallback
     const avatar = await render(
       <Avatar>
-        <AvatarImage
-          src="https://example.com/does-not-exist-avatar.png"
-          alt="User"
-        />
+        <AvatarImage src="user.jpg" alt="User" />
         <AvatarFallback>JD</AvatarFallback>
       </Avatar>,
     );
 
-    expect(avatar.getByText("JD")).toBeDefined();
+    const img = avatar.getByRole("img");
+    img.dispatchEvent(new Event("error"));
+
+    expect(await avatar.findByText("JD")).toBeDefined();
   });
 });
