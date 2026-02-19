@@ -26,7 +26,7 @@ import { test as setup } from "@playwright/test";
       // Save the authenticated state to a file.
       await page
         .context()
-        .storageState({ path: `e2e-tests/fixtures/auth/${role}.json` });
+        .storageState({ path: `playwright/.auth/${role}.json` });
     },
   );
 });

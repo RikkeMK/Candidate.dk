@@ -28,7 +28,7 @@ type UserFixtures = {
 function createBaseRoleTest(role: "admin" | "candidate" | "recruiter") {
   return dbTest.extend<UserFixtures>({
     storageState: async ({}, use) => {
-      await use(`e2e-tests/fixtures/auth/${role}.json`);
+      await use(`playwright/.auth/${role}.json`);
     },
     user: async ({}, use) => {
       const user = await User.findOne({ email: `${role}@candidate.dk` });
