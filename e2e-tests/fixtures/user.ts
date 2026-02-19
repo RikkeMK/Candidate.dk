@@ -1,8 +1,11 @@
 import { test as base, expect } from "@playwright/test";
 import mongoose, { type HydratedDocument } from "mongoose";
 import User, { type UserType } from "../../app/db/models/User";
+import Admin, { type AdminType } from "../../app/db/models/Admin";
+import Candidate, { type CandidateType } from "../../app/db/models/Candidate";
+import Recruiter, { type RecruiterType } from "../../app/db/models/Recruiter";
 
-export { expect, User };
+export { expect, User, Admin, Candidate, Recruiter };
 
 // Database connection (once per worker, auto-applied)
 const dbTest = base.extend<{}, { _db: void }>({
@@ -17,12 +20,12 @@ const dbTest = base.extend<{}, { _db: void }>({
   ],
 });
 
-// Role-specific test functions
+// Base role test: storageState + user document
 type UserFixtures = {
   user: HydratedDocument<UserType>;
 };
 
-function createRoleTest(role: "admin" | "candidate" | "recruiter") {
+function createBaseRoleTest(role: "admin" | "candidate" | "recruiter") {
   return dbTest.extend<UserFixtures>({
     storageState: async ({}, use) => {
       await use(`e2e-tests/fixtures/auth/${role}.json`);
@@ -35,6 +38,33 @@ function createRoleTest(role: "admin" | "candidate" | "recruiter") {
   });
 }
 
-export const adminTest = createRoleTest("admin");
-export const candidateTest = createRoleTest("candidate");
-export const recruiterTest = createRoleTest("recruiter");
+// Role-specific tests — each adds a profile fixture that depends on `user`
+export const adminTest = createBaseRoleTest("admin").extend<{
+  admin: HydratedDocument<AdminType>;
+}>({
+  admin: async ({ user }, use) => {
+    const admin = await Admin.findOne({ userId: user._id });
+    if (!admin) throw new Error("admin profile not found in database");
+    await use(admin);
+  },
+});
+
+export const candidateTest = createBaseRoleTest("candidate").extend<{
+  candidate: HydratedDocument<CandidateType>;
+}>({
+  candidate: async ({ user }, use) => {
+    const candidate = await Candidate.findOne({ userId: user._id });
+    if (!candidate) throw new Error("candidate profile not found in database");
+    await use(candidate);
+  },
+});
+
+export const recruiterTest = createBaseRoleTest("recruiter").extend<{
+  recruiter: HydratedDocument<RecruiterType>;
+}>({
+  recruiter: async ({ user }, use) => {
+    const recruiter = await Recruiter.findOne({ userId: user._id });
+    if (!recruiter) throw new Error("recruiter profile not found in database");
+    await use(recruiter);
+  },
+});
