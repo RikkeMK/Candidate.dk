@@ -65,19 +65,21 @@ adminTest(
     // Arrange: Temporarily change the admin's first name to test dynamic greeting
     const existingFirstName = user.firstName;
     const newFirstName = "Joe";
-    user.firstName = newFirstName;
-    await user.save();
+    try {
+      user.firstName = newFirstName;
+      await user.save();
 
-    // Act
-    await page.goto("/admin");
+      // Act
+      await page.goto("/admin");
 
-    // Assert
-    await expect(
-      page.getByRole("heading", { name: `Hi ${newFirstName}!` }),
-    ).toBeVisible();
-
-    // Cleanup: Restore the original first name to avoid side effects on other tests
-    user.firstName = existingFirstName;
-    await user.save();
+      // Assert
+      await expect(
+        page.getByRole("heading", { name: `Hi ${newFirstName}!` }),
+      ).toBeVisible();
+    } finally {
+      // Cleanup: Restore the original first name to avoid side effects on other tests
+      user.firstName = existingFirstName;
+      await user.save();
+    }
   },
 );
