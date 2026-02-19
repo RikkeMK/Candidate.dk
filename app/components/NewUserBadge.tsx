@@ -42,7 +42,7 @@ const NewUserBadge: React.FC<NewUserBadgeProps> = ({
             >
               <img
                 src="/logos/new-user-badge.svg"
-                alt="NEW"
+                alt="Badge for newly joined candidate"
                 className="h-8 w-8"
               />
             </div>
