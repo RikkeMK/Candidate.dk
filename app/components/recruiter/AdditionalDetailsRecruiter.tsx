@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useFetcher } from "react-router";
-import { Link as LinkIcon, Pencil, Plus, Check, X } from "lucide-react";
+import { Link as LinkIcon, Pencil, Check, X } from "lucide-react";
 import { Textarea } from "~/components/ui/textarea";
 import { Button } from "~/components/ui/button";
 import PerksAndBenefitsCard from "./PerksAndBenefitsCard";

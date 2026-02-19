@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { addDays, addMonths, format, startOfMonth } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { cn } from "~/lib/utils";
@@ -11,6 +10,38 @@ import {
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { useSearchParams } from "react-router";
+
+// Helper functions to replace date-fns
+function addDays(date: Date, days: number): Date {
+  const result = new Date(date);
+  result.setDate(result.getDate() + days);
+  return result;
+}
+
+function addMonths(date: Date, months: number): Date {
+  const result = new Date(date);
+  result.setMonth(result.getMonth() + months);
+  return result;
+}
+
+function formatDate(date: Date, formatStr: string): string {
+  if (formatStr === "yyyy-MM-dd") {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  if (formatStr === "LLL dd, yyyy") {
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "2-digit",
+      year: "numeric",
+    });
+  }
+
+  return date.toLocaleDateString();
+}
 
 export function AdminDatePicker({
   className,
@@ -48,14 +79,14 @@ export function AdminDatePicker({
 
     // Update or remove "from" parameter
     if (dateRange?.from) {
-      newParams.set("from", format(dateRange.from, "yyyy-MM-dd"));
+      newParams.set("from", formatDate(dateRange.from, "yyyy-MM-dd"));
     } else {
       newParams.delete("from");
     }
 
     // Update or remove "to" parameter
     if (dateRange?.to) {
-      newParams.set("to", format(dateRange.to, "yyyy-MM-dd"));
+      newParams.set("to", formatDate(dateRange.to, "yyyy-MM-dd"));
     } else {
       newParams.delete("to");
     }
@@ -87,11 +118,11 @@ export function AdminDatePicker({
             {dateRange?.from ? (
               dateRange.to ? (
                 <>
-                  {format(dateRange.from, "LLL dd, yyyy")} –{" "}
-                  {format(dateRange.to, "LLL dd, yyyy")}
+                  {formatDate(dateRange.from, "LLL dd, yyyy")} –{" "}
+                  {formatDate(dateRange.to, "LLL dd, yyyy")}
                 </>
               ) : (
-                format(dateRange.from, "LLL dd, yyyy")
+                formatDate(dateRange.from, "LLL dd, yyyy")
               )
             ) : (
               <span>All time</span>
