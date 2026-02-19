@@ -20,7 +20,9 @@ import { test as setup } from "@playwright/test";
       .getByRole("button", { name: "Log in", exact: true })
       .click();
     // Wait until the page receives the cookies (i.e. when it has navigated away from the signin page).
-    await page.waitForURL((url) => !url.pathname.includes("/signin"));
+    await page.waitForURL((url) => !url.pathname.includes("/signin"), {
+      waitUntil: "commit",
+    });
 
     // Save the authenticated state to a file.
     await page
