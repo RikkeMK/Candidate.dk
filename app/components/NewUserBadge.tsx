@@ -40,7 +40,6 @@ const NewUserBadge: React.FC<NewUserBadgeProps> = ({
               tabIndex={0}
               className="cursor-help rounded-full focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none"
             >
-              {/* Your custom NEW svg logo */}
               <img
                 src="/logos/new-user-badge.svg"
                 alt="NEW"
