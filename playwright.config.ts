@@ -36,9 +36,13 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    // Run the setup tests first to generate the authentication storage states
+    // for different user roles used by fixtures/user.ts.
+    { name: "setup", testMatch: "setup/**/*.ts" },
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
+      dependencies: ["setup"],
     },
 
     // {
