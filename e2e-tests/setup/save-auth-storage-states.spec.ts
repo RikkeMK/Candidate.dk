@@ -10,23 +10,20 @@ import { test as setup } from "@playwright/test";
 // `test.use({ storageState: 'path/to/storageState.json' })` in our test files.
 
 ["candidate", "recruiter", "admin"].forEach((role) => {
-  setup.skip(
-    `authenticate as ${role} and save storageState`,
-    async ({ page }) => {
-      await page.goto("/signin");
-      await page.getByLabel("Email").fill(`${role}@candidate.dk`);
-      await page.getByLabel("Password").fill("password1234");
-      await page
-        .locator("form")
-        .getByRole("button", { name: "Log in", exact: true })
-        .click();
-      // Wait until the page receives the cookies (i.e. when it has navigated away from the signin page).
-      await page.waitForURL((url) => !url.pathname.includes("/signin"));
+  setup(`authenticate as ${role} and save storageState`, async ({ page }) => {
+    await page.goto("/signin");
+    await page.getByLabel("Email").fill(`${role}@candidate.dk`);
+    await page.getByLabel("Password").fill("password1234");
+    await page
+      .locator("form")
+      .getByRole("button", { name: "Log in", exact: true })
+      .click();
+    // Wait until the page receives the cookies (i.e. when it has navigated away from the signin page).
+    await page.waitForURL((url) => !url.pathname.includes("/signin"));
 
-      // Save the authenticated state to a file.
-      await page
-        .context()
-        .storageState({ path: `playwright/.auth/${role}.json` });
-    },
-  );
+    // Save the authenticated state to a file.
+    await page
+      .context()
+      .storageState({ path: `playwright/.auth/${role}.json` });
+  });
 });
