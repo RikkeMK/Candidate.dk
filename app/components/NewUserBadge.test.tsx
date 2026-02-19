@@ -19,10 +19,9 @@ describe("NewUserBadge", () => {
     // Without createdAt, the badge should not render.
     const screen = await render(<NewUserBadge />);
 
-    // query() returns null when the element is missing.
-    expect(
-      screen.getByRole("img", { name: "New user badge" }).query(),
-    ).toBeNull();
+    await expect
+      .element(screen.getByRole("img", { name: "New user badge" }))
+      .not.toBeInTheDocument();
   });
 
   test("does not render for users older than 7 days", async () => {
@@ -30,9 +29,9 @@ describe("NewUserBadge", () => {
     const screen = await render(
       <NewUserBadge createdAt="2026-02-01T12:00:00.000Z" />,
     );
-    expect(
-      screen.getByRole("img", { name: "New user badge" }).query(),
-    ).toBeNull();
+    await expect
+      .element(screen.getByRole("img", { name: "New user badge" }))
+      .not.toBeInTheDocument();
   });
 
   test("renders for recently joined users", async () => {
