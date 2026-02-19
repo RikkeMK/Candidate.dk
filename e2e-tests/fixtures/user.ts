@@ -12,7 +12,13 @@ const dbTest = base.extend<{}, { _db: void }>({
   _db: [
     async ({}, use) => {
       mongoose.set("overwriteModels", true);
-      await mongoose.connect(process.env.MONGODB_URL!);
+      const MONGODB_URL = process.env.MONGODB_URL;
+      if (!MONGODB_URL) {
+        throw new Error(
+          "MONGODB_URL environment variable is not set. Cannot connect to MongoDB for e2e tests.",
+        );
+      }
+      await mongoose.connect(MONGODB_URL);
       await use();
       await mongoose.disconnect();
     },
