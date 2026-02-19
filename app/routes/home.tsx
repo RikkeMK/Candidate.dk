@@ -288,7 +288,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   const isLoading = navigation.state === "loading";
 
-  const currentCandidate = myCandidate ?? null;
+  const currentCandidate = myCandidate ?? undefined;
 
   const { completionPercentage = 0, hasPersonalVideo } =
     useProfileCompleteness(currentCandidate);

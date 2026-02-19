@@ -15,7 +15,10 @@ import CoverImage from "./CoverImage";
 import { objectIdToString } from "~/lib/objectId";
 import { Link } from "react-router";
 
-import type { CandidateType } from "~/db/models/Candidate";
+import type {
+  CandidateType,
+  CandidatePromptType,
+} from "~/db/models/Candidate";
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
@@ -23,19 +26,15 @@ import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { LanguageType } from "~/db/models/Language";
 import type { PromptType } from "~/db/models/Prompt";
+import type { UserData } from "~/services/auth.server";
 export type ViewMode = "public" | "owner";
 
 import Gamification from "./Gamification/Gamification";
 
+/** Candidate with all ObjectId refs populated as full objects */
 export type PopulatedCandidateType = Omit<
   CandidateType,
-  | "userId"
-  | "educationId"
-  | "skills"
-  | "programs"
-  | "personalCompetences"
-  | "languages"
-  | "prompts"
+  "userId" | "educationId" | "skills" | "programs" | "personalCompetences" | "languages" | "prompts"
 > & {
   userId?: UserType;
   educationId?: EducationType;
@@ -43,7 +42,7 @@ export type PopulatedCandidateType = Omit<
   programs?: ProgramType[];
   personalCompetences?: PersonalCompetenceType[];
   languages?: LanguageType[];
-  prompts?: PromptType[];
+  prompts?: (CandidatePromptType & { question: PromptType })[];
 };
 
 interface CandidateProfileProps {
@@ -53,7 +52,7 @@ interface CandidateProfileProps {
     PopulatedCandidateType,
     "_id" | "userId" | "educationId"
   >[];
-  currentUser?: UserType;
+  currentUser?: UserData;
 }
 
 export default function CandidateProfile({
@@ -264,7 +263,7 @@ export default function CandidateProfile({
               email={candidate?.userId?.email}
               externalLinks={candidate?.externalLinks}
               editable={isOwner}
-              avatar={candidate?.userId?.avatar}
+              avatar={candidate?.userId?.avatar ?? undefined}
               viewMode={viewMode}
               isAuthenticated={!!currentUser}
               candidateId={objectIdToString(candidate._id)}

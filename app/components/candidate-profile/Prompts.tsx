@@ -1,17 +1,20 @@
 import { Card, CardTitle } from "~/components/ui/card";
 import { CirclePlus } from "lucide-react";
 import EditButton from "~/components/EditButton";
+import type { CandidatePromptType } from "~/db/models/Candidate";
 import type { PromptType } from "~/db/models/Prompt";
 import { objectIdToString } from "~/lib/objectId";
 import { ScrollArea } from "../ui/scroll-area";
 import { Link } from "react-router";
+
+type PopulatedPrompt = CandidatePromptType & { question: PromptType };
 
 export default function Prompts({
   editable = false,
   prompts,
 }: {
   editable?: boolean;
-  prompts?: PromptType[];
+  prompts?: PopulatedPrompt[];
 }) {
   return (
     <>

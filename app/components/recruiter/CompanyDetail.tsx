@@ -9,6 +9,7 @@ import { CompanyImage } from "./CompanyImage";
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import type { BenefitType } from "~/db/models/Benefit";
+import type { SkillType } from "~/db/models/Skill";
 
 interface CompanyDetailsProps {
   avatar: string;
@@ -16,6 +17,7 @@ interface CompanyDetailsProps {
   lastName?: string;
   jobTitle?: string;
   benefits?: BenefitType[];
+  skills?: SkillType[];
   phoneNumber?: string;
   address?: {
     city?: string;

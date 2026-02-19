@@ -11,7 +11,6 @@ import {
   type ToolMessage,
   type UserMessage,
 } from "@mistralai/mistralai/models/components";
-import type { QueryFilter } from "mongoose";
 import {
   formatUserMessage,
   formatSystemMessage,
@@ -176,7 +175,7 @@ You must assist with:
     // Add the assistant's tool call message to conversation history for context
     formattedMessages.push({
       role: "assistant" as const,
-      content: assistantMessage.content,
+      content: assistantMessage.content as string,
       timestamp: new Date(),
     });
 
@@ -319,7 +318,7 @@ async function findSimilarCandidates({
 }) {
   try {
     // Define base match query
-    const matchQuery: QueryFilter<CandidateType> = {
+    const matchQuery: Record<string, any> = {
       visible: true,
       blocked: false,
       score: { $gte: 0.8 },

@@ -25,8 +25,8 @@ export default function AttachmentsCard({
           attachments.map((attachment, index) => (
             <div key={index}>
               <a
-                href={attachment.file}
-                download={attachment.file}
+                href={attachment.file ?? undefined}
+                download={attachment.file ?? undefined}
                 className="flex items-center justify-between py-2"
               >
                 <span className="text-sm">{attachment.title}</span>

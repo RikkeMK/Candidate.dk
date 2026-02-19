@@ -72,7 +72,7 @@ export default function EditGetToKnowMeDialog({
                         (answer) =>
                           objectIdToString(answer.question) ===
                           objectIdToString(prompt._id),
-                      )?.answer
+                      )?.answer ?? undefined
                     }
                     type="text"
                     placeholder="Your answer"
@@ -111,7 +111,7 @@ export async function action({ request }: Route.ActionArgs) {
       .filter(([question, answer]) => Boolean(answer))
       .map(([question, answer]) => ({
         question,
-        answer,
+        answer: answer as string,
       }));
     await candidate.save();
     return redirect("/my-profile");

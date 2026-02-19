@@ -1,4 +1,5 @@
 import type { Route } from "./+types/view-snapshot";
+import type { UserType } from "~/db/models/User";
 /**
  * Creates a view log with a profile snapshot when a recruiter views a candidate profile
  * @param candidateId - The ID of the candidate being viewed
@@ -14,7 +15,7 @@ export async function createViewLog(candidateId: string, recruiterId: string) {
 
     // Fetch the full candidate profile with all necessary related data
     const candidate = await Candidate.findById(candidateId)
-      .populate("userId")
+      .populate<{ userId: Pick<UserType, '_id' | 'avatar'> }>("userId")
       .populate("educationId")
       .populate("skills")
       .populate("programs")

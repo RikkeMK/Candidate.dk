@@ -3,8 +3,9 @@ import type { UserType } from "~/db/models/User";
 import type { SkillType } from "~/db/models/Skill";
 import type { Route } from "./+types/candidate";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
-import Candidate, { type PromptType } from "~/db/models/Candidate";
-import { requireUser } from "~/services/auth.server";
+import Candidate, { type CandidatePromptType } from "~/db/models/Candidate";
+import type { PromptType } from "~/db/models/Prompt";
+import { requireUser, type UserData } from "~/services/auth.server";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { LanguageType } from "~/db/models/Language";
@@ -18,7 +19,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const currentUser = await requireUser(request);
 
   const candidate = await Candidate.findById(params.id)
-    .populate<{ prompts: PromptType[] }>("prompts.question")
+    .populate<{ prompts: (CandidatePromptType & { question: PromptType })[] }>("prompts.question")
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
@@ -40,7 +41,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     visible: true,
     blocked: false,
     _id: { $ne: candidate._id },
-    skills: { $in: candidate.skills },
+    skills: { $in: candidate.skills.map((s) => s._id) },
   })
     .select("_id")
     .populate<{ userId: UserType }>("userId")
@@ -66,10 +67,6 @@ export default function ProfileLayout({ loaderData }: Route.ComponentProps) {
       <CandidateProfile
         candidate={candidate}
         similarCandidates={similarCandidates}
-        skills={candidate.skills}
-        programs={candidate.programs}
-        personalCompetences={candidate.personalCompetences}
-        education={candidate.educationId}
         viewMode="public"
         currentUser={currentUser}
       />

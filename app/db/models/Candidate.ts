@@ -154,9 +154,15 @@ const candidateSchema = new mongoose.Schema(
 // Create index on userId for faster lookup
 candidateSchema.index({ userId: 1 });
 
-export type CandidateType = ModelType<typeof candidateSchema>;
+// Sub-document types
+export type ProjectType = StringifyObjectIds<
+  InferRawDocTypeFromSchema<typeof projectSchema>
+>;
 
-export type TimelineItemType = ModelType<typeof timelineSchema>;
+// timelineSchema does NOT have { _id: false }, so sub-docs get _id at runtime
+export type TimelineItemType = StringifyObjectIds<
+  InferRawDocTypeFromSchema<typeof timelineSchema>
+> & { _id: string };
 
 export type AttachmentType = StringifyObjectIds<
   InferRawDocTypeFromSchema<typeof attachmentSchema>
@@ -165,6 +171,18 @@ export type AttachmentType = StringifyObjectIds<
 export type CandidatePromptType = StringifyObjectIds<
   InferRawDocTypeFromSchema<typeof promptSchema>
 >;
+
+// Override sub-document array fields to avoid Mongoose union-type inference
+type RawCandidateType = ModelType<typeof candidateSchema>;
+export type CandidateType = Omit<
+  RawCandidateType,
+  "timeline" | "prompts" | "projects" | "attachments"
+> & {
+  timeline: TimelineItemType[];
+  prompts: CandidatePromptType[];
+  projects: ProjectType[];
+  attachments: AttachmentType[];
+};
 
 // Export the model
 export default model<CandidateType>("Candidate", candidateSchema);

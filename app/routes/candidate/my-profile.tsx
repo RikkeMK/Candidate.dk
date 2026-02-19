@@ -16,6 +16,8 @@ import type { ProgramType } from "~/db/models/Program";
 import type { UserType } from "~/db/models/User";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { LanguageType } from "~/db/models/Language";
+import type { CandidatePromptType } from "~/db/models/Candidate";
+import type { PromptType } from "~/db/models/Prompt";
 import type { Route } from "./+types/my-profile";
 
 /*===============================================
@@ -42,6 +44,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     }>("personalCompetences")
     .populate<{ userId: UserType }>("userId")
     .populate<{ languages: LanguageType[] }>("languages")
+    .populate<{ prompts: (CandidatePromptType & { question: PromptType })[] }>("prompts.question")
     .lean();
 
   if (!candidate) {

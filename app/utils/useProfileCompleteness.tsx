@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import type { PopulatedCandidateType } from "~/components/candidate-profile/CandidateProfile";
 
 export function calculateProfileCompleteness(candidate?: any) {
   const sections = [
@@ -95,7 +94,7 @@ export function calculateProfileCompleteness(candidate?: any) {
   };
 }
 
-export function useProfileCompleteness(candidate?: PopulatedCandidateType) {
+export function useProfileCompleteness(candidate?: any) {
   return useMemo(() => {
     return calculateProfileCompleteness(candidate);
   }, [candidate]);

@@ -3,6 +3,7 @@ import {
   calculateProfileCompleteness,
   type CandidateForCompletion,
 } from "~/utils/calculateProfileCompleteness";
+import type { UserType } from "~/db/models/User";
 
 /**
  * Creates a contact log with a profile snapshot when a recruiter contacts a candidate
@@ -21,7 +22,7 @@ export async function createContactLog(
 
     // Fetch the full candidate profile with all necessary related data
     const candidate = await Candidate.findById(candidateId)
-      .populate("userId")
+      .populate<{ userId: Pick<UserType, '_id' | 'avatar'> }>("userId")
       .populate("educationId")
       .populate("skills")
       .populate("programs")

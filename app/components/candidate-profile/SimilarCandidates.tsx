@@ -2,13 +2,13 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import { Avatar, AvatarImage, AvatarFallback } from "~/components/ui/avatar";
 import { Card, CardContent, CardTitle } from "~/components/ui/card";
-import type { CandidateType } from "~/db/models/Candidate";
+import type { PopulatedCandidateType } from "./CandidateProfile";
 import { objectIdToString } from "~/lib/objectId";
 
 export default function SimilarCandidates({
   candidates,
 }: {
-  candidates: CandidateType[];
+  candidates: Pick<PopulatedCandidateType, "_id" | "userId" | "educationId">[];
 }) {
   if (!Array.isArray(candidates)) {
     return <div>No similar candidates available.</div>;

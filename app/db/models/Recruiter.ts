@@ -230,6 +230,33 @@ recruiterSchema.index({
   userId: 1,
 });
 
-export type RecruiterType = ModelType<typeof recruiterSchema>;
+// Sub-document types (inline schemas generate _id at runtime)
+export type MatchAgentType = {
+  _id: string;
+  title?: string | null;
+  skills: string[];
+  sendEmail: boolean;
+};
+
+export type ContactPersonType = {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  jobTitle?: string | null;
+  avatar?: string | null;
+  isPrimary: boolean;
+};
+
+// Override sub-document array fields to avoid Mongoose union-type inference
+type RawRecruiterType = ModelType<typeof recruiterSchema>;
+export type RecruiterType = Omit<
+  RawRecruiterType,
+  "matchAgent" | "contactPersons"
+> & {
+  matchAgent: MatchAgentType[];
+  contactPersons: ContactPersonType[];
+};
+
 // Export the model
 export default model<RecruiterType>("Recruiter", recruiterSchema);

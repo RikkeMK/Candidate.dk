@@ -165,7 +165,7 @@ async function findOrCreateUser(
   emailVerified: boolean,
   email: string,
   role: string,
-  image: string,
+  avatar: string,
 ) {
   let dbUser = await User.findOne({ email }).lean();
   if (!dbUser) {
@@ -175,7 +175,7 @@ async function findOrCreateUser(
       emailVerified,
       email,
       role,
-      image,
+      avatar,
     });
   }
   return dbUser._id.toString();

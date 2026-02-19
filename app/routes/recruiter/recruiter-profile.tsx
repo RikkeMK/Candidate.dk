@@ -176,7 +176,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     })),
     matchAgents: matchAgents.map((agent) => ({
       id: agent._id.toString(),
-      ...agent,
+      title: agent.title || "Untitled",
+      skills: agent.skills,
     })),
     userId, // This will be `null` if the user is not logged in.
     id,
