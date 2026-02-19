@@ -1,4 +1,5 @@
-import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import mongoose, { model } from "mongoose";
+import type { ModelType } from "~/db/types";
 
 export const tagsSchema = new mongoose.Schema(
   {
@@ -11,9 +12,6 @@ export const tagsSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Infer TypeScript type for the schema
-export type TagType = InferSchemaType<typeof tagsSchema> & {
-  _id: Types.ObjectId;
-};
+export type TagType = ModelType<typeof tagsSchema>;
 // Export the model
 export default model<TagType>("Tag", tagsSchema);

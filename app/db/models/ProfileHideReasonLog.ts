@@ -1,4 +1,5 @@
-import mongoose, { Types, model, type InferSchemaType } from "mongoose";
+import mongoose, { Types, model } from "mongoose";
+import type { ModelType } from "~/db/types";
 
 const profileHideReasonLogSchema = new mongoose.Schema(
   {
@@ -21,11 +22,7 @@ const profileHideReasonLogSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-export type ProfileHideReasonLogType = InferSchemaType<
-  typeof profileHideReasonLogSchema
-> & {
-  _id: Types.ObjectId;
-};
+export type ProfileHideReasonLogType = ModelType<typeof profileHideReasonLogSchema>;
 
 export default model<ProfileHideReasonLogType>(
   "ProfileHideReasonLog",

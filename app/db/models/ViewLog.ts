@@ -1,4 +1,5 @@
-import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import mongoose, { model } from "mongoose";
+import type { ModelType } from "~/db/types";
 
 // Define a schema for the profile snapshot that will be embedded in the ViewLog
 const profileSnapshotSchema = new mongoose.Schema(
@@ -59,9 +60,6 @@ export const ViewLogSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Infer TypeScript type for the schema
-export type ViewLogType = InferSchemaType<typeof ViewLogSchema> & {
-  _id: Types.ObjectId;
-};
+export type ViewLogType = ModelType<typeof ViewLogSchema>;
 
 export default model<ViewLogType>("ViewLog", ViewLogSchema);

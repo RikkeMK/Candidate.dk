@@ -1,4 +1,5 @@
-import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import mongoose, { model } from "mongoose";
+import type { ModelType } from "~/db/types";
 
 export const promptsSchema = new mongoose.Schema(
   {
@@ -13,9 +14,6 @@ export const promptsSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Infer TypeScript type for the schema
-export type PromptType = InferSchemaType<typeof promptsSchema> & {
-  _id: Types.ObjectId;
-};
+export type PromptType = ModelType<typeof promptsSchema>;
 // Export the model
 export default model<PromptType>("Prompt", promptsSchema);

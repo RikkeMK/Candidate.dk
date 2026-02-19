@@ -1,4 +1,5 @@
-import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import mongoose, { model } from "mongoose";
+import type { ModelType } from "~/db/types";
 /**
  * SearchLog model to track search queries made by recruiters.
  * This model stores the search parameters used by recruiters when searching for candidates.
@@ -20,8 +21,6 @@ const searchLogSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-export type SearchLogType = InferSchemaType<typeof searchLogSchema> & {
-  _id: Types.ObjectId;
-};
+export type SearchLogType = ModelType<typeof searchLogSchema>;
 
 export default mongoose.model<SearchLogType>("SearchLog", searchLogSchema);

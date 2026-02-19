@@ -1,4 +1,5 @@
-import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import mongoose, { model } from "mongoose";
+import type { ModelType } from "~/db/types";
 
 export const locationsSchema = new mongoose.Schema(
   {
@@ -10,9 +11,6 @@ export const locationsSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-// Infer TypeScript type for the schema
-export type LocationType = InferSchemaType<typeof locationsSchema> & {
-  _id: Types.ObjectId;
-};
+export type LocationType = ModelType<typeof locationsSchema>;
 // Export the model
 export default model<LocationType>("Location", locationsSchema);

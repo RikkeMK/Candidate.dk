@@ -1,4 +1,5 @@
-import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import mongoose, { model } from "mongoose";
+import type { ModelType } from "~/db/types";
 
 const adminSchema = new mongoose.Schema(
   {
@@ -25,9 +26,6 @@ const adminSchema = new mongoose.Schema(
 // Create index on userId for faster lookup
 adminSchema.index({ userId: 1 });
 
-// Infer TypeScript type for the schema
-export type AdminType = InferSchemaType<typeof adminSchema> & {
-  _id: Types.ObjectId;
-};
+export type AdminType = ModelType<typeof adminSchema>;
 
 export default model<AdminType>("Admin", adminSchema);

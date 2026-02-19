@@ -1,6 +1,5 @@
-import mongoose, { model, Types, type InferSchemaType } from "mongoose";
-import type { UserType } from "~/db/models/User";
-import type { EducationType } from "~/db/models/Education";
+import mongoose, { model, type InferRawDocTypeFromSchema } from "mongoose";
+import type { ModelType, StringifyObjectIds } from "~/db/types";
 
 // Sub-schema for Projects
 const projectSchema = new mongoose.Schema(
@@ -155,24 +154,17 @@ const candidateSchema = new mongoose.Schema(
 // Create index on userId for faster lookup
 candidateSchema.index({ userId: 1 });
 
-// Infer TypeScript type for the schema
-export type CandidateType = InferSchemaType<typeof candidateSchema> & {
-  _id: Types.ObjectId;
-  userId: UserType;
-  educationId: EducationType;
-};
+export type CandidateType = ModelType<typeof candidateSchema>;
 
-// Infer TypeScript type for the timeline schema
-export type TimelineItemType = InferSchemaType<typeof timelineSchema> & {
-  _id: Types.ObjectId | string;
-};
+export type TimelineItemType = ModelType<typeof timelineSchema>;
 
-// Infer TypeScript type for the attachment schema
-export type AttachmentType = InferSchemaType<typeof attachmentSchema>;
+export type AttachmentType = StringifyObjectIds<
+  InferRawDocTypeFromSchema<typeof attachmentSchema>
+>;
 
-export type PromptType = InferSchemaType<typeof promptSchema> & {
-  _id: Types.ObjectId | string;
-};
+export type CandidatePromptType = StringifyObjectIds<
+  InferRawDocTypeFromSchema<typeof promptSchema>
+>;
 
 // Export the model
 export default model<CandidateType>("Candidate", candidateSchema);

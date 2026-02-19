@@ -1,4 +1,5 @@
-import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import mongoose, { model, Types } from "mongoose";
+import type { ModelType } from "~/db/types";
 const { Schema } = mongoose;
 
 import {
@@ -229,9 +230,6 @@ recruiterSchema.index({
   userId: 1,
 });
 
-// Infer TypeScript type for the schema
-export type RecruiterType = InferSchemaType<typeof recruiterSchema> & {
-  _id: Types.ObjectId;
-};
+export type RecruiterType = ModelType<typeof recruiterSchema>;
 // Export the model
 export default model<RecruiterType>("Recruiter", recruiterSchema);

@@ -1,4 +1,5 @@
-import mongoose, { Types, model, type InferSchemaType } from "mongoose";
+import mongoose, { model } from "mongoose";
+import type { ModelType } from "~/db/types";
 
 export const educationsSchema = new mongoose.Schema(
   {
@@ -12,9 +13,6 @@ export const educationsSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// InferSchemaType
-export type EducationType = InferSchemaType<typeof educationsSchema> & {
-  _id: Types.ObjectId;
-};
+export type EducationType = ModelType<typeof educationsSchema>;
 // Export the model
 export default model<EducationType>("Education", educationsSchema);

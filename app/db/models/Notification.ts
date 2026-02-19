@@ -1,4 +1,5 @@
-import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import mongoose, { model } from "mongoose";
+import type { ModelType } from "~/db/types";
 
 export const notificationSchema = new mongoose.Schema({
   title: {
@@ -51,9 +52,6 @@ export const notificationSchema = new mongoose.Schema({
 
 notificationSchema.index({ "recipients.userId": 1 });
 
-// Infer TypeScript type for the schema
-export type NotificationType = InferSchemaType<typeof notificationSchema> & {
-  _id: Types.ObjectId;
-};
+export type NotificationType = ModelType<typeof notificationSchema>;
 // Export the model
 export default model<NotificationType>("Notification", notificationSchema);

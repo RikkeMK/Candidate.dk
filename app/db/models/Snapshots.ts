@@ -1,4 +1,5 @@
-import mongoose, { Types, model, type InferSchemaType } from "mongoose";
+import mongoose, { model } from "mongoose";
+import type { ModelType } from "~/db/types";
 
 const snapshotSchema = new mongoose.Schema(
   {
@@ -25,9 +26,6 @@ const snapshotSchema = new mongoose.Schema(
   },
 );
 
-// Infer TypeScript type for the schema
-export type SnapshotType = InferSchemaType<typeof snapshotSchema> & {
-  _id: Types.ObjectId;
-};
+export type SnapshotType = ModelType<typeof snapshotSchema>;
 
 export default model<SnapshotType>("Snapshot", snapshotSchema);

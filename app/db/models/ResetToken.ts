@@ -1,4 +1,5 @@
-import mongoose, { Types, model, type InferSchemaType } from "mongoose";
+import mongoose, { model } from "mongoose";
+import type { ModelType } from "~/db/types";
 
 export const resetTokenSchema = new mongoose.Schema(
   {
@@ -17,9 +18,7 @@ export const resetTokenSchema = new mongoose.Schema(
 );
 
 // Infer the TS type
-export type ResetTokenType = InferSchemaType<typeof resetTokenSchema> & {
-  _id: Types.ObjectId;
-};
+export type ResetTokenType = ModelType<typeof resetTokenSchema>;
 
 // Export the model
 export default model<ResetTokenType>("ResetToken", resetTokenSchema);
