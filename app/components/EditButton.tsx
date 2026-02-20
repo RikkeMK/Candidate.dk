@@ -9,9 +9,7 @@ interface EditButtonProps {
 export default function EditButton({ to, title }: EditButtonProps) {
   return (
     <Link to={to} title={title} preventScrollReset aria-label={title || "Edit"}>
-      <Pencil
-        className="text-blue hover:fill-blue h-5 w-5"
-      />
+      <Pencil className="text-blue hover:fill-blue h-5 w-5" />
     </Link>
   );
 }
