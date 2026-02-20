@@ -1,14 +1,14 @@
 import { describe, expect, test } from "vitest";
 import { render } from "vitest-browser-react";
-import HiddenSearchInput from "./HiddenSearchInput";
+import HiddenInputs from "./HiddenSearchInput";
 
-describe("HiddenSearchInput", () => {
+describe("HiddenInputs", () => {
   test("renders hidden inputs for non-excluded filters", async () => {
     const currentFilters = new URLSearchParams(
       "q=design&employmentType=interns&anonymous=1",
     );
     const screen = await render(
-      <HiddenSearchInput
+      <HiddenInputs
         currentFilters={currentFilters}
         exclude={["q", "anonymous"]}
       />,
@@ -26,7 +26,7 @@ describe("HiddenSearchInput", () => {
   test("renders multiple hidden inputs for repeated params", async () => {
     const currentFilters = new URLSearchParams("tag=frontend&tag=react&tag=ui");
     const screen = await render(
-      <HiddenSearchInput currentFilters={currentFilters} exclude={[]} />,
+      <HiddenInputs currentFilters={currentFilters} exclude={[]} />,
     );
 
     const hiddenInputs = Array.from(
@@ -44,7 +44,7 @@ describe("HiddenSearchInput", () => {
   test("renders nothing when currentFilters is empty", async () => {
     const currentFilters = new URLSearchParams();
     const screen = await render(
-      <HiddenSearchInput currentFilters={currentFilters} exclude={[]} />,
+      <HiddenInputs currentFilters={currentFilters} exclude={[]} />,
     );
 
     const hiddenInputs = Array.from(
@@ -59,7 +59,7 @@ describe("HiddenSearchInput", () => {
       "q=design&tag=frontend&anonymous=1",
     );
     const screen = await render(
-      <HiddenSearchInput
+      <HiddenInputs
         currentFilters={currentFilters}
         exclude={["q", "tag", "anonymous"]}
       />,
