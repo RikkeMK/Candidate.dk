@@ -23,6 +23,7 @@ import type { Route } from "./+types/edit-video";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
 import { uploadVideo } from "~/services/fileHandler/cloudinary-upload.server";
 import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
+import { DialogClose } from "@radix-ui/react-dialog";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
@@ -63,9 +64,7 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
     >
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">
-            Personal video
-          </DialogTitle>
+          <DialogTitle>Personal video</DialogTitle>
         </DialogHeader>
 
         {candidate.video ? (
@@ -100,11 +99,11 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
         ) : (
           <Form method="post" encType="multipart/form-data">
             <div className="space-y-6">
-              <div>
-                <p className="mb-3 text-lg">
+              <div className="text-md">
+                <p className="mb-3">
                   You have not uploaded a video yet, select and upload below.
                 </p>
-                <p className="mb-4 text-lg">
+                <p className="mb-4">
                   A video resume can make your application more memorable,
                   allows you to convey your personality and help you stand out
                   from the pool of applicants.
@@ -115,7 +114,7 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
                 <h3 className="mb-4 text-xl font-bold">
                   Tips for a great video resume:
                 </h3>
-                <ul className="mb-6 list-disc space-y-2 pl-5">
+                <ul className="my-4 list-inside list-disc space-y-1 text-sm text-gray-500">
                   <li>Keep it short and sweet, aim for 1-2 minutes.</li>
                   <li>
                     Introduce yourself and explain why you are the best
@@ -130,7 +129,7 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
                   <li>Speak clearly and confidently.</li>
                   <li>Smile and be yourself!</li>
                 </ul>
-                <p className="mb-6 font-medium">Good luck!</p>
+                <p className="text-md mb-6">Good luck!</p>
               </div>
 
               <div className="rounded-lg border border-gray-200 p-0">
@@ -162,10 +161,13 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
                 </p>
               )}
 
-              <div className="flex justify-center">
-                <Button type="submit" className="">
-                  Upload video
-                </Button>
+              <div className="flex justify-end gap-2">
+                <DialogClose asChild>
+                  <Button variant="outline" type="button">
+                    Cancel
+                  </Button>
+                </DialogClose>
+                <Button type="submit">Upload video</Button>
               </div>
             </div>
           </Form>
