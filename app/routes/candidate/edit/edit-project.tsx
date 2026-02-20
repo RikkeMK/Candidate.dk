@@ -51,59 +51,66 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
     >
       <DialogContent>
         <DialogTitle>Edit project</DialogTitle>
-        <Form className="flex w-full flex-col gap-2" method="post">
+        <Form className="flex w-full flex-col gap-6" method="post">
           <input type="hidden" name="oldSlug" value={project.slug ?? ""} />
-          <Label>Title</Label>
-          <Input
-            type="text"
-            id="title"
-            name="title"
-            placeholder="Title"
-            defaultValue={project.title || ""}
-            maxLength={50}
-            className="w-full"
-          />
-          <Label>Image</Label>
-          <p className="text-muted-foreground text-sm">
-            Paste an image URL to use as a cover image for the project.
-          </p>
-          <Input
-            type="text"
-            id="image"
-            name="image"
-            placeholder="Image URL"
-            defaultValue={project.image || ""}
-            className="w-full"
-          />
-          <Label>Description</Label>
-          <Input
-            type="text"
-            id="description"
-            name="description"
-            placeholder="Description"
-            defaultValue={project.description || ""}
-            maxLength={200}
-            className="w-full"
-          />
-          <Label>Link</Label>
-          <Input
-            type="text"
-            id="link"
-            name="link"
-            placeholder="Link"
-            defaultValue={project.link || ""}
-            maxLength={200}
-            className="w-full"
-          />
-          <div className="flex w-full flex-row gap-4">
-            <DialogTrigger className="w-full" asChild>
-              <Button type="reset" className="w-full" variant="outline">
+          <div className="flex flex-col gap-2">
+            <Label className="text-md">Title</Label>
+            <Input
+              type="text"
+              id="title"
+              name="title"
+              placeholder="Title"
+              defaultValue={project.title || ""}
+              maxLength={50}
+              className="w-full"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label className="text-md">Image</Label>
+            <p className="text-muted-foreground text-sm">
+              Paste an image URL to use as a cover image for the project.
+            </p>
+            <Input
+              type="text"
+              id="image"
+              name="image"
+              placeholder="Image URL"
+              defaultValue={project.image || ""}
+              className="w-full"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label className="text-md">Description</Label>
+            <Input
+              type="text"
+              id="description"
+              name="description"
+              placeholder="Description"
+              defaultValue={project.description || ""}
+              maxLength={200}
+              className="w-full"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label className="text-md">Link</Label>
+            <Input
+              type="text"
+              id="link"
+              name="link"
+              placeholder="Link"
+              defaultValue={project.link || ""}
+              maxLength={200}
+              className="w-full"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <DialogTrigger asChild>
+              <Button type="reset" variant="outline">
                 Cancel
               </Button>
             </DialogTrigger>
-            <Button type="submit" className="w-full">
-              Save changes
-            </Button>
+            <Button type="submit">Save changes</Button>
           </div>
         </Form>
       </DialogContent>
