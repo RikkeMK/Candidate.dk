@@ -11,11 +11,15 @@ import HiddenInputs from "~/components/HiddenSearchInput";
 interface SearchControlsProps {
   currentFilters: URLSearchParams;
   role?: string;
+  showEmploymentType?: boolean;
+  showAnonymous?: boolean;
 }
 
 export default function SearchControls({
   currentFilters,
   role,
+  showEmploymentType = true,
+  showAnonymous = true,
 }: SearchControlsProps) {
   const submit = useSubmit();
   const navigation = useNavigation();
@@ -85,48 +89,54 @@ export default function SearchControls({
       {/* keep search field + other switches as hidden fields */}
       <HiddenInputs
         currentFilters={currentFilters}
-        exclude={["q", "employmentType", "anonymous", "bookmarked"]} // 🔧 REMOVED "newOnly" from exclude
+        exclude={["q", "employmentType", "anonymous", "bookmarked"]}
       />
       <div>
-        <RadioGroup
-          defaultValue={currentFilters.get("employmentType") || "interns"}
-          layout="filter"
-          className="h-12"
-          name="employmentType"
-        >
-          <RadioGroupItem value="interns" variant="activefilter">
-            Internship
-          </RadioGroupItem>
-          <RadioGroupItem value="part-time" variant="activefilter">
-            Part-time
-          </RadioGroupItem>
-          <RadioGroupItem value="full-time" variant="activefilter">
-            Full-time
-          </RadioGroupItem>
-        </RadioGroup>
+        {showEmploymentType && (
+          <RadioGroup
+            defaultValue={currentFilters.get("employmentType") || "interns"}
+            layout="filter"
+            className="h-12"
+            name="employmentType"
+          >
+            <RadioGroupItem value="interns" variant="activefilter">
+              Internship
+            </RadioGroupItem>
+            <RadioGroupItem value="part-time" variant="activefilter">
+              Part-time
+            </RadioGroupItem>
+            <RadioGroupItem value="full-time" variant="activefilter">
+              Full-time
+            </RadioGroupItem>
+          </RadioGroup>
+        )}
       </div>
       <div className="mt-6 flex flex-col items-start gap-6 md:flex-row md:items-center">
-        <div className="flex shrink-0 items-center gap-4">
-          <div className="flex flex-col items-center gap-2">
-            <p className="text-sm">Anonymous</p>
-            <Switch
-              name="anonymous"
-              defaultChecked={currentFilters.has("anonymous")}
-            />
+        {(showAnonymous || role === "recruiter") && (
+          <div className="flex shrink-0 items-center gap-4">
+            {showAnonymous && (
+              <div className="flex flex-col items-center gap-2">
+                <p className="text-sm">Anonymous</p>
+                <Switch
+                  name="anonymous"
+                  defaultChecked={currentFilters.has("anonymous")}
+                />
+              </div>
+            )}
+
+            {/* 🗑️ REMOVED: newOnly switch - now handled in FilterSidebar */}
+
+            {role === "recruiter" && (
+              <div className="flex flex-col items-center gap-2">
+                <p className="text-sm">Bookmarked</p>
+                <Switch
+                  name="bookmarked"
+                  defaultChecked={currentFilters.has("bookmarked")}
+                />
+              </div>
+            )}
           </div>
-
-          {/* 🗑️ REMOVED: newOnly switch - now handled in FilterSidebar */}
-
-          {role === "recruiter" && (
-            <div className="flex flex-col items-center gap-2">
-              <p className="text-sm">Bookmarked</p>
-              <Switch
-                name="bookmarked"
-                defaultChecked={currentFilters.has("bookmarked")}
-              />
-            </div>
-          )}
-        </div>
+        )}
         <div className="relative w-full">
           <Input
             className={`w-full ${isSearching ? "pr-10" : ""}`}

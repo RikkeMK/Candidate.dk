@@ -13,10 +13,10 @@ export default function PersonalVideo({
   video = null,
 }: PersonalVideoProps) {
   return (
-    <>
+    <section className="flex w-full flex-col gap-4">
       {/* Header med redigeringsikon */}
       <div className="flex items-center justify-between text-lg font-bold">
-        <CardTitle>Personal video</CardTitle>
+        <h1>Personal video</h1>
         {editable && video && (
           <EditButton to="edit-video" title="Edit personal video" />
         )}
@@ -39,6 +39,6 @@ export default function PersonalVideo({
           )
         )}
       </Card>
-    </>
+    </section>
   );
 }

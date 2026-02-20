@@ -6,12 +6,15 @@ import { AvatarWrapper } from "./AvatarWrapper";
 import { AvatarImage } from "./AvatarImage";
 import { CompanyImageWrapper } from "./CompanyImageWrapper";
 import { CompanyImage } from "./CompanyImage";
-import { Card, CardContent } from "~/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import type { BenefitType } from "~/db/models/Benefit";
+import AvatarComponent from "../candidate-profile/PersonalDetails/AvatarComponent";
 
 interface CompanyDetailsProps {
   avatar: string;
+  edit?: boolean;
+  editAvatarPath?: string;
   firstName?: string;
   lastName?: string;
   jobTitle?: string;
@@ -29,13 +32,16 @@ interface CompanyDetailsProps {
   status?: string[];
   externalLinks?: string[];
   jobPostsLinks?: string[];
-  edit?: boolean;
+  editable?: boolean;
+  viewMode?: "public" | "owner";
   showContactPerson?: boolean;
   className?: string;
 }
 
 export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
   avatar,
+  edit = false,
+  editAvatarPath = "",
   firstName,
   lastName,
   jobTitle,
@@ -47,63 +53,59 @@ export const CompanyDetails: React.FC<CompanyDetailsProps> = ({
   email,
   status = [],
   externalLinks = [],
-  edit = false,
+  editable = false,
+  viewMode = "public",
   showContactPerson,
   className,
 }) => {
   const [previewAvatar, setPreviewAvatar] = useState(avatar);
+  const isOwner = edit;
 
   return (
     <section className={className}>
-      <Card className="relative pt-20">
-        {/* Use the enhanced AvatarWrapper with direct to prop */}
-        {edit ? (
-          <Link to="edit/avatar">
-            <AvatarWrapper edit={edit}>
-              <AvatarImage avatar={previewAvatar} />
-              {edit && (
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all hover:opacity-100">
-                  <div className="bg-opacity-80 hover:bg-opacity-100 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-all">
-                    <span className="text-black">Edit</span>
-                  </div>
-                </div>
-              )}
-            </AvatarWrapper>
-          </Link>
-        ) : (
-          <AvatarWrapper edit={edit}>
-            <AvatarImage avatar={previewAvatar} />
-            {edit && (
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-all hover:opacity-100">
-                <div className="bg-opacity-80 hover:bg-opacity-100 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-all">
-                  <span className="text-black">Edit</span>
-                </div>
-              </div>
-            )}
-          </AvatarWrapper>
-        )}
+      <div className="relative">
+        <Card className="relative px-6 pt-20 pb-6 text-center">
+          {/* Position EditButton in the absolute top right corner of the component */}
+          {editable && (
+            <div className="absolute top-0 right-0 z-10 m-4">
+              <EditButton to="edit-recruiter" title="Edit general info" />
+            </div>
+          )}
+          {/* Avatar section */}
+          <div className="relative -mt-20 mb-2 overflow-visible md:-mt-26">
+            <AvatarComponent
+              avatar={avatar}
+              firstName={firstName}
+              lastName={lastName}
+              alt={`${firstName || ""} ${lastName || ""}'s avatar`}
+              isOwner={isOwner} // Pass isOwner explicitly
+              editPath={editAvatarPath} // Pass editPath only if isOwner is true
+            />
+          </div>
 
-        <CardContent className="flex flex-col items-center justify-center text-center">
-          {companyName && (
-            <h2 className="mt-4 text-xl font-bold">{companyName}</h2>
-          )}
-          {address?.city && address?.postalCode && address?.street && (
-            <p className="mt-1 text-sm capitalize">
-              {address.street}
-              <br />
-              {address.postalCode}, {address.city}
-            </p>
-          )}
-          <ExternalLinks
-            links={companyWebsiteLink ? [companyWebsiteLink] : []}
-          />
-        </CardContent>
-      </Card>
+          <CardHeader className="mt-10 pb-0">
+            <CardTitle>{companyName}</CardTitle>
+          </CardHeader>
+
+          <CardContent className="flex flex-col items-center pt-2 text-sm">
+            {address?.city && address?.postalCode && address?.street && (
+              <p className="mt-1 text-sm capitalize">
+                {address.street}
+                <br />
+                {address.postalCode}, {address.city}
+              </p>
+            )}
+            <ExternalLinks
+              links={companyWebsiteLink ? [companyWebsiteLink] : []}
+            />
+          </CardContent>
+        </Card>
+      </div>
 
       {showContactPerson && (
         <Card className="relative my-4">
           <CardContent className="flex flex-col items-center py-4">
-            {edit ? (
+            {editable ? (
               <CompanyImageWrapper edit={true}>
                 <CompanyImage
                   companyImage={companyImage || "default-image-url"}

@@ -156,7 +156,7 @@ export default function EditJobType({
             </div>
           </Card>
 
-          <div className="flex justify-end gap-4">
+          <div className="flex justify-between gap-4">
             <Button
               type="button"
               variant="outline"
