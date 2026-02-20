@@ -7,6 +7,7 @@ import { useNavigate } from "react-router";
 import { useState, useEffect } from "react";
 import type { TimelineItemType } from "~/db/models/Candidate";
 import { objectIdToString } from "~/lib/objectId";
+import { Textarea } from "../ui/textarea";
 
 // Make the timeline prop optional
 interface TimelineFormProps {
@@ -29,7 +30,7 @@ export default function TimelineForm({
 
   return (
     <Form
-      className="flex w-full flex-col gap-4"
+      className="flex w-full flex-col gap-6"
       method="post"
       key={eventData._id ? objectIdToString(eventData._id) : "new"}
     >
@@ -44,7 +45,7 @@ export default function TimelineForm({
 
       {/* Event type */}
       <div className="flex flex-col gap-1">
-        <Label>Choose the type of timeline event:</Label>
+        <Label className="text-md">Choose the type of timeline event:</Label>
         <div className="mt-2 flex flex-row gap-2">
           <label className="flex items-center space-x-2 text-sm">
             <input
@@ -83,7 +84,9 @@ export default function TimelineForm({
 
       {/* Title */}
       <div>
-        <Label htmlFor="title">Title:</Label>
+        <Label htmlFor="title" className="text-md">
+          Title:
+        </Label>
         <Input
           type="text"
           id="title"
@@ -97,7 +100,9 @@ export default function TimelineForm({
 
       {/* Place */}
       <div>
-        <Label htmlFor="place">Place:</Label>
+        <Label htmlFor="place" className="text-md">
+          Place:
+        </Label>
         <Input
           type="text"
           id="place"
@@ -111,8 +116,10 @@ export default function TimelineForm({
 
       {/* Description */}
       <div>
-        <Label htmlFor="description">Description:</Label>
-        <textarea
+        <Label htmlFor="description" className="text-md">
+          Description:
+        </Label>
+        <Textarea
           id="description"
           name="description"
           placeholder="Brief overview, responsibilities, etc."
@@ -125,7 +132,9 @@ export default function TimelineForm({
 
       {/* Start date */}
       <div>
-        <Label htmlFor="start">Start date:</Label>
+        <Label htmlFor="start" className="text-md">
+          Start date:
+        </Label>
         <Input
           type="date"
           id="start"
@@ -144,14 +153,18 @@ export default function TimelineForm({
             checked={isCurrent}
             onCheckedChange={(val) => setIsCurrent(!!val)}
           />
-          <Label htmlFor="current">Current position</Label>
+          <Label htmlFor="current" className="text-sm">
+            Current position
+          </Label>
         </div>
       </div>
 
       {/* End date (only show if not current) */}
       {!isCurrent && (
         <div>
-          <Label htmlFor="end">End date:</Label>
+          <Label htmlFor="end" className="text-md">
+            End date:
+          </Label>
           <Input
             type="date"
             id="end"
@@ -167,7 +180,7 @@ export default function TimelineForm({
       )}
 
       {/* Buttons */}
-      <div className="flex justify-end gap-4">
+      <div className="flex justify-end gap-2">
         <Button
           type="button"
           variant="outline"
