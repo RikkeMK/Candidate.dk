@@ -5,12 +5,15 @@ import {
   DialogTitle,
 } from "../../../components/ui/dialog";
 import { Button } from "../../../components/ui/button";
-import { Form, redirect, useNavigate } from "react-router";
+import { Form, data, redirect, useActionData, useNavigate } from "react-router";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
+import { useEffect, useState } from "react";
+import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
 import Candidate from "~/db/models/Candidate";
 import type { Route } from "./+types/edit-project";
 import { requireCandidate } from "~/services/auth.server";
+import { uploadImage } from "~/services/fileHandler/cloudinary-upload.server";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   // Get the current user from the session
@@ -41,6 +44,28 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 export default function EditProject({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
   const project = loaderData;
+  const actionData = useActionData<{
+    errors?: { image?: string };
+    values?: { image: string };
+  }>();
+  const [descriptionCount, setDescriptionCount] = useState(
+    (project.description || "").length,
+  );
+  const [fileName, setFileName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (actionData && !actionData.errors) {
+      navigate("/my-profile", { preventScrollReset: true });
+    }
+  }, [actionData, navigate]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      setFileName(e.target.files[0].name);
+    } else {
+      setFileName(null);
+    }
+  };
 
   return (
     <Dialog
@@ -51,7 +76,11 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
     >
       <DialogContent>
         <DialogTitle>Edit project</DialogTitle>
-        <Form className="flex w-full flex-col gap-6" method="post">
+        <Form
+          className="flex w-full flex-col gap-6"
+          method="post"
+          encType="multipart/form-data"
+        >
           <input type="hidden" name="oldSlug" value={project.slug ?? ""} />
           <div className="flex flex-col gap-2">
             <Label className="text-md">Title</Label>
@@ -61,7 +90,7 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
               name="title"
               placeholder="Title"
               defaultValue={project.title || ""}
-              maxLength={50}
+              maxLength={28}
               className="w-full"
             />
           </div>
@@ -75,9 +104,39 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
               id="image"
               name="image"
               placeholder="Image URL"
-              defaultValue={project.image || ""}
               className="w-full"
+              defaultValue={actionData?.values?.image ?? project.image ?? ""}
+              aria-invalid={actionData?.errors?.image ? "true" : "false"}
             />
+            <p className="text-muted-foreground text-sm">
+              Or upload an image file.
+            </p>
+            <div className="rounded-md border border-gray-200 p-0">
+              <label
+                htmlFor="project-image-upload"
+                className="flex w-full cursor-pointer items-center overflow-hidden"
+              >
+                <div className="border-r border-gray-200 px-4 py-2">
+                  <span className="text-sm font-medium">Choose file</span>
+                </div>
+                <div className="overflow-hidden px-4 py-2 text-sm text-ellipsis whitespace-nowrap text-gray-500">
+                  {fileName || "No file chosen"}
+                </div>
+                <Input
+                  type="file"
+                  id="project-image-upload"
+                  name="imageFile"
+                  accept=".jpg, .jpeg, .png, .webp"
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
+              </label>
+            </div>
+            {actionData?.errors?.image ? (
+              <p className="m-2 text-xs text-red-600">
+                {actionData.errors.image}
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-col gap-2">
             <Label className="text-md">Description</Label>
@@ -87,9 +146,17 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
               name="description"
               placeholder="Description"
               defaultValue={project.description || ""}
-              maxLength={200}
+              maxLength={110}
               className="w-full"
+              onChange={(e) => setDescriptionCount(e.target.value.length)}
             />
+            <div
+              className={`text-right text-xs ${
+                descriptionCount === 110 ? "text-red-600" : "text-gray-500"
+              }`}
+            >
+              {descriptionCount}/110
+            </div>
           </div>
           <div className="flex flex-col gap-2">
             <Label className="text-md">Link</Label>
@@ -118,38 +185,105 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
   );
 }
 
-export async function action({ request }: { request: Request }) {
+export async function action({ request, params }: Route.ActionArgs) {
   const currentUser = await requireCandidate(request);
 
-  const formData = await request.formData();
+  const clone = request.clone();
+  const rawFormData = await clone.formData();
+  const actionParam = rawFormData.get("action");
 
-  const oldSlug = formData.get("oldSlug");
-  const title = formData.get("title");
-  const image = formData.get("image");
-  const description = formData.get("description");
-  const link = formData.get("link");
+  // Handle delete action
+  if (actionParam === "delete") {
+    const slug = params.slug;
 
-  // Create a new slug from the title
-  const newSlug =
-    typeof title === "string" ? title.toLowerCase().replace(/\s+/g, "-") : "";
+    if (!slug) {
+      throw new Response("Project slug not provided", { status: 400 });
+    }
 
-  const updatedCandidate = await Candidate.findOneAndUpdate(
-    { userId: currentUser._id, "projects.slug": oldSlug },
-    {
-      $set: {
-        "projects.$.title": title,
-        "projects.$.slug": newSlug,
-        "projects.$.image": image,
-        "projects.$.description": description,
-        "projects.$.link": link,
-      },
-    },
-    { new: true },
-  );
+    const updatedCandidate = await Candidate.findOneAndUpdate(
+      { userId: currentUser._id },
+      { $pull: { projects: { slug } } },
+      { new: true },
+    );
 
-  if (!updatedCandidate) {
-    throw new Response("Candidate or project not found", { status: 404 });
+    if (!updatedCandidate) {
+      throw new Response("Candidate not found", { status: 404 });
+    }
+
+    return redirect("/my-profile");
   }
 
-  return redirect(`/my-profile`);
+  const oldSlug = String(rawFormData.get("oldSlug") ?? "");
+  const rawTitle = String(rawFormData.get("title") ?? "").trim();
+  const rawImageUrl = String(rawFormData.get("image") ?? "").trim();
+  const rawDescription = String(rawFormData.get("description") ?? "").trim();
+  const rawLink = String(rawFormData.get("link") ?? "").trim();
+  const rawImageFile = rawFormData.get("imageFile");
+  const hasImageFile = rawImageFile instanceof File && rawImageFile.size > 0;
+
+  // Check if image is provided (URL or file)
+  if (!rawImageUrl && !hasImageFile) {
+    return data(
+      {
+        errors: { image: "Image URL or image file is required." },
+        values: { image: rawImageUrl },
+      },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const uploadHandler = async (fileUpload: FileUpload) => {
+      if (fileUpload.fieldName === "imageFile") {
+        // Only upload if file has actual content
+        if (!fileUpload.size || fileUpload.size === 0) {
+          return null;
+        }
+        const uploadResult = await uploadImage(fileUpload, "projects");
+        return (uploadResult as { secure_url: string }).secure_url;
+      }
+    };
+
+    const formData = await parseFormData(request, uploadHandler);
+    const title = String(formData.get("title") ?? "").trim();
+    const imageUrlInput = String(formData.get("image") ?? "").trim();
+    const uploadedImageUrl = (formData.get("imageFile") as string | null) ?? "";
+    const description = String(formData.get("description") ?? "").trim();
+    const link = String(formData.get("link") ?? "").trim();
+    const image = uploadedImageUrl || imageUrlInput;
+
+    // Create a new slug from the title
+    const newSlug =
+      typeof title === "string" ? title.toLowerCase().replace(/\s+/g, "-") : "";
+
+    const updatedCandidate = await Candidate.findOneAndUpdate(
+      { userId: currentUser._id, "projects.slug": oldSlug },
+      {
+        $set: {
+          "projects.$.title": title,
+          "projects.$.slug": newSlug,
+          "projects.$.image": image,
+          "projects.$.description": description,
+          "projects.$.link": link,
+        },
+      },
+      { new: true },
+    );
+
+    if (!updatedCandidate) {
+      throw new Response("Candidate or project not found", { status: 404 });
+    }
+
+    return data({ ok: true }, { status: 200 });
+  } catch (error) {
+    return data(
+      {
+        errors: {
+          image: error instanceof Error ? error.message : "Upload failed.",
+        },
+        values: { image: rawImageUrl },
+      },
+      { status: 400 },
+    );
+  }
 }

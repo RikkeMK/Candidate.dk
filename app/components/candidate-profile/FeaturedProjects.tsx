@@ -71,7 +71,17 @@ export default function FeaturedProjects({
               className="pl-4 md:basis-1/2 lg:basis-1/2"
             >
               <div className="w-full">
-                <ProjectCard project={project} editable={editable} />
+                {editable ? (
+                  <ProjectCard project={project} editable={editable} />
+                ) : (
+                  <a
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ProjectCard project={project} editable={editable} />
+                  </a>
+                )}
               </div>
             </CarouselItem>
           ))}
