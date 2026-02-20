@@ -9,7 +9,7 @@ describe("Heading 2", () => {
 
     // Assert
     const component = rendered.getByRole("heading", { level: 2 });
-    expect(component).toBeInTheDocument();
-    expect(component).toHaveTextContent("Heading");
+    await expect.element(component).toBeInTheDocument();
+    await expect.element(component).toHaveTextContent("Heading");
   });
 });
