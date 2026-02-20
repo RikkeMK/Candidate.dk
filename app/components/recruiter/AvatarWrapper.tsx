@@ -15,7 +15,7 @@ export const AvatarWrapper = ({
   return (
     <div
       className={cn(
-        "group absolute -top-20 left-1/2 -translate-x-1/2 transform",
+        "group absolute -top-22 left-1/2 -translate-x-1/2 transform",
         className,
       )}
     >

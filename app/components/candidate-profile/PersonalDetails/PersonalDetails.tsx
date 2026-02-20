@@ -88,6 +88,7 @@ export default function PersonalDetails({
             lastName={lastName}
             alt={`${firstName || ""} ${lastName || ""}'s avatar`}
             isOwner={isOwner} // Pass isOwner explicitly
+            editPath={isOwner ? "edit-avatarimage" : undefined} // Pass editPath only if isOwner is true
           />
         </div>
 
