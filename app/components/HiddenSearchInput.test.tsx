@@ -1,0 +1,43 @@
+import { describe, expect, test } from "vitest";
+import { render } from "vitest-browser-react";
+import HiddenSearchInput from "./HiddenSearchInput";
+
+describe("HiddenSearchInput", () => {
+  test("renders hidden inputs for non-excluded filters", async () => {
+    const currentFilters = new URLSearchParams(
+      "q=design&employmentType=interns&anonymous=1",
+    );
+    const screen = await render(
+      <HiddenSearchInput
+        currentFilters={currentFilters}
+        exclude={["q", "anonymous"]}
+      />,
+    );
+
+    const hiddenInputs = Array.from(
+      screen.container.querySelectorAll('input[type="hidden"]'),
+    );
+
+    expect(hiddenInputs).toHaveLength(1);
+    expect(hiddenInputs[0]?.getAttribute("name")).toBe("employmentType");
+    expect(hiddenInputs[0]?.getAttribute("value")).toBe("interns");
+  });
+
+  test("renders multiple hidden inputs for repeated params", async () => {
+    const currentFilters = new URLSearchParams("tag=frontend&tag=react&tag=ui");
+    const screen = await render(
+      <HiddenSearchInput currentFilters={currentFilters} exclude={[]} />,
+    );
+
+    const hiddenInputs = Array.from(
+      screen.container.querySelectorAll('input[type="hidden"]'),
+    );
+
+    expect(hiddenInputs).toHaveLength(3);
+    expect(hiddenInputs.map((input) => input.getAttribute("value"))).toEqual([
+      "frontend",
+      "react",
+      "ui",
+    ]);
+  });
+});
