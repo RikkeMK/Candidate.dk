@@ -40,4 +40,35 @@ describe("HiddenSearchInput", () => {
       "ui",
     ]);
   });
+
+  test("renders nothing when currentFilters is empty", async () => {
+    const currentFilters = new URLSearchParams();
+    const screen = await render(
+      <HiddenSearchInput currentFilters={currentFilters} exclude={[]} />,
+    );
+
+    const hiddenInputs = Array.from(
+      screen.container.querySelectorAll('input[type="hidden"]'),
+    );
+
+    expect(hiddenInputs).toHaveLength(0);
+  });
+
+  test("renders nothing when all filters are excluded", async () => {
+    const currentFilters = new URLSearchParams(
+      "q=design&tag=frontend&anonymous=1",
+    );
+    const screen = await render(
+      <HiddenSearchInput
+        currentFilters={currentFilters}
+        exclude={["q", "tag", "anonymous"]}
+      />,
+    );
+
+    const hiddenInputs = Array.from(
+      screen.container.querySelectorAll('input[type="hidden"]'),
+    );
+
+    expect(hiddenInputs).toHaveLength(0);
+  });
 });
