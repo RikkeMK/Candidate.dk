@@ -12,7 +12,13 @@ export interface SignupFormData {
 }
 
 export function validateRequiredFields(data: SignupFormData): Error | null {
-  if (!data.email || !data.password || !data.confirmPassword || !data.firstName || !data.lastName) {
+  if (
+    !data.email ||
+    !data.password ||
+    !data.confirmPassword ||
+    !data.firstName ||
+    !data.lastName
+  ) {
     throw new Error("Please fill out all fields");
   }
   return null;
