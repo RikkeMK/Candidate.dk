@@ -32,7 +32,7 @@ describe("BadgeContainer", () => {
     await expect.element(getByText("React")).toBeInTheDocument();
     await expect.element(getByText("TypeScript")).toBeInTheDocument();
     await expect.element(getByText("Node")).toBeInTheDocument();
-    expect(container.textContent).not.toContain("+1");
+    expect(container.textContent).not.toMatch(/\+\d+/);
   });
 
   test("shows a counter when items overflow", async () => {
