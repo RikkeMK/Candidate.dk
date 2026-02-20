@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { CompletenessFilter } from "./CompletenessFilter";
 
@@ -25,6 +25,15 @@ vi.mock("~/components/ui/slider", () => ({
 }));
 
 describe("CompletenessFilter", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+
   test("renders current value and helper text", async () => {
     const onValueChange = vi.fn();
     const screen = await render(
