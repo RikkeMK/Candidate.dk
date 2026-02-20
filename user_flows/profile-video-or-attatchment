@@ -1,0 +1,43 @@
+# Example user flow
+
+## Goal
+
+When user is logged in as a candidate, and navigate to their profile, they should be able to upload, edit, or delete personal videos and attachments
+
+## Step-by-step actions (loosely following AAA-pattern for easy testing)
+
+_Arrange_ (prerequisite if any)
+
+- Make sure the user is logged in as candidate, and you are on the /my-profile endpoint
+
+_Act_
+
+**For videos:**
+Click the edit icon link on the <div data-slot="card"> for video, to navigate to /edit-video
+After reading the instructions, hit the <label for="video-upload"> to open the finder on your PC, pick a video file, and click the <button data-slot="button" type="submit"> to upload your video
+
+To remove a video, click the edit icon link to navigate to /edit-video where you can hit the Remove button, to remove the video
+
+**For attachments:**
+Click the edit icon link on the <div data-slot="card"> for attachments, to navigate to /edit-attachments
+Hit the <input type="file"> to open the finder on your PC, pick a PDF file, enter a title in the title field, and click the <button data-slot="button" type="submit"> to upload your attachment
+
+To edit an attachment title, click the Edit button next to the attachment, modify the title in the input field, and click the Save button
+
+To remove an attachment, click the Edit button next to the attachment, then click the Delete button to remove it
+
+_Assert_
+
+- The new video should now be added to the <div data-slot="card"></div> for video
+
+- The new attachment should now be added to the list on the <div data-slot="card"></div> for attachments
+
+- If video is deleted, the video should be removed
+
+- If attachment is deleted, the attachment should be removed from the list
+
+- If attachment title is edited, the title should be updated in the list
+
+## Result
+
+The flow is implemented and the expected behaviour works when uploading, editing, watching or removing videos and attachments
