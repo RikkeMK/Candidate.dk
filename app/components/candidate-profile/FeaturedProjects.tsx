@@ -43,8 +43,8 @@ export default function FeaturedProjects({
   }, [api]);
 
   return (
-    <section className="mx-auto flex w-full flex-col items-center justify-center">
-      <div className="mb-2 flex w-full items-center justify-between">
+    <section className="mx-auto flex w-full flex-col items-center justify-center gap-4">
+      <div className="flex w-full items-center justify-between">
         <h1 className="text-lg font-bold">Featured projects</h1>
       </div>
       <Carousel
@@ -58,7 +58,7 @@ export default function FeaturedProjects({
           {editable && (
             <CarouselItem
               key="add-project"
-              className="py-1 pl-4 md:basis-1/2 lg:basis-1/2"
+              className="pl-4 md:basis-1/2 lg:basis-1/2"
             >
               <div className="w-full">
                 <AddProjectCard />
@@ -68,7 +68,7 @@ export default function FeaturedProjects({
           {projects.map((project, index) => (
             <CarouselItem
               key={project.slug || index}
-              className="py-1 pl-4 md:basis-1/2 lg:basis-1/2"
+              className="pl-4 md:basis-1/2 lg:basis-1/2"
             >
               <div className="w-full">
                 <ProjectCard project={project} editable={editable} />

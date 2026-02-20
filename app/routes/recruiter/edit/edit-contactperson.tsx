@@ -116,8 +116,10 @@ export default function EditContactPerson({
             <div className="space-y-4">
               {/* Contact Person Information */}
               <div className="flex gap-4">
-                <div className="space-y-4">
-                  <Label htmlFor="contactPersonFirstName">First name</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="contactPersonFirstName" className="text-md">
+                    First name
+                  </Label>
                   <Input
                     id="contactPersonFirstName"
                     name="contactPersonFirstName"
@@ -125,8 +127,10 @@ export default function EditContactPerson({
                   />
                 </div>
 
-                <div className="space-y-4">
-                  <Label htmlFor="contactPersonLastName">Last name</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="contactPersonLastName" className="text-md">
+                    Last name
+                  </Label>
                   <Input
                     id="contactPersonLastName"
                     name="contactPersonLastName"
@@ -135,35 +139,46 @@ export default function EditContactPerson({
                 </div>
               </div>
 
-              <Label htmlFor="contactPersonJobTitle">Job title</Label>
-              <Input
-                id="contactPersonJobTitle"
-                name="contactPersonJobTitle"
-                defaultValue={primaryContact.jobTitle}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="contactPersonJobTitle" className="text-md">
+                  Job title
+                </Label>
+                <Input
+                  id="contactPersonJobTitle"
+                  name="contactPersonJobTitle"
+                  defaultValue={primaryContact.jobTitle}
+                />
+              </div>
 
-              <Label htmlFor="contactPersonEmail">Email</Label>
-              <Input
-                id="contactPersonEmail"
-                name="contactPersonEmail"
-                type="email"
-                defaultValue={primaryContact.email}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="contactPersonEmail" className="text-md">
+                  Email
+                </Label>
+                <Input
+                  id="contactPersonEmail"
+                  name="contactPersonEmail"
+                  type="email"
+                  defaultValue={primaryContact.email}
+                />
+              </div>
 
               {/* Phone Number Field */}
-
-              <Label htmlFor="phoneNumber">Phone Number</Label>
-              <Input
-                id="phoneNumber"
-                name="phoneNumber"
-                type="tel"
-                defaultValue={phoneNumber}
-                placeholder="+45 12 34 56 78"
-              />
+              <div className="space-y-2">
+                <Label htmlFor="phoneNumber" className="text-md">
+                  Phone Number
+                </Label>
+                <Input
+                  id="phoneNumber"
+                  name="phoneNumber"
+                  type="tel"
+                  defaultValue={phoneNumber}
+                  placeholder="+45 12 34 56 78"
+                />
+              </div>
             </div>
           </Card>
 
-          <div className="flex gap-4">
+          <div className="flex justify-end gap-2">
             <Button
               type="button"
               variant="outline"
