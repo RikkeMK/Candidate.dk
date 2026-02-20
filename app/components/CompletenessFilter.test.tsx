@@ -34,11 +34,9 @@ describe("CompletenessFilter", () => {
     await expect
       .element(screen.getByText("Minimum completeness"))
       .toBeInTheDocument();
-    const header = Array.from(screen.container.querySelectorAll("div")).find(
-      (div) => div.textContent?.includes("Minimum completeness"),
-    );
-    const valueLabel = header?.querySelector("span:nth-of-type(2)");
-    expect(valueLabel?.textContent).toBe("40%");
+    const header = screen.getByText("Minimum completeness").closest("div");
+    expect(header).not.toBeNull();
+    expect(header?.textContent).toContain("40%");
     await expect
       .element(
         screen.getByText(
