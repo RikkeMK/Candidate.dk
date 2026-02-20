@@ -39,6 +39,11 @@ describe("HiddenInputs", () => {
       "react",
       "ui",
     ]);
+    expect(hiddenInputs.map((input) => input.getAttribute("name"))).toEqual([
+      "tag",
+      "tag",
+      "tag",
+    ]);
   });
 
   test("renders nothing when currentFilters is empty", async () => {
