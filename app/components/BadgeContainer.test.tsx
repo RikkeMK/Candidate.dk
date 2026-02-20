@@ -1,17 +1,23 @@
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import BadgeContainer from "./BadgeContainer";
 
-const mockOffsetWidth = () =>
-  vi
-    .spyOn(HTMLElement.prototype, "offsetWidth", "get")
-    .mockImplementation(function (this: HTMLElement) {
+let clientWidth = 400;
+
+beforeEach(() => {
+  clientWidth = 400;
+
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(
+    function (this: HTMLElement) {
       const text = this.textContent ?? "";
       return text.length * 8;
-    });
+    },
+  );
 
-const mockClientWidth = (width: number) =>
-  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(
+    () => clientWidth,
+  );
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -19,9 +25,6 @@ afterEach(() => {
 
 describe("BadgeContainer", () => {
   test("renders all items when space is available", async () => {
-    mockOffsetWidth();
-    mockClientWidth(400);
-
     const { getByText, container } = await render(
       <BadgeContainer items={["React", "TypeScript", "Node"]} />,
     );
@@ -33,8 +36,7 @@ describe("BadgeContainer", () => {
   });
 
   test("shows a counter when items overflow", async () => {
-    mockOffsetWidth();
-    mockClientWidth(104);
+    clientWidth = 104;
 
     const { getByText, container } = await render(
       <BadgeContainer items={["React", "TypeScript", "Node"]} />,
