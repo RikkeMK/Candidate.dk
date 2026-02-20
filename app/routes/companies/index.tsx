@@ -6,6 +6,7 @@ import {
   isRouteErrorResponse,
 } from "react-router";
 import Recruiter from "~/db/models/Recruiter";
+import { serialize } from "~/lib/serialize.server";
 
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
@@ -120,7 +121,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     };
   });
 
-  return Response.json({ companies: enrichedCompanies });
+  return serialize({ companies: enrichedCompanies });
 }
 
 export default function FindCompaniesPage({

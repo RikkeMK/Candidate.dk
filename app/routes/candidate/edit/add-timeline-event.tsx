@@ -49,8 +49,8 @@ export async function action({ request }: Route.ActionArgs) {
     description,
   };
 
-  // Push into timeline array & save
-  candidate.timeline.push(newEvent);
+  // Push into timeline array & save (Mongoose auto-generates _id)
+  candidate.timeline.push(newEvent as any);
   await candidate.save();
 
   // TODO: Redirect to the edit page for the new event

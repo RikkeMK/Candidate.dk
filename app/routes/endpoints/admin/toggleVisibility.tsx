@@ -3,7 +3,7 @@ import Recruiter from "~/db/models/Recruiter";
 import type { Route } from "./+types/toggleVisibility";
 import { data } from "react-router";
 import { getUserData } from "~/services/auth.server";
-import { objectIdToString } from "~/lib/objectId";
+
 
 export async function action({ request, params }: Route.ActionArgs) {
   // Get the current user from the session
@@ -40,8 +40,8 @@ export async function action({ request, params }: Route.ActionArgs) {
     if (candidate) {
       const isOwner =
         candidate.userId &&
-        objectIdToString(candidate.userId) ===
-          objectIdToString(currentUser._id);
+        candidate.userId.toString() ===
+          currentUser._id.toString();
 
       if (!isAdmin && !isOwner) {
         return data(
@@ -67,8 +67,8 @@ export async function action({ request, params }: Route.ActionArgs) {
     if (recruiter) {
       const isOwner =
         recruiter.userId &&
-        objectIdToString(recruiter.userId) ===
-          objectIdToString(currentUser._id);
+        recruiter.userId.toString() ===
+          currentUser._id.toString();
 
       if (!isAdmin && !isOwner) {
         return data(

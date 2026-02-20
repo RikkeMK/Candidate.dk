@@ -24,7 +24,7 @@ import type { SkillType } from "~/db/models/Skill";
 import type { Route } from "./+types/recruiter-profile";
 import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import { Badge } from "~/components/ui/badge";
-import { objectIdToString } from "~/lib/objectId";
+
 import {
   Select,
   SelectContent,
@@ -37,6 +37,7 @@ import mongoose from "mongoose";
 import RecruiterCandidateCard from "~/components/RecruiterCandidateCard";
 import type { EducationType } from "~/db/models/Education";
 import BookmarkButton from "~/components/BookmarkButton";
+import { serialize } from "~/lib/serialize.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const userId = await requireUser(request);
@@ -77,7 +78,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const isOwner =
     userId &&
     profile?.userId &&
-    objectIdToString(profile.userId) === userId._id.toString();
+    profile.userId._id.toString() === userId._id.toString();
 
   // Redirect to root if the profile is not visible and the user is not the owner
   if (!profile.visible && !isOwner) {
@@ -157,7 +158,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   const matchAgents = profile.matchAgent || [];
 
-  return {
+  return serialize({
     profile,
     q,
     matchAgentId,
@@ -181,7 +182,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     })),
     userId, // This will be `null` if the user is not logged in.
     id,
-  };
+  });
 }
 
 export default function ProfilePage({ loaderData }: Route.ComponentProps) {
@@ -223,7 +224,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
   const isOwner =
     userId &&
     profile?.userId &&
-    objectIdToString(profile.userId) === objectIdToString(userId._id);
+    profile.userId._id === userId._id;
 
   const [isEditingDesc, setIsEditingDesc] = useState(false);
   const [descDraft, setDescDraft] = useState(profile.description || "");

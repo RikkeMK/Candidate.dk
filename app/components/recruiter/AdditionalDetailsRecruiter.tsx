@@ -10,14 +10,14 @@ import { Card, CardContent } from "~/components/ui/card";
 import { Link } from "react-router";
 import type { BenefitType } from "~/db/models/Benefit";
 import type { SkillType } from "~/db/models/Skill";
-import { objectIdToString } from "~/lib/objectId";
+
 
 interface AdditionalDetailsRecruiterProps {
   description?: string;
   internDescription?: string | null;
   jobPostsLink?: string;
   edit?: boolean;
-  matchAgent?: { _id: string; title: string; skills?: any[] }[];
+  matchAgent?: { _id: string; title?: string | null; skills?: any[] }[];
   benefits?: BenefitType[];
   skills?: SkillType[];
   companyName?: string;
@@ -117,7 +117,7 @@ export const AdditionalDetailsRecruiter: React.FC<
             <div className="flex flex-wrap gap-1">
               {skills.map((skill) => (
                 <SkillBadge
-                  key={objectIdToString(skill._id)}
+                  key={skill._id}
                   title={skill.title}
                   colorTheme={{ color: "default" }}
                   active={false}
@@ -156,7 +156,7 @@ export const AdditionalDetailsRecruiter: React.FC<
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {benefits.map((benefit) => (
               <PerksAndBenefitsCard
-                key={objectIdToString(benefit._id)}
+                key={benefit._id}
                 icon={benefit.icon}
                 title={benefit.title || ""}
               />

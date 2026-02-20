@@ -10,12 +10,13 @@ import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { requireRecruiter } from "~/services/auth.server";
 import User from "~/db/models/User";
+import { serialize } from "~/lib/serialize.server";
 import type { Route } from "./+types/edit-avatar";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireRecruiter(request);
 
-  return { avatar: user.avatar || "" };
+  return serialize({ avatar: user.avatar || "" });
 }
 
 export default function EditAvatar({ loaderData }: Route.ComponentProps) {

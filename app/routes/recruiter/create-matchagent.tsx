@@ -14,6 +14,7 @@ import { redirect } from "react-router";
 import { requireRecruiter } from "~/services/auth.server";
 import Recruiter from "~/db/models/Recruiter";
 import SelectComboBox from "~/components/SelectComboBox";
+import { serialize } from "~/lib/serialize.server";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   await requireRecruiter(request);
@@ -21,13 +22,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   // Get the skills from the database
   const skills = await Skill.find();
 
-  return {
+  return serialize({
     skills: skills.map((skill) => ({
       title: skill.title,
       id: skill._id.toString(),
     })),
     id,
-  };
+  });
 }
 
 export default function CreateMatchAgent({

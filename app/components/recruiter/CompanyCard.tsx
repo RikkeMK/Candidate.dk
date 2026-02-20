@@ -1,12 +1,11 @@
 import { Briefcase, Building, Clock, MapPin } from "lucide-react";
-import type { ObjectId } from "mongoose";
 import type { SkillType } from "~/db/models/Skill";
-import { objectIdToString } from "~/lib/objectId";
+
 import { Badge } from "../ui/badge";
 import { Link } from "react-router";
 
 type CompanyType = {
-  _id: ObjectId;
+  _id: string;
   companyName: string;
   address?: { city?: string; postalCode?: string; street?: string };
   employmentTypes?: string[];
@@ -22,9 +21,9 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
   const separatedEmploymentTypes =
     company.employmentTypes?.join(", ") || company.employmentTypes || "";
   return (
-    <Link to={`/recruiter/${objectIdToString(company._id)}`}>
+    <Link to={`/recruiter/${company._id}`}>
       <div
-        key={objectIdToString(company._id)}
+        key={company._id}
         className="bg-gray flex flex-row rounded-lg border shadow-sm"
       >
         <div className="max-w-16 min-w-16 overflow-hidden p-2 md:max-w-22 md:min-w-22">

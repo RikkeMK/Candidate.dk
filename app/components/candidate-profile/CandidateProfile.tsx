@@ -12,7 +12,7 @@ import InternshipPeriod from "./InternshipPeriod";
 import { Button } from "~/components/ui/button";
 import ToggleProfileVisibility from "./ToggleProfileVisibility";
 import CoverImage from "./CoverImage";
-import { objectIdToString } from "~/lib/objectId";
+
 import { Link } from "react-router";
 
 import type {
@@ -66,13 +66,13 @@ export default function CandidateProfile({
   const isPublicAndOwner =
     viewMode === "public" &&
     currentUser &&
-    objectIdToString(candidate.userId?._id) ===
-      objectIdToString(currentUser._id);
+    candidate.userId?._id ===
+      currentUser._id;
 
   const canShowEditOrPreviewButton = isOwner || isPublicAndOwner;
 
   const profileLink = isOwner
-    ? `/candidates/${objectIdToString(candidate._id)}`
+    ? `/candidates/${candidate._id}`
     : `/my-profile`;
 
   const editButtonText = isOwner ? "Preview profile" : "Edit profile";
@@ -154,7 +154,7 @@ export default function CandidateProfile({
             avatar={candidate?.userId?.avatar ?? undefined}
             viewMode={viewMode}
             isAuthenticated={!!currentUser}
-            candidateId={objectIdToString(candidate._id)}
+            candidateId={candidate._id}
             userRole={currentUser?.role}
           />
         </div>
@@ -162,7 +162,7 @@ export default function CandidateProfile({
         <div className="order-2 md:hidden">
           {isOwner && (
             <ToggleProfileVisibility
-              candidateId={objectIdToString(candidate._id)}
+              candidateId={candidate._id}
               visible={candidate.visible}
             />
           )}
@@ -205,7 +205,7 @@ export default function CandidateProfile({
           <div className="order-6 md:hidden">
             <Abilities
               editable={isOwner}
-              candidateId={objectIdToString(candidate._id)}
+              candidateId={candidate._id}
               skills={candidate?.skills || []}
               programs={candidate?.programs || []}
               personalCompetences={candidate?.personalCompetences || []}
@@ -266,20 +266,20 @@ export default function CandidateProfile({
               avatar={candidate?.userId?.avatar ?? undefined}
               viewMode={viewMode}
               isAuthenticated={!!currentUser}
-              candidateId={objectIdToString(candidate._id)}
+              candidateId={candidate._id}
               userRole={currentUser?.role}
             />
           </div>
           {isOwner && (
             <ToggleProfileVisibility
-              candidateId={objectIdToString(candidate._id)}
+              candidateId={candidate._id}
               visible={candidate.visible}
             />
           )}
           {(hasAbilitiesData() || isOwner) && (
             <Abilities
               editable={isOwner}
-              candidateId={objectIdToString(candidate._id)}
+              candidateId={candidate._id}
               skills={candidate?.skills || []}
               programs={candidate?.programs || []}
               personalCompetences={candidate?.personalCompetences || []}

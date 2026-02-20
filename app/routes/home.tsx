@@ -20,8 +20,9 @@ import {
   useSearchParams,
   useFetcher,
 } from "react-router";
-import { objectIdToString } from "~/lib/objectId";
+
 import { getUserData } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import Recruiter from "~/db/models/Recruiter";
 import { useEffect, useId, useRef, useState } from "react";
 import { useProfileCompleteness } from "~/utils/useProfileCompleteness";
@@ -256,7 +257,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     Program.find().lean(),
   ]);
 
-  return {
+  return serialize({
     candidates: filteredCandidates.map((candidate) => ({
       ...candidate,
       isBookmarked: bookmarkedCandidates.includes(candidate._id.toString()),
@@ -267,7 +268,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     currentUser,
     myCandidate,
     signedIn,
-  };
+  });
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
@@ -606,7 +607,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   {candidates.map((candidateItem: any) => (
                     <CandidateCard
                       candidate={candidateItem}
-                      key={objectIdToString(candidateItem._id)}
+                      key={candidateItem._id}
                       isAnonymous={isAnonymous}
                       role={currentUser?.role}
                     />

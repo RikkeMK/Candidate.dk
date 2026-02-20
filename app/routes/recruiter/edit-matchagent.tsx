@@ -13,6 +13,7 @@ import { Button } from "~/components/ui/button";
 import Skill from "~/db/models/Skill";
 import SelectComboBox from "~/components/SelectComboBox";
 import { Input } from "~/components/ui/input";
+import { serialize } from "~/lib/serialize.server";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const user = await requireRecruiter(request);
@@ -35,7 +36,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     id.toString(),
   );
 
-  return {
+  return serialize({
     matchAgent: {
       ...currentMatchAgent,
       skills: matchAgentSkillIds,
@@ -45,7 +46,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       id: skill._id.toString(),
     })),
     id,
-  };
+  });
 }
 
 export default function EditMatchAgent({

@@ -6,6 +6,7 @@ import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import Education from "~/db/models/Education";
 import type { Route } from "./+types/skills";
 import { requireAdmin } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: MetaArgs) {
@@ -18,7 +19,7 @@ export function meta({}: MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const educations = await Education.find().lean();
-  return educations;
+  return serialize(educations);
 }
 
 export default function AdminEducationsDashboard({

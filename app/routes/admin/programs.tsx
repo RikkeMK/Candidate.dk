@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: MetaArgs) {
@@ -19,7 +20,7 @@ export function meta({}: MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const programs = await Program.find().lean();
-  return programs;
+  return serialize(programs);
 }
 
 export default function AdminProgramsDashboard({

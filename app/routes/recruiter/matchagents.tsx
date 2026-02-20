@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { requireRecruiter } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import type { Route } from "./+types/matchagents";
 import Recruiter from "~/db/models/Recruiter";
 import { data, Form, Link, redirect } from "react-router";
@@ -33,13 +34,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   const matchAgents = recruiter.matchAgent || [];
 
-  return {
+  return serialize({
     matchAgents: matchAgents.map((agent) => ({
       id: agent._id.toString(),
       ...agent,
     })),
     id,
-  };
+  });
 }
 
 export default function MatchAgents({ loaderData }: Route.ComponentProps) {

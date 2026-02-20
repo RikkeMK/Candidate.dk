@@ -1,7 +1,7 @@
 import { Card, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { EditButton } from "./EditButton";
-import { objectIdToString } from "~/lib/objectId";
+
 import { Phone } from "lucide-react"; // Import phone icon
 import type { ContactPersonType } from "~/db/models/Recruiter";
 
@@ -24,7 +24,7 @@ export const ContactPersonCard: React.FC<ContactPersonCardProps> = ({
     <div className="space-y-4">
       {contacts.length > 0 ? (
         contacts.map((contact) => (
-          <Card key={objectIdToString(contact._id)} className="relative">
+          <Card key={contact._id} className="relative">
             <CardContent className="flex flex-col items-center py-4">
               {edit && (
                 <EditButton

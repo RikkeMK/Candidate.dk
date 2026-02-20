@@ -13,7 +13,7 @@ import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { CandidateType } from "~/db/models/Candidate";
-import { objectIdToString } from "~/lib/objectId";
+
 
 function formatDate(date: Date): string {
   return date.toISOString().split("T")[0];
@@ -50,7 +50,7 @@ export default function CandidateCard({
 
   const viewLogFetcher = useFetcher();
   const navigate = useNavigate();
-  const candidateId = objectIdToString(candidate._id);
+  const candidateId = candidate._id;
 
   // view logging click handler for recruiters clicking on candidate cards
   const handleCardClick = (e: React.MouseEvent) => {

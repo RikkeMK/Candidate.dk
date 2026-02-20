@@ -17,7 +17,8 @@ import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import Education, { type EducationType } from "~/db/models/Education";
 import Language, { type LanguageType } from "~/db/models/Language";
 import { requireCandidate } from "~/services/auth.server";
-import { objectIdToString } from "~/lib/objectId";
+
+import { serialize } from "~/lib/serialize.server";
 import type { Route } from "./+types/general-info";
 import SelectComboBox from "~/components/SelectComboBox";
 
@@ -37,7 +38,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       .lean();
 
     if (!candidate) {
-      return { error: "Candidate profile not found" };
+      return serialize({ error: "Candidate profile not found" });
     }
 
     // Fetch all available options for selection fields
@@ -45,9 +46,9 @@ export async function loader({ request }: Route.LoaderArgs) {
     const allLanguages = await Language.find().lean();
 
     // Instead of returning nested objects, flatten the structure
-    return {
+    return serialize({
       // Basic candidate info
-      id: objectIdToString(candidate._id),
+      id: candidate._id.toString(),
       firstName: candidate.userId?.firstName || "",
       lastName: candidate.userId?.lastName || "",
       age: candidate.age,
@@ -58,7 +59,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
       // Education
       educationId: candidate.educationId
-        ? objectIdToString(candidate.educationId._id)
+        ? candidate.educationId._id.toString()
         : "",
       educationTitle: candidate.educationId?.title || "",
 
@@ -67,20 +68,20 @@ export async function loader({ request }: Route.LoaderArgs) {
 
       // Languages as string IDs
       selectedLanguages: candidate.languages
-        ? candidate.languages.map((lang) => objectIdToString(lang._id))
+        ? candidate.languages.map((lang) => lang._id.toString())
         : [],
 
       // Options for dropdowns/selects
       educations: allEducations.map((edu) => ({
-        id: objectIdToString(edu._id),
+        id: edu._id.toString(),
         title: edu.title,
       })),
 
       languages: allLanguages.map((lang) => ({
-        id: objectIdToString(lang._id),
+        id: lang._id.toString(),
         title: lang.title,
       })),
-    };
+    });
   } catch (error: unknown) {
     console.error("Error in loader:", error);
 
@@ -91,7 +92,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
     const errorMessage =
       error instanceof Error ? error.message : "Error loading candidate data";
-    return { error: errorMessage };
+    return serialize({ error: errorMessage });
   }
 }
 

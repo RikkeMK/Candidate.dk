@@ -10,6 +10,7 @@ import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { LanguageType } from "~/db/models/Language";
 import { data } from "react-router";
+import { serialize } from "~/lib/serialize.server";
 
 /*===============================================
 =          Profile page for a candidate          =
@@ -53,11 +54,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     () => Math.random() - 0.5,
   );
 
-  return {
+  return serialize({
     candidate,
     similarCandidates: shuffledSimilarCandidates,
     currentUser,
-  };
+  });
 }
 
 export default function ProfileLayout({ loaderData }: Route.ComponentProps) {

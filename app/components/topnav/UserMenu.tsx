@@ -5,7 +5,7 @@ import {
   DropdownMenuLabel,
 } from "~/components/ui/dropdown-menu";
 import { LogOut, User } from "lucide-react";
-import { objectIdToString } from "~/lib/objectId";
+
 import { Button } from "~/components/ui/button";
 import type { UserData } from "~/services/auth.server";
 
@@ -38,7 +38,7 @@ export default function UserMenu({
     case "recruiter":
       profileLink = {
         to: href("/recruiter/:id", {
-          id: objectIdToString(userData.recruiterId),
+          id: userData.recruiterId,
         }),
         label: "Profile",
       };

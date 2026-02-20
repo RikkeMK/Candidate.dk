@@ -14,7 +14,8 @@ import {
 import { Button } from "~/components/ui/button";
 import { Form } from "react-router";
 import { useState } from "react";
-import { objectIdToString } from "~/lib/objectId";
+
+import { serialize } from "~/lib/serialize.server";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const currentUser = await requireCandidate(request);
@@ -23,17 +24,17 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (!candidate) throw new Response("Candidate not found", { status: 404 });
 
   const { id } = params;
-  const timelineEvent = candidate.timeline.id(id);
+  const timelineEvent = (candidate.timeline as any).id(id);
   if (!timelineEvent)
     throw new Response("Timeline event not found", { status: 404 });
 
   // Convert the timeline event to a plain object and convert the _id to string
   const eventData = timelineEvent.toObject();
-  return {
+  return serialize({
     ...eventData,
-    _id: objectIdToString(eventData._id),
+    _id: eventData._id.toString(),
     isCurrent: !timelineEvent.end,
-  };
+  });
 }
 
 export default function EditTimelineEvent() {
@@ -65,7 +66,7 @@ export default function EditTimelineEvent() {
               <input
                 type="hidden"
                 name="id"
-                value={objectIdToString(event._id)}
+                value={event._id}
               />
               <input type="hidden" name="formAction" value="delete" />
               <Button type="submit" variant="destructive">

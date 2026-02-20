@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { Badge } from "~/components/ui/badge";
-import { objectIdToString } from "~/lib/objectId";
+
 import type { UserType } from "~/db/models/User";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
@@ -29,7 +29,7 @@ export default function RecruiterCandidateCard({
       className={`flex items-center justify-between rounded-lg bg-gray-50 p-3 hover:bg-gray-100 ${className}`}
     >
       <Link
-        to={`/candidates/${candidate.id || objectIdToString(candidate._id)}`}
+        to={`/candidates/${candidate.id || candidate._id}`}
         className="flex flex-1 items-center gap-3"
       >
         <div className="h-12 w-12 overflow-hidden rounded-full">
@@ -57,7 +57,7 @@ export default function RecruiterCandidateCard({
       </Link>
       <div>
         <BookmarkButton
-          candidateId={candidate.id || objectIdToString(candidate._id)}
+          candidateId={candidate.id || candidate._id}
           isBookmarked={!!candidate.isBookmarked}
           candidateName={candidate.userId.firstName || "this candidate"}
         />

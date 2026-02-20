@@ -12,6 +12,7 @@ import { requireRecruiter } from "~/services/auth.server";
 import Benefit, { type BenefitType } from "~/db/models/Benefit";
 import Skill, { type SkillType } from "~/db/models/Skill";
 import SelectComboBox from "~/components/SelectComboBox";
+import { serialize } from "~/lib/serialize.server";
 
 interface ContactPerson {
   firstName: string | null;
@@ -65,7 +66,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       skill._id ? skill._id.toString() : skill.toString(),
     ) || [];
 
-  return { profile, mappedBenefits, benefitIds, mappedSkills, skillIds, id };
+  return serialize({ profile, mappedBenefits, benefitIds, mappedSkills, skillIds, id });
 }
 
 export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
@@ -220,7 +221,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
               <Input
                 id="contactPersonJobTitle"
                 name="contactPersonJobTitle"
-                defaultValue={primaryContact.jobTitle}
+                defaultValue={primaryContact.jobTitle ?? undefined}
               />
             </div>
           </Card>

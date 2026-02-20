@@ -11,6 +11,7 @@ import { Label } from "../../../components/ui/label";
 import Candidate from "~/db/models/Candidate";
 import type { Route } from "./+types/edit-project";
 import { requireCandidate } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   // Get the current user from the session
@@ -35,7 +36,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   }
 
   // Return the project data
-  return project;
+  return serialize(project);
 }
 
 export default function EditProject({ loaderData }: Route.ComponentProps) {

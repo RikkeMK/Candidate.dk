@@ -15,6 +15,7 @@ import Recruiter from "~/db/models/Recruiter";
 import { requireRecruiter } from "~/services/auth.server";
 import { toast } from "sonner";
 import { useEffect, useState } from "react";
+import { serialize } from "~/lib/serialize.server";
 import type { Route } from "./+types/edit-jobtype";
 
 type EditJobTypeLoaderData = {
@@ -38,7 +39,7 @@ export async function loader({
   const recruiter = await Recruiter.findOne({ userId: user._id });
   if (!recruiter) throw new Error("Recruiter not found");
 
-  return {
+  return serialize({
     internship: {
       searching: recruiter.internship?.searching ?? false,
       start: recruiter.internship?.start?.toISOString(),
@@ -52,7 +53,7 @@ export async function loader({
     },
     workLocation: recruiter.workLocation || "onsite", // 👈 tilføjet
     id,
-  };
+  });
 }
 
 export default function EditJobType({

@@ -1,4 +1,5 @@
 import { requireRecruiter } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import type { Route } from "./+types/recruiterInfo";
 import { data, Form, redirect } from "react-router";
 import Recruiter from "~/db/models/Recruiter";
@@ -20,11 +21,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const recruiter = await Recruiter.findOne({ userId: user._id }).lean();
 
   // Return the recruiter document if it exists, otherwise return null
-  return {
+  return serialize({
     recruiter: recruiter
       ? { ...recruiter, id: recruiter._id.toString() }
       : null,
-  };
+  });
 }
 
 export default function RecruiterInfo({

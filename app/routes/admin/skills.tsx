@@ -5,6 +5,7 @@ import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import { toast } from "sonner";
 import Skill from "~/db/models/Skill";
 import { requireAdmin } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: Route.MetaArgs) {
@@ -17,7 +18,7 @@ export function meta({}: Route.MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const skills = await Skill.find().lean();
-  return skills;
+  return serialize(skills);
 }
 
 export default function AdminSkillsDashboard({

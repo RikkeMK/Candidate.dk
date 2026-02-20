@@ -3,7 +3,7 @@ import { CirclePlus } from "lucide-react";
 import EditButton from "~/components/EditButton";
 import type { CandidatePromptType } from "~/db/models/Candidate";
 import type { PromptType } from "~/db/models/Prompt";
-import { objectIdToString } from "~/lib/objectId";
+
 import { ScrollArea } from "../ui/scroll-area";
 import { Link } from "react-router";
 
@@ -35,7 +35,7 @@ export default function Prompts({
           {prompts && prompts.length > 0 ? (
             prompts.map((prompt) => (
               <div
-                key={objectIdToString(prompt.question?._id)}
+                key={prompt.question?._id}
                 className="mb-4 flex flex-col gap-4"
               >
                 {/* Question bubble - aligned left */}

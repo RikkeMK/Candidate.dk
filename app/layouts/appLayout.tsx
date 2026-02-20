@@ -6,7 +6,7 @@ import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import Footer from "~/components/Footer";
 import ChatBox from "~/components/Chatbot/ChatBox";
-import { objectIdToString } from "~/lib/objectId";
+
 import Markdown from "react-markdown";
 import {
   LoaderCircle,
@@ -116,7 +116,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
             (candidate: Candidate) => ({
               ...candidate,
               isBookmarked: bookmarkedCandidateIds.includes(
-                objectIdToString(candidate._id),
+                candidate._id,
               ),
             }),
           ),
@@ -138,7 +138,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
         candidates: message.candidates?.map((candidate: Candidate) => ({
           ...candidate,
           isBookmarked: bookmarkedCandidateIds.includes(
-            objectIdToString(candidate._id),
+            candidate._id,
           ),
         })),
       })),
@@ -189,14 +189,14 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                   <Accordion type="single" collapsible className="mt-2 w-full">
                     {message.candidates.map((candidate, candidateIndex) => (
                       <AccordionItem
-                        key={objectIdToString(candidate._id)}
+                        key={candidate._id}
                         value={`item-${candidateIndex}`}
                         className="border-blue/20 mb-2 rounded border bg-white"
                       >
                         <AccordionTrigger className="flex items-center px-3 py-2 hover:no-underline">
                           <div className="flex w-full items-center justify-between">
                             <Link
-                              to={`/candidates/${objectIdToString(candidate._id)}`}
+                              to={`/candidates/${candidate._id}`}
                               className="flex max-w-[60%] items-center gap-2 hover:underline"
                             >
                               {candidate.avatar ? (
@@ -224,7 +224,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
                             </Link>
                             <div className="flex items-center gap-1">
                               <BookmarkToggle
-                                candidateId={objectIdToString(candidate._id)}
+                                candidateId={candidate._id}
                                 isBookmarked={candidate.isBookmarked ?? false}
                                 candidateName={`${candidate.firstName} ${candidate.lastName}`}
                               />

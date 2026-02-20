@@ -3,6 +3,7 @@ import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
 import ResetToken from "~/db/models/ResetToken";
 import User from "~/db/models/User";
+import { serialize } from "~/lib/serialize.server";
 import type { Route } from "./+types/reset-password";
 
 export async function loader({ params }: { params: { token: string } }) {
@@ -17,7 +18,7 @@ export async function loader({ params }: { params: { token: string } }) {
   } else {
     isValid = false;
   }
-  return isValid;
+  return serialize(isValid);
 }
 
 export default function ResetPasswordPage({

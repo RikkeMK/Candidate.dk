@@ -23,6 +23,7 @@ import { getTopViewedCandidates } from "~/utils/admin/getTopViewedCandidates";
 import { getTopContactedCandidates } from "~/utils/admin/getTopContactedCandidates";
 import { getTopFilter } from "~/utils/admin/getTopFilter";
 import Heading2 from "~/components/typography/Heading2";
+import { serialize } from "~/lib/serialize.server";
 
 export function meta({}: MetaArgs) {
   return [
@@ -554,7 +555,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     5,
   );
 
-  return {
+  return serialize({
     user,
     snapshotFrom,
     snapshotTo,
@@ -578,7 +579,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     topPrograms,
     topEducations,
     searchModeStats,
-  };
+  });
 }
 
 export default function Admin({ loaderData }: Route.ComponentProps) {

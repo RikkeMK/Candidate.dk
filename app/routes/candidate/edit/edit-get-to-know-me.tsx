@@ -12,9 +12,10 @@ import {
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import Prompt from "~/db/models/Prompt";
-import { objectIdToString } from "~/lib/objectId";
+
 import mongoose from "mongoose";
 import { requireCandidate } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
@@ -25,7 +26,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!candidate) {
     return redirect("/my-profile");
   }
-  return { candidate, prompts };
+  return serialize({ candidate, prompts });
 }
 
 export default function EditGetToKnowMeDialog({
@@ -57,7 +58,7 @@ export default function EditGetToKnowMeDialog({
             </p>
             <ul className="space-y-4">
               {prompts.map((prompt) => (
-                <li key={objectIdToString(prompt._id)} className="mb-4">
+                <li key={prompt._id} className="mb-4">
                   <label
                     htmlFor={`prompt-${prompt._id}`}
                     className="mb-1 block font-medium"
@@ -65,13 +66,13 @@ export default function EditGetToKnowMeDialog({
                     {prompt.title}
                   </label>
                   <Input
-                    id={objectIdToString(prompt._id)}
-                    name={objectIdToString(prompt._id)}
+                    id={prompt._id}
+                    name={prompt._id}
                     defaultValue={
                       candidate.prompts.find(
                         (answer) =>
-                          objectIdToString(answer.question) ===
-                          objectIdToString(prompt._id),
+                          answer.question ===
+                          prompt._id,
                       )?.answer ?? undefined
                     }
                     type="text"

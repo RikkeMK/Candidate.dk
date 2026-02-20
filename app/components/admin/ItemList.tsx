@@ -8,7 +8,7 @@ import {
 } from "~/components/ui/table";
 import DeleteItemForm from "~/components/admin/DeleteItemForm";
 import EditItemForm from "~/components/admin/ItemListEditForm";
-import { objectIdToString } from "~/lib/objectId";
+
 import { useState } from "react";
 import { CustomPagination } from "~/components/Pagination";
 import Paragraph from "../typography/Paragraph";
@@ -52,7 +52,7 @@ export default function AdminItemList({
         </TableHeader>
         <TableBody>
           {paginatedItems.map((item) => (
-            <TableRow key={objectIdToString(item._id)} className="flex w-full">
+            <TableRow key={item._id} className="flex w-full">
               <TableCell className="flex-1 py-3">
                 <Paragraph className="m-0">
                   {item.title || item.question}
@@ -61,12 +61,12 @@ export default function AdminItemList({
               <TableCell className="w-24 py-3 text-right">
                 <div className="flex justify-end gap-2">
                   <EditItemForm
-                    itemId={objectIdToString(item._id)}
+                    itemId={item._id}
                     location={location}
                     prev={item.title}
                   />
                   <DeleteItemForm
-                    itemId={objectIdToString(item._id)}
+                    itemId={item._id}
                     location={location}
                     prev={item.title}
                   />

@@ -8,6 +8,7 @@ import Recruiter from "~/db/models/Recruiter";
 import { requireRecruiter } from "~/services/auth.server";
 import { toast } from "sonner";
 import { useEffect } from "react";
+import { serialize } from "~/lib/serialize.server";
 import type { Route } from "./+types/edit-contactperson";
 
 type EditContactPersonLoaderData = {
@@ -60,11 +61,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     ];
   }
 
-  return {
+  return serialize({
     contactPersons,
     phoneNumber: recruiter.phoneNumber || "", // Add the phone number to the loader data
     id,
-  };
+  });
 }
 
 export default function EditContactPerson({

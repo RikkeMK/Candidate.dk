@@ -1,7 +1,7 @@
 import { Badge } from "~/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "../ui/card";
 import EditButton from "~/components/EditButton";
-import { objectIdToString } from "~/lib/objectId";
+
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
@@ -44,7 +44,7 @@ export default function Abilities({
             <ul className="flex flex-wrap gap-2">
               {skills.map((skill) => (
                 <Badge
-                  key={objectIdToString(skill._id)}
+                  key={skill._id}
                   variant="secondary"
                   className="border-blue text-blue mt-1 border-2 bg-transparent font-medium"
                 >
@@ -65,7 +65,7 @@ export default function Abilities({
             <ul className="flex flex-wrap gap-2">
               {programs.map((program) => (
                 <Badge
-                  key={objectIdToString(program._id)}
+                  key={program._id}
                   variant="secondary"
                   className="border-blue text-blue mt-1 border-2 bg-transparent font-medium"
                 >
@@ -90,7 +90,7 @@ export default function Abilities({
             <ul className="flex flex-wrap gap-2">
               {personalCompetences.map((competence) => (
                 <Badge
-                  key={objectIdToString(competence._id)}
+                  key={competence._id}
                   variant="secondary"
                   className="border-blue text-blue mt-1 border-2 bg-transparent font-medium"
                 >

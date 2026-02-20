@@ -6,6 +6,7 @@ import PersonalCompetences from "~/db/models/PersonalCompetences";
 import { toast } from "sonner";
 import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: MetaArgs) {
@@ -19,7 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
 
   const competences = await PersonalCompetences.find().lean();
-  return competences;
+  return serialize(competences);
 }
 
 export default function AdminCompetencesDashboard({

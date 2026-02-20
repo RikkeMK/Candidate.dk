@@ -5,7 +5,7 @@ import { CompactCompletenessSlider } from "~/components/CompletenessFilter";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
-import { objectIdToString } from "~/lib/objectId";
+
 import HiddenInputs from "~/components/HiddenSearchInput";
 
 interface FilterSidebarProps {
@@ -179,7 +179,7 @@ export default function FilterSidebar({
               ? educations
               : educations.slice(0, maxVisibleItems)
             ).map((e) => {
-              const id = objectIdToString(e._id);
+              const id = e._id;
               return (
                 <label key={id} className="flex items-center gap-2">
                   <Checkbox
@@ -212,7 +212,7 @@ export default function FilterSidebar({
           <div className="space-y-3">
             {(showAllSkills ? skills : skills.slice(0, maxVisibleItems)).map(
               (s) => {
-                const id = objectIdToString(s._id);
+                const id = s._id;
                 return (
                   <label key={id} className="flex items-center gap-2">
                     <Checkbox
@@ -248,7 +248,7 @@ export default function FilterSidebar({
               ? programs
               : programs.slice(0, maxVisibleItems)
             ).map((p) => {
-              const id = objectIdToString(p._id);
+              const id = p._id;
               return (
                 <label key={id} className="flex items-center gap-2">
                   <Checkbox

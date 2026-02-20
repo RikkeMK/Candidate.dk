@@ -6,6 +6,7 @@ import Prompt from "~/db/models/Prompt";
 import type { MetaArgs } from "react-router";
 import { toast } from "sonner";
 import { requireAdmin } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: MetaArgs) {
@@ -21,7 +22,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Get the maxlength from the Prompt schema
   const maxLength = Prompt.schema.path("title").options.maxlength[0] || 100;
 
-  return { prompts, maxLength };
+  return serialize({ prompts, maxLength });
 }
 
 export default function AdminPromptsDashboard({

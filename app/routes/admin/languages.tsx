@@ -5,6 +5,7 @@ import AdminItemListAddButton from "~/components/admin/ItemListAddForm";
 import { toast } from "sonner";
 import Language from "~/db/models/Language";
 import { requireAdmin } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: Route.MetaArgs) {
@@ -17,7 +18,7 @@ export function meta({}: Route.MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const languages = await Language.find().lean();
-  return languages;
+  return serialize(languages);
 }
 
 export default function AdminLanguagesDashboard({

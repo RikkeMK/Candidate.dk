@@ -1,4 +1,5 @@
 import { requireCandidate } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import type { Route } from "./+types/candidateInfo";
 import User from "~/db/models/User";
 import { data, Form, redirect } from "react-router";
@@ -32,7 +33,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     Program.find(),
   ]);
 
-  return {
+  return serialize({
     educations: educations.map((education) => ({
       title: education.title,
       id: education._id.toString(),
@@ -45,7 +46,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       title: program.title,
       id: program._id.toString(),
     })),
-  };
+  });
 }
 
 export default function CandidateInfo({

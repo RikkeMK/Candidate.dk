@@ -7,12 +7,13 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import User from "~/db/models/User";
-import { objectIdToString } from "~/lib/objectId";
+
 import type { Route } from "./+types/admins";
 import type { ActionFunctionArgs, MetaArgs } from "react-router";
 import AddAdminForm from "~/components/admin/AddAdminForm";
 import DeleteUserForm from "~/components/admin/DeleteUserForm";
 import { requireAdmin } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import Heading1 from "~/components/typography/Heading1";
 
 export function meta({}: MetaArgs) {
@@ -25,7 +26,7 @@ export function meta({}: MetaArgs) {
 export async function loader({ request }: Route.LoaderArgs) {
   await requireAdmin(request);
   const admins = await User.find({ role: "admin" }).lean();
-  return admins;
+  return serialize(admins);
 }
 
 // Main Admin Component
@@ -60,7 +61,7 @@ export default function AdminUsersDashboard({
               </TableRow>
             ) : (
               admins.map((admin) => (
-                <TableRow key={objectIdToString(admin._id)}>
+                <TableRow key={admin._id}>
                   <TableCell className="p-4 pl-4 font-medium">
                     {admin.firstName} {admin.lastName}
                   </TableCell>
@@ -72,7 +73,7 @@ export default function AdminUsersDashboard({
                   </TableCell>
                   <TableCell>
                     <DeleteUserForm
-                      userId={objectIdToString(admin._id)}
+                      userId={admin._id}
                       prev={`${admin.firstName} ${admin.lastName}`}
                     />
                   </TableCell>

@@ -16,6 +16,7 @@ import Candidate from "~/db/models/Candidate";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
 import { uploadAttachment } from "~/services/fileHandler/cloudinary-upload.server";
 import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
+import { serialize } from "~/lib/serialize.server";
 import type { Route } from "./+types/edit-attachments";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -26,7 +27,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!candidate) {
     return redirect("/my-profile");
   }
-  return { candidate };
+  return serialize({ candidate });
 }
 
 export default function EditAttachments({ loaderData }: Route.ComponentProps) {
@@ -77,11 +78,11 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                     <Input
                       type="text"
                       name="newTitle"
-                      defaultValue={attachment.title}
+                      defaultValue={attachment.title ?? undefined}
                       placeholder="Edit title"
                       className="flex-grow"
                     />
-                    <input type="hidden" name="file" value={attachment.file} />
+                    <input type="hidden" name="file" value={attachment.file ?? ""} />
                     <Button
                       type="submit"
                       name="action"
@@ -104,7 +105,7 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                       onClick={() => {
                         const formData = new FormData();
                         formData.set("action", "delete");
-                        formData.set("file", attachment.file);
+                        formData.set("file", attachment.file ?? "");
                         fetcher.submit(formData, { method: "post" });
                       }}
                     >
@@ -126,7 +127,7 @@ export default function EditAttachments({ loaderData }: Route.ComponentProps) {
                 ) : (
                   <div className="flex w-full items-center justify-between">
                     <a
-                      href={attachment.file}
+                      href={attachment.file ?? undefined}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-blue-500 underline"

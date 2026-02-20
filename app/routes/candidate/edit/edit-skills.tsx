@@ -15,6 +15,7 @@ import Program from "~/db/models/Program";
 import PersonalCompetences from "~/db/models/PersonalCompetences";
 import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
+import { serialize } from "~/lib/serialize.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const skills = await Skill.find().lean();
@@ -37,7 +38,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     id.toString(),
   );
 
-  return {
+  return serialize({
     skills: skills.map((skill) => ({
       title: skill.title,
       id: skill._id.toString(),
@@ -57,7 +58,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       programs: candidateProgramIds,
       competences: candidateCompetenceIds,
     },
-  };
+  });
 }
 
 export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {

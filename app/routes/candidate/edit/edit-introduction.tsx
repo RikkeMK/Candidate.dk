@@ -12,6 +12,7 @@ import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
 import type { Route } from "../+types/candidate";
 import { requireCandidate } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import Candidate from "~/db/models/Candidate";
 import mongoose from "mongoose";
 import { ScrollArea } from "~/components/ui/scroll-area";
@@ -24,7 +25,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!candidate) {
     return redirect("/my-profile");
   }
-  return { candidate };
+  return serialize({ candidate });
 }
 
 export default function EditIntroductionDialog({

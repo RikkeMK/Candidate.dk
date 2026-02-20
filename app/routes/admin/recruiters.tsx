@@ -13,7 +13,8 @@ import {
 } from "~/components/ui/table";
 import { Switch } from "~/components/ui/switch";
 import { Checkbox } from "~/components/ui/checkbox.js";
-import { objectIdToString } from "~/lib/objectId.js";
+
+import { serialize } from "~/lib/serialize.server";
 import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button.js";
 import { Input } from "~/components/ui/input.js";
@@ -104,7 +105,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     },
   ]);
 
-  return { recruiters, q, visible, blocked };
+  return serialize({ recruiters, q, visible, blocked });
 }
 
 export default function AdminRecruitersDashboard({
@@ -333,7 +334,7 @@ export default function AdminRecruitersDashboard({
           </TableRow>
         </TableHeader>
         {recruitersToDisplay.map((recruiter) => (
-          <TableBody key={objectIdToString(recruiter._id)}>
+          <TableBody key={recruiter._id}>
             <TableRow>
               <TableCell className="w-[50px]">
                 <Checkbox
@@ -357,9 +358,7 @@ export default function AdminRecruitersDashboard({
                       { visible: checked },
                       {
                         method: "post",
-                        action: `/admin/toggle-visibility/${objectIdToString(
-                          recruiter._id,
-                        )}`,
+                        action: `/admin/toggle-visibility/${recruiter._id}`,
                       },
                     );
                   }}
@@ -375,9 +374,7 @@ export default function AdminRecruitersDashboard({
                       { blocked: checked },
                       {
                         method: "post",
-                        action: `/admin/toggle-blocked/${objectIdToString(
-                          recruiter._id,
-                        )}`,
+                        action: `/admin/toggle-blocked/${recruiter._id}`,
                       },
                     );
                   }}
@@ -385,7 +382,7 @@ export default function AdminRecruitersDashboard({
               </TableCell>
               <TableCell>
                 <DeleteUserForm
-                  userId={objectIdToString(recruiter.userId._id)}
+                  userId={recruiter.userId._id}
                   prev={`${recruiter.userId.firstName} ${recruiter.userId.lastName}`}
                 />
               </TableCell>

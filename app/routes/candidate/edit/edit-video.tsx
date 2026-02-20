@@ -23,6 +23,7 @@ import type { Route } from "./+types/edit-video";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
 import { uploadVideo } from "~/services/fileHandler/cloudinary-upload.server";
 import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
+import { serialize } from "~/lib/serialize.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
@@ -36,7 +37,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     return redirect("/my-profile");
   }
 
-  return { candidate };
+  return serialize({ candidate });
 }
 
 export default function EditVideoModal({ loaderData }: Route.ComponentProps) {

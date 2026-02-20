@@ -1,4 +1,5 @@
 import { requireCandidate } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import type { Route } from "./+types/edit-internship-period";
 import {
   Dialog,
@@ -21,7 +22,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   const candidate = await Candidate.findOne({ userId: user._id }).lean();
 
-  return candidate;
+  return serialize(candidate);
 }
 
 export default function EditInternshipPeriod({

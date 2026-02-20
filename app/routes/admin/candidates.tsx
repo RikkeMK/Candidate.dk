@@ -21,10 +21,11 @@ import {
 import { Checkbox } from "~/components/ui/checkbox";
 import Candidate from "~/db/models/Candidate";
 import DeleteUserForm from "~/components/admin/DeleteUserForm";
-import { objectIdToString } from "~/lib/objectId";
+
 import type { Route } from "./+types/candidates";
 import type { MetaArgs } from "react-router";
 import { requireAdmin } from "~/services/auth.server";
+import { serialize } from "~/lib/serialize.server";
 import { Switch } from "~/components/ui/switch";
 import { CustomPagination } from "~/components/Pagination";
 import Paragraph from "~/components/typography/Paragraph";
@@ -123,7 +124,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     },
   ]);
 
-  return { candidates, q, visible, education, blocked };
+  return serialize({ candidates, q, visible, education, blocked });
 }
 
 // Main Admin Component
@@ -416,9 +417,7 @@ export default function AdminCandidatesDashboard({
                         { visible: checked },
                         {
                           method: "post",
-                          action: `/admin/toggle-visibility/${objectIdToString(
-                            candidate._id,
-                          )}`,
+                          action: `/admin/toggle-visibility/${candidate._id}`,
                         },
                       );
                     }}
@@ -434,9 +433,7 @@ export default function AdminCandidatesDashboard({
                         { blocked: checked },
                         {
                           method: "post",
-                          action: `/admin/toggle-blocked/${objectIdToString(
-                            candidate._id,
-                          )}`,
+                          action: `/admin/toggle-blocked/${candidate._id}`,
                         },
                       );
                     }}
@@ -444,7 +441,7 @@ export default function AdminCandidatesDashboard({
                 </TableCell>
                 <TableCell className="text-center">
                   <DeleteUserForm
-                    userId={objectIdToString(candidate.userId?._id)}
+                    userId={candidate.userId?._id}
                     prev={`${candidate.userId?.firstName} ${candidate.userId?.lastName}`}
                   />
                 </TableCell>

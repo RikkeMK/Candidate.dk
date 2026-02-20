@@ -15,7 +15,8 @@ import { requireCandidate } from "~/services/auth.server";
 import type { Route } from "./+types/add-timeline-event";
 import type { TimelineItemType } from "~/db/models/Candidate";
 import { sortTimelineEvents } from "~/utils/sortTimelineEvents";
-import { objectIdToString } from "~/lib/objectId";
+
+import { serialize } from "~/lib/serialize.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await requireCandidate(request);
@@ -30,7 +31,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 
   // Return the entire timeline array
-  return candidate.timeline || [];
+  return serialize(candidate.timeline || []);
 }
 export default function EditTimeline({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
@@ -64,7 +65,7 @@ export default function EditTimeline({ loaderData }: Route.ComponentProps) {
               sortedTimeline.map((event, index) => {
                 return (
                   <NavLink
-                    to={`update/${objectIdToString(event._id)}`}
+                    to={`update/${event._id}`}
                     key={index}
                     className={({ isActive }) =>
                       "w-full rounded border p-2 " +
