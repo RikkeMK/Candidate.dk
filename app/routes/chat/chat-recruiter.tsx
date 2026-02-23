@@ -7,7 +7,7 @@ import {
 import {
   getRecruiterInternDescription,
   getRecruiterInternDescriptionTool,
-} from "~/services/chat/tools/getRecruiterinternDescription";
+} from "~/services/chat/tools/getRecruiterInternDescription";
 import {
   getRecruiterDescription,
   getRecruiterDescriptionTool,
