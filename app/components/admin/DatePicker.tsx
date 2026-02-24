@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { cn } from "~/lib/utils";
 import { useSearchParams } from "react-router";
@@ -6,19 +6,28 @@ import {
   DateRangePicker,
   type DateRangePreset,
 } from "~/components/ui/date-range-picker";
+import {
+  getAdminPresetDateRange,
+  parseAdminDashboardRangeFromSearchParams,
+} from "~/utils/admin/parseAdminDashboardRange";
+import type {
+  AdminBoundedPresetId,
+  AdminCompleteDateRange,
+  AdminDatePickerState,
+} from "~/utils/admin/types";
 
-function addDays(date: Date, days: number): Date {
-  const result = new Date(date);
-  result.setDate(result.getDate() + days);
-  return result;
-}
+const BOUNDED_PRESET_IDS: readonly AdminBoundedPresetId[] = [
+  "7days",
+  "1month",
+  "3months",
+];
+const PRESET_LABELS: Record<AdminBoundedPresetId, string> = {
+  "7days": "7 days",
+  "1month": "1 month",
+  "3months": "3 months",
+};
 
-function addMonths(date: Date, months: number): Date {
-  const result = new Date(date);
-  result.setMonth(result.getMonth() + months);
-  return result;
-}
-
+// Format a date as YYYY-MM-DD for URL query params.
 function formatDateForParam(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -26,134 +35,130 @@ function formatDateForParam(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function parseDateParam(param: string): Date | undefined {
-  const [year, month, day] = param.split("-").map((value) => Number(value));
-  if (!year || !month || !day) return undefined;
+// Check if a preset id is one of the supported fixed-range presets.
+function isBoundedPresetId(value: string): value is AdminBoundedPresetId {
+  return (BOUNDED_PRESET_IDS as readonly string[]).includes(value);
+}
 
-  const parsedDate = new Date(year, month - 1, day);
-  if (Number.isNaN(parsedDate.getTime())) return undefined;
+// Convert a preset id into a concrete from/to date range.
+function getPresetRange(
+  presetId: AdminBoundedPresetId,
+  today: Date,
+): AdminCompleteDateRange {
+  const range = getAdminPresetDateRange(presetId, today);
+  return { from: range.from, to: range.to };
+}
 
-  return parsedDate;
+// True only when both dates are selected.
+function isCompleteRange(
+  range: DateRange | undefined,
+): range is AdminCompleteDateRange {
+  return Boolean(range?.from && range?.to);
+}
+
+// Pick the range that should be written to the URL (preset or custom).
+function getUrlRange(
+  activePresetId: string,
+  selectedRange: DateRange | undefined,
+  today: Date,
+): AdminCompleteDateRange | null {
+  if (isBoundedPresetId(activePresetId)) {
+    return getPresetRange(activePresetId, today);
+  }
+
+  return isCompleteRange(selectedRange) ? selectedRange : null;
+}
+
+// Write the selected range to URL params, or clear them when no range is active.
+function applyRangeParams(
+  params: URLSearchParams,
+  range: AdminCompleteDateRange | null,
+) {
+  if (!range) {
+    params.delete("from");
+    params.delete("to");
+    return;
+  }
+
+  params.set("from", formatDateForParam(range.from));
+  params.set("to", formatDateForParam(range.to));
+}
+
+// Build picker state from the current URL and resolve matching presets.
+function getPickerStateFromUrl(
+  urlParams: URLSearchParams,
+  today: Date,
+): AdminDatePickerState {
+  const adminRange = parseAdminDashboardRangeFromSearchParams(urlParams, today);
+  return adminRange.preset === "custom"
+    ? {
+        range: { from: adminRange.fromDate, to: adminRange.toDate },
+        activePresetId: "",
+      }
+    : {
+        range: getPresetRange(adminRange.preset, today),
+        activePresetId: adminRange.preset,
+      };
 }
 
 export function AdminDatePicker({
   className,
 }: React.HTMLAttributes<HTMLDivElement>) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const urlQuery = searchParams.toString();
+  const urlParams = useMemo(() => new URLSearchParams(urlQuery), [urlQuery]);
 
-  // Get date parameters from URL (if any)
-  const fromParam = searchParams.get("from");
-  const toParam = searchParams.get("to");
-
-  // Set initial date range state based on URL values.
-  const [dateRange, setDateRange] = useState<DateRange | undefined>(() => {
-    if (fromParam || toParam) {
-      return {
-        from: fromParam ? parseDateParam(fromParam) : undefined,
-        to: toParam ? parseDateParam(toParam) : undefined,
-      };
-    }
-    return undefined;
-  });
-
-  // Track which quick-select button is active (7d, 1m, 3m, all time)
-  const [activeButton, setActiveButton] = useState<string>(
-    // Figure out which button matches the current date range in URL
-    getButtonForDateRange(fromParam, toParam),
+  const today = useMemo(() => new Date(), []);
+  const urlState = useMemo(
+    () => getPickerStateFromUrl(urlParams, today),
+    [urlParams, today],
+  );
+  const [selectedRange, setSelectedRange] = useState<DateRange | undefined>(
+    urlState.range,
+  );
+  const [activePresetId, setActivePresetId] = useState<string>(
+    urlState.activePresetId,
   );
 
-  // Today's date for calendar restrictions
-  const today = new Date();
-
-  // Update URL when date range changes (without page reload)
   useEffect(() => {
-    const newParams = new URLSearchParams(searchParams);
+    setSelectedRange(urlState.range);
+    setActivePresetId(urlState.activePresetId);
+  }, [urlState]);
 
-    // Update or remove "from" parameter
-    if (dateRange?.from) {
-      newParams.set("from", formatDateForParam(dateRange.from));
-    } else {
-      newParams.delete("from");
-    }
+  useEffect(() => {
+    const nextParams = new URLSearchParams(urlQuery);
+    const rangeForUrl = getUrlRange(activePresetId, selectedRange, today);
 
-    // Update or remove "to" parameter
-    if (dateRange?.to) {
-      newParams.set("to", formatDateForParam(dateRange.to));
-    } else {
-      newParams.delete("to");
-    }
+    // Wait until the user has picked both dates before updating the URL.
+    if (selectedRange?.from && !selectedRange.to) return;
 
-    // For "all time" selection, remove both parameters
-    if (activeButton === "alltime") {
-      newParams.delete("from");
-      newParams.delete("to");
-    }
+    // Always store the resolved range in the URL so server and client use the same period.
+    applyRangeParams(nextParams, rangeForUrl);
 
-    if (newParams.toString() !== searchParams.toString()) {
-      // Update URL without causing navigation/reload
-      setSearchParams(newParams, { replace: true });
+    if (nextParams.toString() !== urlQuery) {
+      setSearchParams(nextParams, { replace: true });
     }
-  }, [dateRange, activeButton, searchParams, setSearchParams]);
+  }, [activePresetId, selectedRange, setSearchParams, today, urlQuery]);
 
   return (
     <DateRangePicker
       className={cn("grid gap-2", className)}
-      value={dateRange}
-      activePresetId={activeButton}
+      value={selectedRange}
+      activePresetId={activePresetId}
       maxDate={today}
       numberOfMonths={1}
-      placeholder="All time"
+      placeholder="Choose period"
       presets={getAdminPresets(today)}
-      onChange={setDateRange}
-      onPresetSelect={setActiveButton}
+      onChange={setSelectedRange}
+      onPresetSelect={setActivePresetId}
     />
   );
 }
 
 function getAdminPresets(today: Date): DateRangePreset[] {
-  return [
-    {
-      id: "7days",
-      label: "7 days",
-      range: { from: addDays(today, -7), to: today },
-    },
-    {
-      id: "1month",
-      label: "1 month",
-      range: { from: addMonths(today, -1), to: today },
-    },
-    {
-      id: "3months",
-      label: "3 months",
-      range: { from: addMonths(today, -3), to: today },
-    },
-    {
-      id: "alltime",
-      label: "All time",
-      range: undefined,
-    },
-  ];
-}
-
-// Helper function to determine which button should be active based on date range
-function getButtonForDateRange(
-  fromParam: string | null,
-  toParam: string | null,
-): string {
-  if (!fromParam && !toParam) return "alltime";
-  if (!fromParam || !toParam) return "";
-
-  const fromDate = parseDateParam(fromParam);
-  const toDate = parseDateParam(toParam);
-  if (!fromDate || !toDate) return "";
-
-  const diffDays = Math.round(
-    (toDate.getTime() - fromDate.getTime()) / (1000 * 60 * 60 * 24),
-  );
-
-  if (diffDays === 7) return "7days";
-  if (diffDays >= 28 && diffDays <= 31) return "1month";
-  if (diffDays >= 89 && diffDays <= 92) return "3months";
-
-  return "";
+  return BOUNDED_PRESET_IDS.map((id) => ({
+    id,
+    label: PRESET_LABELS[id],
+    range: getPresetRange(id, today),
+  }));
 }
