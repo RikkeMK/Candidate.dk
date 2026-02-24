@@ -5,7 +5,6 @@ import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import Footer from "~/components/Footer";
 import Chat from "~/components/Chatbot/Chat";
-import type { Candidate } from "~/components/Chatbot/RecruiterChatMessages";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserData(request);
@@ -35,12 +34,6 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   return { user, bookmarkedCandidateIds };
 }
-
-export type ChatMessage = {
-  type: "user" | "assistant";
-  text: string;
-  candidates?: Candidate[];
-};
 
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const { user } = loaderData || {};
