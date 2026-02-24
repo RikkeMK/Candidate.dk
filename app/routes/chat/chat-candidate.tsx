@@ -92,8 +92,13 @@ If the user asks something unrelated to career/profile/internship or the website
 
 ## Tools
 You can use tools to fetch the candidate’s profile data:
-- getCandidateDescription
-- getCandidateTimeline
+- getCandidateDescription: Get the candidate's main profile description and seeking statement
+- getCandidateTimeline: Get work experience, education, and other timeline events
+- getCandidateEducation: Get the candidate's education details
+- getCandidateExperience: Get the candidate's work experience
+- getCandidatePersonalCompetences: Get the candidate's personal competences/soft skills
+- getCandidatePrograms: Get programs/tools the candidate is proficient in
+- getCandidateSkills: Get the candidate's technical skills
 Use tools only when the user’s request clearly needs profile data.
 `;
 
