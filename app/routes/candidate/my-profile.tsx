@@ -2,6 +2,7 @@ import { Outlet, redirect } from "react-router";
 import Candidate from "~/db/models/Candidate";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import type { PopulatedCandidateType } from "~/components/candidate-profile/CandidateProfile";
+import Chat from "~/components/Chatbot/Chat";
 import { requireCandidate } from "~/services/auth.server";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
@@ -88,6 +89,7 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         viewMode="owner"
       />
       <Outlet />
+      <Chat mode="candidate" />
     </div>
   );
 }
