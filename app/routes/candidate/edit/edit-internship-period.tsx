@@ -163,8 +163,11 @@ export default function EditInternshipPeriod({
         </DialogHeader>
 
         <Form method="post" preventScrollReset>
-          <section className="mb-6">
-            <label className="text-md mb-2 block font-medium text-gray-700">
+          <input type="hidden" name="start" value={submittedStartDate} />
+          <input type="hidden" name="end" value={submittedEndDate} />
+
+          <section className="mb-6 space-y-4">
+            <div className="flex items-center gap-2">
               <Checkbox
                 id="internship"
                 name="internship"
@@ -177,7 +180,7 @@ export default function EditInternshipPeriod({
             </div>
 
             {isInternshipEnabled && (
-              <div className="mt-3 space-y-2">
+              <div className="space-y-2">
                 <Label htmlFor="date-range">Internship period</Label>
                 <DateRangePicker
                   value={internshipRange}
@@ -194,19 +197,7 @@ export default function EditInternshipPeriod({
               </div>
             )}
 
-            <label className="text-md mt-4 mb-2 block font-medium text-gray-700">
-              <Checkbox
-                name="partTime"
-                className="mr-2"
-                checked={isPartTimeChecked}
-                onCheckedChange={(checked) =>
-                  setIsPartTimeChecked(Boolean(checked))
-                }
-              />
-              Part-time
-            </label>
-
-            <label className="text-md mt-4 mb-2 block font-medium text-gray-700">
+            <div className="flex items-center gap-2">
               <Checkbox
                 id="partTime"
                 name="partTime"
