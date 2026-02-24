@@ -1,15 +1,11 @@
-import { useEffect, useState } from "react";
 import { Outlet, redirect } from "react-router";
 import type { Route } from "./+types/appLayout";
 import { getUserData } from "~/services/auth.server";
 import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import Footer from "~/components/Footer";
-import ChatBox from "~/components/Chatbot/ChatBox";
-import { type RecruiterChatMessage } from "~/components/Chatbot/RecruiterChatMessages";
-import RecruiterChatMessages from "~/components/Chatbot/RecruiterChatMessages";
-import { useFetcher } from "react-router";
-import ChatSection from "~/components/Chatbot/ChatSection";
+import Chat from "~/components/Chatbot/Chat";
+import type { Candidate } from "~/components/Chatbot/RecruiterChatMessages";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await getUserData(request);
@@ -40,45 +36,21 @@ export async function loader({ request }: Route.LoaderArgs) {
   return { user, bookmarkedCandidateIds };
 }
 
-export type ChatMessage = RecruiterChatMessage;
+export type ChatMessage = {
+  type: "user" | "assistant";
+  text: string;
+  candidates?: Candidate[];
+};
 
 export default function AppLayout({ loaderData }: Route.ComponentProps) {
   const { user } = loaderData || {};
-  const bookmarkedCandidateIds = loaderData?.bookmarkedCandidateIds || [];
-  const fetcher = useFetcher();
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [filters, setFilters] = useState({
-    seekingJob: [] as string[],
-    education: [] as string[],
-  });
 
   return (
     <>
-      <ChatSection
-        mode={user?.role === "candidate" ? "candidate" : "recruiter"}
-      />
-      <Outlet />
-      {user && user.role === "recruiter" && (
-        <ChatBox
-          mode="recruiter"
-          fetcher={fetcher}
-          setMessages={setMessages}
-          messages={messages}
-          user={user}
-          filters={filters}
-          setFilters={setFilters}
-          bookmarkedCandidateIds={bookmarkedCandidateIds}
-          setErrorMessage={setErrorMessage}
-        >
-          <RecruiterChatMessages
-            messages={messages}
-            bookmarkedCandidateIds={bookmarkedCandidateIds}
-            errorMessage={errorMessage}
-            isSubmitting={fetcher.state === "submitting"}
-          />
-        </ChatBox>
+      {user && (
+        <Chat mode={user?.role === "candidate" ? "candidate" : "recruiter"} />
       )}
+      <Outlet />
       <Footer userData={user}></Footer>
     </>
   );
