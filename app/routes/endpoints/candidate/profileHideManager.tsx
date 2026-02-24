@@ -1,6 +1,6 @@
 import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import Candidate from "~/db/models/Candidate";
-import { getUser } from "~/services/auth.server";
+import { requireCandidate } from "~/services/auth.server";
 import type { Route } from "../../+types/home";
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -14,12 +14,11 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   try {
-    const user = await getUser(request);
-    if (!user) {
-      return Response.json(
-        { errorMessage: "Authentication required" },
-        { status: 401 },
-      );
+    const user = await requireCandidate(request);
+
+    // Verify that the candidate can only update their own profile
+    if (user.candidateId?.toString() !== id) {
+      return Response.json({ errorMessage: "Unauthorized" }, { status: 403 });
     }
 
     const formData = await request.formData();
