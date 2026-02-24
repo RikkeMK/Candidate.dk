@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useFetcher } from "react-router";
 import {
   Card,
@@ -36,6 +37,7 @@ export default function ProjectCard({
 }: ProjectCardProps) {
   const fetcher = useFetcher();
   const isSubmitting = fetcher.state === "submitting";
+  const [isDeleteHovered, setIsDeleteHovered] = useState(false);
 
   return (
     <Card className="group relative h-84 overflow-hidden p-0">
@@ -60,7 +62,11 @@ export default function ProjectCard({
 
       {editable && (
         <div>
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+          <div
+            className={`pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 ${
+              isDeleteHovered ? "" : "group-hover:opacity-100"
+            }`}
+          >
             <div className="absolute inset-0 rounded-xl bg-black/20" />
             <Pencil className="relative z-10 h-6 w-6 text-white" />
           </div>
@@ -70,6 +76,10 @@ export default function ProjectCard({
               <button
                 type="button"
                 disabled={isSubmitting}
+                onPointerEnter={() => setIsDeleteHovered(true)}
+                onPointerLeave={() => setIsDeleteHovered(false)}
+                onFocus={() => setIsDeleteHovered(true)}
+                onBlur={() => setIsDeleteHovered(false)}
                 className="bg-gray absolute top-2 right-2 z-20 flex cursor-pointer gap-2 rounded-full p-2 text-red-500 hover:text-red-700"
               >
                 <Trash className="h-5 w-5" />

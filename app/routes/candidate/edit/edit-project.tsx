@@ -318,12 +318,33 @@ export async function action({ request, params }: Route.ActionArgs) {
     const newSlug =
       typeof title === "string" ? title.toLowerCase().replace(/\s+/g, "-") : "";
 
+    let uniqueSlug = newSlug;
+    if (newSlug && newSlug !== oldSlug) {
+      const candidate = await Candidate.findOne({
+        userId: currentUser._id,
+      }).lean();
+      if (!candidate) {
+        throw new Response("Candidate not found", { status: 404 });
+      }
+      const existingSlugs = Array.isArray(candidate.projects)
+        ? candidate.projects.map((p: any) => p.slug)
+        : [];
+      if (existingSlugs.includes(uniqueSlug)) {
+        const baseSlug = uniqueSlug;
+        let counter = 2;
+        while (existingSlugs.includes(uniqueSlug)) {
+          uniqueSlug = `${baseSlug}-${counter}`;
+          counter += 1;
+        }
+      }
+    }
+
     const updatedCandidate = await Candidate.findOneAndUpdate(
       { userId: currentUser._id, "projects.slug": oldSlug },
       {
         $set: {
           "projects.$.title": title,
-          "projects.$.slug": newSlug,
+          "projects.$.slug": uniqueSlug,
           "projects.$.image": image,
           "projects.$.description": description,
           "projects.$.link": link,
