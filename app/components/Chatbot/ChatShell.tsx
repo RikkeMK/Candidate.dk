@@ -1,11 +1,20 @@
 import { X } from "lucide-react";
 import avatarLogo from "/logos/small-logo.svg";
 import type { ReactNode, RefObject } from "react";
-import type { ColorTheme } from "~/utils/chatThemes";
 
 interface ChatShellProps {
   title: string;
-  theme: ColorTheme;
+  theme: {
+    colors: {
+      primary: string;
+      secondary: string;
+      accent: string;
+      text: string;
+      muted: string;
+      border: string;
+      hover: string;
+    };
+  };
   onClose: () => void;
   children: ReactNode;
   footer: ReactNode;
