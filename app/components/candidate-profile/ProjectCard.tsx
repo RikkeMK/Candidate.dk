@@ -106,6 +106,7 @@ export default function ProjectCard({
                     fetcher.submit(formData, {
                       method: "post",
                       action: `/my-profile/edit-project/${project.slug}`,
+                      preventScrollReset: true,
                     });
                   }}
                   disabled={isSubmitting || !project.slug}

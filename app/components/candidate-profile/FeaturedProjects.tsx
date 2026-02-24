@@ -21,6 +21,7 @@ export default function FeaturedProjects({
 }: FeaturedProjectsProps) {
   const [api, setApi] = useState<CarouselApi | null>(null);
   const [current, setCurrent] = useState(1);
+  const reversedProjects = [...projects].reverse();
   const totalItems = projects.length;
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export default function FeaturedProjects({
               </div>
             </CarouselItem>
           )}
-          {projects.map((project, index) => (
+          {reversedProjects.map((project, index) => (
             <CarouselItem
               key={project.slug || index}
               className="pl-4 md:basis-1/2 lg:basis-1/2"
