@@ -2,7 +2,7 @@ import { requireMistralClient } from "~/services/chat/client";
 import {
   extractResponseContent,
   isResponseEmpty,
-} from "~/utils/ai/responseValidators";
+} from "~/services/chat/responseValidators";
 
 interface ChatHistoryItem {
   role: string;
