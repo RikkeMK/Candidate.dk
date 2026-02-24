@@ -10,7 +10,6 @@ import RecruiterChatMessages, {
 } from "~/components/Chatbot/RecruiterChatMessages";
 import ChatShell from "~/components/Chatbot/ChatShell";
 import ChatToggle from "~/components/Chatbot/ChatToggle";
-import { getTheme } from "~/utils/chatThemes";
 import { Input } from "../ui/input";
 
 type ChatMode = "recruiter" | "candidate";
@@ -62,7 +61,17 @@ export default function Chat({ mode }: ChatProps) {
 
   const modeConfig = CHAT_MODE_CONFIG[mode];
   const isSubmitting = fetcher.state !== "idle";
-  const currentTheme = getTheme("default-blue");
+  const currentTheme = {
+    colors: {
+      primary: "#ffffff",
+      secondary: "#f8fafc",
+      accent: "#242887",
+      text: "#1e293b",
+      muted: "#64748b",
+      border: "#e2e8f0",
+      hover: "#f1f5f9",
+    },
+  };
 
   useEffect(() => {
     if (!fetcher.data) {
