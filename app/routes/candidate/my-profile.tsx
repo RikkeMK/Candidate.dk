@@ -1,13 +1,8 @@
 import { Outlet, redirect } from "react-router";
-import { useState, useEffect, useRef } from "react";
-import ChatBox from "~/components/Chatbot/ChatBox";
 import Candidate from "~/db/models/Candidate";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import type { PopulatedCandidateType } from "~/components/candidate-profile/CandidateProfile";
 import { requireCandidate } from "~/services/auth.server";
-import CandidateChatMessages from "~/components/Chatbot/CandidateChatMessages";
-import { useFetcher } from "react-router";
-import type { ChatMessage } from "~/layouts/appLayout";
 import type { EducationType } from "~/db/models/Education";
 import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
@@ -84,24 +79,6 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
     PopulatedCandidateType,
     "_id" | "userId" | "educationId"
   >[];
-  const fetcher = useFetcher();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const chatContainerRef = useRef<HTMLDivElement>(null); // Ref for scrolling
-
-  const scrollToBottom = () => {
-    if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTo({
-        top: chatContainerRef.current.scrollHeight,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
-
-  const isLoading = fetcher.state !== "idle";
 
   return (
     <div>
@@ -111,19 +88,6 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         viewMode="owner"
       />
       <Outlet />
-      <ChatBox
-        mode="candidate"
-        fetcher={fetcher}
-        setMessages={setMessages}
-        messages={messages}
-      >
-        <div
-          ref={chatContainerRef}
-          className="no-scrollbar my-2 flex-1 space-y-2 overflow-y-auto lg:my-4"
-        >
-          <CandidateChatMessages messages={messages} isLoading={isLoading} />
-        </div>
-      </ChatBox>
     </div>
   );
 }
