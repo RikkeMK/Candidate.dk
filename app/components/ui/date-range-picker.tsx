@@ -63,8 +63,13 @@ export function DateRangePicker({
       return;
     }
 
-    const resolvedTo = nextRange.to ?? nextRange.from;
-    const cappedTo = maxDate && resolvedTo > maxDate ? maxDate : resolvedTo;
+    if (!nextRange.to) {
+      onChange(nextRange);
+      onPresetSelect?.("");
+      return;
+    }
+
+    const cappedTo = maxDate && nextRange.to > maxDate ? maxDate : nextRange.to;
 
     onChange({
       from: nextRange.from,
@@ -78,6 +83,7 @@ export function DateRangePicker({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
+            type="button"
             id="date-range"
             variant="outline"
             className={cn(
@@ -95,6 +101,7 @@ export function DateRangePicker({
               {presets.map((preset) => (
                 <Button
                   key={preset.id}
+                  type="button"
                   size="xs"
                   variant={activePresetId === preset.id ? "default" : "outline"}
                   onClick={() => {
@@ -111,19 +118,20 @@ export function DateRangePicker({
 
           <div className="flex w-full justify-center">
             <Calendar
-              initialFocus
+              autoFocus
               weekStartsOn={1}
               mode="range"
               selected={value}
               onSelect={handleCalendarChange}
               numberOfMonths={numberOfMonths}
-              toMonth={maxDate}
+              endMonth={maxDate}
               disabled={maxDate ? { after: maxDate } : undefined}
             />
           </div>
 
           <div className="border-t-accent flex justify-end gap-2 border-t p-4 pt-2">
             <Button
+              type="button"
               variant="outline"
               size="sm"
               onClick={() => {
@@ -133,6 +141,7 @@ export function DateRangePicker({
               Cancel
             </Button>
             <Button
+              type="button"
               variant="default"
               size="sm"
               onClick={() => {

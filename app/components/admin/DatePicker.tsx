@@ -101,7 +101,7 @@ export function AdminDatePicker({
       value={dateRange}
       activePresetId={activeButton}
       maxDate={today}
-      numberOfMonths={2}
+      numberOfMonths={1}
       placeholder="All time"
       presets={getAdminPresets(today)}
       onChange={setDateRange}
