@@ -76,6 +76,8 @@ export default function ProjectCard({
               <button
                 type="button"
                 disabled={isSubmitting}
+                aria-label="Delete project"
+                title="Delete project"
                 onPointerEnter={() => setIsDeleteHovered(true)}
                 onPointerLeave={() => setIsDeleteHovered(false)}
                 onFocus={() => setIsDeleteHovered(true)}
