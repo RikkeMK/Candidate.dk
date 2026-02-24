@@ -21,7 +21,6 @@ export async function getChatResponse(
   const client = requireMistralClient();
   const model = "mistral-small-latest";
   const temperature = 0.1;
-  const topP = 0.9;
 
   const system = {
     role: "system",
@@ -48,7 +47,6 @@ export async function getChatResponse(
     tools: tools,
     toolChoice: "any",
     temperature: temperature,
-    topP: topP,
   });
 
   messages.push(response.choices[0].message);
@@ -90,7 +88,6 @@ export async function getChatResponse(
       messages: messages,
       tools: tools,
       temperature: temperature,
-      topP: topP,
     });
 
     messages.push(response.choices[0].message);
