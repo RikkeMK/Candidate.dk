@@ -71,17 +71,33 @@ export default function FeaturedProjects({
               className="pl-4 md:basis-1/2 lg:basis-1/2"
             >
               <div className="w-full">
-                {editable ? (
-                  <ProjectCard project={project} editable={editable} />
-                ) : (
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <ProjectCard project={project} editable={editable} />
-                  </a>
-                )}
+                {/** Only render an anchor when link is valid/non-empty */}
+                {(() => {
+                  const projectLink =
+                    typeof project.link === "string" ? project.link.trim() : "";
+
+                  if (editable) {
+                    return (
+                      <ProjectCard project={project} editable={editable} />
+                    );
+                  }
+
+                  if (!projectLink) {
+                    return (
+                      <ProjectCard project={project} editable={editable} />
+                    );
+                  }
+
+                  return (
+                    <a
+                      href={projectLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ProjectCard project={project} editable={editable} />
+                    </a>
+                  );
+                })()}
               </div>
             </CarouselItem>
           ))}

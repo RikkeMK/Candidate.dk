@@ -45,8 +45,18 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
   const navigate = useNavigate();
   const project = loaderData;
   const actionData = useActionData<{
-    errors?: { image?: string };
-    values?: { image: string };
+    errors?: {
+      title?: string;
+      image?: string;
+      description?: string;
+      link?: string;
+    };
+    values?: {
+      title: string;
+      image: string;
+      description: string;
+      link: string;
+    };
   }>();
   const [descriptionCount, setDescriptionCount] = useState(
     (project.description || "").length,
@@ -89,10 +99,16 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
               id="title"
               name="title"
               placeholder="Title"
-              defaultValue={project.title || ""}
+              defaultValue={actionData?.values?.title ?? project.title ?? ""}
               maxLength={28}
               className="w-full"
+              aria-invalid={actionData?.errors?.title ? "true" : "false"}
             />
+            {actionData?.errors?.title ? (
+              <p className="m-2 text-xs text-red-600">
+                {actionData.errors.title}
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-col gap-2">
             <Label className="text-md">Image</Label>
@@ -145,11 +161,19 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
               id="description"
               name="description"
               placeholder="Description"
-              defaultValue={project.description || ""}
+              defaultValue={
+                actionData?.values?.description ?? project.description ?? ""
+              }
               maxLength={110}
               className="w-full"
               onChange={(e) => setDescriptionCount(e.target.value.length)}
+              aria-invalid={actionData?.errors?.description ? "true" : "false"}
             />
+            {actionData?.errors?.description ? (
+              <p className="m-2 text-xs text-red-600">
+                {actionData.errors.description}
+              </p>
+            ) : null}
             <div
               className={`text-right text-xs ${
                 descriptionCount === 110 ? "text-red-600" : "text-gray-500"
@@ -165,10 +189,16 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
               id="link"
               name="link"
               placeholder="Link"
-              defaultValue={project.link || ""}
+              defaultValue={actionData?.values?.link ?? project.link ?? ""}
               maxLength={200}
               className="w-full"
+              aria-invalid={actionData?.errors?.link ? "true" : "false"}
             />
+            {actionData?.errors?.link ? (
+              <p className="m-2 text-xs text-red-600">
+                {actionData.errors.link}
+              </p>
+            ) : null}
           </div>
 
           <div className="flex justify-end gap-2">
@@ -214,19 +244,51 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   const oldSlug = String(rawFormData.get("oldSlug") ?? "");
-  const rawTitle = String(rawFormData.get("title") ?? "").trim();
-  const rawImageUrl = String(rawFormData.get("image") ?? "").trim();
-  const rawDescription = String(rawFormData.get("description") ?? "").trim();
-  const rawLink = String(rawFormData.get("link") ?? "").trim();
+  const rawTitle = String(rawFormData.get("title") ?? "");
+  const rawImageUrl = String(rawFormData.get("image") ?? "");
+  const rawDescription = String(rawFormData.get("description") ?? "");
+  const rawLink = String(rawFormData.get("link") ?? "");
+  const title = rawTitle.trim();
+  const imageUrl = rawImageUrl.trim();
+  const description = rawDescription.trim();
+  const link = rawLink.trim();
   const rawImageFile = rawFormData.get("imageFile");
   const hasImageFile = rawImageFile instanceof File && rawImageFile.size > 0;
 
+  const preValidationErrors: {
+    title?: string;
+    image?: string;
+    description?: string;
+    link?: string;
+  } = {};
+
+  if (!title) {
+    preValidationErrors.title = "Title is required.";
+  }
+
+  if (!description) {
+    preValidationErrors.description = "Description is required.";
+  }
+
+  if (!link) {
+    preValidationErrors.link = "Link is required.";
+  }
+
   // Check if image is provided (URL or file)
-  if (!rawImageUrl && !hasImageFile) {
+  if (!imageUrl && !hasImageFile) {
+    preValidationErrors.image = "Image URL or image file is required.";
+  }
+
+  if (Object.keys(preValidationErrors).length > 0) {
     return data(
       {
-        errors: { image: "Image URL or image file is required." },
-        values: { image: rawImageUrl },
+        errors: preValidationErrors,
+        values: {
+          title: rawTitle,
+          image: rawImageUrl,
+          description: rawDescription,
+          link: rawLink,
+        },
       },
       { status: 400 },
     );
@@ -281,7 +343,12 @@ export async function action({ request, params }: Route.ActionArgs) {
         errors: {
           image: error instanceof Error ? error.message : "Upload failed.",
         },
-        values: { image: rawImageUrl },
+        values: {
+          title: rawTitle,
+          image: rawImageUrl,
+          description: rawDescription,
+          link: rawLink,
+        },
       },
       { status: 400 },
     );
