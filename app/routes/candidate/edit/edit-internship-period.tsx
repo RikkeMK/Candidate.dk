@@ -164,7 +164,7 @@ export default function EditInternshipPeriod({
 
         <Form method="post" preventScrollReset>
           <section className="mb-6">
-            <div className="flex items-center gap-2">
+            <label className="text-md mb-2 block font-medium text-gray-700">
               <Checkbox
                 id="internship"
                 name="internship"
@@ -194,10 +194,19 @@ export default function EditInternshipPeriod({
               </div>
             )}
 
-            <input type="hidden" name="start" value={submittedStartDate} />
-            <input type="hidden" name="end" value={submittedEndDate} />
+            <label className="text-md mt-4 mb-2 block font-medium text-gray-700">
+              <Checkbox
+                name="partTime"
+                className="mr-2"
+                checked={isPartTimeChecked}
+                onCheckedChange={(checked) =>
+                  setIsPartTimeChecked(Boolean(checked))
+                }
+              />
+              Part-time
+            </label>
 
-            <div className="mt-4 flex items-center gap-2">
+            <label className="text-md mt-4 mb-2 block font-medium text-gray-700">
               <Checkbox
                 id="partTime"
                 name="partTime"
@@ -215,10 +224,10 @@ export default function EditInternshipPeriod({
               <Label htmlFor="fullTime">Full-time</Label>
             </div>
           </section>
-          <DialogFooter>
+          <DialogFooter className="flex gap-2">
             <DialogClose asChild>
-              <Button variant="secondary" type="button">
-                Close
+              <Button variant="outline" type="button">
+                Cancel
               </Button>
             </DialogClose>
             <Button type="submit">Save</Button>

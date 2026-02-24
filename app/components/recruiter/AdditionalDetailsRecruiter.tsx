@@ -85,9 +85,6 @@ export const AdditionalDetailsRecruiter: React.FC<
                 className="w-full"
               />
               <div className="flex gap-2">
-                <Button size="sm" type="submit">
-                  <Check size={16} className="mr-1 inline" /> Save
-                </Button>
                 <Button
                   size="sm"
                   variant="outline"
@@ -97,6 +94,9 @@ export const AdditionalDetailsRecruiter: React.FC<
                   }}
                 >
                   <X size={16} className="mr-1 inline" /> Cancel
+                </Button>
+                <Button size="sm" type="submit">
+                  <Check size={16} className="mr-1 inline" /> Save
                 </Button>
               </div>
             </descFetcher.Form>

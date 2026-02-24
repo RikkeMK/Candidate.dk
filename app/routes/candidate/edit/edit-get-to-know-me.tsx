@@ -76,7 +76,7 @@ export default function EditGetToKnowMeDialog({
                     }
                     type="text"
                     placeholder="Your answer"
-                    className="mt-1"
+                    className="mt-2"
                   />
                 </li>
               ))}
@@ -84,8 +84,8 @@ export default function EditGetToKnowMeDialog({
           </section>
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="secondary" type="button">
-                Close
+              <Button variant="outline" type="button">
+                Cancel
               </Button>
             </DialogClose>
             <Button type="submit">Save</Button>
