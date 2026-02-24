@@ -2,13 +2,13 @@ import type { Tool } from "@mistralai/mistralai/models/components";
 import { ToolTypes } from "@mistralai/mistralai/models/components";
 import Candidate from "~/db/models/Candidate";
 import type { TimelineItemType } from "~/db/models/Candidate";
-import type { UserType } from "~/db/models/User";
 
 export const getCandidateExperienceTool: Tool = {
   type: ToolTypes.Function,
   function: {
     name: "getCandidateExperience",
-    description: `Get the experience timeline of the candidate. This includes their work experience, education history, and volunteer activities with dates and descriptions.`,
+    description:
+      "Get the candidate experience timeline. Returns JSON with key: timeline (items include index, type, title, place, period, description).",
     parameters: {
       type: "object",
       properties: {
@@ -24,27 +24,19 @@ export const getCandidateExperienceTool: Tool = {
 };
 
 interface CandidateExperienceSummary {
-  userId?: Pick<UserType, "firstName" | "lastName">;
   timeline?: TimelineItemType[];
-  city?: string;
-  age?: number;
 }
 
 export async function getCandidateExperience(
   candidateId: string,
 ): Promise<string> {
   const candidate = (await Candidate.findById(candidateId)
-    .select("userId timeline city age")
-    .populate("userId", "firstName lastName")
+    .select("timeline")
     .lean()) as CandidateExperienceSummary | null;
 
   if (!candidate) {
     return JSON.stringify({ error: "Candidate not found" });
   }
-
-  const name = [candidate.userId?.firstName, candidate.userId?.lastName]
-    .filter(Boolean)
-    .join(" ");
 
   const timeline =
     candidate.timeline?.map((event, idx) => {
@@ -72,9 +64,6 @@ export async function getCandidateExperience(
     }) ?? [];
 
   return JSON.stringify({
-    name: name || undefined,
-    city: candidate.city || undefined,
-    age: candidate.age || undefined,
     timeline: timeline.length > 0 ? timeline : undefined,
   });
 }

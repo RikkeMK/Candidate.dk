@@ -6,7 +6,8 @@ export const getCandidateDescriptionTool: Tool = {
   type: ToolTypes.Function,
   function: {
     name: "getCandidateDescription",
-    description: `Get the description of the candidate.`,
+    description:
+      "Get the candidate profile summary. Returns JSON with keys: name, title, description.",
     parameters: {
       type: "object",
       properties: {

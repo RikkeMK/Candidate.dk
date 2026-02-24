@@ -1,12 +1,14 @@
 import type { Tool } from "@mistralai/mistralai/models/components";
 import { ToolTypes } from "@mistralai/mistralai/models/components";
 import Candidate from "~/db/models/Candidate";
+import type { TimelineItemType } from "~/db/models/Candidate";
 
 export const getCandidateTimelineTool: Tool = {
   type: ToolTypes.Function,
   function: {
     name: "getCandidateTimeline",
-    description: `Get the timeline of the candidate. The timeline shows the candidate's job experience and education history.`,
+    description:
+      "Get the candidate timeline. Returns JSON with key: timeline (items include index, type, title, place, start, end, description).",
     parameters: {
       type: "object",
       properties: {
@@ -22,32 +24,25 @@ export const getCandidateTimelineTool: Tool = {
 
 export async function getCandidateTimeline(candidateId: string) {
   const candidate = await Candidate.findById(candidateId)
-    .select("firstName lastName title bio description timeline")
+    .select("timeline")
     .lean();
 
   if (!candidate) {
     return JSON.stringify({ error: "Candidate not found" });
   }
 
-  const name = [candidate.firstName, candidate.lastName]
-    .filter(Boolean)
-    .join(" ");
-  const summary = candidate.description ?? candidate.bio ?? "";
-
   const timeline =
-    candidate.timeline?.map((event: any, idx: number) => ({
-      index: idx,
+    candidate.timeline?.map((event: TimelineItemType, idx: number) => ({
+      index: idx + 1,
+      type: event.eventtype,
       title: event.title,
-      company: event.company,
-      startDate: event.startDate,
-      endDate: event.endDate,
+      place: event.place,
+      start: event.start,
+      end: event.end,
       description: event.description,
     })) ?? [];
 
   return JSON.stringify({
-    name: name || undefined,
-    title: candidate.title || undefined,
-    description: summary || undefined,
-    timeline,
+    timeline: timeline.length > 0 ? timeline : undefined,
   });
 }

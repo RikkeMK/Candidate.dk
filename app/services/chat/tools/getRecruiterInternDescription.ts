@@ -6,7 +6,8 @@ export const getRecruiterInternDescriptionTool: Tool = {
   type: ToolTypes.Function,
   function: {
     name: "getRecruiterInternDescription",
-    description: `Get the recruiter's intern description - their ideal candidate profile for internship positions.`,
+    description:
+      "Get the recruiter internship profile description. Returns JSON with key: internDescription.",
     parameters: {
       type: "object",
       properties: {

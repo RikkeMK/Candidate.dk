@@ -6,7 +6,8 @@ export const getRecruiterDescriptionTool: Tool = {
   type: ToolTypes.Function,
   function: {
     name: "getRecruiterDescription",
-    description: `Get the description of a recruiter including their company name, job title, and bio.`,
+    description:
+      "Get recruiter profile summary. Returns JSON with keys: companyName, jobTitle, description.",
     parameters: {
       type: "object",
       properties: {

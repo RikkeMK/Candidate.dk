@@ -9,7 +9,7 @@ export const searchCandidatesTool: Tool = {
   function: {
     name: "search_candidates",
     description:
-      "Search for candidates based on skills, experience, education, or job requirements. Use this when the recruiter is looking for specific candidates, asking to find people with certain skills, or requesting candidate recommendations.",
+      "Search candidates by semantic match. Returns an array of candidate objects with fields: _id, firstName, lastName, education, avatar, portfolioLink, seeking, description, city, linkedinLink, fullTime, partTime, internship, score.",
     parameters: {
       type: "object",
       properties: {
