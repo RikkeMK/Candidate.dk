@@ -1,5 +1,17 @@
-import { describe, it, expect, vi, beforeAll } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { getChatResponse } from "./getChatResponse";
+
+vi.mock("~/services/chat/client", () => {
+  return {
+    requireMistralClient: () => ({
+      chat: {
+        complete: vi.fn().mockResolvedValue({
+          choices: [{ message: { content: "Test response" } }],
+        }),
+      },
+    }),
+  };
+});
 
 describe("getChatResponse", () => {
   it("should return a response", async () => {
@@ -16,6 +28,6 @@ describe("getChatResponse", () => {
     const message = "What about 2021?";
 
     const result = await getChatResponse(system, history, message);
-    expect(result).toBeDefined();
+    expect(result).toBe("Test response");
   });
 });
