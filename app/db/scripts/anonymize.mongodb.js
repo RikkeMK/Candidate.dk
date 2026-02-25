@@ -217,6 +217,9 @@ try {
       if (candidate.projects && candidate.projects.length > 0) {
         updateDoc.$set.projects = candidate.projects.map((project) => ({
           ...project,
+          title: `Project ${index + 1}`,
+          description: "An anonymized sample project description.",
+          link: `https://project.example.com/project-${index + 1}`,
           image: "https://placehold.co/600x600?text=Project+Image",
         }));
       }
