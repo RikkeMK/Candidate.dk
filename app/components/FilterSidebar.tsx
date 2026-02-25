@@ -290,7 +290,7 @@ export default function FilterSidebar({
             <h3 className="mb-4 text-lg font-medium">Achievement Badges</h3>
             <div className="space-y-3">
               {/* Completed */}
-              <label className="flex items-center gap-3">
+              <label className="flex cursor-pointer items-center gap-3">
                 <Checkbox
                   name="minCompleteness"
                   value="100"
@@ -322,7 +322,7 @@ export default function FilterSidebar({
               </label>
 
               {/* Video */}
-              <label className="flex items-center gap-3">
+              <label className="flex cursor-pointer items-center gap-3">
                 <Checkbox
                   name="hasVideo"
                   value="true"
@@ -355,7 +355,7 @@ export default function FilterSidebar({
               </label>
 
               {/* New users */}
-              <label className="flex items-center gap-3">
+              <label className="flex cursor-pointer items-center gap-3">
                 <Checkbox
                   name="newOnly"
                   value="true"
