@@ -52,90 +52,87 @@ export default function EditIntroductionDialog({
           <DialogTitle>Edit introduction</DialogTitle>
         </DialogHeader>
 
-        <ScrollArea className="h-[500px] w-full sm:h-[calc(80vh-200px)]">
-          <Form method="post">
-            {/* --- Introduction --- */}
-            <section className="mb-6">
-              <h3 className="mb-1 font-semibold">Introduction</h3>
-              <ul className="my-4 list-inside list-disc space-y-1 text-sm text-gray-500">
-                <li>Say who you are and what you’re great at.</li>
-                <li>
-                  Share what you love doing and the skills you use every day.
-                </li>
-                <li>
-                  A good overview helps recruiters see why they should reach
-                  out.
-                </li>
-              </ul>
-              <Textarea
-                name="description"
-                defaultValue={candidate.description?.toString()}
-                placeholder="Write your introduction here..."
-                className="w-full rounded border p-2"
-                maxLength={500}
-                onChange={(e) => setDescriptionCount(e.target.value.length)}
-                aria-invalid={
-                  actionData?.errors?.description ? "true" : "false"
-                }
-              />
-              <div className="mt-1 flex justify-end">
-                <p
-                  className={`text-xs ${
-                    descriptionCount >= 500 ? "text-red-600" : "text-gray-500"
-                  }`}
-                >
-                  {descriptionCount}/500
-                </p>
-              </div>
-              <p className="m-2 text-xs text-red-600">
-                {actionData?.errors?.description?.message}
+        <Form method="post" className="w-full" preventScrollReset>
+          {/* --- Introduction --- */}
+          <section className="mb-6">
+            <h3 className="mb-1 font-semibold">Introduction</h3>
+            <ul className="my-4 list-inside list-disc space-y-1 text-sm text-gray-500">
+              <li>Say who you are and what you’re great at.</li>
+              <li>
+                Share what you love doing and the skills you use every day.
+              </li>
+              <li>
+                A good overview helps recruiters see why they should reach out.
+              </li>
+            </ul>
+            <Textarea
+              name="description"
+              defaultValue={candidate.description?.toString()}
+              placeholder="Write your introduction here..."
+              className="w-full rounded p-2"
+              maxLength={500}
+              onChange={(e) => setDescriptionCount(e.target.value.length)}
+              aria-invalid={actionData?.errors?.description ? "true" : "false"}
+            />
+            <div className="mt-1 flex justify-end">
+              <p
+                className={`text-xs ${
+                  descriptionCount >= 500 ? "text-red-600" : "text-gray-500"
+                }`}
+              >
+                {descriptionCount}/500
               </p>
-            </section>
+            </div>
+            <p className="m-2 text-xs text-red-600">
+              {actionData?.errors?.description?.message}
+            </p>
+          </section>
 
-            {/* --- Seeking --- */}
-            <section className="mb-6">
-              <h3 className="mb-1 font-semibold">What I'm looking for</h3>
-              <ul className="my-4 list-inside list-disc space-y-1 text-sm text-gray-500">
-                <li>Tell us the kind of job or internship you want.</li>
-                <li>Mention the tools you enjoy using.</li>
-                <li>
-                  Describe your ideal team style to help match you with the
-                  right roles.
-                </li>
-              </ul>
-              <Textarea
-                name="seeking"
-                placeholder="Write what you're seeking here..."
-                defaultValue={candidate.seeking?.toString()}
-                maxLength={500}
-                onChange={(e) => setSeekingCount(e.target.value.length)}
-                aria-invalid={actionData?.errors?.seeking ? "true" : "false"}
-                className="w-full rounded border p-2"
-              />
-              <div className="mt-1 flex justify-end">
-                <p
-                  className={`text-xs ${
-                    seekingCount >= 500 ? "text-red-600" : "text-gray-500"
-                  }`}
-                >
-                  {seekingCount}/500
-                </p>
-              </div>
-              <p className="m-2 text-xs text-red-600">
-                {actionData?.errors?.seeking?.message}
+          {/* --- Seeking --- */}
+          <section className="mb-6">
+            <h3 className="mb-1 font-semibold">What I'm looking for</h3>
+            <ul className="my-4 list-inside list-disc space-y-1 text-sm text-gray-500">
+              <li>Tell us the kind of job or internship you want.</li>
+              <li>Mention the tools you enjoy using.</li>
+              <li>
+                Describe your ideal team style to help match you with the right
+                roles.
+              </li>
+            </ul>
+            <Textarea
+              name="seeking"
+              placeholder="Write what you're seeking here..."
+              defaultValue={candidate.seeking?.toString()}
+              maxLength={500}
+              onChange={(e) => setSeekingCount(e.target.value.length)}
+              aria-invalid={actionData?.errors?.seeking ? "true" : "false"}
+              className="w-full rounded p-2"
+            />
+            <div className="mt-1 flex justify-end">
+              <p
+                className={`text-xs ${
+                  seekingCount >= 500 ? "text-red-600" : "text-gray-500"
+                }`}
+              >
+                {seekingCount}/500
               </p>
-            </section>
+            </div>
+            <p className="m-2 text-xs text-red-600">
+              {actionData?.errors?.seeking?.message}
+            </p>
+          </section>
 
-            <DialogFooter>
+          <DialogFooter>
+            <div className="flex justify-end gap-2">
               <DialogClose asChild>
-                <Button variant="secondary" type="button">
-                  Close
+                <Button variant="outline" type="button">
+                  Cancel
                 </Button>
               </DialogClose>
-              <Button type="submit">Save</Button>´{" "}
-            </DialogFooter>
-          </Form>
-        </ScrollArea>
+              <Button type="submit">Save</Button>{" "}
+            </div>
+          </DialogFooter>
+        </Form>
       </DialogContent>
     </Dialog>
   );

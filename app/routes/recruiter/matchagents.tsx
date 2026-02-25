@@ -126,7 +126,7 @@ export default function MatchAgents({ loaderData }: Route.ComponentProps) {
               </p>
             )}
           </CardContent>
-          <CardFooter className="flex justify-end gap-4">
+          <CardFooter className="flex justify-end gap-2">
             <Link to={`/recruiter/${id}`}>
               <Button variant="outline">Cancel</Button>
             </Link>

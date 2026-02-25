@@ -564,7 +564,7 @@ export function CompactCompletenessSlider({
             key={preset}
             type="button"
             onClick={() => handlePresetClick(preset)}
-            className={`rounded px-2 py-1 text-xs transition-colors ${
+            className={`cursor-pointer rounded px-2 py-1 text-xs transition-colors ${
               currentValue === preset
                 ? "bg-[#242887] text-white"
                 : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
