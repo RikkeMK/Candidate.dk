@@ -1,6 +1,17 @@
 /* global use, db */
 // MongoDB Playground
 
+/* This script is intended to anonymize data in the staging environment of the
+ * candidate.dk application. It will modify candidate, recruiter, and admin
+ * records to replace personally identifiable information with generic
+ * placeholders. The script also clears sensitive data such as passwords and
+ * notifications to ensure that no real user data remains in the staging
+ * database. It is intended to support the migration effort documented here,
+ * which describes how to create a dump of the production database, anonymize
+ * it, and restore it to the staging environment for testing purposes:
+ * https://github.com/eaaa-golden-candidates/candidate.dk/issues/632
+ */
+
 const STAGING_SUBDOMAIN = "cluster0.quxbiqo.mongodb.net";
 const DATABASE = "golden-candidates-prod-anonymized";
 
