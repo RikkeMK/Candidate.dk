@@ -5,10 +5,6 @@ import {
   getCandidateDescriptionTool,
 } from "~/services/chat/tools/getCandidateDescription";
 import {
-  getCandidateTimeline,
-  getCandidateTimelineTool,
-} from "~/services/chat/tools/getCandidateTimeline";
-import {
   getCandidateEducation,
   getCandidateEducationTool,
 } from "~/services/chat/tools/getCandidateEducation";
@@ -82,7 +78,6 @@ export async function action({ request }: { request: Request }) {
 
   const tools = [
     getCandidateDescriptionTool,
-    getCandidateTimelineTool,
     getCandidateEducationTool,
     getCandidateExperienceTool,
     getCandidatePersonalCompetencesTool,
@@ -91,7 +86,6 @@ export async function action({ request }: { request: Request }) {
   ];
   const toolHandlers = {
     getCandidateDescription: () => getCandidateDescription(candidateId),
-    getCandidateTimeline: () => getCandidateTimeline(candidateId),
     getCandidateEducation: () => getCandidateEducation(candidateId),
     getCandidateExperience: () => getCandidateExperience(candidateId),
     getCandidatePersonalCompetences: () =>
