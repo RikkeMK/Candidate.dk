@@ -32,7 +32,11 @@ export type Candidate = {
   city?: string;
   fullTime?: { searching: boolean };
   partTime?: { searching: boolean };
-  internship?: { searching: boolean; start?: Date; end?: Date };
+  internship?: {
+    searching: boolean;
+    start?: Date | string;
+    end?: Date | string;
+  };
   score: number;
 };
 
@@ -52,12 +56,10 @@ function getJobPreferences(candidate: Candidate) {
 
 export default function RecruiterChatMessages({
   messages,
-  bookmarkedCandidateIds,
   errorMessage,
   isSubmitting,
 }: {
   messages: RecruiterChatMessage[];
-  bookmarkedCandidateIds: string[];
   errorMessage: string | null;
   isSubmitting: boolean;
 }) {
@@ -144,13 +146,6 @@ export default function RecruiterChatMessages({
                               </span>
                             </p>
                           )}
-                          <BookmarkToggle
-                            candidateId={objectIdToString(candidate._id)}
-                            isBookmarked={bookmarkedCandidateIds.includes(
-                              objectIdToString(candidate._id),
-                            )}
-                            candidateName={`${candidate.firstName} ${candidate.lastName}`}
-                          />
                         </div>
                         <div className="ml-10 space-y-2">
                           {candidate.city && (
@@ -176,13 +171,21 @@ export default function RecruiterChatMessages({
                               candidate.internship?.end && (
                                 <p className="text-sm text-black/70">
                                   Internship Period:{" "}
-                                  {candidate.internship.start instanceof Date
-                                    ? candidate.internship.start.toLocaleDateString()
-                                    : candidate.internship.start}{" "}
+                                  {new Date(
+                                    candidate.internship.start,
+                                  ).toLocaleDateString("da-DK", {
+                                    day: "2-digit",
+                                    month: "2-digit",
+                                    year: "numeric",
+                                  })}{" "}
                                   -{" "}
-                                  {candidate.internship.end instanceof Date
-                                    ? candidate.internship.end.toLocaleDateString()
-                                    : candidate.internship.end}
+                                  {new Date(
+                                    candidate.internship.end,
+                                  ).toLocaleDateString("da-DK", {
+                                    day: "2-digit",
+                                    month: "2-digit",
+                                    year: "numeric",
+                                  })}
                                 </p>
                               )}
                           </div>

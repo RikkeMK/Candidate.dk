@@ -218,7 +218,6 @@ export default function Chat({ mode }: ChatProps) {
           {mode === "recruiter" ? (
             <RecruiterChatMessages
               messages={recruiterMessages}
-              bookmarkedCandidateIds={[]}
               errorMessage={errorMessage}
               isSubmitting={isSubmitting}
             />
