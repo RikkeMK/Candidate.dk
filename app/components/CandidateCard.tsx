@@ -257,12 +257,14 @@ export default function CandidateCard({
                     hasPersonalVideo={Boolean(candidate.video)}
                   />
                 )}
-                <Badge
-                  variant="default"
-                  className="bg-[#252887] px-2 py-1 text-xs text-white"
-                >
-                  {category}
-                </Badge>
+                {category ? (
+                  <Badge
+                    variant="default"
+                    className="bg-[#252887] px-2 py-1 text-xs text-white"
+                  >
+                    {category}
+                  </Badge>
+                ) : null}
               </div>
 
               <div className="mb-1 truncate text-sm text-gray-600">
