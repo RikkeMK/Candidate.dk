@@ -22,7 +22,7 @@ export default function FeaturedProjects({
   const [api, setApi] = useState<CarouselApi | null>(null);
   const [current, setCurrent] = useState(1);
   const reversedProjects = [...projects].reverse();
-  const totalItems = projects.length;
+  const totalItems = reversedProjects.length;
 
   useEffect(() => {
     if (!api) return;

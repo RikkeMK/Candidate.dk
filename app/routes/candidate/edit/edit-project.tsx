@@ -272,6 +272,15 @@ export async function action({ request, params }: Route.ActionArgs) {
 
   if (!link) {
     preValidationErrors.link = "Link is required.";
+  } else {
+    try {
+      const parsedUrl = new URL(link);
+      if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+        preValidationErrors.link = "Link must start with http:// or https://.";
+      }
+    } catch {
+      preValidationErrors.link = "Link must be a valid URL.";
+    }
   }
 
   // Check if image is provided (URL or file)

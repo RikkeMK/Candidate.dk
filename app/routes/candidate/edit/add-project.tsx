@@ -237,6 +237,15 @@ export async function action({ request }: { request: Request }) {
 
   if (!rawLink) {
     preValidationErrors.link = "Link is required.";
+  } else {
+    try {
+      const parsedUrl = new URL(rawLink);
+      if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+        preValidationErrors.link = "Link must start with http:// or https://.";
+      }
+    } catch (error) {
+      preValidationErrors.link = "Link must be a valid URL.";
+    }
   }
 
   if (!rawImage && !hasImageFile) {
