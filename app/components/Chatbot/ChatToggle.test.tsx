@@ -13,7 +13,9 @@ describe("ChatToggle", () => {
       <ChatToggle onOpen={onOpen} accentColor="#242887" />,
     );
 
-    await expect.element(getByAltText("candidate logo small white")).toBeInTheDocument();
+    await expect
+      .element(getByAltText("candidate logo small white"))
+      .toBeInTheDocument();
 
     await getByLabelText("Open chat").click();
     expect(onOpen).toHaveBeenCalled();

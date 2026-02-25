@@ -13,7 +13,9 @@ describe("ChatIntro", () => {
       />,
     );
 
-    const promptButton = getByText("Review my profile and suggest improvements");
+    const promptButton = getByText(
+      "Review my profile and suggest improvements",
+    );
     await promptButton.click();
 
     await expect

@@ -31,9 +31,7 @@ describe("RecruiterChatMessages", () => {
 
     await expect.element(getByText("Hello")).toBeInTheDocument();
     await expect.element(getByText("Here is bold")).toBeInTheDocument();
-    await expect
-      .element(getByText("Something went wrong"))
-      .toBeInTheDocument();
+    await expect.element(getByText("Something went wrong")).toBeInTheDocument();
     await expect.element(getByText("Thinking...")).toBeInTheDocument();
   });
 
