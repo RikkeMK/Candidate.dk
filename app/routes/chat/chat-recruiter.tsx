@@ -123,7 +123,7 @@ export async function action({ request }: { request: Request }) {
   );
 
   return Response.json({
-    message: { response },
+    message: response,
     similarCandidates,
   });
 }
