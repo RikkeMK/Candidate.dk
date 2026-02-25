@@ -43,10 +43,6 @@ export async function searchCandidates({ query }: { query: string }) {
 async function getEmbedding(query: string) {
   const mistralClient = requireMistralClient();
   try {
-    if (!mistralClient) {
-      throw new Error("Mistral client not initialized");
-    }
-
     const response = await mistralClient.embeddings.create({
       model: "mistral-embed",
       inputs: query,
