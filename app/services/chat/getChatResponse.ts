@@ -19,7 +19,7 @@ export async function getChatResponse(
   toolHandlers: Record<string, ToolHandler> = {},
 ) {
   const client = requireMistralClient();
-  //   const model = "mistral-small-latest";
+  //   const model = "mistral-large-latest";
   const model = "mistral-small-latest";
   const temperature = 0.5;
 
