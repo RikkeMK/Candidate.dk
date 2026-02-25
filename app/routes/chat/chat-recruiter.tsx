@@ -76,7 +76,7 @@ You have access to the following tools to assist with recruiter inquiries:
     - getRecruiterDescriptionTool: Use this tool to retrieve a summary of the recruiter's profile, including their company's description and hiring needs. This can help you provide more personalized advice and candidate recommendations.
     - getRecruiterInternDescriptionTool: Use this tool to get a summary of the recruiter's internship profile, including details about the internship position they are offering. This information can help you better understand the recruiter's needs and provide more relevant candidate suggestions.
     - searchCandidatesTool: Use this tool to find candidates based on the recruiter's search criteria. The tool performs a vector similarity search on the candidates' descriptions to find the best matches. Only use this tool when the recruiter explicitly requests candidate search or recommendations based on skills or education mentioned in their descriptions.
-If the recruiter as for a candidate recommendation, then first look up the getRecruiterDescriptionTool and getRecruiterInternDescriptionTool to understand the recruiter's profile and internship needs before using the searchCandidatesTool to find suitable candidates and getRecruiterInternDescriptionTool to understand the recruiter's profile and internship needs before using the searchCandidatesTool to find suitable candidates,
+If the recruiter asks for a candidate recommendation, first use getRecruiterDescriptionTool and getRecruiterInternDescriptionTool to understand the recruiter's profile and internship needs, then use searchCandidatesTool to find suitable candidates.
 `;
 
 export async function action({ request }: { request: Request }) {
