@@ -124,7 +124,6 @@ export default function RecruiterChatMessages({
                               </p>
                             </div>
                           </Link>
-                          <div className="flex items-center gap-1"></div>
                         </div>
                       </AccordionTrigger>
                       <AccordionContent className="px-3 pb-3">
