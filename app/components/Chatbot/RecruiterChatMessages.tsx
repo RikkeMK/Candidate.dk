@@ -245,7 +245,7 @@ export default function RecruiterChatMessages({
         ),
       )}
       {errorMessage && (
-        <div className="text-red mb-3 w-10/12 rounded-lg bg-red-400 p-3">
+        <div className="text-red mb-3 w-10/12 rounded-lg border border-rose-700 bg-rose-500 p-3">
           <div className="flex items-center gap-2">
             <OctagonAlert className="h-6 w-6 text-white" />
             <p className="text-sm text-white">{errorMessage}</p>
