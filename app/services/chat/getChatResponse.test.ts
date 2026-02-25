@@ -36,7 +36,7 @@ describe("getChatResponse", () => {
     expect(result).toEqual({ response: "Test response" });
   });
 
-  it("should return a response", async () => {
+  it("should return an error message for rate limit responses", async () => {
     mockComplete.mockReset();
     mockComplete.mockRejectedValue({ status: 429 });
 
