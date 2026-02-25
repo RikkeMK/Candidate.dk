@@ -40,9 +40,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
-      {user && (
-        <Chat mode={user?.role === "candidate" ? "candidate" : "recruiter"} />
-      )}
+      {user?.role === "recruiter" && <Chat mode="recruiter" />}
       <Outlet />
       <Footer userData={user}></Footer>
     </>
