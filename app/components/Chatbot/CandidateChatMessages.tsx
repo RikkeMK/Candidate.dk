@@ -1,7 +1,10 @@
 import Markdown from "react-markdown";
 import { LoaderCircle, OctagonAlert } from "lucide-react";
-import type { ChatMessage } from "~/layouts/appLayout";
 
+type ChatMessage = {
+  type: "user" | "assistant";
+  text: string;
+};
 export default function CandidateChatMessages({
   messages,
   errorMessage,
