@@ -65,23 +65,6 @@ npm run format:check # Check formatting compliance
 - `candidate` - Job-seeking candidates
 - `intro` - New users in onboarding
 
-## Environment Variables
-
-```
-MONGODB_URL
-GOOGLE_CLIENT_ID
-GOOGLE_CLIENT_SECRET
-GOOGLE_CALLBACK_URL
-LINKEDIN_CLIENT_TEST_ID
-LINKEDIN_CLIENT_TEST_SECRET
-LINKEDIN_CALLBACK_TEST_URL
-CLOUDINARY_URL
-MISTRAL_API_KEY
-COOKIE_SECRET
-```
-
-Never commit `.env` - contains secrets.
-
 ## When to Use Skills
 
 - **React Router patterns** - Use the `react-router-framework-mode` skill for loaders, actions, routes, navigation, and form handling
