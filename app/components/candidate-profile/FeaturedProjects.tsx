@@ -9,7 +9,6 @@ import {
 } from "../ui/carousel";
 import ProjectCard, { AddProjectCard } from "./ProjectCard";
 import { Separator } from "../ui/separator";
-import { Link } from "react-router";
 
 interface FeaturedProjectsProps {
   editable?: boolean;
