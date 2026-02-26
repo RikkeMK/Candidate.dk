@@ -14,7 +14,6 @@ import type { Route } from "../+types/candidate";
 import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import mongoose from "mongoose";
-import { ScrollArea } from "~/components/ui/scroll-area";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
