@@ -4,7 +4,7 @@ export interface AIResponse {
   error?: string;
 }
 
-export function isResponseEmpty(response: string): boolean {
+export function isResponseEmpty(response?: string): boolean {
   return !response || response.trim().length === 0;
 }
 
