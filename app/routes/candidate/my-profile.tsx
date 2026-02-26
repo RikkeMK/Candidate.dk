@@ -27,6 +27,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     }>("personalCompetences")
     .populate<{ userId: UserType }>("userId")
     .populate("languages")
+    .populate("prompts.question")
     .lean();
 
   if (!candidate) {
