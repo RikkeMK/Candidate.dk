@@ -5,10 +5,11 @@ import Admin, { type AdminType } from "../../app/db/models/Admin";
 import Candidate, { type CandidateType } from "../../app/db/models/Candidate";
 import Recruiter, { type RecruiterType } from "../../app/db/models/Recruiter";
 
-export { expect, User, Admin, Candidate, Recruiter };
+export { expect };
 
 // Database connection (once per worker, auto-applied)
-const dbTest = base.extend<{}, { _db: void }>({
+// Exported for use in unauthenticated tests that still need DB access
+export const dbTest = base.extend<{}, { _db: void }>({
   _db: [
     async ({}, use) => {
       mongoose.set("overwriteModels", true);
