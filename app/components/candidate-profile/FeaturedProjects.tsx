@@ -15,6 +15,23 @@ interface FeaturedProjectsProps {
   projects: Array<any>;
 }
 
+// Helper function to normalize URLs and handle null/undefined values
+function normalizeUrl(url: string | null | undefined): string {
+  if (!url || typeof url !== "string" || url.trim() === "") {
+    return "#"; // Return fallback for invalid URLs
+  }
+
+  const cleanUrl = url.trim();
+
+  // If it already has a protocol, return as is
+  if (cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://")) {
+    return cleanUrl;
+  }
+
+  // Add https:// prefix
+  return `https://${cleanUrl}`;
+}
+
 export default function FeaturedProjects({
   editable = false,
   projects = [],
@@ -72,13 +89,10 @@ export default function FeaturedProjects({
             >
               <div className="w-full">
                 <a
-                  href={
-                    project.link?.startsWith("http")
-                      ? project.link
-                      : `https://${project.link}`
-                  }
+                  href={normalizeUrl(project.link)}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="block"
                 >
                   <ProjectCard project={project} editable={editable} />
                 </a>
