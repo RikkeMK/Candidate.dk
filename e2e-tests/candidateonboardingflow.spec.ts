@@ -2,6 +2,9 @@ import { dbTest, expect } from "./fixtures/user";
 import User from "../app/db/models/User";
 import Candidate from "../app/db/models/Candidate";
 
+// Test constants
+const TEST_SKILL_COUNT = 5;
+
 dbTest.describe("candidate onboarding flow", () => {
   let createdEmail: string | null = null;
 
@@ -17,10 +20,14 @@ dbTest.describe("candidate onboarding flow", () => {
   dbTest(
     "signs up, completes onboarding, and is cleaned up",
     async ({ page }) => {
+      // Generate unique test email using timestamp and configurable domain from .env
       const timestamp = Date.now();
-      const email = `coopers+${timestamp}@gmail.com`;
+      const testEmailDomain = process.env.TEST_EMAIL_DOMAIN || "example.com";
+      const email = `candidate+${timestamp}@${testEmailDomain}`;
+      // Store email for cleanup in afterEach hook
       createdEmail = email;
-      const password = "illgetyou1day";
+      // Load test password from environment variable (required, no fallback)
+      const password = process.env.TEST_CANDIDATE_PASSWORD!;
 
       await page.goto("/");
 
@@ -78,13 +85,13 @@ dbTest.describe("candidate onboarding flow", () => {
 
       // Try combobox role (if it's a Select component)
       await page.getByRole("combobox").first().click();
-      await page.getByRole("option", { name: /multimedia design/i }).click();
+      await page.getByRole("option").first().click();
 
       const skillOptions = page.locator("span[role='button']").filter({
         hasText: /.+/i,
       });
       const skillCount = await skillOptions.count();
-      for (let i = 0; i < Math.min(5, skillCount); i += 1) {
+      for (let i = 0; i < Math.min(TEST_SKILL_COUNT, skillCount); i += 1) {
         await skillOptions.nth(i).click();
       }
 
@@ -95,12 +102,14 @@ dbTest.describe("candidate onboarding flow", () => {
       const videoModal = page.getByRole("dialog");
       await expect(videoModal).toBeVisible();
 
-      const closeButton = videoModal
-        .getByRole("button", { name: /close/i })
-        .first();
-      if (await closeButton.isVisible()) {
-        await closeButton.click();
-      } else {
+      // Attempt to close modal - try close button first, then fallback to X button
+      try {
+        await videoModal
+          .getByRole("button", { name: /close/i })
+          .first()
+          .click({ timeout: 2000 });
+      } catch {
+        // Fallback to X button if close button not found
         await videoModal.getByRole("button", { name: /x/i }).click();
       }
 
