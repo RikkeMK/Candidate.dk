@@ -84,5 +84,4 @@ describe("parseAdminDashboardRangeFromSearchParams", () => {
     expect(result.toDate.getMonth()).toBe(1);
     expect(result.toDate.getDate()).toBe(1);
   });
-
 });
