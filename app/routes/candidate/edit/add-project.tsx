@@ -30,6 +30,7 @@ export default function AddProject() {
               type="text"
               id="title"
               name="title"
+              required
               placeholder="Title"
               maxLength={50}
               className="w-full"
@@ -43,6 +44,7 @@ export default function AddProject() {
             <Input
               type="text"
               id="image"
+              required
               name="image"
               placeholder="Image URL"
               className="w-full"
@@ -54,6 +56,7 @@ export default function AddProject() {
               type="text"
               id="description"
               name="description"
+              required
               placeholder="Description"
               maxLength={200}
               className="w-full"
@@ -65,6 +68,7 @@ export default function AddProject() {
               type="text"
               id="link"
               name="link"
+              required
               placeholder="Link"
               maxLength={200}
               className="w-full"

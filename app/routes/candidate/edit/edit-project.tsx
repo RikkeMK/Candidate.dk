@@ -60,6 +60,7 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
               id="title"
               name="title"
               placeholder="Title"
+              required
               defaultValue={project.title || ""}
               maxLength={50}
               className="w-full"
@@ -74,6 +75,7 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
               type="text"
               id="image"
               name="image"
+              required
               placeholder="Image URL"
               defaultValue={project.image || ""}
               className="w-full"
@@ -86,6 +88,7 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
               id="description"
               name="description"
               placeholder="Description"
+              required
               defaultValue={project.description || ""}
               maxLength={200}
               className="w-full"
@@ -97,6 +100,7 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
               type="text"
               id="link"
               name="link"
+              required
               placeholder="Link"
               defaultValue={project.link || ""}
               maxLength={200}
