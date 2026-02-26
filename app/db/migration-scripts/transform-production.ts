@@ -1,11 +1,11 @@
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
-import prodAdmins from "./data/production/admins.json" with { type: "json" };
-import prodCandidates from "./data/production/candidates.json" with { type: "json" };
-import prodRecruiters from "./data/production/recruiters.json" with { type: "json" };
-import sensitiveUserData from "./data/production/sensitiveUserData.json" with { type: "json" };
-import prodPrompts from "./data/production/prompts.json" with { type: "json" };
+import prodAdmins from "./data/production/admins.json" assert { type: "json" };
+import prodCandidates from "./data/production/candidates.json" assert { type: "json" };
+import prodRecruiters from "./data/production/recruiters.json" assert { type: "json" };
+import sensitiveUserData from "./data/production/sensitiveUserData.json" assert { type: "json" };
+import prodPrompts from "./data/production/prompts.json" assert { type: "json" };
 
 type ProductionAdmin = {
   _id: { $oid: string };
