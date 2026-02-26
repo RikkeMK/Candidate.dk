@@ -14,17 +14,6 @@ describe("ChatShell", () => {
     const { getByText, getByLabelText, getByAltText } = await render(
       <ChatShell
         title="Test Chat"
-        theme={{
-          colors: {
-            primary: "#fff",
-            secondary: "#f8fafc",
-            accent: "#242887",
-            text: "#1e293b",
-            muted: "#64748b",
-            border: "#e2e8f0",
-            hover: "#f1f5f9",
-          },
-        }}
         onClose={onClose}
         chatContainerRef={chatContainerRef}
         footer={<div>Footer content</div>}

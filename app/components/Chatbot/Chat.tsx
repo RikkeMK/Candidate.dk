@@ -61,17 +61,6 @@ export default function Chat({ mode }: ChatProps) {
 
   const modeConfig = CHAT_MODE_CONFIG[mode];
   const isSubmitting = fetcher.state !== "idle";
-  const currentTheme = {
-    colors: {
-      primary: "#ffffff",
-      secondary: "#f8fafc",
-      accent: "#242887",
-      text: "#1e293b",
-      muted: "#64748b",
-      border: "#e2e8f0",
-      hover: "#f1f5f9",
-    },
-  };
 
   useEffect(() => {
     if (!fetcher.data) {
@@ -158,17 +147,11 @@ export default function Chat({ mode }: ChatProps) {
 
   return (
     <div>
-      {!isOpen && (
-        <ChatToggle
-          onOpen={() => setIsOpen(true)}
-          accentColor={currentTheme.colors.accent}
-        />
-      )}
+      {!isOpen && <ChatToggle onOpen={() => setIsOpen(true)} />}
 
       {isOpen && (
         <ChatShell
           title={modeConfig.title}
-          theme={currentTheme}
           onClose={() => setIsOpen(false)}
           chatContainerRef={chatContainerRef}
           footer={
@@ -199,8 +182,7 @@ export default function Chat({ mode }: ChatProps) {
                 </div>
                 <button
                   type="submit"
-                  className="bg-accent flex items-center justify-center rounded-full p-2 lg:p-3"
-                  style={{ backgroundColor: currentTheme.colors.accent }}
+                  className="bg-blue flex items-center justify-center rounded-full p-2 lg:p-3"
                   disabled={isSubmitting}
                 >
                   <Send className="h-4 w-4 text-white" />

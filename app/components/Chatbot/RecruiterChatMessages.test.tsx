@@ -23,7 +23,6 @@ describe("RecruiterChatMessages", () => {
           { type: "user", text: "Hello" },
           { type: "assistant", text: "Here is **bold**" },
         ]}
-        bookmarkedCandidateIds={[]}
         errorMessage="Something went wrong"
         isSubmitting={true}
       />,
@@ -53,7 +52,6 @@ describe("RecruiterChatMessages", () => {
             ],
           },
         ]}
-        bookmarkedCandidateIds={[]}
         errorMessage={null}
         isSubmitting={false}
       />,

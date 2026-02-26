@@ -10,7 +10,7 @@ describe("ChatToggle", () => {
   test("renders toggle button and triggers open", async () => {
     const onOpen = vi.fn();
     const { getByLabelText, getByAltText } = await render(
-      <ChatToggle onOpen={onOpen} accentColor="#242887" />,
+      <ChatToggle onOpen={onOpen} />,
     );
 
     await expect
