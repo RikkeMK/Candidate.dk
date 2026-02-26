@@ -30,7 +30,7 @@ vi.mock("react-router", () => ({
 
 describe("Chat", () => {
   test("opens chat shell when toggle is clicked", async () => {
-    const { container, getByLabelText, getByText } = await render(
+    const { getByLabelText, getByText, getByPlaceholder } = await render(
       <Chat mode="candidate" />,
     );
 
@@ -42,9 +42,8 @@ describe("Chat", () => {
         getByText("Ask about your profile, skills, or career direction."),
       )
       .toBeInTheDocument();
-    const input = container.querySelector(
-      'input[placeholder="Type your message..."]',
-    );
-    await expect.element(input).toBeInTheDocument();
+    await expect
+      .element(getByPlaceholder("Type your message..."))
+      .toBeInTheDocument();
   });
 });
