@@ -15,7 +15,9 @@ interface FeaturedProjectsProps {
   projects: Array<any>;
 }
 
-// Helper function to normalize URLs and handle null/undefined values
+const PROTOCOL_REGEX = new RegExp("(^https?:|^mailto:)");
+
+// Helper function to normalize URLs following the established pattern
 function normalizeUrl(url: string | null | undefined): string {
   if (!url || typeof url !== "string" || url.trim() === "") {
     return "#"; // Return fallback for invalid URLs
@@ -23,13 +25,11 @@ function normalizeUrl(url: string | null | undefined): string {
 
   const cleanUrl = url.trim();
 
-  // If it already has a protocol, return as is
-  if (cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://")) {
-    return cleanUrl;
-  }
+  // Use the established pattern: prepend "//" if no protocol is found
+  const formattedUrl =
+    PROTOCOL_REGEX.test(cleanUrl) === false ? `//${cleanUrl}` : cleanUrl;
 
-  // Add https:// prefix
-  return `https://${cleanUrl}`;
+  return formattedUrl;
 }
 
 export default function FeaturedProjects({
