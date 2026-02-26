@@ -1,8 +1,16 @@
 import mongoose, { model, Types, type InferSchemaType } from "mongoose";
+import { maxLength } from "zod";
 
 const languageSchema = new mongoose.Schema(
   {
-    _id: String,
+    _id: {
+      type: String,
+      required: true,
+      maxLength: [
+        3,
+        "Language ID cannot be more than 3 characters ex. 'en', 'da', 'de'",
+      ],
+    },
 
     title: {
       type: String,
