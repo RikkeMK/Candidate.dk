@@ -54,9 +54,10 @@ dbTest.describe("candidate onboarding flow", () => {
         .click();
 
       // Wait for either redirect or error message
-      const errorLocator = page.locator(
-        '[role="alert"], .error-message, text=/error/i',
-      );
+      const errorLocator = page
+        .locator('[role="alert"], .error-message')
+        .or(page.getByText(/error/i));
+
       const signInUrl = page.waitForURL(/\/signin$/, { timeout: 5000 });
 
       try {
