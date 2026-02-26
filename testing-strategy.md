@@ -3,112 +3,106 @@
 > We do not test to prove that the code is error-free – that is impossible.  
 > We test to ensure that we do not break the critical flows.
 
-Testing efforts are prioritized based on **risk and business criticality**.
-
----
-
-## 1. Critical Flows
-
-The following flows are considered business-critical and must always be tested:
-
-- Can a user create a profile?
-- Can a company create an internship posting?
-- Can the company view relevant student profiles?
-- Can a student apply for an internship position?
-
-Negative/destructive tests are primarily prioritized for critical functionality  
-(e.g., backend validation and access control).
-
-For most React components, correct functionality under normal conditions  
-is more important than handling extreme edge cases.
+Testing effort is driven by **risk level and business criticality**.
 
 ---
 
 ## 📚 Table of Contents
 
-- [2. Test Prioritization](#2-test-prioritization)
-- [3. Overall Test Matrix](#3-overall-test-matrix)
-- [4. Testing Checklist](#4-testing-checklist)
-- [5. Test Types](#5-test-types)
-  - [5.1 Component Tests](#51-component-tests)
-  - [5.2 End-to-End (E2E) Tests](#52-end-to-end-e2e-tests)
-- [6. Test Cleanup](#6-test-cleanup)
-- [7. Merge Requirements](#7-merge-requirements)
-- [8. Smoke Testing](#8-smoke-testing)
-- [9. Definition of Done (DoD)](#9-definition-of-done-dod)
-- [10. Test Data Strategy](#10-test-data-strategy)
+1. [Critical Flows](#1-critical-flows)
+2. [Test Prioritization](#2-test-prioritization)
+3. [Test Matrix](#3-test-matrix)
+4. [Testing Checklist](#4-testing-checklist)
+5. [Test Types](#5-test-types)
+   - [Component Tests](#51-component-tests)
+   - [Negative Tests](#52-negative-tests)
+   - [End-to-End (E2E) Tests](#53-end-to-end-e2e-tests)
+6. [Test Cleanup](#6-test-cleanup)
+7. [Merge Requirements](#7-merge-requirements)
+8. [Smoke Testing](#8-smoke-testing)
+9. [Definition of Done (DoD)](#9-definition-of-done-dod)
+10. [Test Data Strategy](#10-test-data-strategy)
+
+---
+
+## 1. Critical Flows
+
+Critical flows are the most business-sensitive user journeys.
+
+Examples:
+
+- Can a user create a profile?
+- Can a company create an internship posting?
+- Can a company view student profiles?
+- Can a student apply for an internship?
+
+Negative/destructive tests are reserved primarily for the most critical functionality  
+(e.g., backend validation and access control).
+
+For most React components, correct behavior under normal conditions is more important than handling extreme edge cases.
 
 ---
 
 ## 2. Test Prioritization
 
-Testing efforts reflect the level of risk.
+### Priority Order
+
+- Happy Path flows
+- Backend validation
+- Integration tests on forms
+- E2E tests for critical flows
+
+Testing effort reflects risk level.
 
 ### 🔴 High Risk
 
 - Authentication
 - Role management (student vs. company)
-- Data visibility
+- Data visibility (are companies only seeing relevant profiles?)
 - Application flow
-
-**Requirements:**
-- E2E tests
-- Component tests
-- Negative tests
-
----
 
 ### 🟡 Medium Risk
 
 - Filtering and search
 - Profile editing
-- Form validation
-
-**Requirements:**
-- Component tests
-- Integration tests
-
----
 
 ### 🟢 Low Risk
 
 - Static text
 - Simple navigation
-- Layout/CSS
-
-**Requirements:**
-- Manual testing
-- Smoke test
 
 ---
 
-## 3. Overall Test Matrix
+## 3. Test Matrix
 
-| Feature Type                  | Risk Level | Required Tests                    | Focus Area |
-|-------------------------------|------------|-----------------------------------|------------|
-| Auth & Permissions            | 🔴 High    | E2E + Component + Negative        | Role-based access, token handling, backend validation |
-| Critical Flows (Apply/Post)   | 🔴 High    | E2E + Component                   | Happy path, data persistence, form submission |
-| Data Visibility               | 🔴 High    | Component + Negative              | Can user A see user B’s data? |
-| Search & Filtering            | 🟡 Medium  | Component                         | State changes, API params, UI feedback |
-| Profile Editing               | 🟡 Medium  | Component + Integration           | Validation, success/error states |
-| Navigation & Links            | 🟢 Low     | Manual Smoke                      | Routing and links |
-| Static Text & CSS             | 🟢 Low     | Manual                            | Spelling and visual consistency |
+| Feature Type | Risk Level | Required Tests | Focus Area |
+|--------------|------------|---------------|------------|
+| Auth & Permissions | 🔴 High | E2E + Component + Negative | Role-based access, token handling, backend validation |
+| Critical Flows (Apply/Post) | 🔴 High | E2E + Component | Happy path, data persistence, form submission |
+| Data Visibility | 🔴 High | Component + Negative | Can User A see User B’s data? |
+| Search & Filtering | 🟡 Medium | Component | State changes, API query params, UI feedback |
+| Profile Editing | 🟡 Medium | Component + Integration | Form validation, success/error feedback |
+| Navigation & Links | 🟢 Low | Manual Smoke Test | Does the link route correctly? |
+| Static Text & CSS | 🟢 Low | Manual / None | Spelling, layout, visual consistency |
 
 ---
 
 ## 4. Testing Checklist
 
-### Functionality
+### Functional
+
 - [ ] Does the feature work in Chrome and Safari?
-- [ ] Has the Happy Path been reviewed manually?
-- [ ] Does the solution work on mobile?
+- [ ] Has the Happy Path been manually verified?
+- [ ] Does it display properly on mobile?
 
 ### UX & Consistency
+
 - [ ] Are buttons and colors consistent?
 - [ ] Are error messages understandable?
 - [ ] Are form fields properly labeled?
 
 ### Accessibility
+
 - [ ] Can the solution be used with keyboard navigation?
 - [ ] Do images have alt text?
 - [ ] Is color contrast acceptable?
@@ -119,21 +113,24 @@ Testing efforts reflect the level of risk.
 
 We use:
 
-- Component tests
-- End-to-End (E2E) tests
+- Component Tests
+- End-to-End (E2E) Tests
 
 ---
 
 ## 5.1 Component Tests
 
-We use **Vitest** and React Testing Library.  
-Tests are executed locally and in CI.
+We use **Vitest** for component testing.  
+Tests run locally and in CI.
 
-### Purpose
+Component tests combine aspects of:
 
-Component tests cover both unit-like and integration-like tests depending on complexity.
+- Unit testing
+- Integration testing
 
-We test:
+Since some components are simple while others contain nested components and logic.
+
+### We Test
 
 - Utility functions
 - Validation functions
@@ -141,72 +138,63 @@ We test:
 - Forms with validation
 - Components with state and side effects
 
-We do not test:
+### We Do NOT Test
 
 - Styling (e.g., whether a button is blue)
 - Pixel perfection
 
-We test:
+### Focus
 
-- Whether functions are called correctly
-- Whether state updates correctly
-- Whether correct data is displayed based on props or API response
+- Does a button call the correct function?
+- Does state update correctly?
+- Is correct data rendered?
 
-### Naming and Placement
+### Naming & Placement
 
-- Naming: `ComponentName.test.tsx`
-- Placement: Same folder as the component
+- `ComponentName.test.tsx`
+- Placed next to its component
 
 Example:
 
 ```
 /app
-/components
-  Hero.tsx
-  Hero.test.tsx
+  /components
+    ComponentFile.tsx
+    ComponentFile.test.tsx
 ```
 
 ---
 
-## 🧪 Negative Tests (Frontend)
+## 5.2 Negative Tests
 
-Negative tests are only required when dealing with:
+Negative tests are required when complex logic exists.
 
-- Complex logic
-- Form validation
+Examples:
+
+- Form validation errors
 - Conditional rendering with access control
-
-Negative tests should validate improper states and edge cases.
+- Backend validation scenarios
 
 ---
 
-## 5.2 End-to-End (E2E) Tests
+## 5.3 End-to-End (E2E) Tests
 
-We use **Playwright** for end-to-end testing.
+We use **Playwright**.
 
-Tests are executed:
+Tests run locally against a test environment.
 
-- Against a dedicated test environment
-- In the CI pipeline
-- Using a real test database
+### Purpose
 
-### 🎯 Purpose
+- Test complete user journeys
+- Validate frontend ↔ backend ↔ database integration
+- Run against a real database (test environment)
 
-E2E tests:
+### Naming & Placement
 
-- Validate complete user journeys
-- Verify frontend ↔ backend ↔ database integration
-- Ensure real-world flow stability
+- `flow-name.spec.ts`
+- Located in `e2e-tests`
 
-### 🏷 Naming & Placement
-
-Naming convention:
-
-```
-flow-name.spec.ts
-```
-
-Placement:
+Example:
 
 ```
 /src
@@ -216,16 +204,13 @@ Placement:
 
 ---
 
-## 🧹 6. Test Cleanup
+## 6. Test Cleanup
 
-After each test run, the environment must be reset.
-
-### Required Cleanup Actions
+After each test:
 
 - Clear cookies
 - Reset mocks
-- Clear DOM
-- Reseed database (E2E only)
+- Roll back / reseed database (E2E)
 
 ### Standard Cleanup Snippet
 
@@ -234,16 +219,16 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
 afterEach(() => {
-  cleanup();          // Clears the DOM
-  vi.clearAllMocks(); // Resets all mocks
+  cleanup();
+  vi.clearAllMocks();
 });
 ```
 
 ---
 
-## 🔀 7. Merge Requirements
+## 7. Merge Requirements
 
-All branches must:
+Branches must:
 
 - Be created from `main`
 - Be merged via Pull Request
@@ -252,57 +237,98 @@ A branch can only be merged if:
 
 - CI pipeline is green
 - No TypeScript errors
-- No linting errors
-- Minimum one peer review approved
+- No linting warnings
+- Minimum one peer review
 - Manual smoke test completed
 
 ---
 
 ### 🛠 Pull Request Test Checklist (Mandatory)
 
-#### 0. Test Selection (Mandatory)
+#### 0. Test Selection
 
-*Determine the testing scope based on the feature's logic:*
-
-- [ ] **Component Test (Vitest) needed?**
-- [ ] **E2E Test (Playwright) needed?**
-- [ ] **Negative Test needed?**
-- [ ] **No Test?** (Justify if skipping)
+- [ ] Component Test (Vitest) needed?
+- [ ] E2E Test (Playwright) needed?
+- [ ] Negative Test needed?
+- [ ] No Test? (Justify if low risk)
 
 #### 1. Strategic Risk Assessment
 
-- [ ] **Risk Level:** High / Medium / Low
-- [ ] **Critical Flows Impacted?**
+- [ ] Risk Level identified (High / Medium / Low)
+- [ ] Affects critical flows?
 
-#### 2. Component Testing (Vitest)
+#### 2. Component Testing
 
-- [ ] Naming correct
-- [ ] Logic tested
-- [ ] Negative tests added (if needed)
+- [ ] Correct naming and placement
+- [ ] Logic and integration tested
+- [ ] Negative tests added if needed
 - [ ] Cleanup implemented
 
-#### 3. End-to-End (E2E) Testing (Playwright)
+#### 3. E2E Testing
 
 - [ ] Correct placement
 - [ ] Runs against test environment
-- [ ] Data integrity ensured
+- [ ] Database integrity ensured
 
-#### 4. Quality Assurance (Pre-Merge)
+#### 4. Quality Assurance
 
-- [ ] Manual Smoke Test completed
+- [ ] Manual smoke test performed
 - [ ] CI green
 - [ ] Peer review assigned
 
 ---
 
-## 🔥 8. Smoke Testing
+## 8. Smoke Testing
 
-Smoke testing is a quick manual validation of critical flows.
+Quick manual validation of critical flows.
+
+### Examples
+
+- Login works
+- Create internship posting works
+- Profile displays correctly
+- Application submission works
+
+Some automated smoke tests run during staging deployment.
 
 ---
 
-## ✅ 9. Definition of Done (DoD)
+## 9. Definition of Done (DoD)
+
+### Backend
+
+- 1–2 positive tests
+- 1 negative test  
+  (e.g., what happens if ID does not exist?)
+
+### Frontend
+
+- Happy path tested
+- Relevant component test written
+- No console errors
+- Smoke test completed
 
 ---
 
-## 🗂 10. Test Data Strategy
+## 10. Test Data Strategy
+
+### Principles
+
+- Test data must be deterministic
+- Fixtures should live in the repository
+- E2E tests must use seeding scripts
+
+### Example Structure
+
+```
+/tests
+  /fixtures
+    student.json
+    company.json
+```
+
+Fixtures must:
+
+- Be realistic
+- Support role-based scenarios
+- Include only required fields
