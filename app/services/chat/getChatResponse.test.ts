@@ -14,7 +14,7 @@ vi.mock("~/services/chat/client", () => {
 });
 
 describe("getChatResponse", () => {
-  it("should return an error message for rate limit responses", async () => {
+  it("should return a response", async () => {
     mockComplete.mockReset();
     mockComplete.mockResolvedValue({
       choices: [{ message: { content: "Test response" } }],
