@@ -13,3 +13,5 @@
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+/app/db/migration-scripts/data
+/app/db/migration-scripts/config

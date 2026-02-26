@@ -22,10 +22,12 @@ export default function connectDb() {
     mongoose.connection.on(event, () => console.log("Mongoose: %s", event));
   }
 
-  if (!process.env.MONGODB_URL) {
-    throw new Error("MONGODB_URL environment variable is not defined");
+  if (!process.env.MIGRATION_DATABASE_URL) {
+    throw new Error(
+      "MIGRATION_DATABASE_URL environment variable is not defined",
+    );
   }
-  mongoose.connect(process.env.MONGODB_URL).catch((error: any) => {
+  mongoose.connect(process.env.MIGRATION_DATABASE_URL).catch((error: any) => {
     console.error(error);
   });
 }

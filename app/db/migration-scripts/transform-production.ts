@@ -1,11 +1,11 @@
 import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
-import prodAdmins from "./data/production/admins.json" assert { type: "json" };
-import prodCandidates from "./data/production/candidates.json" assert { type: "json" };
-import prodRecruiters from "./data/production/recruiters.json" assert { type: "json" };
-import sensitiveUserData from "./data/production/sensitiveUserData.json" assert { type: "json" };
-import prodPrompts from "./data/production/prompts.json" assert { type: "json" };
+import prodAdmins from "./data/production/admins.json";
+import prodCandidates from "./data/production/candidates.json";
+import prodRecruiters from "./data/production/recruiters.json";
+import sensitiveUserData from "./data/production/sensitiveUserData.json";
+import prodPrompts from "./data/production/prompts.json";
 
 type ProductionAdmin = {
   _id: { $oid: string };
@@ -20,6 +20,7 @@ type ProductionAdmin = {
 };
 
 type ProductionCandidate = {
+  updatedAt: { $date: string };
   _id: { $oid: string };
   sensitiveData?: { $oid: string };
   email: string;
@@ -28,7 +29,31 @@ type ProductionCandidate = {
   emailVerified: boolean;
   avatar?: string;
   cover?: string;
-  // ... add other candidate-specific fields from production as needed
+  lastLogin?: { $date: string };
+  createdAt?: { $date: string };
+  visible?: boolean;
+  fullTime?: { searching: boolean };
+  partTime?: { searching: boolean };
+  internship?: { searching: boolean };
+  externalLinks?: any[];
+  languages?: any[];
+  skills?: any[];
+  programs?: any[];
+  personalCompetences?: any[];
+  projects?: any[];
+  timeline?: any[];
+  attachments?: any[];
+  prompts?: any[];
+  education?: any;
+  description?: string;
+  portfolioLink?: string;
+  age?: number;
+  city?: string;
+  postalCode?: string;
+  seeking?: string;
+  theme?: string;
+  userAgent?: any[];
+  blocked?: boolean;
 };
 
 type ProductionRecruiter = {
@@ -41,6 +66,42 @@ type ProductionRecruiter = {
   avatar?: string;
   cover?: string;
   // ... add other recruiter-specific fields from production as needed
+};
+
+type SensitiveUserData = {
+  _id: { $oid: string };
+  password: string;
+};
+
+type CandidateProfile = {
+  _id: { $oid: string };
+  userId: { $oid: string };
+  visible: boolean;
+  fullTime: { searching: boolean };
+  partTime: { searching: boolean };
+  internship: { searching: boolean };
+  externalLinks: any[];
+  languages: any[];
+  skills: any[];
+  programs: any[];
+  personalCompetences: any[];
+  projects: any[];
+  timeline: any[];
+  attachments: any[];
+  prompts: any[];
+  education?: any;
+  description?: string;
+  portfolioLink?: string;
+  age?: number;
+  city?: string;
+  postalCode?: string;
+  seeking?: string;
+  theme?: string;
+  userAgent: any[];
+  blocked: boolean;
+  createdAt: { $date: string };
+  updatedAt: { $date: string };
+  lastLogin?: { $date: string };
 };
 
 type StagingUser = {
@@ -65,7 +126,7 @@ export default function transform() {
   // Create password lookup map from sensitiveUserData
   console.log("Building password lookup map...");
   const passwordMap = new Map<string, string>();
-  for (const sensitiveData of sensitiveUserData as any[]) {
+  for (const sensitiveData of sensitiveUserData as SensitiveUserData[]) {
     passwordMap.set(sensitiveData._id.$oid, sensitiveData.password);
   }
   console.log(`✓ Loaded ${passwordMap.size} passwords\n`);
@@ -84,10 +145,10 @@ export default function transform() {
   const transformedQuestions = transformQuestions();
 
   // Write to output files
-  writeJsonFile("./data/new-production/users.json", allUsers);
-  writeJsonFile("./data/new-production/candidates.json", candidateProfiles);
-  writeJsonFile("./data/new-production/recruiters.json", recruiterProfiles);
-  writeJsonFile("./data/new-production/questions.json", transformedQuestions);
+  writeJsonFile("./data/new-production/users.jsonl", allUsers);
+  writeJsonFile("./data/new-production/candidates.jsonl", candidateProfiles);
+  writeJsonFile("./data/new-production/recruiters.jsonl", recruiterProfiles);
+  writeJsonFile("./data/new-production/questions.jsonl", transformedQuestions);
 
   // Copy other collections that don't need transformation
   copyUnchangedCollections();
@@ -120,10 +181,10 @@ function transformAdmins(passwordMap: Map<string, string>): StagingUser[] {
 
 function transformCandidates(passwordMap: Map<string, string>) {
   console.log("\nTransforming candidates...");
-  const candidates = prodCandidates as any[];
+  const candidates = prodCandidates as ProductionCandidate[];
 
   const candidateUsers: StagingUser[] = [];
-  const candidateProfiles: any[] = [];
+  const candidateProfiles: CandidateProfile[] = [];
 
   for (const candidate of candidates) {
     // Create User record
