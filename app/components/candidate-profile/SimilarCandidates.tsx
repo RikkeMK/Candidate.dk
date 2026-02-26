@@ -23,7 +23,7 @@ export default function SimilarCandidates({
             to={`/candidates/${objectIdToString(candidate._id)}`}
             key={objectIdToString(candidate._id)}
           >
-            <div className="mb-4 flex items-center justify-between">
+            <div className="group mb-4 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <Avatar className="h-10 w-10 border-2">
                   <AvatarImage
@@ -46,7 +46,7 @@ export default function SimilarCandidates({
                   </p>
                 </div>
               </div>
-              <ArrowRight className="flex-shrink-0 text-xs font-bold dark:text-white" />
+              <ArrowRight className="flex-shrink-0 text-xs font-bold transition duration-300 group-hover:translate-x-1 dark:text-white" />
             </div>
           </Link>
         ))}
