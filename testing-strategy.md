@@ -24,8 +24,6 @@ For most React components, correct behavior under normal conditions is more impo
 
 ---
 
----
-
 ## 📚 Table of Contents
 
 1. [Critical Flows](#1-critical-flows)
