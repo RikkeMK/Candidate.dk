@@ -5,6 +5,25 @@
 
 Testing effort is driven by **risk level and business criticality**.
 
+
+## 1. Critical Flows
+
+Critical flows are the most business-sensitive user journeys.
+
+Examples:
+
+- Can a user create a profile?
+- Can a company create an internship posting?
+- Can a company view student profiles?
+- Can a student apply for an internship?
+
+Negative/destructive tests are reserved primarily for the most critical functionality  
+(e.g., backend validation and access control).
+
+For most React components, correct behavior under normal conditions is more important than handling extreme edge cases.
+
+---
+
 ---
 
 ## 📚 Table of Contents
@@ -22,24 +41,6 @@ Testing effort is driven by **risk level and business criticality**.
 8. [Smoke Testing](#8-smoke-testing)
 9. [Definition of Done (DoD)](#9-definition-of-done-dod)
 10. [Test Data Strategy](#10-test-data-strategy)
-
----
-
-## 1. Critical Flows
-
-Critical flows are the most business-sensitive user journeys.
-
-Examples:
-
-- Can a user create a profile?
-- Can a company create an internship posting?
-- Can a company view student profiles?
-- Can a student apply for an internship?
-
-Negative/destructive tests are reserved primarily for the most critical functionality  
-(e.g., backend validation and access control).
-
-For most React components, correct behavior under normal conditions is more important than handling extreme edge cases.
 
 ---
 
