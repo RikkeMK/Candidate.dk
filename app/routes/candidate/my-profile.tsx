@@ -87,7 +87,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       candidateIds.findIndex((id) => id.equals(b._id)),
   );
 
-  return { candidate: candidateWithLanguages, similarCandidates, allLanguages };
+  return { candidate: candidateWithLanguages, similarCandidates };
 }
 
 export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
