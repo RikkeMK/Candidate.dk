@@ -108,7 +108,7 @@ export function AdminDatePicker({
   const urlQuery = searchParams.toString();
   const urlParams = useMemo(() => new URLSearchParams(urlQuery), [urlQuery]);
 
-  const today = useMemo(() => new Date(), []);
+  const [today] = useState(() => new Date());
   const urlState = useMemo(
     () => getPickerStateFromUrl(urlParams, today),
     [urlParams, today],
