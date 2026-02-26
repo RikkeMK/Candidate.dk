@@ -138,7 +138,7 @@ export function DateRangePicker({
                 setOpen(false);
               }}
             >
-              Cancel
+              Close
             </Button>
             <Button
               type="button"
