@@ -2,6 +2,8 @@ import mongoose, { model, Types, type InferSchemaType } from "mongoose";
 
 const languageSchema = new mongoose.Schema(
   {
+    _id: String,
+
     title: {
       type: String,
       required: [true, "Title is required"],
@@ -17,7 +19,6 @@ const languageSchema = new mongoose.Schema(
 
 // Infer TypeScript type for the schema
 export type LanguageType = InferSchemaType<typeof languageSchema> & {
-  _id: Types.ObjectId;
   title: string;
 };
 // Export the model

@@ -103,8 +103,7 @@ const candidateSchema = new mongoose.Schema(
     },
     languages: [
       {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Language",
+        type: String,
       },
     ],
     age: {
