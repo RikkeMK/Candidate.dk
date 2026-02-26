@@ -113,7 +113,18 @@ async function importToDatabase() {
 
       // Read JSONL file (one JSON object per line)
       const fileContent = fs.readFileSync(filePath, "utf-8");
-      const lines = fileContent.trim().split("\n");
+      const trimmedContent = fileContent.trim();
+
+      // Short-circuit if file is empty or contains only whitespace
+      if (!trimmedContent) {
+        console.log(`  ⚠️  No documents found in ${filename}`);
+        continue;
+      }
+
+      const lines = trimmedContent
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line !== "");
       const documents = lines
         .map((line) => JSON.parse(line))
         .map((doc) => convertExtendedJson(doc));
