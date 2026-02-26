@@ -9,6 +9,7 @@ import {
 } from "../ui/carousel";
 import ProjectCard, { AddProjectCard } from "./ProjectCard";
 import { Separator } from "../ui/separator";
+import { Link } from "react-router";
 
 interface FeaturedProjectsProps {
   editable?: boolean;
@@ -71,7 +72,17 @@ export default function FeaturedProjects({
               className="pl-4 md:basis-1/2 lg:basis-1/2"
             >
               <div className="w-full">
-                <ProjectCard project={project} editable={editable} />
+                <a
+                  href={
+                    project.link?.startsWith("http")
+                      ? project.link
+                      : `https://${project.link}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ProjectCard project={project} editable={editable} />
+                </a>
               </div>
             </CarouselItem>
           ))}
