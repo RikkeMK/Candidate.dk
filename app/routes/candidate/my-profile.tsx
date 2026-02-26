@@ -93,6 +93,3 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
     </div>
   );
 }
-export async function action() {
-  return Response.json({ error: "Streaming-only endpoint" }, { status: 405 });
-}
