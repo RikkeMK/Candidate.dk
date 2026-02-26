@@ -1,5 +1,6 @@
 import { Outlet, redirect } from "react-router";
 import Candidate from "~/db/models/Candidate";
+import Language from "~/db/models/Language";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import type { PopulatedCandidateType } from "~/components/candidate-profile/CandidateProfile";
 import Chat from "~/components/Chatbot/Chat";
@@ -9,6 +10,7 @@ import type { SkillType } from "~/db/models/Skill";
 import type { ProgramType } from "~/db/models/Program";
 import type { UserType } from "~/db/models/User";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
+import type { LanguageType } from "~/db/models/Language";
 import type { Route } from "./+types/my-profile";
 
 /*===============================================
@@ -26,12 +28,27 @@ export async function loader({ request }: Route.LoaderArgs) {
       personalCompetences: PersonalCompetenceType[];
     }>("personalCompetences")
     .populate<{ userId: UserType }>("userId")
-    .populate("languages")
     .lean();
 
   if (!candidate) {
     return redirect("/onboarding/candidate-info");
   }
+
+  // Fetch all languages from database
+  const allLanguages = await Language.find().lean();
+
+  // Manually map candidate language IDs to language objects
+  const candidateLanguages = candidate.languages
+    ? allLanguages.filter((lang) =>
+        candidate.languages.includes(lang._id as string),
+      )
+    : [];
+
+  // Attach languages to candidate object
+  const candidateWithLanguages = {
+    ...candidate,
+    languages: candidateLanguages as LanguageType[],
+  };
 
   // Get all candidate IDs with matching skills, sorted by most skills in common
   const candidateSkillIds = candidate.skills.map((skill) => skill._id);
@@ -70,7 +87,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       candidateIds.findIndex((id) => id.equals(b._id)),
   );
 
-  return { candidate, similarCandidates };
+  return { candidate: candidateWithLanguages, similarCandidates, allLanguages };
 }
 
 export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
@@ -88,8 +105,8 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         similarCandidates={similarCandidatesData} // TODO: fix this
         viewMode="owner"
       />
-      <Outlet />
       <Chat mode="candidate" />
+      <Outlet />
     </div>
   );
 }

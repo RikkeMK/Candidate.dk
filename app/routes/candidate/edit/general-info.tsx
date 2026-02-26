@@ -33,7 +33,6 @@ export async function loader({ request }: Route.LoaderArgs) {
     const candidate = await Candidate.findOne({ userId: sessionUser._id })
       .populate<{ userId: UserType }>("userId")
       .populate<{ educationId: EducationType }>("educationId")
-      .populate<{ languages: LanguageType[] }>("languages")
       .lean();
 
     if (!candidate) {
@@ -65,10 +64,8 @@ export async function loader({ request }: Route.LoaderArgs) {
       // Links
       externalLinks: candidate.externalLinks || [],
 
-      // Languages as string IDs
-      selectedLanguages: candidate.languages
-        ? candidate.languages.map((lang) => objectIdToString(lang._id))
-        : [],
+      // Languages as string IDs (now they're already strings in the database)
+      selectedLanguages: (candidate.languages || []) as string[],
 
       // Options for dropdowns/selects
       educations: allEducations.map((edu) => ({
@@ -77,7 +74,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       })),
 
       languages: allLanguages.map((lang) => ({
-        id: objectIdToString(lang._id),
+        id: lang._id as string,
         title: lang.title,
       })),
     };
@@ -139,7 +136,6 @@ export default function GeneralInfoModal({ loaderData }: Route.ComponentProps) {
     languages,
     contactEmail,
   } = loaderData;
-
   return (
     <Dialog
       open

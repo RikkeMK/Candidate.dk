@@ -137,7 +137,9 @@ export default function PersonalDetails({
             <div>
               <strong>Languages</strong>
               <div>
-                {languages?.join(", ") || (
+                {languages && languages.length > 0 ? (
+                  languages.join(", ")
+                ) : (
                   <span className="text-gray-400 italic">
                     No languages added
                   </span>
