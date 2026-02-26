@@ -37,8 +37,8 @@ function Tooltip({ children, content, className = "" }: TooltipProps) {
         {children}
       </div>
       {visible && (
-        <div className="absolute bottom-full left-1/2 z-50 mb-2 w-48 -translate-x-1/2 rounded border bg-white p-2 text-xs shadow-lg">
-          <div className="absolute top-full left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-r border-b bg-white" />
+        <div className="absolute bottom-full left-1/2 z-50 mb-2 w-48 -translate-x-1/4 rounded border bg-white p-2 text-xs shadow-lg">
+          <div className="absolute top-full left-1/4 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b bg-white" />
           {content}
         </div>
       )}
