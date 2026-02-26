@@ -41,8 +41,10 @@ export default function ProjectCard({
       </CardHeader>
       {/* Show edit icon on hover only if editable is true */}
       {editable && (
-        <div className="bg-gray absolute top-2 right-2 z-10 rounded-full p-2 opacity-0 transition-opacity group-hover:opacity-100">
-          <Pen className="fill-blue h-4 w-4" />
+        <div className="bg-gray absolute top-2 right-2 z-10 cursor-pointer rounded-full p-2 opacity-0 transition-opacity group-hover:opacity-100">
+          <Link to={`edit-project/${project.slug}`} preventScrollReset>
+            <Pen className="fill-blue h-4 w-4" />
+          </Link>
         </div>
       )}
       {editable && (
