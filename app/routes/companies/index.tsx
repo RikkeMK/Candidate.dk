@@ -22,6 +22,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const rawPostalCodes = url.searchParams.getAll("postalCode");
   const postalCodes = rawPostalCodes.filter((pc) => pc.trim() !== "");
 
+  const employmentType = url.searchParams.get("employmentType");
   const sort = url.searchParams.get("sort") || "none";
 
   const filter: any = {
@@ -43,6 +44,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   if (postalCodes.length > 0) {
     filter["address.postalCode"] = { $in: postalCodes };
+  }
+
+  // Employment Type Filter
+  if (employmentType === "interns") {
+    filter["internship.searching"] = true;
+  } else if (employmentType === "part-time") {
+    filter["partTime.searching"] = true;
+  } else if (employmentType === "full-time") {
+    filter["fullTime.searching"] = true;
   }
 
   // Sort
