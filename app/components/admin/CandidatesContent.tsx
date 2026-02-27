@@ -1,45 +1,15 @@
+import { BriefcaseIcon, GraduationCapIcon } from "lucide-react";
 import { StatCard } from "~/components/admin/StatCard";
-import { GraduationCapIcon, BriefcaseIcon } from "lucide-react";
 import Heading2 from "../typography/Heading2";
-import Heading3 from "../typography/Heading3";
-import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
-import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
 import Paragraph from "../typography/Paragraph";
+import { BarChartHorizontal } from "../ui/charts/bar-chart-horizontal";
+import { CompletionCorrelationChart } from "../ui/charts/completion-correlation-chart";
 import { ProfileFillChart } from "../ui/charts/profile-fill-chart";
-
-interface CompletionRateData {
-  _id: string;
-  averageContacts: number;
-  candidateCount: number;
-}
-
-import type { SnapshotType } from "~/db/models/Snapshots";
 import { BarChartStacked } from "../ui/charts/bar-chart-stacked";
-interface CandidatesContentProps {
-  snapshotTo: SnapshotType;
-  snapshotFrom: SnapshotType;
-  reasonStats: Array<{
-    _id: string;
-    reason: string;
-    count: number;
-  }>;
-  educationStats: Array<{
-    _id: string;
-    title: string;
-    count: number;
-  }>;
-  contactedEducations?: Array<{ channel: string; count: number }>;
-  contactRateByCompletionLevel: CompletionRateData[];
-  profileFillStats: Array<{ section: string; percentage: number }>;
-  jobPreferencesByEducation: Array<{
-    _id: string;
-    educationTitle: string;
-    wantInternship: number;
-    wantPartTime: number;
-    wantFullTime: number;
-    totalCandidates: number;
-  }>;
-}
+import type {
+  AdminSnapshotData,
+  CandidatesContentProps,
+} from "~/utils/admin/types";
 
 export function CandidatesContent({
   snapshotFrom,
@@ -51,12 +21,12 @@ export function CandidatesContent({
   contactRateByCompletionLevel,
   profileFillStats = [],
 }: CandidatesContentProps) {
-  function convertData(array: Array<any>) {
+  function convertData(array: AdminSnapshotData["educations"]) {
     return array.map((item) => ({
       // Use the key as the title
       title: Object.keys(item)[0],
       // The value is the count
-      count: item[Object.keys(item)[0]],
+      count: item[Object.keys(item)[0]] ?? 0,
     }));
   }
 
