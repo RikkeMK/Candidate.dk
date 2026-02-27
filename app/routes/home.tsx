@@ -69,7 +69,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const educationsParams = url.searchParams.getAll("education");
   const showBookmarked = url.searchParams.has("bookmarked");
   const showNewOnly = url.searchParams.has("newOnly");
-  const employmentType = url.searchParams.get("employmentType");
+  const employmentTypeParam = url.searchParams.get("employmentType");
+  const employmentType = employmentTypeParam || "interns";
   const signedIn = url.searchParams.get("signedIn") === "true";
   const isAnonymous = url.searchParams.has("anonymous");
   const minCompleteness = url.searchParams.get("minCompleteness");
@@ -100,12 +101,15 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     blocked: false,
   };
 
-  const today = new Date();
-
   if (employmentType) {
     if (employmentType === "interns") {
       query["internship.searching"] = true;
-      query["internship.end"] = { $gte: today };
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+      query.$or = [
+        { "internship.start": null },
+        { "internship.start": { $gte: startOfToday } },
+      ];
     } else if (employmentType === "part-time") {
       query["partTime.searching"] = true;
     } else if (employmentType === "full-time") {
