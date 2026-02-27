@@ -158,7 +158,7 @@ describe("EditImage (user behavior)", () => {
     const submitSpy = vi
       .spyOn(HTMLFormElement.prototype, "submit")
       .mockImplementation(() => {});
-    const rendered = await renderEditImage({
+    await renderEditImage({
       currentImage: CURRENT_AVATAR,
       imageType: "avatar",
     });
