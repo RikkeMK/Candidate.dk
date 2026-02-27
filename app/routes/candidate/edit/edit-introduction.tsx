@@ -1,4 +1,4 @@
-import { useNavigate, Form, redirect, data } from "react-router";
+import { useNavigate, Form, redirect, data, useActionData } from "react-router";
 import { useState } from "react";
 import {
   Dialog,
@@ -29,10 +29,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function EditIntroductionDialog({
   loaderData,
-  actionData,
 }: Route.ComponentProps) {
   const navigate = useNavigate();
   const { candidate } = loaderData;
+  const actionData = useActionData();
   const [descriptionCount, setDescriptionCount] = useState(
     candidate.description?.toString().length || 0,
   );
