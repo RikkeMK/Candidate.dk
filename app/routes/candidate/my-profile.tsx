@@ -1,5 +1,5 @@
 import { Outlet, redirect } from "react-router";
-import Candidate from "~/db/models/Candidate";
+import Candidate, { type PromptType } from "~/db/models/Candidate";
 import CandidateProfile from "~/components/candidate-profile/CandidateProfile";
 import type { PopulatedCandidateType } from "~/components/candidate-profile/CandidateProfile";
 import Chat from "~/components/Chatbot/Chat";
@@ -10,6 +10,7 @@ import type { ProgramType } from "~/db/models/Program";
 import type { UserType } from "~/db/models/User";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { Route } from "./+types/my-profile";
+import type { LanguageType } from "~/db/models/Language";
 
 /*===============================================
 =          Profile page for a candidate          =
@@ -19,6 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const currentUser = await requireCandidate(request);
 
   const candidate = await Candidate.findOne({ userId: currentUser._id })
+    .populate<{ prompts: PromptType[] }>("prompts.question")
     .populate<{ educationId: EducationType }>("educationId")
     .populate<{ skills: SkillType[] }>("skills")
     .populate<{ programs: ProgramType[] }>("programs")
@@ -26,7 +28,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       personalCompetences: PersonalCompetenceType[];
     }>("personalCompetences")
     .populate<{ userId: UserType }>("userId")
-    .populate("languages")
+    .populate<{ languages: LanguageType[] }>("languages")
     .lean();
 
   if (!candidate) {
