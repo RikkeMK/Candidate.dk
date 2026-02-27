@@ -63,7 +63,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     const uploadHandler = async (fileUpload: FileUpload) => {
       if (fileUpload.fieldName === "avatar") {
         const uploadResult = await uploadImage(fileUpload, "avatars");
-        return uploadResult?.secure_url || undefined;
+        return uploadResult?.secure_url ?? undefined;
       }
     };
 
