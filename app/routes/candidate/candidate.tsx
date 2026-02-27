@@ -36,6 +36,24 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     });
   }
 
+  if (candidate.blocked === true) {
+    throw new Response("This profile does not exist", {
+      status: 404,
+      statusText: "Candidate not found",
+    });
+  }
+
+  const isOwner =
+    candidate.userId._id.toString() === currentUser._id.toString();
+  const isAdmin = currentUser.role === "admin";
+
+  if (candidate.visible === false && !isOwner && !isAdmin) {
+    throw new Response("This profile does not exist", {
+      status: 404,
+      statusText: "Candidate not found",
+    });
+  }
+
   const similarCandidates = await Candidate.find({
     visible: true,
     blocked: false,
