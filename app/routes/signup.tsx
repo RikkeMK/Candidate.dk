@@ -13,6 +13,7 @@ import {
   validateRecruiterFields,
   validateRequiredFields,
 } from "~/utils/validators/signupValidators";
+import { getPasswordStrength } from "~/utils/validators/passwordValidators";
 
 export default function Signup({ actionData }: Route.ComponentProps) {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
@@ -277,6 +278,7 @@ export async function action({ request }: Route.ActionArgs) {
 
     // Password validation
     validatePassword(userData);
+    getPasswordStrength(userData.password.toString());
 
     // Recruiter specific errors
     validateRecruiterFields(userData);

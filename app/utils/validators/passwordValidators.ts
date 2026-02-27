@@ -44,8 +44,15 @@ export function getPasswordStrength(password: string): PasswordStrength {
 
   const score = checks.filter(Boolean).length;
 
-  if (!minLength) return "unacceptable";
-  if (score <= 2) return "weak";
-  if (score <= 4) return "medium";
+  if (!minLength)
+    throw new Error("Password must be at least 8 characters long!");
+  if (score <= 2)
+    throw new Error(
+      "Password must contain at least one special character, one number, one uppercase and one lowercase letter",
+    );
+  if (score <= 4)
+    throw new Error(
+      "Password must contain at least one special character, one number, one uppercase and one lowercase letter",
+    );
   return "strong";
 }
