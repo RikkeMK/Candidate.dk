@@ -14,6 +14,11 @@ export function PasswordReset({
   resetToken: string;
   firstName: string;
 }) {
+  const baseUrl =
+    process.env.NODE_ENV === "production"
+      ? (process.env.APP_URL ?? "http://localhost:5173")
+      : "http://localhost:5173";
+
   return (
     <Html lang="en" dir="ltr">
       <Head>
@@ -32,7 +37,7 @@ export function PasswordReset({
         is only valid for 15 minutes from the initial request.
       </Text>
       <Button
-        href={`http://localhost:5173/reset-password/${resetToken}`}
+        href={`${baseUrl}/reset-password/${resetToken}`}
         className="bg-primary rounded-full px-6 py-4 font-medium text-white"
       >
         Reset password
