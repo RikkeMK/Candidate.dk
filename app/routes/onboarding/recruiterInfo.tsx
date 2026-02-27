@@ -156,7 +156,7 @@ export async function action({ request }: Route.ActionArgs) {
   try {
     const formData = await request.formData();
     const formValues = Object.fromEntries(formData) as {
-      [k: string]: string
+      [k: string]: string;
     };
     let { companyName, phoneNumber, city, street, postalCode, description } =
       formValues;

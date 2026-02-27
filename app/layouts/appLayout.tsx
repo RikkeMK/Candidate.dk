@@ -42,7 +42,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
     <>
       {user?.role === "recruiter" && <Chat mode="recruiter" />}
       <Outlet />
-       <Footer userData={user ?? null}></Footer>
+      <Footer userData={user ?? null}></Footer>
     </>
   );
 }
