@@ -10,7 +10,7 @@ import {
 } from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
-import type { Route } from "../+types/candidate";
+import type { Route } from "./+types/edit-introduction";
 import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import mongoose from "mongoose";
@@ -29,12 +29,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function EditIntroductionDialog({
   loaderData,
+  actionData,
 }: Route.ComponentProps) {
   const navigate = useNavigate();
   const { candidate } = loaderData;
-  const actionData = useActionData<{
-    errors?: Record<string, { message?: string }>;
-  }>();
   const [descriptionCount, setDescriptionCount] = useState(
     candidate.description?.toString().length || 0,
   );
