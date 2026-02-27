@@ -27,7 +27,7 @@
 
 ### 3. End-to-End (E2E) Testing (Playwright)
 
-- [ ] **Placement:** Test file is placed in the `e2e.tests` folder as `*.spec.ts`.
+- [ ] **Placement:** Test file is placed in the `e2e-tests` folder as `*.spec.ts`.
 - [ ] **Environment:** Test runs against the test environment with a real database.
 - [ ] **Data Integrity:** I have ensured that cookies are cleared and the database is reseeded/rolled back.
 
