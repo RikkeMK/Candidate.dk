@@ -25,6 +25,11 @@ import { uploadVideo } from "~/services/fileHandler/cloudinary-upload.server";
 import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
 import { DialogClose } from "@radix-ui/react-dialog";
 
+const FILE_SIZE_LIMIT = {
+  bytes: 2 * 1024 * 1024, // 2MB
+  label: "2 MB",
+};
+
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
   if (!user) {
@@ -44,14 +49,24 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
   const { candidate } = loaderData;
   const navigate = useNavigate();
   const [fileName, setFileName] = useState<string | null>(null);
+  const [fileSizeError, setFileSizeError] = useState<string | null>(null);
   const actionData = useActionData<{ errors?: { message?: string } }>();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setFileName(e.target.files[0].name);
+      const file = e.target.files[0];
+      setFileName(file.name);
+      if (file.size > FILE_SIZE_LIMIT.bytes) {
+        setFileSizeError(
+          `File size is too large. Maximum allowed is ${FILE_SIZE_LIMIT.label}`,
+        );
+      } else {
+        setFileSizeError(null);
+      }
     } else {
       setFileName(null);
+      setFileSizeError(null);
     }
   };
 
@@ -155,6 +170,9 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
                 </label>
               </div>
 
+              {fileSizeError && (
+                <p className="text-sm text-red-600">{fileSizeError}</p>
+              )}
               {actionData?.errors?.message && (
                 <p className="text-sm text-red-600">
                   {actionData.errors.message}
@@ -167,7 +185,9 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
                     Cancel
                   </Button>
                 </DialogClose>
-                <Button type="submit">Upload video</Button>
+                <Button type="submit" disabled={!!fileSizeError || !fileName}>
+                  Upload video
+                </Button>
               </div>
             </div>
           </Form>

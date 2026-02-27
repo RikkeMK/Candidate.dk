@@ -121,7 +121,7 @@ export default function CandidateCard({
     <Card className={`h-[320px] overflow-hidden py-0 ${className}`}>
       {/* 💻 DESKTOP LAYOUT */}
       <div className="hidden h-full sm:flex">
-        <div className="relative w-[180px] flex-shrink-0">
+        <div className="relative w-[240px] flex-shrink-0">
           <div
             onClick={handleCardClick}
             className="block h-full cursor-pointer"
