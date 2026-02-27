@@ -105,7 +105,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (employmentType) {
     if (employmentType === "interns") {
       query["internship.searching"] = true;
-      query["internship.end"] = { $gt: today };
+      query["internship.end"] = { $gte: today };
     } else if (employmentType === "part-time") {
       query["partTime.searching"] = true;
     } else if (employmentType === "full-time") {
