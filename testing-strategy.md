@@ -69,8 +69,7 @@ For most React components, correct behavior under normal conditions is more impo
 3. [Testing Checklist](#3-testing-checklist)
 4. [Test Types](#4-test-types)
    - [Component Tests](#41-component-tests)
-   - [Negative Tests](#42-negative-tests)
-   - [End-to-End (E2E) Tests](#43-end-to-end-e2e-tests)
+   - [End-to-End (E2E) Tests](#42-end-to-end-e2e-tests)
 5. [Test Cleanup](#5-test-cleanup)
 6. [Merge Requirements](#6-merge-requirements)
 7. [Smoke Testing](#7-smoke-testing)
@@ -152,7 +151,7 @@ We use:
 
 ---
 
-## 4.1 Component Tests
+### 4.1 Component Tests
 
 We use **Vitest** for component testing.  
 Tests run locally and in CI.
@@ -164,7 +163,7 @@ Component tests combine aspects of:
 
 Since some components are simple while others contain nested components and logic.
 
-### We Test
+#### We Test
 
 - Utility functions
 - Validation functions
@@ -172,18 +171,18 @@ Since some components are simple while others contain nested components and logi
 - Forms with validation
 - Components with state and side effects
 
-### We Do NOT Test
+#### We Do NOT Test
 
 - Styling (e.g., whether a button is blue)
 - Pixel perfection
 
-### Focus
+#### Focus
 
 - Does a button call the correct function?
 - Does state update correctly?
 - Is correct data rendered?
 
-### Naming & Placement
+#### Naming & Placement
 
 - `ComponentName.test.tsx`
 - Placed next to its component
@@ -199,7 +198,7 @@ Example:
 
 ---
 
-## 4.2 Negative Tests
+#### Negative Tests
 
 Negative tests are required when complex logic exists.
 
@@ -211,19 +210,19 @@ Examples:
 
 ---
 
-## 4.3 End-to-End (E2E) Tests
+### 4.2 End-to-End (E2E) Tests
 
 We use **Playwright**.
 
 Tests run locally against a test environment.
 
-### Purpose
+#### Purpose
 
 - Test complete user journeys
 - Validate frontend ↔ backend ↔ database integration
 - Run against a real database (test environment)
 
-### Naming & Placement
+#### Naming & Placement
 
 - `flow-name.spec.ts`
 - Located in `e2e-tests`
