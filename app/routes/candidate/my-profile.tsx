@@ -11,6 +11,7 @@ import type { UserType } from "~/db/models/User";
 import type { PersonalCompetenceType } from "~/db/models/PersonalCompetences";
 import type { Route } from "./+types/my-profile";
 import type { LanguageType } from "~/db/models/Language";
+import Footer from "~/components/Footer";
 
 /*===============================================
 =          Profile page for a candidate          =
@@ -72,11 +73,11 @@ export async function loader({ request }: Route.LoaderArgs) {
       candidateIds.findIndex((id) => id.equals(b._id)),
   );
 
-  return { candidate, similarCandidates };
+  return { candidate, similarCandidates, user: currentUser };
 }
 
 export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
-  const { candidate, similarCandidates } = loaderData;
+  const { candidate, similarCandidates, user } = loaderData;
   const candidateData = candidate as unknown as PopulatedCandidateType;
   const similarCandidatesData = similarCandidates as unknown as Pick<
     PopulatedCandidateType,
@@ -91,6 +92,7 @@ export default function MyProfileRoute({ loaderData }: Route.ComponentProps) {
         viewMode="owner"
       />
       <Outlet />
+      <Footer userData={user}></Footer>
       <Chat mode="candidate" />
     </div>
   );

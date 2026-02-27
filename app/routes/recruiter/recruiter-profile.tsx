@@ -261,7 +261,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
           editPath={`/recruiter/${id}/edit/cover`}
         />
       </div>
-      <div className="relative grid gap-6 sm:px-6 md:grid-cols-[1fr_1.5fr] lg:grid-cols-[1fr_2fr_1fr] lg:px-20 xl:px-40 2xl:px-60">
+      <div className="relative grid gap-6 px-4 sm:px-6 md:grid-cols-[1fr_1.5fr] lg:grid-cols-[1fr_2fr_1fr] lg:px-20 xl:px-40 2xl:px-60">
         {/* Sidebar */}
         <aside className="col-span-full flex flex-col gap-6 md:sticky md:top-24 md:col-span-1 lg:col-span-1">
           {(activeTab === "profile" || activeTab === "bookmarks") && (
