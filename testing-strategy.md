@@ -269,7 +269,9 @@ A branch can only be merged if:
 
 - Minimum one peer review
 - Manual smoke test completed
-  Planned additional automated checks (not yet enforced in CI):
+
+Planned additional automated checks:
+
 - No TypeScript errors (via `npm run typecheck`)
 - No linting warnings (via a future lint task)
 
