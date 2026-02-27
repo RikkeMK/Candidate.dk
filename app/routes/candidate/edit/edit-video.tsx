@@ -25,6 +25,11 @@ import { uploadVideo } from "~/services/fileHandler/cloudinary-upload.server";
 import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
 import { DialogClose } from "@radix-ui/react-dialog";
 
+const FILE_SIZE_LIMIT = {
+  bytes: 2 * 1024 * 1024, // 2MB
+  label: "2 MB",
+};
+
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
   if (!user) {
@@ -52,8 +57,10 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
       setFileName(file.name);
-      if (file.size > 2 * 1024 * 1024) {
-        setFileSizeError("File size is too large. Maximum allowed is 2 MB");
+      if (file.size > FILE_SIZE_LIMIT.bytes) {
+        setFileSizeError(
+          `File size is too large. Maximum allowed is ${FILE_SIZE_LIMIT.label}`,
+        );
       } else {
         setFileSizeError(null);
       }
