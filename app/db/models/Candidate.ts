@@ -59,7 +59,7 @@ const candidateSchema = new mongoose.Schema(
     },
     visible: {
       type: Boolean,
-      default: false,
+      default: process.env.NODE_ENV !== "production",
     },
     blocked: {
       type: Boolean,
