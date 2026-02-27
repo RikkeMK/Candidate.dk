@@ -59,7 +59,7 @@ const candidateSchema = new mongoose.Schema(
     },
     visible: {
       type: Boolean,
-      default: true,
+      default: false,
     },
     blocked: {
       type: Boolean,
