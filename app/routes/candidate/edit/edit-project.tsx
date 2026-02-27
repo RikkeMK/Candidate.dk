@@ -8,12 +8,24 @@ import { Button } from "../../../components/ui/button";
 import { Form, data, redirect, useActionData, useNavigate } from "react-router";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
 import Candidate from "~/db/models/Candidate";
 import type { Route } from "./+types/edit-project";
 import { requireCandidate } from "~/services/auth.server";
 import { uploadImage } from "~/services/fileHandler/cloudinary-upload.server";
+
+function createBaseSlug(value: string): string {
+  const normalized = value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return normalized || "project";
+}
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   // Get the current user from the session
@@ -62,6 +74,10 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
     (project.description || "").length,
   );
   const [fileName, setFileName] = useState<string | null>(null);
+  const [imageUrlValue, setImageUrlValue] = useState(
+    actionData?.values?.image ?? project.image ?? "",
+  );
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (actionData && !actionData.errors) {
@@ -69,9 +85,14 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
     }
   }, [actionData, navigate]);
 
+  useEffect(() => {
+    setImageUrlValue(actionData?.values?.image ?? project.image ?? "");
+  }, [actionData?.values?.image, project.image]);
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setFileName(e.target.files[0].name);
+      setImageUrlValue("");
     } else {
       setFileName(null);
     }
@@ -121,7 +142,16 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
               name="image"
               placeholder="Image URL"
               className="w-full"
-              defaultValue={actionData?.values?.image ?? project.image ?? ""}
+              value={imageUrlValue}
+              onChange={(e) => {
+                const nextValue = e.target.value;
+                setImageUrlValue(nextValue);
+
+                if (nextValue.trim() && fileInputRef.current) {
+                  fileInputRef.current.value = "";
+                  setFileName(null);
+                }
+              }}
               aria-invalid={actionData?.errors?.image ? "true" : "false"}
             />
             <p className="text-muted-foreground text-sm">
@@ -145,6 +175,7 @@ export default function EditProject({ loaderData }: Route.ComponentProps) {
                   accept=".jpg, .jpeg, .png, .webp"
                   className="hidden"
                   onChange={handleFileChange}
+                  ref={fileInputRef}
                 />
               </label>
             </div>
@@ -323,9 +354,7 @@ export async function action({ request, params }: Route.ActionArgs) {
     const link = String(formData.get("link") ?? "").trim();
     const image = uploadedImageUrl || imageUrlInput;
 
-    // Create a new slug from the title
-    const newSlug =
-      typeof title === "string" ? title.toLowerCase().replace(/\s+/g, "-") : "";
+    const newSlug = createBaseSlug(title);
 
     let uniqueSlug = newSlug;
     if (newSlug && newSlug !== oldSlug) {

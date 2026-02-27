@@ -8,7 +8,7 @@ import { Button } from "../../../components/ui/button";
 import { Form, data, useActionData, useNavigate } from "react-router";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
 import Candidate from "~/db/models/Candidate";
 import { requireCandidate } from "~/services/auth.server";
@@ -50,10 +50,26 @@ function toErrorText(error: unknown): string {
   return "Something went wrong.";
 }
 
+function createBaseSlug(value: string): string {
+  const normalized = value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return normalized || "project";
+}
+
 export default function AddProject() {
   const navigate = useNavigate();
   const actionData = useActionData<ActionData>();
   const [fileName, setFileName] = useState<string | null>(null);
+  const [imageUrlValue, setImageUrlValue] = useState(
+    actionData?.values?.image ?? "",
+  );
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [descriptionCount, setDescriptionCount] = useState(0);
   const titleError = toErrorText(actionData?.errors?.title);
   const imageError = toErrorText(actionData?.errors?.image);
@@ -66,9 +82,14 @@ export default function AddProject() {
     }
   }, [actionData, navigate]);
 
+  useEffect(() => {
+    setImageUrlValue(actionData?.values?.image ?? "");
+  }, [actionData?.values?.image]);
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setFileName(e.target.files[0].name);
+      setImageUrlValue("");
     } else {
       setFileName(null);
     }
@@ -115,7 +136,16 @@ export default function AddProject() {
               name="image"
               placeholder="Image URL"
               className="w-full"
-              defaultValue={actionData?.values?.image ?? ""}
+              value={imageUrlValue}
+              onChange={(e) => {
+                const nextValue = e.target.value;
+                setImageUrlValue(nextValue);
+
+                if (nextValue.trim() && fileInputRef.current) {
+                  fileInputRef.current.value = "";
+                  setFileName(null);
+                }
+              }}
               aria-invalid={actionData?.errors?.image ? "true" : "false"}
             />
             <p className="text-muted-foreground text-sm">
@@ -137,8 +167,10 @@ export default function AddProject() {
                   id="project-image-upload"
                   name="imageFile"
                   accept=".jpg, .jpeg, .png, .webp"
+                  aria-live="polite"
                   className="hidden"
                   onChange={handleFileChange}
+                  ref={fileInputRef}
                 />
               </label>
             </div>
@@ -304,14 +336,26 @@ export async function action({ request }: { request: Request }) {
       );
     }
 
-    // Create a simple slug from the title
-    const slug =
-      typeof title === "string" ? title.toLowerCase().replace(/\s+/g, "-") : "";
+    const baseSlug = createBaseSlug(title);
+    let uniqueSlug = baseSlug;
+    const existingSlugs = Array.isArray(candidate.projects)
+      ? candidate.projects.map(
+          (project: { slug?: string | null }) => project.slug,
+        )
+      : [];
+
+    if (existingSlugs.includes(uniqueSlug)) {
+      let counter = 2;
+      while (existingSlugs.includes(uniqueSlug)) {
+        uniqueSlug = `${baseSlug}-${counter}`;
+        counter += 1;
+      }
+    }
 
     // Create the new project object
     const newProject = {
       title,
-      slug,
+      slug: uniqueSlug,
       image,
       description,
       link,
