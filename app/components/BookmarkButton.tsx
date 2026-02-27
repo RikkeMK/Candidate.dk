@@ -107,7 +107,7 @@ export default function BookmarkButton({
     <fetcher.Form method="post" action={`/bookmarks/toggle/${candidateId}`}>
       <button
         type="submit"
-        className={`text-gray-400 transition-colors hover:text-blue-600 ${className}`}
+        className={`cursor-pointer text-gray-400 transition-colors hover:text-blue-600 ${className}`}
         aria-label={`Bookmark ${candidateName}`}
         disabled={busy}
       >

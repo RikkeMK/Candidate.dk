@@ -131,9 +131,11 @@ export default function CandidateCard({
               alt={`Profile of ${candidateName}`}
               className="absolute inset-0 h-full w-full object-cover"
             />
-            <div className="absolute right-0 bottom-0 left-0 bg-[#252887] px-2 py-1 text-center text-xs text-white">
-              {category}
-            </div>
+            {category ? (
+              <div className="absolute right-0 bottom-0 left-0 bg-[#252887] px-2 py-1 text-center text-xs text-white">
+                {category}
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -255,12 +257,14 @@ export default function CandidateCard({
                     hasPersonalVideo={Boolean(candidate.video)}
                   />
                 )}
-                <Badge
-                  variant="default"
-                  className="bg-[#252887] px-2 py-1 text-xs text-white"
-                >
-                  {category}
-                </Badge>
+                {category ? (
+                  <Badge
+                    variant="default"
+                    className="bg-[#252887] px-2 py-1 text-xs text-white"
+                  >
+                    {category}
+                  </Badge>
+                ) : null}
               </div>
 
               <div className="mb-1 truncate text-sm text-gray-600">

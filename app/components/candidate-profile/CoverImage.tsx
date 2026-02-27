@@ -6,12 +6,14 @@ interface CoverImageProps {
   src: string;
   alt?: string;
   isOwner?: boolean;
+  editPath?: string;
 }
 
 export default function CoverImage({
   src,
   alt,
   isOwner = false,
+  editPath = "",
 }: CoverImageProps) {
   return (
     <div className="relative mt-14 max-h-[40vh] w-full overflow-hidden object-cover">
@@ -23,7 +25,7 @@ export default function CoverImage({
 
       {isOwner && (
         <Link
-          to="/my-profile/edit-coverimage"
+          to={editPath}
           className="absolute top-1/2 left-1/2 z-10 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 shadow-md transition-colors hover:bg-white/90"
           title="Edit cover image"
         >

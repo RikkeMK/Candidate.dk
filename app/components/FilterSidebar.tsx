@@ -181,7 +181,10 @@ export default function FilterSidebar({
             ).map((e) => {
               const id = objectIdToString(e._id);
               return (
-                <label key={id} className="flex items-center gap-2">
+                <label
+                  key={id}
+                  className="flex cursor-pointer items-center gap-2"
+                >
                   <Checkbox
                     id={`education-${id}`}
                     name="education"
@@ -198,7 +201,7 @@ export default function FilterSidebar({
           {educations.length > maxVisibleItems && (
             <button
               type="button"
-              className="mt-3 text-sm text-gray-700 hover:underline"
+              className="mt-3 cursor-pointer text-sm text-gray-700 hover:underline"
               onClick={() => setShowAllEducations(!showAllEducations)}
             >
               {showAllEducations ? "Show less" : "Show more"}
@@ -214,7 +217,10 @@ export default function FilterSidebar({
               (s) => {
                 const id = objectIdToString(s._id);
                 return (
-                  <label key={id} className="flex items-center gap-2">
+                  <label
+                    key={id}
+                    className="flex cursor-pointer items-center gap-2"
+                  >
                     <Checkbox
                       id={`skill-${id}`}
                       name="skill"
@@ -232,7 +238,7 @@ export default function FilterSidebar({
           {skills.length > maxVisibleItems && (
             <button
               type="button"
-              className="mt-3 text-sm text-gray-700 hover:underline"
+              className="mt-3 cursor-pointer text-sm text-gray-700 hover:underline"
               onClick={() => setShowAllSkills(!showAllSkills)}
             >
               {showAllSkills ? "Show less" : "Show more"}
@@ -250,7 +256,10 @@ export default function FilterSidebar({
             ).map((p) => {
               const id = objectIdToString(p._id);
               return (
-                <label key={id} className="flex items-center gap-2">
+                <label
+                  key={id}
+                  className="flex cursor-pointer items-center gap-2"
+                >
                   <Checkbox
                     id={`program-${id}`}
                     name="program"
@@ -267,7 +276,7 @@ export default function FilterSidebar({
           {programs.length > maxVisibleItems && (
             <button
               type="button"
-              className="mt-3 text-sm text-gray-700 hover:underline"
+              className="mt-3 cursor-pointer text-sm text-gray-700 hover:underline"
               onClick={() => setShowAllPrograms(!showAllPrograms)}
             >
               {showAllPrograms ? "Show less" : "Show more"}
@@ -281,7 +290,7 @@ export default function FilterSidebar({
             <h3 className="mb-4 text-lg font-medium">Achievement Badges</h3>
             <div className="space-y-3">
               {/* Completed */}
-              <label className="flex items-center gap-3">
+              <label className="flex cursor-pointer items-center gap-3">
                 <Checkbox
                   name="minCompleteness"
                   value="100"
@@ -313,7 +322,7 @@ export default function FilterSidebar({
               </label>
 
               {/* Video */}
-              <label className="flex items-center gap-3">
+              <label className="flex cursor-pointer items-center gap-3">
                 <Checkbox
                   name="hasVideo"
                   value="true"
@@ -346,7 +355,7 @@ export default function FilterSidebar({
               </label>
 
               {/* New users */}
-              <label className="flex items-center gap-3">
+              <label className="flex cursor-pointer items-center gap-3">
                 <Checkbox
                   name="newOnly"
                   value="true"

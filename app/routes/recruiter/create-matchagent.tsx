@@ -76,7 +76,7 @@ export default function CreateMatchAgent({
               </div>
             ) : null}
 
-            <CardFooter className="mt-4 flex justify-end gap-4 p-0">
+            <CardFooter className="mt-4 flex justify-end gap-2 p-0">
               <Link to={`/recruiter/${id}`}>
                 <Button variant="outline">Cancel</Button>
               </Link>
