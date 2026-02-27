@@ -599,8 +599,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </div>
             ) : (
               <div>
-                <p className="p-3 text-center text-sm font-semibold">
-                  {candidates.length} result{candidates.length === 1 ? "" : "s"}
+                <p className="mb-4 text-sm font-medium text-slate-600">
+                  <span className="text-lg font-semibold text-slate-900">
+                    {candidates.length}
+                  </span>{" "}
+                  results found
                 </p>
                 <div className="flex flex-col gap-10">
                   {candidates.map((candidateItem: any) => (
