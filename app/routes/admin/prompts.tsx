@@ -53,7 +53,6 @@ export default function AdminPromptsDashboard({
         list={prompts}
         location="prompt"
         title="Prompt title"
-        maxLength={maxLength}
       ></AdminItemList>
     </div>
   );

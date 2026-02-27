@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import type { UserData } from "~/services/auth.server";
 
 export default function Footer({ userData }: { userData: UserData | null }) {
   return (

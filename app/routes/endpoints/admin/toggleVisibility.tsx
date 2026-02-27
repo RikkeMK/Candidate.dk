@@ -59,7 +59,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
       return data({
         success: true,
-        visible: updatedCandidate.visible,
+        visible: updatedCandidate?.visible ?? false,
       });
     }
 
@@ -86,7 +86,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
       return data({
         success: true,
-        visible: updatedRecruiter.visible,
+        visible: updatedRecruiter?.visible ?? false,
       });
     }
   } catch (error) {

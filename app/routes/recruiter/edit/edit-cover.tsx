@@ -63,7 +63,7 @@ export async function action({ params, request }: Route.ActionArgs) {
     const uploadHandler = async (fileUpload: FileUpload) => {
       if (fileUpload.fieldName === "cover") {
         const uploadResult = await uploadImage(fileUpload, "covers");
-        return uploadResult.secure_url;
+        return uploadResult?.secure_url || undefined;
       }
     };
 
@@ -89,7 +89,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 
     await User.findByIdAndUpdate(user._id, { cover: fileUploadUrl });
     return redirect(`/recruiter/${recruiterId}`);
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error updating cover image:", error);
     return {
       errors: { message: error.message || "Failed to update cover image." },

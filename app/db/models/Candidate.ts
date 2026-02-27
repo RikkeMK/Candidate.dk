@@ -31,8 +31,8 @@ const timelineSchema = new mongoose.Schema({
 // Sub-schema for Attachments
 const attachmentSchema = new mongoose.Schema(
   {
-    title: { type: String },
-    file: { type: String },
+    title: { type: String, required: true },
+    file: { type: String, required: true },
   },
   { _id: false },
 );
