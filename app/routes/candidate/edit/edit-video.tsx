@@ -178,7 +178,9 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
                     Cancel
                   </Button>
                 </DialogClose>
-                <Button type="submit">Upload video</Button>
+                <Button type="submit" disabled={!!fileSizeError || !fileName}>
+                  Upload video
+                </Button>
               </div>
             </div>
           </Form>
