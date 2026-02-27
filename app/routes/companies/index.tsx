@@ -63,7 +63,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const companies = await Recruiter.find(filter)
     .sort(sortObj)
-    .populate({ path: "matchAgent", populate: "skills" });
+    .populate({ path: "userId", select: "avatar" })
+    .populate({ path: "matchAgent", populate: "skills" })
+    .lean();
 
   // Transform and enrich the company data
   const enrichedCompanies = companies.map((company) => {
@@ -99,10 +101,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
       }
     }
 
+    const userId = company.userId as { avatar?: string } | null | undefined;
+    const imageUrl = company.companyImage || userId?.avatar || "";
+
     return {
       _id: company._id,
       companyName: company.companyName,
-      companyImage: company.companyImage,
+      companyImage: imageUrl,
       address: company.address,
       employmentTypes,
       internshipAvailable,
