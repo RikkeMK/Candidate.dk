@@ -94,7 +94,7 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
 
           {/* --- Tools & Programs --- */}
           <section className="flex flex-col gap-2">
-            <h3 className="text-lg font-semibold">Tools & programs</h3>
+            <h3 className="text-lg font-semibold">Tools & software</h3>
             <SelectComboBox
               items={programs}
               placeholder="Select programs..."
