@@ -30,14 +30,7 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
       >
         <div className="max-w-16 min-w-16 overflow-hidden p-2 md:max-w-22 md:min-w-22">
           {company.companyImage ? (
-            <img
-              src={
-                transformImage({ imageUrl: company.companyImage }) ||
-                company.companyImage
-              }
-              alt=""
-              className="rounded-md"
-            />
+            <img src={company.companyImage} alt="" className="rounded-md" />
           ) : (
             <Briefcase className="h-14 w-14 opacity-25 md:h-20 md:w-20" />
           )}
