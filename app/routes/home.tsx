@@ -107,7 +107,6 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const startOfToday = new Date();
       startOfToday.setHours(0, 0, 0, 0);
       query.$or = [
-        { "internship.end": { $exists: false } },
         { "internship.end": null },
         { "internship.end": { $gte: startOfToday } },
       ];
