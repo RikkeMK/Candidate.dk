@@ -14,11 +14,13 @@ export function PasswordReset({
   resetToken: string;
   firstName: string;
 }) {
-  const appUrl =
-    process.env.NODE_ENV === "production"
-      ? (process.env.APP_URL ?? "http://localhost:5173")
-      : "http://localhost:5173";
+  const appUrlEnv = process.env.APP_URL;
 
+  if (process.env.NODE_ENV === "production" && !appUrlEnv) {
+    throw new Error("APP_URL environment variable must be set in production.");
+  }
+
+  const appUrl = appUrlEnv ?? "http://localhost:5173";
   return (
     <Html lang="en" dir="ltr">
       <Head>
