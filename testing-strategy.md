@@ -5,7 +5,7 @@
 
 Testing effort is driven by **risk level and business criticality**.
 
-## Critical Flows
+## ‼️Critical Flows
 
 Critical flows are the most business-sensitive user journeys.
 
@@ -74,8 +74,6 @@ For most React components, correct behavior under normal conditions is more impo
 5. [Test Cleanup](#5-test-cleanup)
 6. [Merge Requirements](#6-merge-requirements)
 7. [Smoke Testing](#7-smoke-testing)
-8. [Definition of Done (DoD)](#8-definition-of-done-dod)
-9. [Test Data Strategy](#9-test-data-strategy)
 
 ---
 
@@ -233,9 +231,8 @@ Tests run locally against a test environment.
 Example:
 
 ```
-/src
-  /e2e-tests
-    only-admin-can-see-dashboard.spec.ts
+/e2e-tests
+  only-admin-can-see-dashboard.spec.ts
 ```
 
 ---
@@ -291,45 +288,3 @@ Quick manual validation of critical flows.
 - Application submission works
 
 Some automated smoke tests run during staging deployment.
-
----
-
-## 8. Definition of Done (DoD)
-
-### Backend
-
-- 1–2 positive tests
-- 1 negative test  
-  (e.g., what happens if ID does not exist?)
-
-### Frontend
-
-- Happy path tested
-- Relevant component test written
-- No console errors
-- Smoke test completed
-
----
-
-## 10. Test Data Strategy
-
-### Principles
-
-- Test data must be deterministic
-- Fixtures should live in the repository
-- E2E tests must use seeding scripts
-
-### Example Structure
-
-```
-/tests
-  /fixtures
-    student.json
-    company.json
-```
-
-Fixtures must:
-
-- Be realistic
-- Support role-based scenarios
-- Include only required fields
