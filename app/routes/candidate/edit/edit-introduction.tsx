@@ -32,7 +32,9 @@ export default function EditIntroductionDialog({
 }: Route.ComponentProps) {
   const navigate = useNavigate();
   const { candidate } = loaderData;
-  const actionData = useActionData();
+  const actionData = useActionData<{
+    errors?: Record<string, { message?: string }>;
+  }>();
   const [descriptionCount, setDescriptionCount] = useState(
     candidate.description?.toString().length || 0,
   );
