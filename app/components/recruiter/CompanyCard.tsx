@@ -42,7 +42,7 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
                 ? `Internship ${company.internshipSeason ? `(${company.internshipSeason} Season)` : "Available"}`
                 : "No positions specified"}
             </p>
-            <p className="text-wrap break-all">
+            <p className="text-wrap wrap-break-word">
               {company.description || "No description available."}
             </p>{" "}
             {company.skills && company.skills.length > 0 && (

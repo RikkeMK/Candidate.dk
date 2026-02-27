@@ -1,7 +1,7 @@
 import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
 import Candidate from "~/db/models/Candidate";
-import { getUser } from "~/services/auth.server";
-import type { Route } from "../../+types/home";
+import { getUserData } from "~/services/auth.server";
+import type { Route } from "./+types/profileHideManager";
 
 export async function action({ request, params }: Route.ActionArgs) {
   const { id } = params;
@@ -14,11 +14,29 @@ export async function action({ request, params }: Route.ActionArgs) {
   }
 
   try {
-    const user = await getUser(request);
+    const user = await getUserData(request);
     if (!user) {
       return Response.json(
         { errorMessage: "Authentication required" },
         { status: 401 },
+      );
+    }
+
+    const candidate = await Candidate.findById(id).lean();
+    if (!candidate) {
+      return Response.json(
+        { errorMessage: "Candidate not found" },
+        { status: 404 },
+      );
+    }
+
+    const isOwner = candidate.userId.toString() === user._id.toString();
+    const isAdmin = user.role === "admin";
+
+    if (!isOwner && !isAdmin) {
+      return Response.json(
+        { errorMessage: "You are not authorized to modify this profile" },
+        { status: 403 },
       );
     }
 
