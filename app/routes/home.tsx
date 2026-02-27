@@ -107,8 +107,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const startOfToday = new Date();
       startOfToday.setHours(0, 0, 0, 0);
       query.$or = [
-        { "internship.end": null },
-        { "internship.end": { $gte: startOfToday } },
+        { "internship.start": null },
+        { "internship.start": { $gte: startOfToday } },
       ];
     } else if (employmentType === "part-time") {
       query["partTime.searching"] = true;
