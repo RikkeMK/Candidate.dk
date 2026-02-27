@@ -214,6 +214,26 @@ main {
   animation: navbar-slide 300ms ease-in-out forwards;
 }
 
+.styled-scrollbar::-webkit-scrollbar {
+  width: 12px;
+}
+
+.styled-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.styled-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 6px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+
+.styled-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--ring);
+  background-clip: padding-box;
+}
+
 @keyframes navbar-slide {
   0% {
     transform: translateY(-4rem);
