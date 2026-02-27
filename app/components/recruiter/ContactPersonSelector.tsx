@@ -2,8 +2,6 @@ import { useState } from "react";
 import { PlusCircle, Trash2, Search } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
-import { CompanyImageWrapper } from "./CompanyImageWrapper";
-import { CompanyImage } from "./CompanyImage";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import {
@@ -84,10 +82,6 @@ export const ContactPersonSelector: React.FC<ContactPersonSelectorProps> = ({
       {contacts.map((contact) => (
         <Card key={contact.userId} className="relative">
           <CardContent className="flex flex-col items-center py-4">
-            <CompanyImageWrapper edit={false}>
-              <CompanyImage companyImage={contact.user.avatar || ""} />
-            </CompanyImageWrapper>
-
             <div className="mt-2 flex w-full flex-col items-center justify-center text-center text-sm">
               {edit ? (
                 <div className="w-full space-y-3 px-4">

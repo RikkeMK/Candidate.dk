@@ -2,7 +2,6 @@ import Candidate, { type CandidateType } from "~/db/models/Candidate";
 import type { EducationType } from "~/db/models/Education";
 import Recruiter from "~/db/models/Recruiter";
 import Snapshots from "~/db/models/Snapshots";
-import cron from "node-cron";
 
 // CRON SETUP
 
