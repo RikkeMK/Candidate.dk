@@ -100,9 +100,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     blocked: false,
   };
 
+  const today = new Date();
+
   if (employmentType) {
     if (employmentType === "interns") {
       query["internship.searching"] = true;
+      query["internship.end"] = { $gt: today };
     } else if (employmentType === "part-time") {
       query["partTime.searching"] = true;
     } else if (employmentType === "full-time") {
