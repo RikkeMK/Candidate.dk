@@ -1,6 +1,7 @@
 import { Check, ChevronsUpDown, X } from "lucide-react";
 import {
   Command,
+  CommandDialog,
   CommandEmpty,
   CommandGroup,
   CommandInput,
@@ -105,36 +106,38 @@ export default function SelectComboBox({
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-[var(--radix-popover-content-available-width)]">
-          <Command>
-            {/* Search bar */}
-            <CommandInput
-              placeholder={`Search ${label ? label.toLowerCase() : "items"}...`}
-            />
-            {/* List of items */}
-            <CommandList>
-              <CommandEmpty>{emptyText}</CommandEmpty>
-              <CommandGroup>
-                {items.map((item) => (
-                  <CommandItem
-                    className="ml-0"
-                    key={item.id}
-                    value={item.title}
-                    onSelect={() => handleSelectItem(item.id)}
-                  >
-                    <Check
-                      className={cn(
-                        "mr-2 h-4 w-4",
-                        selectedItems.includes(item.id)
-                          ? "opacity-100"
-                          : "opacity-0",
-                      )}
-                    />
-                    {item.title}
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </CommandList>
-          </Command>
+          <CommandDialog open={open} onOpenChange={setOpen}>
+            <Command>
+              {/* Search bar */}
+              <CommandInput
+                placeholder={`Search ${label ? label.toLowerCase() : "items"}...`}
+              />
+              {/* List of items */}
+              <CommandList>
+                <CommandEmpty>{emptyText}</CommandEmpty>
+                <CommandGroup>
+                  {items.map((item) => (
+                    <CommandItem
+                      className="ml-0"
+                      key={item.id}
+                      value={item.title}
+                      onSelect={() => handleSelectItem(item.id)}
+                    >
+                      <Check
+                        className={cn(
+                          "mr-2 h-4 w-4",
+                          selectedItems.includes(item.id)
+                            ? "opacity-100"
+                            : "opacity-0",
+                        )}
+                      />
+                      {item.title}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </CommandDialog>
         </PopoverContent>
       </Popover>
 
