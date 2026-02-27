@@ -66,7 +66,11 @@ export default function SearchControls({
   useEffect(() => {
     if (!hasInitialized) {
       setHasInitialized(true);
-      if (!currentFilters.has("employmentType") && formRef.current) {
+      if (
+        !currentFilters.has("employmentType") &&
+        currentFilters.toString() !== "" &&
+        formRef.current
+      ) {
         submit(formRef.current, {
           replace: true,
           preventScrollReset: true,
