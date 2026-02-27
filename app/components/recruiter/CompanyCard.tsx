@@ -2,7 +2,6 @@ import { Briefcase, Building, Clock, MapPin } from "lucide-react";
 import type { ObjectId } from "mongoose";
 import type { SkillType } from "~/db/models/Skill";
 import { objectIdToString } from "~/lib/objectId";
-import { transformImage } from "~/utils/transformImage";
 import { Badge } from "../ui/badge";
 import { Link } from "react-router";
 
