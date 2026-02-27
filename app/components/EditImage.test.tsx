@@ -5,6 +5,8 @@ import EditImage from "./EditImage";
 
 const MOCK_PREVIEW_PREFIX = "data:image/png;base64";
 const CURRENT_AVATAR = "https://cdn.example.com/current-avatar.png";
+let nextFileReadError = false;
+let lastFileReadEvent: "load" | "error" | null = null;
 
 class MockFileReader {
   public result: string | ArrayBuffer | null = null;
@@ -14,6 +16,16 @@ class MockFileReader {
   readAsDataURL(file: Blob) {
     this.result = `${MOCK_PREVIEW_PREFIX},${(file as File).name}`;
     queueMicrotask(() => {
+      if (nextFileReadError) {
+        lastFileReadEvent = "error";
+        const errorEvent = new ProgressEvent(
+          "error",
+        ) as ProgressEvent<FileReader>;
+        this.onerror?.call(this as unknown as FileReader, errorEvent);
+        return;
+      }
+
+      lastFileReadEvent = "load";
       const loadEvent = new ProgressEvent("load") as ProgressEvent<FileReader>;
       this.onload?.call(this as unknown as FileReader, loadEvent);
     });
@@ -68,6 +80,8 @@ function getImagePreview() {
 describe("EditImage (user behavior)", () => {
   beforeEach(() => {
     vi.stubGlobal("FileReader", MockFileReader);
+    nextFileReadError = false;
+    lastFileReadEvent = null;
   });
 
   afterEach(() => {
@@ -104,6 +118,33 @@ describe("EditImage (user behavior)", () => {
     await vi.waitFor(() => {
       expect(getImagePreview()?.getAttribute("src")).toBe(CURRENT_AVATAR);
     });
+    expect(
+      document.querySelector('button[title="Remove selected image"]'),
+    ).toBeNull();
+    expect(
+      document.querySelector('button[title="Delete image"]'),
+    ).not.toBeNull();
+  });
+
+  test("if reading the file fails, keep the existing image", async () => {
+    // Arrange
+    nextFileReadError = true;
+    await renderEditImage({
+      currentImage: CURRENT_AVATAR,
+      imageType: "avatar",
+    });
+    const file = new File(["avatar-bytes"], "new-avatar.png", {
+      type: "image/png",
+    });
+
+    // Act
+    await selectFile(file);
+
+    // Assert
+    await vi.waitFor(() => {
+      expect(lastFileReadEvent).toBe("error");
+    });
+    expect(getImagePreview()?.getAttribute("src")).toBe(CURRENT_AVATAR);
     expect(
       document.querySelector('button[title="Remove selected image"]'),
     ).toBeNull();
