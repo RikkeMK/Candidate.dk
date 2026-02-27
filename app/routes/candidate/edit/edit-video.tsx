@@ -53,7 +53,7 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
       const file = e.target.files[0];
       setFileName(file.name);
       if (file.size > 2 * 1024 * 1024) {
-        setFileSizeError("Filesize too big. Max allowed is 2MB.");
+        setFileSizeError("File size is too large. Maximum allowed is 2 MB");
       } else {
         setFileSizeError(null);
       }
