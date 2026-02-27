@@ -44,14 +44,22 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
   const { candidate } = loaderData;
   const navigate = useNavigate();
   const [fileName, setFileName] = useState<string | null>(null);
+  const [fileSizeError, setFileSizeError] = useState<string | null>(null);
   const actionData = useActionData<{ errors?: { message?: string } }>();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setFileName(e.target.files[0].name);
+      const file = e.target.files[0];
+      setFileName(file.name);
+      if (file.size > 2 * 1024 * 1024) {
+        setFileSizeError("Filesize too big. Max allowed is 2MB.");
+      } else {
+        setFileSizeError(null);
+      }
     } else {
       setFileName(null);
+      setFileSizeError(null);
     }
   };
 
@@ -155,6 +163,9 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
                 </label>
               </div>
 
+              {fileSizeError && (
+                <p className="text-sm text-red-600">{fileSizeError}</p>
+              )}
               {actionData?.errors?.message && (
                 <p className="text-sm text-red-600">
                   {actionData.errors.message}
