@@ -261,7 +261,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
           editPath={`/recruiter/${id}/edit/cover`}
         />
       </div>
-      <div className="relative grid gap-6 sm:px-6 md:grid-cols-[1fr_1.5fr] lg:grid-cols-[1fr_2fr_1fr] lg:px-20 xl:px-40 2xl:px-60">
+      <div className="relative grid gap-6 px-4 sm:px-6 md:grid-cols-[1fr_1.5fr] lg:grid-cols-[1fr_2fr_1fr] lg:px-20 xl:px-40 2xl:px-60">
         {/* Sidebar */}
         <aside className="col-span-full flex flex-col gap-6 md:sticky md:top-24 md:col-span-1 lg:col-span-1">
           {(activeTab === "profile" || activeTab === "bookmarks") && (
@@ -269,7 +269,12 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
               <CompanyDetails
                 firstName={profile.userId.firstName}
                 lastName={profile.userId.lastName}
-                avatar={profile.userId.avatar || ""}
+                avatar={profile.companyImage || profile.userId.avatar || ""}
+                avatarAlt={
+                  profile.companyImage && profile.companyName
+                    ? `${profile.companyName} logo`
+                    : `${profile.userId.firstName} ${profile.userId.lastName}'s avatar`
+                }
                 jobTitle={profile.jobTitle || ""}
                 phoneNumber={profile.phoneNumber || ""}
                 email={profile.userId.email || ""}
@@ -282,8 +287,11 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 address={profile.address || {}}
                 benefits={profile.benefits || []}
                 skills={profile.skills || []}
-                key={profile.userId.avatar} // forces re-render
-                edit={isOwner}
+                key={
+                  profile.companyImage ||
+                  profile.userId.avatar ||
+                  String(profile._id)
+                } // forces re-render
                 editAvatarPath={isOwner ? "edit/avatar" : undefined}
               />
 
