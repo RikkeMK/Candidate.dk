@@ -5,8 +5,7 @@
 
 Testing effort is driven by **risk level and business criticality**.
 
-
-## 1. Critical Flows
+## Critical Flows
 
 Critical flows are the most business-sensitive user journeys.
 
@@ -21,6 +20,43 @@ Negative/destructive tests are reserved primarily for the most critical function
 (e.g., backend validation and access control).
 
 For most React components, correct behavior under normal conditions is more important than handling extreme edge cases.
+
+## 🛠 Developer Test Checklist (Required)
+
+### 0. Test Selection (Mandatory) _Determine the testing scope based on the feature's logic:_
+
+- [ ] **Component Test (Vitest) needed?** (Required if the component has integration, logic, state, API calls, or forms).
+- [ ] **E2E Test (Playwright) needed?** (Required if this is a Critical Flow or spans multiple pages).
+- [ ] **Negative Test needed?** (Required for complex logic or backend validation scenarios).
+- [ ] **No Test?** (Only acceptable for "Low Risk" tasks like static text or simple CSS changes. _Justify below if skipping_).
+
+### 1. Strategic Risk Assessment
+
+- [ ] **Risk Level:** Is this High (Auth/Data/Roles), Medium (Search/Edit), or Low (Text/Nav)?
+- [ ] **Critical Flows:** Does this affect:
+  - Profile creation?
+  - Internship posting?
+  - Student profile visibility?
+  - Application submission?
+
+### 2. Component Testing (Vitest)
+
+- [ ] **Naming:** Test file is named `[ComponentName].test.tsx` and placed in the same folder as the component.
+- [ ] **Focus:** I have tested **logic and integration** (API calls, state, validation) rather than styling.
+- [ ] **Negative Tests:** (If complex logic is involved) I have added tests for error messages and failed validation.
+- [ ] **Cleanup:** `afterEach` or `beforeEach` is used to reset mocks and clear state.
+
+### 3. End-to-End (E2E) Testing (Playwright)
+
+- [ ] **Placement:** Test file is placed in the `e2e-tests` folder as `*.spec.ts`.
+- [ ] **Environment:** Test runs against the test environment with a real database.
+- [ ] **Data Integrity:** I have ensured that cookies are cleared and the database is reseeded/rolled back.
+
+### 4. Quality Assurance (Pre-Merge)
+
+- [ ] **Manual Smoke Test:** I have manually verified the primary user journey.
+- [ ] **CI Pipeline:** The pipeline is green (Prettier, tests, and build are passing).
+- [ ] **Peer Review:** At least one colleague has been assigned for review.
 
 ---
 
@@ -74,15 +110,15 @@ Testing effort reflects risk level.
 
 ## 3. Test Matrix
 
-| Feature Type | Risk Level | Required Tests | Focus Area |
-|--------------|------------|---------------|------------|
-| Auth & Permissions | 🔴 High | E2E + Component + Negative | Role-based access, token handling, backend validation |
-| Critical Flows (Apply/Post) | 🔴 High | E2E + Component | Happy path, data persistence, form submission |
-| Data Visibility | 🔴 High | Component + Negative | Can User A see User B’s data? |
-| Search & Filtering | 🟡 Medium | Component | State changes, API query params, UI feedback |
-| Profile Editing | 🟡 Medium | Component + Integration | Form validation, success/error feedback |
-| Navigation & Links | 🟢 Low | Manual Smoke Test | Does the link route correctly? |
-| Static Text & CSS | 🟢 Low | Manual / None | Spelling, layout, visual consistency |
+| Feature Type                | Risk Level | Required Tests             | Focus Area                                            |
+| --------------------------- | ---------- | -------------------------- | ----------------------------------------------------- |
+| Auth & Permissions          | 🔴 High    | E2E + Component + Negative | Role-based access, token handling, backend validation |
+| Critical Flows (Apply/Post) | 🔴 High    | E2E + Component            | Happy path, data persistence, form submission         |
+| Data Visibility             | 🔴 High    | Component + Negative       | Can User A see User B’s data?                         |
+| Search & Filtering          | 🟡 Medium  | Component                  | State changes, API query params, UI feedback          |
+| Profile Editing             | 🟡 Medium  | Component + Integration    | Form validation, success/error feedback               |
+| Navigation & Links          | 🟢 Low     | Manual Smoke Test          | Does the link route correctly?                        |
+| Static Text & CSS           | 🟢 Low     | Manual / None              | Spelling, layout, visual consistency                  |
 
 ---
 
@@ -214,8 +250,8 @@ After each test:
 ### Standard Cleanup Snippet
 
 ```ts
-import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import { cleanup } from "@testing-library/react";
+import { afterEach, vi } from "vitest";
 
 afterEach(() => {
   cleanup();
@@ -239,41 +275,6 @@ A branch can only be merged if:
 - No linting warnings
 - Minimum one peer review
 - Manual smoke test completed
-
----
-
-### 🛠 Pull Request Test Checklist (Mandatory)
-
-#### 0. Test Selection
-
-- [ ] Component Test (Vitest) needed?
-- [ ] E2E Test (Playwright) needed?
-- [ ] Negative Test needed?
-- [ ] No Test? (Justify if low risk)
-
-#### 1. Strategic Risk Assessment
-
-- [ ] Risk Level identified (High / Medium / Low)
-- [ ] Affects critical flows?
-
-#### 2. Component Testing
-
-- [ ] Correct naming and placement
-- [ ] Logic and integration tested
-- [ ] Negative tests added if needed
-- [ ] Cleanup implemented
-
-#### 3. E2E Testing
-
-- [ ] Correct placement
-- [ ] Runs against test environment
-- [ ] Database integrity ensured
-
-#### 4. Quality Assurance
-
-- [ ] Manual smoke test performed
-- [ ] CI green
-- [ ] Peer review assigned
 
 ---
 
