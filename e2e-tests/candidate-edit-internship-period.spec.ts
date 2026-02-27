@@ -18,6 +18,9 @@ candidateTest(
 
     const start = Date.UTC(2026, 1, 5, 0, 0, 0, 0);
     const end = Date.UTC(2026, 1, 7, 0, 0, 0, 0);
+    const formatDisplayedDate = (timestamp: number): string =>
+      new Date(timestamp).toLocaleDateString("en-GB");
+    const expectedInternshipPeriodText = `Internship period: ${formatDisplayedDate(start)} - ${formatDisplayedDate(end)}`;
 
     try {
       // Open the profile page and launch the internship edit dialog.
@@ -48,7 +51,11 @@ candidateTest(
 
       // Verify the profile shows the saved internship period after the redirect.
       await expect(page).toHaveURL(/\/my-profile$/);
-      await expect(page.getByText("05/02/2026 - 07/02/2026")).toBeVisible();
+      await expect(
+        page.locator("p:visible", {
+          hasText: expectedInternshipPeriodText,
+        }),
+      ).toBeVisible();
 
       // Reopen the dialog and check the hidden submitted values round-trip correctly.
       await page.getByRole("link", { name: "Edit Internship period" }).click();
