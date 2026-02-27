@@ -283,7 +283,6 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 benefits={profile.benefits || []}
                 skills={profile.skills || []}
                 key={profile.userId.avatar} // forces re-render
-                edit={isOwner}
                 editAvatarPath={isOwner ? "edit/avatar" : undefined}
               />
 
