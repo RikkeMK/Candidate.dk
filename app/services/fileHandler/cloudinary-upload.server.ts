@@ -187,7 +187,7 @@ export async function uploadImage(data: FileUpload, folder: string): Promise<clo
  *
  * 5. Save the file URL and title to the database
  */
-export async function uploadVideo(data: FileUpload, folder: string) {
+export async function uploadVideo(data: FileUpload, folder: string): Promise<cloudinary.UploadApiResponse | undefined> {
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.v2.uploader.upload_stream(
       {

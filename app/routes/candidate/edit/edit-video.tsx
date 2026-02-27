@@ -227,7 +227,7 @@ export async function action({ request }: Route.ActionArgs) {
     const uploadHandler = async (fileUpload: FileUpload) => {
       if (fileUpload.fieldName === "video") {
         const uploadResult = await uploadVideo(fileUpload, "videos");
-        return uploadResult.secure_url;
+        return uploadResult?.secure_url || undefined;
       }
     };
 
@@ -271,7 +271,7 @@ export async function action({ request }: Route.ActionArgs) {
     );
 
     return redirect("/my-profile");
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error updating candidate video:", error);
     return { errors: { message: error.message || "Failed to update video." } };
   }
