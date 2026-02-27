@@ -1,12 +1,9 @@
 import SearchLog from "~/db/models/SearchLog";
-import { getUserData } from "~/services/auth.server";
+import { requireRecruiter } from "~/services/auth.server";
 import type { Route } from "./+types/log-search-terms";
 
 export async function action({ request }: Route.ActionArgs) {
-  const currentUser = await getUserData(request);
-  if (currentUser?.role !== "recruiter") {
-    return new Response("Forbidden", { status: 403 });
-  }
+  await requireRecruiter(request);
 
   const formData = await request.formData();
   // Helper function to pick and convert form data arrays
