@@ -145,14 +145,11 @@ export async function action({ request }: Route.ActionArgs) {
     const description = formData.get("description");
     const seeking = formData.get("seeking");
 
-    const candidate = await Candidate.findOne({ userId: user._id });
-    if (!candidate) {
-      return redirect("/my-profile");
-    }
+    const candidate = await Candidate.updateOne(
+      { userId: user._id },
+      { $set: { description, seeking } },
+    );
 
-    candidate.description = description as string;
-    candidate.seeking = seeking as string;
-    await candidate.save();
     return redirect("/my-profile");
   } catch (error) {
     if (error instanceof mongoose.Error.ValidationError) {
