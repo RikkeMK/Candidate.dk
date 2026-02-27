@@ -293,8 +293,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   const currentCandidate = myCandidate ?? null;
 
-  const { completionPercentage = 0, hasPersonalVideo } =
-    useProfileCompleteness(currentCandidate);
+  const { completionPercentage = 0, hasPersonalVideo } = useProfileCompleteness(
+    currentCandidate ?? undefined,
+  );
 
   // Dialog state
   const [welcomeDialogOpen, setWelcomeDialogOpen] = useState(false);
