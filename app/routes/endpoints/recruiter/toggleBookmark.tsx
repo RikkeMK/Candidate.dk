@@ -1,4 +1,4 @@
-import { getUser } from "~/services/auth.server";
+import { requireUser } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 import type { Route } from "./+types/toggleBookmark";
@@ -13,16 +13,10 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
-  try {
-    // Get the current user
-    const user = await getUser(request);
-    if (!user) {
-      return Response.json(
-        { errorMessage: "You must be logged in to bookmark candidates" },
-        { status: 401 },
-      );
-    }
+  // Get the current user
+  const user = await requireUser(request);
 
+  try {
     // Check if user is a recruiter
     const recruiter = await Recruiter.findOne({ userId: user._id });
     if (!recruiter) {
