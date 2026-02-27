@@ -2,6 +2,7 @@ import { Briefcase, Building, Clock, MapPin } from "lucide-react";
 import type { ObjectId } from "mongoose";
 import type { SkillType } from "~/db/models/Skill";
 import { objectIdToString } from "~/lib/objectId";
+import { transformImage } from "~/utils/transformImage";
 import { Badge } from "../ui/badge";
 import { Link } from "react-router";
 
@@ -29,7 +30,14 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
       >
         <div className="max-w-16 min-w-16 overflow-hidden p-2 md:max-w-22 md:min-w-22">
           {company.companyImage ? (
-            <img src={company.companyImage} alt="" className="rounded-md" />
+            <img
+              src={
+                transformImage({ imageUrl: company.companyImage }) ||
+                company.companyImage
+              }
+              alt=""
+              className="rounded-md"
+            />
           ) : (
             <Briefcase className="h-14 w-14 opacity-25 md:h-20 md:w-20" />
           )}

@@ -269,7 +269,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
               <CompanyDetails
                 firstName={profile.userId.firstName}
                 lastName={profile.userId.lastName}
-                avatar={profile.userId.avatar || ""}
+                avatar={profile.companyImage || profile.userId.avatar || ""}
                 jobTitle={profile.jobTitle || ""}
                 phoneNumber={profile.phoneNumber || ""}
                 email={profile.userId.email || ""}
@@ -282,7 +282,7 @@ export default function ProfilePage({ loaderData }: Route.ComponentProps) {
                 address={profile.address || {}}
                 benefits={profile.benefits || []}
                 skills={profile.skills || []}
-                key={profile.userId.avatar} // forces re-render
+                key={profile.companyImage || String(profile._id)} // forces re-render
                 edit={isOwner}
                 editAvatarPath={isOwner ? "edit/avatar" : undefined}
               />
