@@ -267,11 +267,11 @@ Branches must:
 
 A branch can only be merged if:
 
-- CI pipeline is green
-- No TypeScript errors
-- No linting warnings
 - Minimum one peer review
 - Manual smoke test completed
+  Planned additional automated checks (not yet enforced in CI):
+- No TypeScript errors (via `npm run typecheck`)
+- No linting warnings (via a future lint task)
 
 ---
 
