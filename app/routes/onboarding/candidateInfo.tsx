@@ -170,7 +170,7 @@ export default function CandidateInfo({
 
           {/* Choose Programs */}
           <div className="">
-            <label className="mt-4 mb-1 block">Tools & Programs</label>
+            <label className="mt-4 mb-1 block">Tools & software</label>
             <div className="mb-2">
               <input
                 type="text"
