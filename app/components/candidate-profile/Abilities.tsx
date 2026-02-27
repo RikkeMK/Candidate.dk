@@ -60,7 +60,7 @@ export default function Abilities({
             <Heading3
               className={skills.length > 0 ? "mt-3 font-medium" : "font-medium"}
             >
-              Tools and programs
+              Tools & software
             </Heading3>
             <ul className="flex flex-wrap gap-2">
               {programs.map((program) => (

@@ -15,13 +15,34 @@ interface FeaturedProjectsProps {
   projects: Array<any>;
 }
 
+function getValidURL(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+
+  const trimmedValue = value.trim();
+  if (!trimmedValue) return null;
+
+  if (!/^https?:\/\//i.test(trimmedValue)) return null;
+
+  try {
+    const parsedUrl = new URL(trimmedValue);
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+      return null;
+    }
+
+    return parsedUrl.toString();
+  } catch (error) {
+    return null;
+  }
+}
+
 export default function FeaturedProjects({
   editable = false,
   projects = [],
 }: FeaturedProjectsProps) {
   const [api, setApi] = useState<CarouselApi | null>(null);
   const [current, setCurrent] = useState(1);
-  const totalItems = projects.length;
+  const reversedProjects = [...projects].reverse();
+  const totalItems = reversedProjects.length;
 
   useEffect(() => {
     if (!api) return;
@@ -65,16 +86,30 @@ export default function FeaturedProjects({
               </div>
             </CarouselItem>
           )}
-          {projects.map((project, index) => (
-            <CarouselItem
-              key={project.slug || index}
-              className="pl-4 md:basis-1/2 lg:basis-1/2"
-            >
-              <div className="w-full">
-                <ProjectCard project={project} editable={editable} />
-              </div>
-            </CarouselItem>
-          ))}
+          {reversedProjects.map((project, index) => {
+            const safeProjectLink = getValidURL(project.link);
+
+            return (
+              <CarouselItem
+                key={project.slug || index}
+                className="pl-4 md:basis-1/2 lg:basis-1/2"
+              >
+                <div className="w-full">
+                  {editable || !safeProjectLink ? (
+                    <ProjectCard project={project} editable={editable} />
+                  ) : (
+                    <a
+                      href={safeProjectLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ProjectCard project={project} editable={editable} />
+                    </a>
+                  )}
+                </div>
+              </CarouselItem>
+            );
+          })}
         </CarouselContent>
 
         <div className="mt-4 flex w-full items-center justify-between pl-2">
