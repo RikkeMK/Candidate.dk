@@ -1,4 +1,4 @@
-import { useNavigate, Form, redirect, data} from "react-router";
+import { useNavigate, Form, redirect, data } from "react-router";
 import { useState } from "react";
 import {
   Dialog,
