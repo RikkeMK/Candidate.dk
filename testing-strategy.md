@@ -1,4 +1,4 @@
-# Test Strategy – Internship Portal
+# Test Strategy
 
 > We do not test to prove that the code is error-free – that is impossible.  
 > We test to ensure that we do not break the critical flows.
@@ -60,25 +60,26 @@ For most React components, correct behavior under normal conditions is more impo
 
 ---
 
+# Description
+
 ## 📚 Table of Contents
 
-1. [Critical Flows](#1-critical-flows)
-2. [Test Prioritization](#2-test-prioritization)
-3. [Test Matrix](#3-test-matrix)
-4. [Testing Checklist](#4-testing-checklist)
-5. [Test Types](#5-test-types)
-   - [Component Tests](#51-component-tests)
-   - [Negative Tests](#52-negative-tests)
-   - [End-to-End (E2E) Tests](#53-end-to-end-e2e-tests)
-6. [Test Cleanup](#6-test-cleanup)
-7. [Merge Requirements](#7-merge-requirements)
-8. [Smoke Testing](#8-smoke-testing)
-9. [Definition of Done (DoD)](#9-definition-of-done-dod)
-10. [Test Data Strategy](#10-test-data-strategy)
+1. [Test Prioritization](#1-test-prioritization)
+2. [Test Matrix](#2-test-matrix)
+3. [Testing Checklist](#3-testing-checklist)
+4. [Test Types](#4-test-types)
+   - [Component Tests](#41-component-tests)
+   - [Negative Tests](#42-negative-tests)
+   - [End-to-End (E2E) Tests](#43-end-to-end-e2e-tests)
+5. [Test Cleanup](#5-test-cleanup)
+6. [Merge Requirements](#6-merge-requirements)
+7. [Smoke Testing](#7-smoke-testing)
+8. [Definition of Done (DoD)](#8-definition-of-done-dod)
+9. [Test Data Strategy](#9-test-data-strategy)
 
 ---
 
-## 2. Test Prioritization
+## 1. Test Prioritization
 
 ### Priority Order
 
@@ -108,7 +109,7 @@ Testing effort reflects risk level.
 
 ---
 
-## 3. Test Matrix
+## 2. Test Matrix
 
 | Feature Type                | Risk Level | Required Tests             | Focus Area                                            |
 | --------------------------- | ---------- | -------------------------- | ----------------------------------------------------- |
@@ -122,7 +123,7 @@ Testing effort reflects risk level.
 
 ---
 
-## 4. Testing Checklist
+## 3. Testing Checklist
 
 ### Functional
 
@@ -144,7 +145,7 @@ Testing effort reflects risk level.
 
 ---
 
-## 5. Test Types
+## 4. Test Types
 
 We use:
 
@@ -153,7 +154,7 @@ We use:
 
 ---
 
-## 5.1 Component Tests
+## 4.1 Component Tests
 
 We use **Vitest** for component testing.  
 Tests run locally and in CI.
@@ -200,7 +201,7 @@ Example:
 
 ---
 
-## 5.2 Negative Tests
+## 4.2 Negative Tests
 
 Negative tests are required when complex logic exists.
 
@@ -212,7 +213,7 @@ Examples:
 
 ---
 
-## 5.3 End-to-End (E2E) Tests
+## 4.3 End-to-End (E2E) Tests
 
 We use **Playwright**.
 
@@ -239,7 +240,7 @@ Example:
 
 ---
 
-## 6. Test Cleanup
+## 5. Test Cleanup
 
 After each test:
 
@@ -261,7 +262,7 @@ afterEach(() => {
 
 ---
 
-## 7. Merge Requirements
+## 6. Merge Requirements
 
 Branches must:
 
@@ -278,7 +279,7 @@ A branch can only be merged if:
 
 ---
 
-## 8. Smoke Testing
+## 7. Smoke Testing
 
 Quick manual validation of critical flows.
 
@@ -293,7 +294,7 @@ Some automated smoke tests run during staging deployment.
 
 ---
 
-## 9. Definition of Done (DoD)
+## 8. Definition of Done (DoD)
 
 ### Backend
 
