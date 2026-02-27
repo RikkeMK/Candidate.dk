@@ -10,7 +10,7 @@ import {
 } from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
-import type { Route } from "../+types/candidate";
+import type { Route } from "./+types/edit-introduction";
 import { requireCandidate } from "~/services/auth.server";
 import Candidate from "~/db/models/Candidate";
 import mongoose from "mongoose";
