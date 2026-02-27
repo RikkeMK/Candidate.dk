@@ -13,10 +13,10 @@ export async function action({ request, params }: Route.ActionArgs) {
     );
   }
 
-  try {
-    // Get the current user
-    const user = await requireUser(request);
+  // Get the current user
+  const user = await requireUser(request);
 
+  try {
     // Check if user is a recruiter
     const recruiter = await Recruiter.findOne({ userId: user._id });
     if (!recruiter) {
