@@ -10,7 +10,7 @@ import {
 } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import { Button } from "~/components/ui/button";
-import { useState, useRef } from "react";
+import { useRef, useState } from "react";
 import { ImageIcon, UserIcon, Trash } from "lucide-react";
 
 interface EditImageProps {
@@ -26,13 +26,57 @@ export default function EditImage({
 }: EditImageProps) {
   const navigate = useNavigate();
   const [fileName, setFileName] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const deleteFormRef = useRef<HTMLFormElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const previewRequestIdRef = useRef(0);
   const actionData = useActionData<{ errors?: { message?: string } }>();
+  const displayedImage = previewUrl ?? currentImage ?? null;
+  const deleteIntent = previewUrl
+    ? "clear-preview"
+    : currentImage
+      ? "delete-current-image"
+      : "none";
+
+  const clearSelectedPreview = () => {
+    previewRequestIdRef.current += 1;
+    setPreviewUrl(null);
+    setFileName(null);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.length) setFileName(e.target.files[0].name);
-    else setFileName(null);
+    if (e.target.files?.length) {
+      const file = e.target.files[0];
+      const requestId = ++previewRequestIdRef.current;
+      setFileName(file.name);
+
+      const fileReader = new FileReader();
+      fileReader.onload = () => {
+        if (previewRequestIdRef.current !== requestId) {
+          return;
+        }
+
+        setPreviewUrl(
+          typeof fileReader.result === "string" ? fileReader.result : null,
+        );
+      };
+      fileReader.onerror = () => {
+        if (previewRequestIdRef.current !== requestId) {
+          return;
+        }
+
+        setPreviewUrl(null);
+      };
+      fileReader.readAsDataURL(file);
+      return;
+    }
+
+    clearSelectedPreview();
   };
 
   const isAvatar = imageType === "avatar";
@@ -64,9 +108,9 @@ export default function EditImage({
                   : "relative h-40 w-full overflow-hidden rounded-lg border-2 border-dashed border-gray-300 bg-gray-50"
               }
             >
-              {currentImage ? (
+              {displayedImage ? (
                 <img
-                  src={currentImage}
+                  src={displayedImage}
                   alt={isAvatar ? "Current avatar" : "Current cover"}
                   className="h-full w-full object-cover"
                 />
@@ -80,45 +124,58 @@ export default function EditImage({
                 </div>
               )}
             </div>
-            {currentImage && (
+            {displayedImage && (
               <div className="absolute top-2 right-2">
-                <Form ref={deleteFormRef} method="post" className="hidden">
-                  <input type="hidden" name="action" value="remove" />
-                </Form>
-                <Dialog
-                  open={showDeleteConfirm}
-                  onOpenChange={setShowDeleteConfirm}
-                >
-                  <DialogTrigger asChild>
-                    <button
-                      type="button"
-                      className="cursor-pointer rounded-full bg-white p-2 shadow-md hover:bg-gray-100"
-                      title="Delete image"
+                {deleteIntent === "clear-preview" ? (
+                  <button
+                    type="button"
+                    onClick={clearSelectedPreview}
+                    className="cursor-pointer rounded-full bg-white p-2 shadow-md hover:bg-gray-100"
+                    title="Remove selected image"
+                  >
+                    <Trash className="h-5 w-5 text-red-500" />
+                  </button>
+                ) : deleteIntent === "delete-current-image" ? (
+                  <>
+                    <Form ref={deleteFormRef} method="post" className="hidden">
+                      <input type="hidden" name="action" value="remove" />
+                    </Form>
+                    <Dialog
+                      open={showDeleteConfirm}
+                      onOpenChange={setShowDeleteConfirm}
                     >
-                      <Trash className="h-5 w-5 text-red-500" />
-                    </button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Delete image</DialogTitle>
-                    </DialogHeader>
-                    <p>
-                      Are you sure you want to delete this{" "}
-                      {isAvatar ? "profile picture" : "cover image"}?
-                    </p>
-                    <DialogFooter>
-                      <DialogClose asChild>
-                        <Button variant="outline">Cancel</Button>
-                      </DialogClose>
-                      <Button
-                        variant="destructive"
-                        onClick={() => deleteFormRef.current?.submit()}
-                      >
-                        Delete
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+                      <DialogTrigger asChild>
+                        <button
+                          type="button"
+                          className="cursor-pointer rounded-full bg-white p-2 shadow-md hover:bg-gray-100"
+                          title="Delete image"
+                        >
+                          <Trash className="h-5 w-5 text-red-500" />
+                        </button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Delete image</DialogTitle>
+                        </DialogHeader>
+                        <p>
+                          Are you sure you want to delete this{" "}
+                          {isAvatar ? "profile picture" : "cover image"}?
+                        </p>
+                        <DialogFooter>
+                          <DialogClose asChild>
+                            <Button variant="outline">Cancel</Button>
+                          </DialogClose>
+                          <Button
+                            variant="destructive"
+                            onClick={() => deleteFormRef.current?.submit()}
+                          >
+                            Delete
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </>
+                ) : null}
               </div>
             )}
           </div>
@@ -141,6 +198,7 @@ export default function EditImage({
                       {fileName || "No file chosen"}
                     </div>
                     <Input
+                      ref={fileInputRef}
                       type="file"
                       id={inputId}
                       name={inputName}
@@ -188,6 +246,7 @@ export default function EditImage({
                       {fileName || "No file chosen"}
                     </div>
                     <Input
+                      ref={fileInputRef}
                       type="file"
                       id={inputId}
                       name={inputName}
