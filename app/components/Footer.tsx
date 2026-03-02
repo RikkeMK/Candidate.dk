@@ -1,15 +1,18 @@
 import { Link } from "react-router";
+import type { UserData } from "~/services/auth.server";
 
 export default function Footer({ userData }: { userData: UserData | null }) {
   return (
     <div className="mt-10 w-full border-t-2">
       <footer className="m-auto max-w-2xl py-5 text-center">
         <div>
-          <img
-            src="/logos/logo-full.svg"
-            alt="Candidate Logo"
-            className="mx-auto mb-2 h-6"
-          />
+          <Link to="/">
+            <img
+              src="/logos/logo-full.svg"
+              alt="Candidate Logo"
+              className="mx-auto mb-2 h-6 cursor-pointer"
+            />
+          </Link>
         </div>
         <p className="text-foreground/75 mb-4 p-2 text-sm">
           This platform is currently being built collaboratively by students
@@ -45,7 +48,7 @@ export default function Footer({ userData }: { userData: UserData | null }) {
               </Link>
             </li>
             <li>
-              <Link to="/candidates" className="hover:text-blue no-underline">
+              <Link to="/" className="hover:text-blue no-underline">
                 Candidates
               </Link>
             </li>

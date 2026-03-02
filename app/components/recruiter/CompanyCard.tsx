@@ -42,13 +42,15 @@ export default function CompanyCard({ company }: { company: CompanyType }) {
                 ? `Internship ${company.internshipSeason ? `(${company.internshipSeason} Season)` : "Available"}`
                 : "No positions specified"}
             </p>
-            <p className="text-wrap break-all">
+            <p className="text-wrap wrap-break-word">
               {company.description || "No description available."}
             </p>{" "}
             {company.skills && company.skills.length > 0 && (
               <div className="mt-2">
-                <p className="text-sm font-semibold">Skills:</p>
-                <div className="flex flex-wrap gap-2">
+                <p className="pt-4 text-base font-semibold">
+                  Looking for candidates with these skills:
+                </p>
+                <div className="flex flex-wrap gap-2 pt-2">
                   {company.skills.map((skill, index) => (
                     <Badge variant="outline" key={index}>
                       {skill.title}

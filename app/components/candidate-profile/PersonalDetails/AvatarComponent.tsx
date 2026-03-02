@@ -11,21 +11,23 @@ export default function AvatarComponent({
   className,
   editable = false,
   isOwner = false,
+  editPath = "",
 }: {
   editable?: boolean;
   firstName?: string;
   lastName?: string;
-  avatar?: string | null;
+  avatar?: string;
   alt?: string;
   className?: string;
   isOwner?: boolean;
+  editPath?: string;
 }) {
   return (
     <div className="group relative inline-block">
       <div className="relative">
         <Avatar
           className={cn(
-            "absolute -top-16 left-1/2 h-32 w-32 -translate-x-1/2 transform border-4 border-white",
+            "absolute -top-22 left-1/2 h-40 w-40 -translate-x-1/2 transform border-4 border-white",
             className,
           )}
         >
@@ -40,10 +42,7 @@ export default function AvatarComponent({
         {isOwner && (
           <div className="invisible absolute -top-4 left-1/2 z-30 -translate-x-1/2 transition-opacity group-hover:visible">
             <div className="hover:bg-gray hover:text-primary-600 rounded-full border border-gray-300 bg-gray-200 p-2 shadow-sm transition-colors group-hover:text-gray-500">
-              <EditButton
-                to="/my-profile/edit-avatarimage"
-                title="Edit profile picture"
-              />
+              <EditButton to={editPath} title="Edit profile picture" />
             </div>
           </div>
         )}

@@ -1,16 +1,9 @@
-import {
-  Form,
-  redirect,
-  useNavigate,
-  useNavigation,
-  useLoaderData,
-} from "react-router";
+import { Form, useNavigate, useNavigation, useLoaderData } from "react-router";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
 import { Input } from "~/components/ui/input";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
-import User from "~/db/models/User";
 import Recruiter from "~/db/models/Recruiter";
 import { requireRecruiter } from "~/services/auth.server";
 import { toast } from "sonner";
@@ -22,6 +15,7 @@ type EditJobTypeLoaderData = {
   partTime: { searching: boolean };
   fullTime: { searching: boolean };
   workLocation: "remote" | "onsite" | "hybrid";
+  id: string;
 };
 
 type EditJobTypeActionData =
@@ -61,6 +55,7 @@ export default function EditJobType({
   actionData?: EditJobTypeActionData;
 }) {
   const loaderData = useLoaderData() as EditJobTypeLoaderData;
+  const { id } = loaderData;
   const navigate = useNavigate();
   const navigation = useNavigation();
 
@@ -78,7 +73,7 @@ export default function EditJobType({
         actionData.message || "Something went wrong – please try again",
       );
     }
-  }, [actionData, navigation.state]);
+  }, [actionData, navigation.state, id]);
 
   return (
     <Dialog
@@ -156,7 +151,7 @@ export default function EditJobType({
             </div>
           </Card>
 
-          <div className="flex justify-end gap-4">
+          <div className="flex justify-between gap-4">
             <Button
               type="button"
               variant="outline"
@@ -184,14 +179,14 @@ export async function action({ request }: Route.ActionArgs) {
     const workLocation = formData.get("workLocation") || "onsite";
 
     const internshipStart = internship
-      ? new Date(formData.get("internshipStart") || "")
+      ? new Date((formData.get("internshipStart") as string) || "")
       : null;
     const internshipEnd = internship
-      ? new Date(formData.get("internshipEnd") || "")
+      ? new Date((formData.get("internshipEnd") as string) || "")
       : null;
 
     // Check that the start date is not after the end date
-    if (internshipStart > internshipEnd) {
+    if (internshipStart && internshipEnd && internshipStart > internshipEnd) {
       return {
         success: false,
         message: "Start date cannot be after end date.",

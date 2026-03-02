@@ -1,37 +1,29 @@
 import type { LoaderFunctionArgs } from "react-router";
 import {
   useLoaderData,
-  Form,
   useRouteError,
   isRouteErrorResponse,
+  useSearchParams,
 } from "react-router";
 import Recruiter from "~/db/models/Recruiter";
 
-import { Label } from "~/components/ui/label";
-import { Input } from "~/components/ui/input";
-import { Button } from "~/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
 import CompanyCard from "~/components/recruiter/CompanyCard";
-import type { Route } from "../admin/+types/companies";
+import SearchControls from "~/components/SearchControls";
+import CompanyFilterSidebar from "~/components/CompanyFilterSidebar";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
 
   // Search
-  const rawSearch = url.searchParams.get("search") || "";
+  const rawSearch = url.searchParams.get("q") || "";
   const search = rawSearch.trim();
 
-  const rawLocation = url.searchParams.get("workLocation") || "";
+  const rawLocation = url.searchParams.get("workLocation") || "any";
   const rawPostalCodes = url.searchParams.getAll("postalCode");
   const postalCodes = rawPostalCodes.filter((pc) => pc.trim() !== "");
 
-  const sort = url.searchParams.get("sort") || "";
+  const employmentType = url.searchParams.get("employmentType");
+  const sort = url.searchParams.get("sort") || "none";
 
   const filter: any = {
     visible: true,
@@ -54,23 +46,36 @@ export async function loader({ request }: LoaderFunctionArgs) {
     filter["address.postalCode"] = { $in: postalCodes };
   }
 
+  // Employment Type Filter
+  if (employmentType === "interns") {
+    filter["internship.searching"] = true;
+  } else if (employmentType === "part-time") {
+    filter["partTime.searching"] = true;
+  } else if (employmentType === "full-time") {
+    filter["fullTime.searching"] = true;
+  }
+
   // Sort
   const sortObj: Record<string, 1 | -1> = {};
-  switch (sort) {
-    case "newest":
-      sortObj.createdAt = -1;
-      break;
-    case "name":
-      sortObj.companyName = 1;
-      break;
-    case "zip":
-      sortObj["address.postalCode"] = 1;
-      break;
+  if (sort && sort !== "none") {
+    switch (sort) {
+      case "newest":
+        sortObj.createdAt = -1;
+        break;
+      case "name":
+        sortObj.companyName = 1;
+        break;
+      case "zip":
+        sortObj["address.postalCode"] = 1;
+        break;
+    }
   }
 
   const companies = await Recruiter.find(filter)
     .sort(sortObj)
-    .populate({ path: "matchAgent", populate: "skills" });
+    .populate({ path: "userId", select: "avatar" })
+    .populate({ path: "matchAgent", populate: "skills" })
+    .lean();
 
   // Transform and enrich the company data
   const enrichedCompanies = companies.map((company) => {
@@ -106,10 +111,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
       }
     }
 
+    const userId = company.userId as { avatar?: string } | null | undefined;
+    const imageUrl = company.companyImage || userId?.avatar || "";
+
     return {
       _id: company._id,
       companyName: company.companyName,
-      companyImage: company.companyImage,
+      companyImage: imageUrl,
       address: company.address,
       employmentTypes,
       internshipAvailable,
@@ -125,74 +133,52 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
 export default function FindCompaniesPage({
   loaderData,
-}: Route.ComponentProps) {
+}: {
+  loaderData: { companies: any[] };
+}) {
   const { companies } = loaderData;
+  const [searchParams] = useSearchParams();
+
   return (
-    <main className="m-2 max-w-6xl md:mx-auto">
-      <h1 className="py-6 text-2xl font-bold">Find companies</h1>
-
-      <Form
-        method="get"
-        className="mb-3 grid-cols-2 space-y-4 rounded-lg md:grid md:gap-4 md:space-y-0 lg:grid-cols-4"
-      >
-        {/* 1) "search" field */}
-        <div>
-          <Label htmlFor="search">Search (Name, City, etc.)</Label>
-          <Input name="search" id="search" placeholder="Type a keyword..." />
+    <main className="min-h-screen">
+      <div className="mt-28 flex flex-row gap-6 py-8 sm:px-6 md:px-10 lg:px-20 xl:px-40 2xl:px-60">
+        <div className="styled-scrollbar pb-8 md:sticky md:top-10 md:h-[calc(100vh-2.5rem)] md:w-1/3 md:overflow-y-auto">
+          <CompanyFilterSidebar currentFilters={searchParams} />
         </div>
+        <div className="w-full">
+          {/* Employment Type functionality is not implemented yet */}
+          <SearchControls
+            currentFilters={searchParams}
+            showEmploymentType={true}
+            showAnonymous={false}
+          />
 
-        <div>
-          <Label htmlFor="workLocation">Work location</Label>
-          <Select name="workLocation">
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Any" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="any">Any</SelectItem>
-              <SelectItem value="onsite">Onsite</SelectItem>
-              <SelectItem value="remote">Remote</SelectItem>
-              <SelectItem value="hybrid">Hybrid</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="mt-6 pb-6">
+            {companies.length === 0 ? (
+              <div className="rounded-lg bg-gray-50 p-8 text-center text-gray-600">
+                <h3 className="mb-2 text-lg font-medium">
+                  No companies available
+                </h3>
+                <p>There are currently no companies matching your filters.</p>
+              </div>
+            ) : (
+              <>
+                <p className="mb-4 text-sm font-medium text-slate-600">
+                  <span className="text-lg font-semibold text-slate-900">
+                    {companies.length}
+                  </span>{" "}
+                  results found
+                </p>
+                <section className="grid gap-6">
+                  {companies.map((company: any) => (
+                    <CompanyCard key={company._id} company={company} />
+                  ))}
+                </section>
+              </>
+            )}
+          </div>
         </div>
-
-        <div>
-          <Label htmlFor="postalCode">Postal code</Label>
-          <Input name="postalCode" id="postalCode" placeholder="E.g. 8000" />
-        </div>
-
-        {/* 4) Sorting (Optional) */}
-        <div>
-          <Label htmlFor="sort">Sorting</Label>
-
-          <Select name="sort">
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="No Sort" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">No Sort</SelectItem>
-              <SelectItem value="newest">Newest</SelectItem>
-              <SelectItem value="name">Name (A-Z)</SelectItem>
-              <SelectItem value="zip">Postal Code</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <Button type="submit" className="max-w-fit">
-          Apply Filters
-        </Button>
-      </Form>
-
-      <p className="mb-2 w-full text-center text-sm font-semibold opacity-75">
-        {companies.length} results
-      </p>
-
-      {/* Show the found companies */}
-      <section className="grid gap-4">
-        {companies.map((company) => (
-          <CompanyCard company={company} />
-        ))}
-      </section>
+      </div>
     </main>
   );
 }

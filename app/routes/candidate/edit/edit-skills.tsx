@@ -73,48 +73,46 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            Edit skills, tools & programs and personal competences.
-          </DialogTitle>
+          <DialogTitle>Edit abilities</DialogTitle>
         </DialogHeader>
 
-        <Form method="post">
+        <Form method="post" className="flex flex-col gap-6">
           {/* --- Skills --- */}
-          <section className="mb-6">
-            <h3 className="mb-1 font-semibold">
+          <section className="flex flex-col gap-2">
+            <h3 className="text-lg font-semibold">
               Skills <span className="text-xs text-gray-500">(Max 5)</span>
             </h3>
             <SelectComboBox
               items={skills}
               placeholder="Select skills..."
               name="skills"
-              label="skills"
+              label="Skills"
               emptyText="No skills found"
               defaultSelected={candidate.skills}
             />
           </section>
 
-          {/* --- Tools & Programs --- */}
-          <section className="mb-6">
-            <h3 className="mb-1 font-semibold">Tools & programs</h3>
+          {/* --- Tools & software --- */}
+          <section className="flex flex-col gap-2">
+            <h3 className="text-lg font-semibold">Tools & software</h3>
             <SelectComboBox
               items={programs}
               placeholder="Select programs..."
               name="programs"
-              label="programs"
+              label="Programs"
               emptyText="No programs found"
               defaultSelected={candidate.programs}
             />
           </section>
 
           {/* --- Personal Competences --- */}
-          <section className="mb-6">
-            <h3 className="mb-1 font-semibold">Personal competences</h3>
+          <section className="flex flex-col gap-2">
+            <h3 className="text-lg font-semibold">Personal competences</h3>
             <SelectComboBox
               items={competences}
               placeholder="Select competences..."
               name="competences"
-              label="competences"
+              label="Competences"
               emptyText="No competences found"
               defaultSelected={candidate.competences}
             />
@@ -122,8 +120,8 @@ export default function EditSkillsModal({ loaderData }: Route.ComponentProps) {
 
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="secondary" type="button">
-                Close
+              <Button variant="outline" type="button">
+                Cancel
               </Button>
             </DialogClose>
             <Button type="submit">Save</Button>

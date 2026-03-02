@@ -9,80 +9,97 @@ import { Form, redirect, useNavigate } from "react-router";
 import { Input } from "../../../components/ui/input";
 import { Label } from "../../../components/ui/label";
 import { requireRecruiter } from "~/services/auth.server";
-import User from "~/db/models/User";
-import type { Route } from "./+types/edit-avatar";
+import User from "~/db/models/User"; // Assuming you have a User model
+import type { Route } from "./+types/edit-cover";
+import EditImage from "~/components/EditImage";
+import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
+import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
+import { uploadImage } from "~/services/fileHandler/cloudinary-upload.server";
 
-export async function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request, params }: Route.LoaderArgs) {
   const user = await requireRecruiter(request);
+  if (!user) return redirect("/signin");
 
-  return { avatar: user.avatar || "" };
+  return { user, recruiterId: params.id ?? user._id.toString() };
 }
 
 export default function EditAvatar({ loaderData }: Route.ComponentProps) {
-  const navigate = useNavigate();
-  const { avatar } = loaderData;
+  const { user, recruiterId } = loaderData;
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) navigate(-1);
-      }}
-    >
-      <DialogContent>
-        <DialogTitle>Update profile image</DialogTitle>
-        <Form className="flex w-full flex-col gap-2" method="post">
-          <Label>Image URL</Label>
-          <p className="text-muted-foreground text-sm">
-            Paste an image URL to use as your profile image.
-          </p>
-          <Input
-            type="text"
-            id="avatar"
-            name="avatar"
-            placeholder="Image URL"
-            className="w-full"
-            defaultValue={avatar}
-          />
-          <div className="flex w-full flex-row gap-4">
-            <DialogTrigger className="w-full" asChild>
-              <Button type="reset" className="w-full" variant="outline">
-                Cancel
-              </Button>
-            </DialogTrigger>
-            <Button type="submit" className="w-full">
-              Save image
-            </Button>
-          </div>
-        </Form>
-      </DialogContent>
-    </Dialog>
+    <EditImage
+      currentImage={user.avatar}
+      redirectPath={`/recruiter/${recruiterId}`}
+      imageType="avatar"
+    />
   );
 }
 
 export async function action({ params, request }: Route.ActionArgs) {
-  const { id } = params;
-  // Get the current user ID from the session
   const user = await requireRecruiter(request);
+  if (!user) return new Response("Unauthorized", { status: 401 });
 
-  // Find the user by ID
-  const currentUser = await User.findById(user._id);
-  if (!currentUser) {
-    throw new Response("User not found", { status: 404 });
+  const recruiterId = params.id ?? user._id.toString();
+
+  try {
+    const clone = request.clone();
+    const formData = await clone.formData();
+    const action = formData.get("action");
+
+    if (action === "remove" && user.avatar) {
+      try {
+        const publicId = extractPublicIdFromUrl(user.avatar);
+        if (publicId) {
+          await deleteFile(publicId, "avatars");
+        }
+        await User.findByIdAndUpdate(user._id, { avatar: null });
+        return redirect(`/recruiter/${recruiterId}`);
+      } catch (error) {
+        console.error("Error removing avatar image:", error);
+        return { errors: { message: "Failed to remove avatar image" } };
+      }
+    }
+
+    const uploadHandler = async (fileUpload: FileUpload) => {
+      if (fileUpload.fieldName === "avatar") {
+        const uploadResult = await uploadImage(fileUpload, "avatars");
+        return uploadResult?.secure_url ?? undefined;
+      }
+    };
+
+    const parsedFormData = await parseFormData(request, uploadHandler);
+    const fileUploadUrl = parsedFormData.get("avatar") as string | null;
+
+    if (!fileUploadUrl) {
+      return {
+        errors: { message: "Please select an image file to upload." },
+      };
+    }
+
+    if (user.avatar) {
+      const publicId = extractPublicIdFromUrl(user.avatar);
+      if (publicId) {
+        try {
+          await deleteFile(publicId, "avatars");
+        } catch (error) {
+          console.error("Error deleting old avatar:", error);
+        }
+      }
+    }
+
+    await User.findByIdAndUpdate(user._id, { avatar: fileUploadUrl });
+    return redirect(`/recruiter/${recruiterId}`);
+  } catch (error: any) {
+    console.error("Error updating avatar image:", error);
+    return {
+      errors: { message: error.message || "Failed to update avatar image." },
+    };
   }
+}
 
-  // Get form data from the request
-  const formData = await request.formData();
-  const avatar = formData.get("avatar") as string | null;
-  console.log("Form data:", { avatar });
-
-  // Update the user's avatar
-  currentUser.avatar = avatar || undefined;
-
-  // Save the updated user document
-  await currentUser.save();
-
-  // Redirect back to the profile page
-  // Adjust the redirect path based on your application's routes
-  return redirect(`/recruiter/${id}`);
+function extractPublicIdFromUrl(url: string) {
+  const match = url.match(
+    /\/(?:v\d+\/)?([^\/]+\/[^\/\.]+)(?:\.[a-zA-Z0-9]+)?$/,
+  );
+  return match ? match[1] : null;
 }

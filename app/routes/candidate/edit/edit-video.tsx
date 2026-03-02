@@ -23,6 +23,12 @@ import type { Route } from "./+types/edit-video";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
 import { uploadVideo } from "~/services/fileHandler/cloudinary-upload.server";
 import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
+import { DialogClose } from "@radix-ui/react-dialog";
+
+const FILE_SIZE_LIMIT = {
+  bytes: 2 * 1024 * 1024, // 2MB
+  label: "2 MB",
+};
 
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireCandidate(request);
@@ -43,14 +49,24 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
   const { candidate } = loaderData;
   const navigate = useNavigate();
   const [fileName, setFileName] = useState<string | null>(null);
+  const [fileSizeError, setFileSizeError] = useState<string | null>(null);
   const actionData = useActionData<{ errors?: { message?: string } }>();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setFileName(e.target.files[0].name);
+      const file = e.target.files[0];
+      setFileName(file.name);
+      if (file.size > FILE_SIZE_LIMIT.bytes) {
+        setFileSizeError(
+          `File size is too large. Maximum allowed is ${FILE_SIZE_LIMIT.label}`,
+        );
+      } else {
+        setFileSizeError(null);
+      }
     } else {
       setFileName(null);
+      setFileSizeError(null);
     }
   };
 
@@ -63,9 +79,7 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
     >
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">
-            Personal video
-          </DialogTitle>
+          <DialogTitle>Personal video</DialogTitle>
         </DialogHeader>
 
         {candidate.video ? (
@@ -100,11 +114,11 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
         ) : (
           <Form method="post" encType="multipart/form-data">
             <div className="space-y-6">
-              <div>
-                <p className="mb-3 text-lg">
+              <div className="text-md">
+                <p className="mb-3">
                   You have not uploaded a video yet, select and upload below.
                 </p>
-                <p className="mb-4 text-lg">
+                <p className="mb-4">
                   A video resume can make your application more memorable,
                   allows you to convey your personality and help you stand out
                   from the pool of applicants.
@@ -115,7 +129,7 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
                 <h3 className="mb-4 text-xl font-bold">
                   Tips for a great video resume:
                 </h3>
-                <ul className="mb-6 list-disc space-y-2 pl-5">
+                <ul className="my-4 list-inside list-disc space-y-1 text-sm text-gray-500">
                   <li>Keep it short and sweet, aim for 1-2 minutes.</li>
                   <li>
                     Introduce yourself and explain why you are the best
@@ -130,7 +144,7 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
                   <li>Speak clearly and confidently.</li>
                   <li>Smile and be yourself!</li>
                 </ul>
-                <p className="mb-6 font-medium">Good luck!</p>
+                <p className="text-md mb-6">Good luck!</p>
               </div>
 
               <div className="rounded-lg border border-gray-200 p-0">
@@ -156,14 +170,22 @@ export default function EditVideoModal({ loaderData }: Route.ComponentProps) {
                 </label>
               </div>
 
+              {fileSizeError && (
+                <p className="text-sm text-red-600">{fileSizeError}</p>
+              )}
               {actionData?.errors?.message && (
                 <p className="text-sm text-red-600">
                   {actionData.errors.message}
                 </p>
               )}
 
-              <div className="flex justify-center">
-                <Button type="submit" className="">
+              <div className="flex justify-end gap-2">
+                <DialogClose asChild>
+                  <Button variant="outline" type="button">
+                    Cancel
+                  </Button>
+                </DialogClose>
+                <Button type="submit" disabled={!!fileSizeError || !fileName}>
                   Upload video
                 </Button>
               </div>
@@ -225,7 +247,7 @@ export async function action({ request }: Route.ActionArgs) {
     const uploadHandler = async (fileUpload: FileUpload) => {
       if (fileUpload.fieldName === "video") {
         const uploadResult = await uploadVideo(fileUpload, "videos");
-        return uploadResult.secure_url;
+        return uploadResult?.secure_url || undefined;
       }
     };
 
@@ -269,7 +291,7 @@ export async function action({ request }: Route.ActionArgs) {
     );
 
     return redirect("/my-profile");
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error updating candidate video:", error);
     return { errors: { message: error.message || "Failed to update video." } };
   }

@@ -101,42 +101,52 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
         <Form method="post" className="space-y-6">
           <Card className="p-6">
             <div className="space-y-4">
-              <Label
-                htmlFor="companyName"
-                className={errors.companyName ? "text-red-500" : ""}
-              >
-                Company name
-              </Label>
-              <Input
-                id="companyName"
-                name="companyName"
-                defaultValue={defaultValues?.companyName || ""}
-                className={errors.companyName ? "border-red-500" : ""}
-              />
-              {errors.companyName && (
-                <p className="mt-1 text-sm text-red-500">
-                  {errors.companyName}
-                </p>
-              )}
+              <div className="space-y-2">
+                <Label
+                  htmlFor="companyName"
+                  className={errors.companyName ? "text-red-500" : "text-md"}
+                >
+                  Company name
+                </Label>
+                <Input
+                  id="companyName"
+                  name="companyName"
+                  defaultValue={defaultValues?.companyName || ""}
+                  className={errors.companyName ? "border-red-500" : ""}
+                />
+                {errors.companyName && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.companyName}
+                  </p>
+                )}
+              </div>
 
-              <Label htmlFor="street">Street</Label>
-              <Input
-                id="street"
-                name="street"
-                defaultValue={defaultValues?.address?.street || ""}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="street" className="text-md">
+                  Street
+                </Label>
+                <Input
+                  id="street"
+                  name="street"
+                  defaultValue={defaultValues?.address?.street || ""}
+                />
+              </div>
 
               <div className="flex gap-4">
-                <div className="space-y-4">
-                  <Label htmlFor="city">City</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="city" className="text-md">
+                    City
+                  </Label>
                   <Input
                     id="city"
                     name="city"
                     defaultValue={defaultValues?.address?.city || ""}
                   />
                 </div>
-                <div className="space-y-4">
-                  <Label htmlFor="postalCode">Postal code</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="postalCode" className="text-md">
+                    Postal code
+                  </Label>
                   <Input
                     id="postalCode"
                     name="postalCode"
@@ -152,31 +162,41 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
                   />
                 </div>
               </div>
+              <div className="space-y-2">
+                {" "}
+                <Label htmlFor="description" className="text-md">
+                  Company description
+                </Label>
+                <Textarea
+                  id="description"
+                  name="description"
+                  defaultValue={defaultValues?.description || ""}
+                  rows={5}
+                  className="bg-white"
+                />
+              </div>
 
-              <Label htmlFor="description">Company description</Label>
-              <Textarea
-                id="description"
-                name="description"
-                defaultValue={defaultValues?.description || ""}
-                rows={5}
-                className="bg-white"
-              />
-
-              <Label htmlFor="internDescription">Internship description</Label>
-              <Textarea
-                id="internDescription"
-                name="internDescription"
-                defaultValue={defaultValues?.internDescription || ""}
-                rows={5}
-                className="bg-white"
-              />
+              <div className="space-y-2">
+                <Label htmlFor="internDescription" className="text-md">
+                  Internship description
+                </Label>
+                <Textarea
+                  id="internDescription"
+                  name="internDescription"
+                  defaultValue={defaultValues?.internDescription || ""}
+                  rows={5}
+                  className="bg-white"
+                />
+              </div>
             </div>
           </Card>
 
           <h2 className="mb-4 text-xl font-semibold">Job posts</h2>
           <Card className="p-6">
-            <div className="space-y-4">
-              <Label htmlFor="jobPostsLinks">Company job posts</Label>
+            <div className="space-y-2">
+              <Label htmlFor="jobPostsLinks" className="text-md">
+                Company job posts
+              </Label>
               <p className="mt-1 text-xs text-gray-500">
                 Provide a link to your company's webpage where you host job
                 postings
@@ -194,39 +214,56 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
 
           <Card className="p-6">
             <div className="space-y-4">
-              <Label htmlFor="contactPersonFirstName">First name</Label>
-              <Input
-                id="contactPersonFirstName"
-                name="contactPersonFirstName"
-                defaultValue={primaryContact.firstName}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="contactPersonFirstName" className="text-md">
+                  First name
+                </Label>
+                <Input
+                  id="contactPersonFirstName"
+                  name="contactPersonFirstName"
+                  defaultValue={primaryContact.firstName}
+                />
+              </div>
 
-              <Label htmlFor="contactPersonLastName">Last name</Label>
-              <Input
-                id="contactPersonLastName"
-                name="contactPersonLastName"
-                defaultValue={primaryContact.lastName}
-              />
+              <div className="space-y-2">
+                {" "}
+                <Label htmlFor="contactPersonLastName" className="text-md">
+                  Last name
+                </Label>
+                <Input
+                  id="contactPersonLastName"
+                  name="contactPersonLastName"
+                  defaultValue={primaryContact.lastName}
+                />
+              </div>
 
-              <Label htmlFor="contactPersonEmail">Email</Label>
-              <Input
-                id="contactPersonEmail"
-                name="contactPersonEmail"
-                type="email"
-                defaultValue={primaryContact.email}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="contactPersonEmail" className="text-md">
+                  Email
+                </Label>
+                <Input
+                  id="contactPersonEmail"
+                  name="contactPersonEmail"
+                  type="email"
+                  defaultValue={primaryContact.email}
+                />
+              </div>
 
-              <Label htmlFor="contactPersonJobTitle">Job title</Label>
-              <Input
-                id="contactPersonJobTitle"
-                name="contactPersonJobTitle"
-                defaultValue={primaryContact.jobTitle}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="contactPersonJobTitle" className="text-md">
+                  Job title
+                </Label>
+                <Input
+                  id="contactPersonJobTitle"
+                  name="contactPersonJobTitle"
+                  defaultValue={primaryContact.jobTitle}
+                />
+              </div>
             </div>
           </Card>
 
           <h2 className="mb-4 text-xl font-semibold">Benefits</h2>
-          <Card className="p-6">
+          <Card className="gap-2 p-6">
             <SelectComboBox
               items={mappedBenefits || []}
               maxItems={20}
@@ -239,7 +276,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
           </Card>
 
           <h2 className="mb-4 text-xl font-semibold">Skills</h2>
-          <Card className="p-6">
+          <Card className="gap-2 p-6">
             <SelectComboBox
               items={mappedSkills || []}
               maxItems={20}
@@ -253,8 +290,10 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
 
           <h2 className="mb-4 text-xl font-semibold">Links</h2>
           <Card className="p-6">
-            <div className="space-y-4">
-              <Label htmlFor="companyWebsiteLink">Company website</Label>
+            <div className="space-y-2">
+              <Label htmlFor="companyWebsiteLink" className="text-md">
+                Company website
+              </Label>
               <Input
                 id="companyWebsiteLink"
                 name="companyWebsiteLink"
@@ -266,7 +305,7 @@ export default function RecruiterForm({ loaderData }: Route.ComponentProps) {
             </div>
           </Card>
 
-          <div className="flex gap-4">
+          <div className="flex justify-end gap-2">
             <Button
               type="button"
               variant="outline"
