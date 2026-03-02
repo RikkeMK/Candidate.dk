@@ -1,5 +1,5 @@
 import Skill from "~/db/models/Skill";
-import type { Route } from "../../admin/+types/skills";
+import type { Route } from "./+types/deleteListItem";
 import Program from "~/db/models/Program";
 import Prompt from "~/db/models/Prompt";
 import Education from "~/db/models/Education";
