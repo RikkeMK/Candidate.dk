@@ -1,7 +1,7 @@
 import User from "~/db/models/User";
 import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
-import type { Route } from "../../admin/+types/candidates";
+import type { Route } from "./+types/deleteUser";
 import { requireAdmin } from "~/services/auth.server";
 import mongoose from "mongoose";
 
