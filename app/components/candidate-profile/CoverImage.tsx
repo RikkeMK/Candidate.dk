@@ -16,7 +16,7 @@ export default function CoverImage({
   editPath = "",
 }: CoverImageProps) {
   return (
-    <div className="relative mt-14 max-h-[40vh] w-full overflow-hidden object-cover">
+    <div className="relative mt-14 aspect-21/9 max-h-80 w-full overflow-hidden sm:aspect-28/9">
       <img
         src={src}
         alt={alt || "Cover Image"}

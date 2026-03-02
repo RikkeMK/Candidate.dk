@@ -37,8 +37,8 @@ function Tooltip({ children, content, className = "" }: TooltipProps) {
         {children}
       </div>
       {visible && (
-        <div className="absolute bottom-full left-1/2 z-50 mb-2 w-48 -translate-x-1/2 rounded border bg-white p-2 text-xs shadow-lg">
-          <div className="absolute top-full left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-r border-b bg-white" />
+        <div className="absolute bottom-full left-1/2 z-50 mb-2 w-48 -translate-x-1/4 rounded border bg-white p-2 text-xs shadow-lg">
+          <div className="absolute top-full left-1/4 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-b bg-white" />
           {content}
         </div>
       )}
@@ -248,7 +248,7 @@ export default function FilterSidebar({
 
         {/* PROGRAMS */}
         <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
-          <h3 className="mb-4 text-lg font-medium">Programs</h3>
+          <h3 className="mb-4 text-lg font-medium">Tools & software</h3>
           <div className="space-y-3">
             {(showAllPrograms
               ? programs
@@ -290,7 +290,7 @@ export default function FilterSidebar({
             <h3 className="mb-4 text-lg font-medium">Achievement Badges</h3>
             <div className="space-y-3">
               {/* Completed */}
-              <label className="flex items-center gap-3">
+              <label className="flex cursor-pointer items-center gap-3">
                 <Checkbox
                   name="minCompleteness"
                   value="100"
@@ -322,7 +322,7 @@ export default function FilterSidebar({
               </label>
 
               {/* Video */}
-              <label className="flex items-center gap-3">
+              <label className="flex cursor-pointer items-center gap-3">
                 <Checkbox
                   name="hasVideo"
                   value="true"
@@ -355,7 +355,7 @@ export default function FilterSidebar({
               </label>
 
               {/* New users */}
-              <label className="flex items-center gap-3">
+              <label className="flex cursor-pointer items-center gap-3">
                 <Checkbox
                   name="newOnly"
                   value="true"

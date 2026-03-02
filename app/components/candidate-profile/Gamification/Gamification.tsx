@@ -235,7 +235,7 @@ export default function Gamification({
                     onClick={() =>
                       setShowCompletedSections(!showCompletedSections)
                     }
-                    className="text-blue text-xs hover:underline"
+                    className="text-blue cursor-pointer text-xs hover:underline"
                   >
                     {showCompletedSections
                       ? "Hide completed"

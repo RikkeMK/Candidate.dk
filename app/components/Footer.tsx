@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import type { UserData } from "~/services/auth.server";
 
 export default function Footer({ userData }: { userData: UserData | null }) {
   return (
@@ -47,7 +48,7 @@ export default function Footer({ userData }: { userData: UserData | null }) {
               </Link>
             </li>
             <li>
-              <Link to="/candidates" className="hover:text-blue no-underline">
+              <Link to="/" className="hover:text-blue no-underline">
                 Candidates
               </Link>
             </li>

@@ -22,6 +22,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const rawPostalCodes = url.searchParams.getAll("postalCode");
   const postalCodes = rawPostalCodes.filter((pc) => pc.trim() !== "");
 
+  const employmentType = url.searchParams.get("employmentType");
   const sort = url.searchParams.get("sort") || "none";
 
   const filter: any = {
@@ -45,6 +46,15 @@ export async function loader({ request }: LoaderFunctionArgs) {
     filter["address.postalCode"] = { $in: postalCodes };
   }
 
+  // Employment Type Filter
+  if (employmentType === "interns") {
+    filter["internship.searching"] = true;
+  } else if (employmentType === "part-time") {
+    filter["partTime.searching"] = true;
+  } else if (employmentType === "full-time") {
+    filter["fullTime.searching"] = true;
+  }
+
   // Sort
   const sortObj: Record<string, 1 | -1> = {};
   if (sort && sort !== "none") {
@@ -63,7 +73,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
 
   const companies = await Recruiter.find(filter)
     .sort(sortObj)
-    .populate({ path: "matchAgent", populate: "skills" });
+    .populate({ path: "userId", select: "avatar" })
+    .populate({ path: "matchAgent", populate: "skills" })
+    .lean();
 
   // Transform and enrich the company data
   const enrichedCompanies = companies.map((company) => {
@@ -99,10 +111,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
       }
     }
 
+    const userId = company.userId as { avatar?: string } | null | undefined;
+    const imageUrl = company.companyImage || userId?.avatar || "";
+
     return {
       _id: company._id,
       companyName: company.companyName,
-      companyImage: company.companyImage,
+      companyImage: imageUrl,
       address: company.address,
       employmentTypes,
       internshipAvailable,
@@ -127,7 +142,7 @@ export default function FindCompaniesPage({
   return (
     <main className="min-h-screen">
       <div className="mt-28 flex flex-row gap-6 py-8 sm:px-6 md:px-10 lg:px-20 xl:px-40 2xl:px-60">
-        <div className="md:sticky md:top-10 md:h-screen md:w-1/3 md:overflow-y-auto">
+        <div className="styled-scrollbar pb-8 md:sticky md:top-10 md:h-[calc(100vh-2.5rem)] md:w-1/3 md:overflow-y-auto">
           <CompanyFilterSidebar currentFilters={searchParams} />
         </div>
         <div className="w-full">

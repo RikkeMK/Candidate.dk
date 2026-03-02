@@ -40,20 +40,21 @@ jobs:
       - name: Verify that the project will build
         run: npm run build
 
-  deploy:
-    name: Deploy to Digital Ocean
-    runs-on: ubuntu-latest
-    # The deployment will only happen if the previous job was successful
-    needs: [validate-and-build]
-    # This job will only run on the main branch, e.g. when a PR is merged
-    if: github.ref == 'refs/heads/main'
-    # Read environment variables from a specific environment on GitHub
-    environment: candidate-dk-staging
-    steps:
-      - name: Trigger Digital Ocean App Platform Deployment
-        uses: digitalocean/app_action/deploy@v2
-        with:
-          app_name: ${{ secrets.DIGITALOCEAN_APP_NAME }}
-          token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
-          print_build_logs: true
-          print_deploy_logs: true
+  # TODO: Remove this once Render deployment is fully up and running
+  # deploy:
+  #   name: Deploy to Digital Ocean
+  #   runs-on: ubuntu-latest
+  #   # The deployment will only happen if the previous job was successful
+  #   needs: [validate-and-build]
+  #   # This job will only run on the main branch, e.g. when a PR is merged
+  #   if: github.ref == 'refs/heads/main'
+  #   # Read environment variables from a specific environment on GitHub
+  #   environment: candidate-dk-staging
+  #   steps:
+  #     - name: Trigger Digital Ocean App Platform Deployment
+  #       uses: digitalocean/app_action/deploy@v2
+  #       with:
+  #         app_name: ${{ secrets.DIGITALOCEAN_APP_NAME }}
+  #         token: ${{ secrets.DIGITALOCEAN_ACCESS_TOKEN }}
+  #         print_build_logs: true
+  #         print_deploy_logs: true

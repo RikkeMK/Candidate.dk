@@ -8,6 +8,11 @@ import Candidate from "~/db/models/Candidate";
 import Recruiter from "~/db/models/Recruiter";
 import { redirect } from "react-router";
 import type { Route } from "./+types/signup";
+import {
+  validatePassword,
+  validateRecruiterFields,
+  validateRequiredFields,
+} from "~/utils/validators/signupValidators";
 
 export default function Signup({ actionData }: Route.ComponentProps) {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
@@ -265,36 +270,20 @@ export default function Signup({ actionData }: Route.ComponentProps) {
 export async function action({ request }: Route.ActionArgs) {
   try {
     const formData = await request.formData();
-    const userData = Object.fromEntries(formData);
-    const role = userData.role;
+    // NOTE: We will *assume* form data only contains text, no files,
+    // to satisfy type demands of `User.create(..)`
+    const userData = Object.fromEntries(formData) as {
+      [k: string]: string;
+    };
 
     // Check for common errors for both roles
-    if (
-      !userData.email ||
-      !userData.password ||
-      !userData.firstName ||
-      !userData.lastName ||
-      !userData.confirmPassword
-    ) {
-      throw new Error("Please fill out all fields");
-    }
+    validateRequiredFields(userData);
 
     // Password validation
-    if (userData.password !== userData.confirmPassword) {
-      throw new Error("Passwords do not match");
-    }
+    validatePassword(userData);
 
     // Recruiter specific errors
-    if (role === "recruiter") {
-      if (
-        !userData.companyName ||
-        !userData.city ||
-        !userData.street ||
-        !userData.postalCode
-      ) {
-        throw new Error("Please fill out all fields");
-      }
-    }
+    validateRecruiterFields(userData);
 
     // check if user already exists
     const existingUser = await User.findOne({ email: userData.email });
@@ -304,11 +293,11 @@ export async function action({ request }: Route.ActionArgs) {
 
     // Create the user
     const newUser = await User.create({
-      email: userData.email,
-      password: userData.password,
-      firstName: userData.firstName,
-      lastName: userData.lastName,
-      role: userData.role,
+      email: userData.email.toString(),
+      password: userData.password.toString(),
+      firstName: userData.firstName.toString(),
+      lastName: userData.lastName.toString(),
+      role: userData.role.toString(),
       emailVerified: false,
     });
 
@@ -329,11 +318,11 @@ export async function action({ request }: Route.ActionArgs) {
         internship: {
           searching: false,
         },
-        companyName: userData.companyName,
+        companyName: userData.companyName.toString(),
         address: {
-          city: userData.city,
-          street: userData.street,
-          postalCode: userData.postalCode,
+          city: userData.city.toString(),
+          street: userData.street.toString(),
+          postalCode: userData.postalCode.toString(),
         },
       });
     }

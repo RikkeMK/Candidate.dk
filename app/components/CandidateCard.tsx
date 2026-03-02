@@ -121,7 +121,7 @@ export default function CandidateCard({
     <Card className={`h-[320px] overflow-hidden py-0 ${className}`}>
       {/* 💻 DESKTOP LAYOUT */}
       <div className="hidden h-full sm:flex">
-        <div className="relative w-[180px] flex-shrink-0">
+        <div className="relative w-[240px] flex-shrink-0">
           <div
             onClick={handleCardClick}
             className="block h-full cursor-pointer"
@@ -131,9 +131,11 @@ export default function CandidateCard({
               alt={`Profile of ${candidateName}`}
               className="absolute inset-0 h-full w-full object-cover"
             />
-            <div className="absolute right-0 bottom-0 left-0 bg-[#252887] px-2 py-1 text-center text-xs text-white">
-              {category}
-            </div>
+            {category ? (
+              <div className="absolute right-0 bottom-0 left-0 bg-[#252887] px-2 py-1 text-center text-xs text-white">
+                {category}
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -205,7 +207,7 @@ export default function CandidateCard({
             </div>
 
             <div className="mb-3">
-              <h4 className="mb-1.5 text-sm font-medium">Tools & Programs</h4>
+              <h4 className="mb-1.5 text-sm font-medium">Tools & Software</h4>
               <BadgeContainer items={programTitles || []} />
             </div>
 
@@ -255,12 +257,14 @@ export default function CandidateCard({
                     hasPersonalVideo={Boolean(candidate.video)}
                   />
                 )}
-                <Badge
-                  variant="default"
-                  className="bg-[#252887] px-2 py-1 text-xs text-white"
-                >
-                  {category}
-                </Badge>
+                {category ? (
+                  <Badge
+                    variant="default"
+                    className="bg-[#252887] px-2 py-1 text-xs text-white"
+                  >
+                    {category}
+                  </Badge>
+                ) : null}
               </div>
 
               <div className="mb-1 truncate text-sm text-gray-600">

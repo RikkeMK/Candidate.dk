@@ -40,7 +40,7 @@ export default function EditGetToKnowMeDialog({
         navigate("/my-profile", { preventScrollReset: true });
       }}
     >
-      <DialogContent>
+      <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Answer get to know me questions</DialogTitle>
         </DialogHeader>
@@ -112,7 +112,7 @@ export async function action({ request }: Route.ActionArgs) {
       .map(([question, answer]) => ({
         question,
         answer,
-      }));
+      })) as any;
     await candidate.save();
     return redirect("/my-profile");
   } catch (error) {

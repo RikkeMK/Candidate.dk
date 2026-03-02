@@ -69,7 +69,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const educationsParams = url.searchParams.getAll("education");
   const showBookmarked = url.searchParams.has("bookmarked");
   const showNewOnly = url.searchParams.has("newOnly");
-  const employmentType = url.searchParams.get("employmentType");
+  const employmentTypeParam = url.searchParams.get("employmentType");
+  const employmentType = employmentTypeParam || "interns";
   const signedIn = url.searchParams.get("signedIn") === "true";
   const isAnonymous = url.searchParams.has("anonymous");
   const minCompleteness = url.searchParams.get("minCompleteness");
@@ -103,6 +104,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   if (employmentType) {
     if (employmentType === "interns") {
       query["internship.searching"] = true;
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+      query.$or = [
+        { "internship.start": null },
+        { "internship.start": { $gte: startOfToday } },
+      ];
     } else if (employmentType === "part-time") {
       query["partTime.searching"] = true;
     } else if (employmentType === "full-time") {
@@ -290,8 +297,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   const currentCandidate = myCandidate ?? null;
 
-  const { completionPercentage = 0, hasPersonalVideo } =
-    useProfileCompleteness(currentCandidate);
+  const { completionPercentage = 0, hasPersonalVideo } = useProfileCompleteness(
+    currentCandidate ?? undefined,
+  );
 
   // Dialog state
   const [welcomeDialogOpen, setWelcomeDialogOpen] = useState(false);
@@ -489,7 +497,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 <br />
                 {/* Centered Video Badge with tooltip */}
                 <div className="my-2 flex justify-center">
-                  <span className="relative inline-flex align-middle">
+                  <span className="relative inline-flex cursor-help align-middle">
                     <div
                       ref={videoBadgeRef}
                       role="img"
@@ -571,7 +579,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           currentUser ? "mt-28" : "mt-10"
         } flex flex-row gap-6 py-8 sm:px-6 md:px-10 lg:px-20 xl:px-40 2xl:px-60`}
       >
-        <div className="md:sticky md:top-10 md:h-screen md:w-1/3 md:overflow-y-auto">
+        <div className="styled-scrollbar pb-8 md:sticky md:top-10 md:h-[calc(100vh-2.5rem)] md:w-1/3 md:overflow-y-auto">
           <FilterSidebar
             educations={educations as unknown as EducationType[]}
             skills={skills as unknown as SkillType[]}
@@ -599,8 +607,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               </div>
             ) : (
               <div>
-                <p className="p-3 text-center text-sm font-semibold">
-                  {candidates.length} result{candidates.length === 1 ? "" : "s"}
+                <p className="mb-4 text-sm font-medium text-slate-600">
+                  <span className="text-lg font-semibold text-slate-900">
+                    {candidates.length}
+                  </span>{" "}
+                  results found
                 </p>
                 <div className="flex flex-col gap-10">
                   {candidates.map((candidateItem: any) => (
