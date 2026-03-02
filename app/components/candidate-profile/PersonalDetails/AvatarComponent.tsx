@@ -16,7 +16,7 @@ export default function AvatarComponent({
   editable?: boolean;
   firstName?: string;
   lastName?: string;
-  avatar?: string | null;
+  avatar?: string;
   alt?: string;
   className?: string;
   isOwner?: boolean;

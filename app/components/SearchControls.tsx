@@ -65,10 +65,19 @@ export default function SearchControls({
 
   useEffect(() => {
     if (!hasInitialized) {
-      setSearchValue(currentFilters.get("q") || "");
       setHasInitialized(true);
+      if (
+        !currentFilters.has("employmentType") &&
+        currentFilters.toString() !== "" &&
+        formRef.current
+      ) {
+        submit(formRef.current, {
+          replace: true,
+          preventScrollReset: true,
+        });
+      }
     }
-  }, [currentFilters, hasInitialized]);
+  }, [currentFilters, hasInitialized, submit]);
 
   useEffect(() => {
     return () => {

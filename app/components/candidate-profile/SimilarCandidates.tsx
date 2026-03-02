@@ -4,13 +4,14 @@ import { Avatar, AvatarImage, AvatarFallback } from "~/components/ui/avatar";
 import { Card, CardContent, CardTitle } from "~/components/ui/card";
 import type { CandidateType } from "~/db/models/Candidate";
 import { objectIdToString } from "~/lib/objectId";
+import type { PopulatedCandidateType } from "./CandidateProfile";
 
 export default function SimilarCandidates({
   candidates,
 }: {
-  candidates: CandidateType[];
+  candidates: Pick<PopulatedCandidateType, "_id" | "userId" | "educationId">[];
 }) {
-  if (!Array.isArray(candidates)) {
+  if (candidates.length === 0) {
     return <div>No similar candidates available.</div>;
   }
 
@@ -23,13 +24,13 @@ export default function SimilarCandidates({
             to={`/candidates/${objectIdToString(candidate._id)}`}
             key={objectIdToString(candidate._id)}
           >
-            <div className="mb-4 flex items-center justify-between">
+            <div className="group mb-4 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <Avatar className="h-10 w-10 border-2">
                   <AvatarImage
                     className="object-cover object-center"
                     src={
-                      candidate.userId?.avatar ||
+                      candidate.userId?.avatar ??
                       "https://via.placeholder.com/40"
                     }
                   />
@@ -46,7 +47,7 @@ export default function SimilarCandidates({
                   </p>
                 </div>
               </div>
-              <ArrowRight className="flex-shrink-0 text-xs font-bold dark:text-white" />
+              <ArrowRight className="flex-shrink-0 text-xs font-bold transition duration-300 group-hover:translate-x-1 dark:text-white" />
             </div>
           </Link>
         ))}
