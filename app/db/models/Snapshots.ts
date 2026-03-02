@@ -25,6 +25,8 @@ const snapshotSchema = new mongoose.Schema(
   },
 );
 
+snapshotSchema.index({ time: 1 });
+
 // Infer TypeScript type for the schema
 export type SnapshotType = InferSchemaType<typeof snapshotSchema> & {
   _id: Types.ObjectId;

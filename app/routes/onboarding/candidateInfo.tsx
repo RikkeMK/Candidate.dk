@@ -170,7 +170,7 @@ export default function CandidateInfo({
 
           {/* Choose Programs */}
           <div className="">
-            <label className="mt-4 mb-1 block">Tools & Programs</label>
+            <label className="mt-4 mb-1 block">Tools & software</label>
             <div className="mb-2">
               <input
                 type="text"
@@ -223,9 +223,9 @@ export async function action({ request }: Route.ActionArgs) {
   try {
     // Get the form data
     const formData = await request.formData();
-    const education = formData.get("education");
-    const skills = formData.getAll("skill");
-    const programs = formData.getAll("program");
+    const education = formData.get("education") as string;
+    const skills = formData.getAll("skill") as string[];
+    const programs = formData.getAll("program") as string[];
 
     // Validate that the user has chosen an education
     if (!education) {

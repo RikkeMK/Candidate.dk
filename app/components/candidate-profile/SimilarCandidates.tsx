@@ -4,13 +4,14 @@ import { Avatar, AvatarImage, AvatarFallback } from "~/components/ui/avatar";
 import { Card, CardContent, CardTitle } from "~/components/ui/card";
 import type { CandidateType } from "~/db/models/Candidate";
 import { objectIdToString } from "~/lib/objectId";
+import type { PopulatedCandidateType } from "./CandidateProfile";
 
 export default function SimilarCandidates({
   candidates,
 }: {
-  candidates: CandidateType[];
+  candidates: Pick<PopulatedCandidateType, "_id" | "userId" | "educationId">[];
 }) {
-  if (!Array.isArray(candidates)) {
+  if (candidates.length === 0) {
     return <div>No similar candidates available.</div>;
   }
 
@@ -29,7 +30,7 @@ export default function SimilarCandidates({
                   <AvatarImage
                     className="object-cover object-center"
                     src={
-                      candidate.userId?.avatar ||
+                      candidate.userId?.avatar ??
                       "https://via.placeholder.com/40"
                     }
                   />
