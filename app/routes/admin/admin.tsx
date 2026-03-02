@@ -13,7 +13,6 @@ import { CandidatesContent } from "~/components/admin/CandidatesContent";
 import { RecruitersContent } from "~/components/admin/RecruitersContent";
 import Paragraph from "~/components/typography/Paragraph";
 import ProfileHideReasonLog from "~/db/models/ProfileHideReasonLog";
-import { createDateFilter } from "../../utils/admin/createDateFilter";
 import { getProfileFillStats } from "~/utils/admin/getProfileFillStats";
 import { calculatePreviousPeriodFilter } from "~/utils/admin/calculatePreviousPeriodFilter";
 import Snapshots from "~/db/models/Snapshots";
@@ -23,6 +22,11 @@ import { getTopViewedCandidates } from "~/utils/admin/getTopViewedCandidates";
 import { getTopContactedCandidates } from "~/utils/admin/getTopContactedCandidates";
 import { getTopFilter } from "~/utils/admin/getTopFilter";
 import Heading2 from "~/components/typography/Heading2";
+import { parseAdminDashboardRange } from "~/utils/admin/parseAdminDashboardRange";
+import type {
+  AdminContactFilter,
+  AdminSnapshotData,
+} from "~/utils/admin/types";
 
 export function meta({}: MetaArgs) {
   return [
@@ -31,48 +35,35 @@ export function meta({}: MetaArgs) {
   ];
 }
 
+function getEmptySnapshotFallback(time: Date) {
+  return {
+    ...snapshotZero,
+    time,
+  } as AdminSnapshotData;
+}
+
 export async function loader({ request }: Route.LoaderArgs) {
   const user = await requireAdmin(request);
+  const range = parseAdminDashboardRange(request);
+  const dateFilter = range.dateFilter;
+  const filterByDate = { createdAt: dateFilter };
 
-  // pull the dates from the URL
-  const reqUrl = new URL(request.url);
-  const from = reqUrl.searchParams.get("from") as string;
-  const to = reqUrl.searchParams.get("to") as string;
+  const snapshotFromBound = new Date(range.snapshotRange.from);
+  const snapshotToBound = new Date(range.snapshotRange.to);
 
-  // functions to get the right snapshots based on the date:
-  async function getFromDate(date: string) {
-    if (!date) {
-      return new Date(Date.now() - 7 * 24 * 60 * 60 * 1000); //default fallback set to 1 week ago
-    } else {
-      return new Date(date);
-    }
-  }
+  // Account for daylight savings/snapshot creation time skew.
+  snapshotFromBound.setHours(snapshotFromBound.getHours() - 3);
+  snapshotToBound.setHours(snapshotToBound.getHours() + 3);
 
-  async function getToDate(date: string) {
-    if (!date) {
-      return new Date(Date.now());
-    } else {
-      return new Date(date);
-    }
-  }
-  const toDate = await getToDate(to);
-  const fromDate = await getFromDate(from);
-
-  // remove 3 hours from the oldest date - accounts for daylight savings time and snapshot creation time
-  fromDate.setHours(fromDate.getHours() - 3);
-  // add 3 hours to the newest date - same reasons as above
-  toDate.setHours(toDate.getHours() + 3);
-
-  //get a snapshot array from the calculated dates
-  const snapshotArray = await Snapshots.find({
-    time: { $gte: fromDate, $lte: toDate },
+  let snapshotArray: AdminSnapshotData[] = await Snapshots.find({
+    time: { $gte: snapshotFromBound, $lte: snapshotToBound },
   })
     .sort({ time: 1 })
     .lean();
 
   // initialize variables so they can be reassigned in scope of the if/else check below
-  let snapshotFrom;
-  let snapshotTo;
+  let snapshotFrom: AdminSnapshotData;
+  let snapshotTo: AdminSnapshotData;
 
   // if there are no snapshots in the selected time period, fallback to the oldest to not break components
   if (!snapshotArray.length) {
@@ -80,24 +71,22 @@ export async function loader({ request }: Route.LoaderArgs) {
       .sort({ time: 1 })
       .limit(1)
       .lean();
-    snapshotTo = fallbackSnapshot[0];
-    snapshotFrom = fallbackSnapshot[fallbackSnapshot.length - 1];
+    if (!fallbackSnapshot.length) {
+      const emptySnapshot = getEmptySnapshotFallback(new Date(range.toDate));
+      snapshotArray = [emptySnapshot];
+      snapshotFrom = emptySnapshot;
+      snapshotTo = emptySnapshot;
+    } else {
+      snapshotTo = fallbackSnapshot[0];
+      snapshotFrom = fallbackSnapshot[fallbackSnapshot.length - 1];
+    }
   } else {
     snapshotFrom = snapshotArray[0];
     snapshotTo = snapshotArray[snapshotArray.length - 1];
   }
 
-  if (!from) {
-    snapshotFrom = snapshotZero;
-    snapshotFrom.time = new Date(snapshotZero.time).toString();
-  }
-
-  const dateFilter = createDateFilter(request);
-  const filterByDate =
-    Object.keys(dateFilter).length > 0 ? { createdAt: dateFilter } : {};
-
   // For job preferences, get all data up to the end date
-  const endDate = to ? toDate : new Date();
+  const endDate = range.toDate;
   const jobPreferencesCutoffDate = { createdAt: { $lte: endDate } };
 
   // Get job preference statistics by education as of the end date
@@ -224,13 +213,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   let contactedEducations = [];
   try {
     // Define the type of filters we'll use to query contact logs
-    interface ContactFilter {
-      "profileSnapshot.education": { $exists: boolean };
-      createdAt?: any; // Optional createdAt field for date filtering
-    }
-
     // Define which contact logs we want to include in our results
-    const contactFilters: ContactFilter = {
+    const contactFilters: AdminContactFilter = {
       "profileSnapshot.education": { $exists: true },
       ...filterByDate, // Apply date filter if provided
     };
@@ -556,6 +540,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 
   return {
     user,
+    rangeMeta: {
+      preset: range.preset,
+      chartPeriodLabel: range.uiLabel,
+    },
     snapshotFrom,
     snapshotTo,
     snapshotArray,
@@ -584,6 +572,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function Admin({ loaderData }: Route.ComponentProps) {
   const {
     user,
+    rangeMeta,
     snapshotFrom,
     snapshotTo,
     snapshotArray,
@@ -644,6 +633,7 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
 
         <TabsContent value="overview" className="px-1">
           <OverviewContent
+            rangeMeta={rangeMeta}
             snapshots={snapshotArray}
             snapshotFrom={snapshotFrom}
             snapshotTo={snapshotTo}
@@ -666,8 +656,8 @@ export default function Admin({ loaderData }: Route.ComponentProps) {
         </TabsContent>
         <TabsContent value="recruiters" className="px-1">
           <RecruitersContent
-            totalCompanies={snapshotTo.recruiters.count}
-            prev={snapshotFrom.recruiters.count}
+            totalCompanies={snapshotTo.recruiters?.count ?? 0}
+            prev={snapshotFrom.recruiters?.count ?? 0}
             viewLogStats={viewLogStats}
             uniqueRecruiterViews={uniqueRecruiterViews}
             prevTotalViews={prevTotalViews}

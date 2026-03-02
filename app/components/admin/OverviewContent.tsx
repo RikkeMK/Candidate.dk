@@ -1,28 +1,13 @@
 import { StatCard } from "~/components/admin/StatCard";
 import { Users2Icon, EyeIcon, EyeOffIcon, BuildingIcon } from "lucide-react";
-import type { SnapshotType } from "~/db/models/Snapshots";
 import { TopListChart } from "~/components/ui/charts/top10";
 import { AreaChartStackedWide } from "../ui/charts/area-chart-stacked2";
-
-interface OverviewContentProps {
-  snapshotTo: SnapshotType;
-  snapshotFrom: SnapshotType;
-  topViewedCandidates?: Array<{
-    id: string;
-    label: string;
-    value: number;
-  }>;
-  topContactedCandidates?: Array<{
-    id: string;
-    label: string;
-    value: number;
-  }>;
-  snapshots: Array<SnapshotType>;
-}
+import type { OverviewContentProps } from "~/utils/admin/types";
 
 export function OverviewContent({
   snapshotTo,
   snapshotFrom,
+  rangeMeta,
   topViewedCandidates = [],
   topContactedCandidates = [],
   snapshots,
@@ -62,7 +47,7 @@ export function OverviewContent({
         <div className="mb-6">
           <AreaChartStackedWide
             title="Active users"
-            description={`Users who have used the platform within the last 14 days`}
+            description={`Users who have used the platform within the last 14 days (shown over ${rangeMeta.chartPeriodLabel})`}
             data={chartData}
             xKey="date"
             yKeys={keyArray}

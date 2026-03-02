@@ -248,7 +248,7 @@ export default function FilterSidebar({
 
         {/* PROGRAMS */}
         <div className="rounded-lg bg-gray-50 p-6 shadow-sm">
-          <h3 className="mb-4 text-lg font-medium">Programs</h3>
+          <h3 className="mb-4 text-lg font-medium">Tools & software</h3>
           <div className="space-y-3">
             {(showAllPrograms
               ? programs
