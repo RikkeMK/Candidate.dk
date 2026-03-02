@@ -497,7 +497,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                 <br />
                 {/* Centered Video Badge with tooltip */}
                 <div className="my-2 flex justify-center">
-                  <span className="relative inline-flex align-middle">
+                  <span className="relative inline-flex cursor-help align-middle">
                     <div
                       ref={videoBadgeRef}
                       role="img"
