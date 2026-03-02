@@ -207,7 +207,7 @@ export default function CandidateCard({
             </div>
 
             <div className="mb-3">
-              <h4 className="mb-1.5 text-sm font-medium">Tools & Programs</h4>
+              <h4 className="mb-1.5 text-sm font-medium">Tools & Software</h4>
               <BadgeContainer items={programTitles || []} />
             </div>
 
