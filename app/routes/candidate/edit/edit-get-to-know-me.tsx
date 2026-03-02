@@ -112,7 +112,7 @@ export async function action({ request }: Route.ActionArgs) {
       .map(([question, answer]) => ({
         question,
         answer,
-      }));
+      })) as any;
     await candidate.save();
     return redirect("/my-profile");
   } catch (error) {

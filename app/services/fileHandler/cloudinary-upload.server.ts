@@ -128,7 +128,10 @@ export async function uploadAttachment(data: FileUpload, folder: string) {
  *    await candidate.save();
  *    ```
  */
-export async function uploadImage(data: FileUpload, folder: string) {
+export async function uploadImage(
+  data: FileUpload,
+  folder: string,
+): Promise<cloudinary.UploadApiResponse | undefined> {
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.v2.uploader.upload_stream(
       {
@@ -187,7 +190,10 @@ export async function uploadImage(data: FileUpload, folder: string) {
  *
  * 5. Save the file URL and title to the database
  */
-export async function uploadVideo(data: FileUpload, folder: string) {
+export async function uploadVideo(
+  data: FileUpload,
+  folder: string,
+): Promise<cloudinary.UploadApiResponse | undefined> {
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.v2.uploader.upload_stream(
       {

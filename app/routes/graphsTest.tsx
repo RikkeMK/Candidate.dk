@@ -21,6 +21,8 @@ import {
   Cell,
 } from "recharts";
 
+import { Types } from "mongoose";
+
 import { PieChartCom } from "app/components/ui/charts/pie-chart";
 import { BarChartCom } from "app/components/ui/charts/bar-chart";
 import { AreaChartStackedCom } from "app/components/ui/charts/area-chart-staked";
@@ -69,43 +71,47 @@ const internshipSources = [
   { channel: "Other", count: 9 },
 ];
 
+const randomObjectId = (): string => {
+  return new Types.ObjectId().toString();
+};
+
 const top10Candidates = [
-  { label: "Fatima K.", value: 72 },
-  { label: "Jonas M.", value: 65 },
-  { label: "Lukas H.", value: 60 },
-  { label: "Amina B.", value: 57 },
-  { label: "Sebastian J.", value: 54 },
-  { label: "Clara T.", value: 51 },
-  { label: "Mads F.", value: 48 },
-  { label: "Emilie R.", value: 45 },
-  { label: "Noah L.", value: 41 },
-  { label: "Laura W.", value: 39 },
+  { id: randomObjectId(), label: "Fatima K.", value: 72 },
+  { id: randomObjectId(), label: "Jonas M.", value: 65 },
+  { id: randomObjectId(), label: "Lukas H.", value: 60 },
+  { id: randomObjectId(), label: "Amina B.", value: 57 },
+  { id: randomObjectId(), label: "Sebastian J.", value: 54 },
+  { id: randomObjectId(), label: "Clara T.", value: 51 },
+  { id: randomObjectId(), label: "Mads F.", value: 48 },
+  { id: randomObjectId(), label: "Emilie R.", value: 45 },
+  { id: randomObjectId(), label: "Noah L.", value: 41 },
+  { id: randomObjectId(), label: "Laura W.", value: 39 },
 ];
 
 const topSearchTerms = [
-  { label: "React", value: 120 },
-  { label: "UX", value: 110 },
-  { label: "Figma", value: 102 },
-  { label: "JavaScript", value: 98 },
-  { label: "Frontend", value: 92 },
-  { label: "Webflow", value: 85 },
-  { label: "Design", value: 80 },
-  { label: "TypeScript", value: 76 },
-  { label: "Illustrator", value: 70 },
-  { label: "HTML/CSS", value: 67 },
+  { id: randomObjectId(), label: "React", value: 120 },
+  { id: randomObjectId(), label: "UX", value: 110 },
+  { id: randomObjectId(), label: "Figma", value: 102 },
+  { id: randomObjectId(), label: "JavaScript", value: 98 },
+  { id: randomObjectId(), label: "Frontend", value: 92 },
+  { id: randomObjectId(), label: "Webflow", value: 85 },
+  { id: randomObjectId(), label: "Design", value: 80 },
+  { id: randomObjectId(), label: "TypeScript", value: 76 },
+  { id: randomObjectId(), label: "Illustrator", value: 70 },
+  { id: randomObjectId(), label: "HTML/CSS", value: 67 },
 ];
 
 const topSkillsTerms = [
-  { label: "React", value: 120 },
-  { label: "UX", value: 110 },
-  { label: "Figma", value: 102 },
-  { label: "JavaScript", value: 98 },
-  { label: "Frontend", value: 92 },
-  { label: "Webflow", value: 85 },
-  { label: "Design", value: 80 },
-  { label: "TypeScript", value: 76 },
-  { label: "Illustrator", value: 70 },
-  { label: "HTML/CSS", value: 67 },
+  { id: randomObjectId(), label: "React", value: 120 },
+  { id: randomObjectId(), label: "UX", value: 110 },
+  { id: randomObjectId(), label: "Figma", value: 102 },
+  { id: randomObjectId(), label: "JavaScript", value: 98 },
+  { id: randomObjectId(), label: "Frontend", value: 92 },
+  { id: randomObjectId(), label: "Webflow", value: 85 },
+  { id: randomObjectId(), label: "Design", value: 80 },
+  { id: randomObjectId(), label: "TypeScript", value: 76 },
+  { id: randomObjectId(), label: "Illustrator", value: 70 },
+  { id: randomObjectId(), label: "HTML/CSS", value: 67 },
 ];
 
 const chartConfig = {
