@@ -1,6 +1,6 @@
 import { redirect } from "react-router";
 import { requireRecruiter } from "~/services/auth.server";
-import User from "~/db/models/User"; // Assuming you have a User model
+import User from "~/db/models/User";
 import type { Route } from "./+types/edit-cover";
 import EditImage from "~/components/EditImage";
 import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";
