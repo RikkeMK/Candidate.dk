@@ -199,18 +199,6 @@ body {
   margin-top: var(--navbar-height);
 }
 
-/* main {
-  margin-top: var(--navbar-height);
-} */
-
-.navbar-in {
-  animation: navbar-slide 300ms ease-in-out forwards;
-}
-
-.navbar-out {
-  animation: navbar-slide 300ms ease-in-out forwards;
-}
-
 .styled-scrollbar::-webkit-scrollbar {
   width: 12px;
 }
