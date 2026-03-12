@@ -1,15 +1,6 @@
-import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogTitle,
-} from "../../../components/ui/dialog";
-import { Button } from "../../../components/ui/button";
-import { Form, redirect, useNavigate } from "react-router";
-import { Input } from "../../../components/ui/input";
-import { Label } from "../../../components/ui/label";
+import { redirect } from "react-router";
 import { requireRecruiter } from "~/services/auth.server";
-import User from "~/db/models/User"; // Assuming you have a User model
+import User from "~/db/models/User";
 import type { Route } from "./+types/edit-cover";
 import EditImage from "~/components/EditImage";
 import { deleteFile } from "~/services/fileHandler/cloudinary-delete.server";

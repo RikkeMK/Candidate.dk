@@ -1,22 +1,6 @@
 // routes/candidate/edit/edit-avatarimage.tsx
-import {
-  useNavigate,
-  Form,
-  redirect,
-  useActionData,
-  useLoaderData,
-} from "react-router";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "~/components/ui/dialog";
-import { Input } from "~/components/ui/input";
-import { Button } from "~/components/ui/button";
-import { useState } from "react";
+import { redirect } from "react-router";
 import { requireCandidate } from "~/services/auth.server";
-import { UserIcon } from "lucide-react";
 import User from "~/db/models/User";
 import type { Route } from "./+types/edit-avatarimage";
 import { parseFormData, type FileUpload } from "@mjackson/form-data-parser";
