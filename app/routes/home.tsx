@@ -577,7 +577,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <div
         className={`${
           currentUser ? "mt-28" : "mt-10"
-        } flex flex-row gap-6 py-8 sm:px-6 md:px-10 lg:px-20 xl:px-40 2xl:px-60`}
+        } flex flex-col gap-6 p-4 py-8 sm:px-6 md:flex-row md:px-10 lg:px-20 xl:px-40 2xl:px-60`}
       >
         <div className="styled-scrollbar pb-8 md:sticky md:top-10 md:h-[calc(100vh-2.5rem)] md:w-1/3 md:overflow-y-auto">
           <FilterSidebar
