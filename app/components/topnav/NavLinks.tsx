@@ -11,7 +11,12 @@ export default function NavLinks() {
     <ul className="flex flex-col place-content-center gap-4 text-center sm:flex-row">
       {links.map((link) => (
         <li key={link.title}>
-          <NavLink to={link.link}>{link.title}</NavLink>
+          <NavLink
+            to={link.link}
+            className={({ isActive }) => (isActive ? "text-blue" : "")}
+          >
+            {link.title}
+          </NavLink>
         </li>
       ))}
     </ul>
